@@ -8,6 +8,7 @@ import { expiresWithin, loadActiveAccount, loadUserAccount, markAccountExpired, 
 import { classifyPublishError, type PublishErrorKind } from "@/lib/publishErrors";
 import { markReminded } from "@/lib/networks/reminderSend";
 import { requirePlanFeature } from "@/lib/planFeatures";
+import { notifyPostTarget } from "@/lib/webhookDelivery";
 
 export type ClaimedNetworkRow = {
   id: string;
@@ -72,6 +73,7 @@ async function defaultMarkPublished(targetId: string, externalId: string, accoun
      error_kind=null, error_raw=null, next_retry_at=null, social_account_id=$3 where id=$1`,
     [targetId, externalId, accountId],
   );
+  await notifyPostTarget(targetId, "post.published"); // outgoing webhook; never throws
 }
 
 async function defaultLoadAccount(userId: string, platform: NetworkId, accountId?: string | null): Promise<NetAccount | null> {

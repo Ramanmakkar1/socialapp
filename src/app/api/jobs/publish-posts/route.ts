@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { isDbConfigured } from "@/lib/db";
 import { publishDuePosts } from "@/lib/publisher";
+import { drainWebhookQueue } from "@/lib/webhookDelivery";
 
 function secretMatches(given: string | null, expected: string): boolean {
   if (!given) return false;
@@ -17,11 +18,17 @@ export async function POST(request: Request) {
   if (!isDbConfigured()) {
     return Response.json({ status: "not_configured" });
   }
+  let response: Response;
   try {
     const result = await publishDuePosts();
-    return Response.json({ status: "ok", ...result });
+    response = Response.json({ status: "ok", ...result });
   } catch (err) {
     console.error("publish-posts job failed", err instanceof Error ? err.message : err);
-    return Response.json({ status: "error" }, { status: 500 });
+    response = Response.json({ status: "error" }, { status: 500 });
   }
+  // Outgoing webhooks queued by this run (and earlier retries). Never throws, and runs even when
+  // publishing failed, so a publish problem never stalls webhook delivery (or the other way round).
+  const webhooks = await drainWebhookQueue();
+  if (webhooks.sent > 0) console.log("webhooks:", JSON.stringify(webhooks));
+  return response;
 }

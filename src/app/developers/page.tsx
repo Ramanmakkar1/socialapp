@@ -81,6 +81,50 @@ const codeStyle: React.CSSProperties = {
   margin: "14px 0 0",
 };
 
+const webhookEvents = [
+  { name: "post.published", text: "A post went live on one network. One event per network and account." },
+  { name: "post.failed", text: "A post failed on one network for good (after automatic retries), with the error and its kind." },
+  { name: "contact.captured", text: "An Auto-DM found a new contact, or a contact shared an email or phone number." },
+  { name: "approval.requested", text: "A team member sent a post for approval." },
+  { name: "webhook.test", text: "Sent by the “Send test” button in Settings." },
+];
+
+const webhookExample = JSON.stringify(
+  {
+    id: "evt_8f2c1d0a9b7e6f5a4c3b2a1d",
+    type: "post.published",
+    created_at: "2026-11-29T15:04:05.000Z",
+    workspace_id: "6b1f0c9e-2d4a-4e8b-9c7d-1a2b3c4d5e6f",
+    data: {
+      post_id: "0d9c8b7a-6f5e-4d3c-2b1a-0f9e8d7c6b5a",
+      target_id: "1a2b3c4d-5e6f-4a8b-9c0d-1e2f3a4b5c6d",
+      network: "instagram",
+      account_username: "yourbrand",
+      remote_id: "17890000000000000",
+      url: null,
+      caption_excerpt: "Our winter sale starts today…",
+      scheduled_at: "2026-11-29T15:00:00.000Z",
+      published_at: "2026-11-29T15:04:03.000Z",
+    },
+  },
+  null,
+  2,
+);
+
+const verifySnippet = `import { createHmac, timingSafeEqual } from "node:crypto";
+
+// rawBody: the exact request body as a string (read it before JSON.parse).
+function verifyPoskoo(rawBody, header, secret) {
+  const parts = Object.fromEntries(header.split(",").map((p) => p.split("=")));
+  const t = Number(parts.t);
+  if (!t || Math.abs(Date.now() / 1000 - t) > 300) return false; // 5-minute window
+  const expected = createHmac("sha256", secret).update(\`\${t}.\${rawBody}\`).digest();
+  const given = Buffer.from(parts.v1 ?? "", "hex");
+  return given.length === expected.length && timingSafeEqual(given, expected);
+}
+
+// verifyPoskoo(body, req.headers["poskoo-signature"], process.env.POSKOO_WEBHOOK_SECRET)`;
+
 const collectionJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebPage",
@@ -192,6 +236,44 @@ export default async function DevelopersPage() {
               </article>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section style={{ paddingTop: 24 }} id="webhooks">
+        <div className="wrap">
+          <div className="head">
+            <p className="eyebrow">Webhooks</p>
+            <h2>Get told when things happen</h2>
+          </div>
+          <p className="lede" style={{ maxWidth: 720 }}>
+            Add an HTTPS URL in <Link href="/app/settings#webhooks" style={{ color: "inherit" }}>Settings → Webhooks</Link> and
+            pick events. Poskoo sends a JSON POST to it. Zapier, Make and n8n &ldquo;catch hook&rdquo; URLs work as they are.
+            Free includes 1 endpoint, Pro 5 and Agency 20.
+          </p>
+          <div className="cards">
+            {webhookEvents.map((e) => (
+              <article key={e.name} className="pcard">
+                <h3 style={{ fontFamily: "ui-monospace, monospace", fontSize: "1rem" }}>{e.name}</h3>
+                <p>{e.text}</p>
+              </article>
+            ))}
+          </div>
+          <p className="lede" style={{ maxWidth: 720, marginTop: 20 }}>
+            Every event has the same envelope. <code>data</code> depends on the event type, and fields are only ever added,
+            never renamed. Tokens and secrets are never included.
+          </p>
+          <pre style={codeStyle} aria-label="Example webhook payload">{webhookExample}</pre>
+          <p className="lede" style={{ maxWidth: 720, marginTop: 20 }}>
+            Headers: <code>Poskoo-Event</code> (the event type), <code>Poskoo-Delivery</code> (a unique id, the same on
+            retries), <code>User-Agent: Poskoo-Webhooks/1.0</code> and <code>Poskoo-Signature: t=&lt;unix time&gt;,v1=&lt;hex&gt;</code>,
+            where <code>v1</code> is the HMAC-SHA256 of <code>&lt;t&gt;.&lt;raw body&gt;</code> with your endpoint&apos;s signing secret.
+          </p>
+          <pre style={codeStyle} aria-label="Verify a webhook signature in Node.js">{verifySnippet}</pre>
+          <p className="lede" style={{ maxWidth: 720, marginTop: 20 }}>
+            Reply with any 2xx status within 8 seconds. Anything else is retried up to 6 times (after about 1 minute,
+            5 minutes, 30 minutes, 2 hours and 12 hours). Redirects are not followed. After 15 failed deliveries in a row
+            the endpoint is switched off, and Settings shows why. Use <code>id</code> to ignore an event you already handled.
+          </p>
         </div>
       </section>
 

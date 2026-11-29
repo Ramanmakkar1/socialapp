@@ -33,6 +33,7 @@ import { SCHEDULABLE_PLATFORMS } from "@/lib/postingSchedule";
 import styles from "../app-page.module.css";
 import local from "./settings.module.css";
 import SettingsNav from "./SettingsNav";
+import WebhooksSection from "./WebhooksSection";
 import { EXTRA_NETWORK_LABEL } from "@/lib/networks/tokenNetworks";
 
 const SECTIONS = [
@@ -43,6 +44,7 @@ const SECTIONS = [
   { id: "payments", label: "Payments" },
   { id: "plan", label: "Plan & billing" },
   { id: "api-keys", label: "API keys" },
+  { id: "webhooks", label: "Webhooks" },
   { id: "danger", label: "Danger zone" },
 ];
 
@@ -127,7 +129,7 @@ const YOUTUBE_BANNERS: Record<string, { tone: "ok" | "warn"; text: string }> = {
   error: { tone: "warn", text: "We couldn't connect your YouTube channel. Please try again." },
 };
 
-export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ ig?: string | string[]; voice?: string | string[]; account?: string | string[]; threads?: string | string[]; ai_reply?: string | string[]; schedule?: string | string[]; yt?: string | string[]; api_key?: string | string[]; key?: string | string[]; payments?: string | string[] }> }) {
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ ig?: string | string[]; voice?: string | string[]; account?: string | string[]; threads?: string | string[]; ai_reply?: string | string[]; schedule?: string | string[]; yt?: string | string[]; api_key?: string | string[]; key?: string | string[]; payments?: string | string[]; webhook?: string | string[]; msg?: string | string[]; status?: string | string[] }> }) {
   // Workspace settings: owners and admins only (members are sent back to /app). Personal sections
   // (sign-in email, API keys, delete account) only show in the person's own workspace.
   const ctx = await requireWorkspace("admin");
@@ -136,7 +138,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const sections = SECTIONS.filter((s) => (own || !["api-keys", "danger", "plan"].includes(s.id)) && (ctx.role === "owner" || s.id !== "payments"));
   const mediaPending = isDbConfigured() ? await libraryUsage(user.id).catch(() => 0) : 0;
   const plan = await planForUser(user.id);
-  const { ig, voice: voiceParam, account: accountParam, threads: threadsParam, ai_reply: aiReplyParam, schedule: scheduleParam, yt: ytParam, api_key: apiKeyParam, key: keyParam, payments: paymentsParam } = await searchParams;
+  const { ig, voice: voiceParam, account: accountParam, threads: threadsParam, ai_reply: aiReplyParam, schedule: scheduleParam, yt: ytParam, api_key: apiKeyParam, key: keyParam, payments: paymentsParam, webhook: webhookParam, msg: msgParam, status: statusParam } = await searchParams;
   const apiKey = typeof apiKeyParam === "string" ? apiKeyParam : null;
   const newKey = typeof keyParam === "string" && keyParam.startsWith("poskoo_") ? keyParam : null;
   const voiceSaved = voiceParam === "saved";
@@ -661,6 +663,17 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           )}
         </section>
       </div>}
+
+      {/* Workspace data (owner's endpoints), managed by owners and admins like the rest of this page. */}
+      <div id="webhooks" className={local.group}>
+        <WebhooksSection
+          ownerId={user.id}
+          plan={plan}
+          status={typeof webhookParam === "string" ? webhookParam : null}
+          msg={typeof msgParam === "string" ? msgParam.slice(0, 300) : null}
+          httpStatus={typeof statusParam === "string" && /^\d{3}$/.test(statusParam) ? statusParam : null}
+        />
+      </div>
 
       {own && <div id="danger" className={local.group}>
         <section className={styles.section} aria-labelledby="danger-heading">

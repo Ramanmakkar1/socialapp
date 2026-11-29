@@ -4,6 +4,7 @@ import { recordLeadMagnetDelivery } from "@/lib/leadMagnets";
 import { shortLinkFor } from "@/lib/links";
 import { matchComment, type MatchableRule } from "@/lib/match";
 import { isMissingColumnError, ruleMatchesMedia } from "@/lib/ruleMedia";
+import { notifyContactCaptured } from "@/lib/webhookDelivery";
 
 export type CommentEvent = {
   accountExternalId: string;
@@ -168,8 +169,8 @@ export async function processCommentEvents(
       if (!rule) {
         continue;
       }
-      const contacts = await query<{ id: string; email: string | null }>(
-        `insert into socialapp.contacts(user_id, social_account_id, platform, external_id, username, source_rule_id) values ($1,$2,'instagram',$3,$4,$5) on conflict (user_id, platform, external_id) do update set last_seen_at=now(), username=coalesce(excluded.username, socialapp.contacts.username) returning id, email`,
+      const contacts = await query<{ id: string; email: string | null; inserted?: boolean }>(
+        `insert into socialapp.contacts(user_id, social_account_id, platform, external_id, username, source_rule_id) values ($1,$2,'instagram',$3,$4,$5) on conflict (user_id, platform, external_id) do update set last_seen_at=now(), username=coalesce(excluded.username, socialapp.contacts.username) returning id, email, (xmax = 0) as inserted`,
         [
           account.user_id,
           account.id,
@@ -182,6 +183,7 @@ export async function processCommentEvents(
       if (!contactId) {
         continue;
       }
+      if (contacts[0]?.inserted === true) void notifyContactCaptured(contactId, "new_contact", ruleId);
       // A returning lead whose email we already have is not asked again for an email-only gate.
       const knownEmail = Boolean(contacts[0]?.email);
       const emailGate = rule.email_gate && !knownEmail;

@@ -10,6 +10,15 @@ import { requireOwnWorkspaceUser, requireWorkspaceUser } from "@/lib/workspace";
 import { isDbConfigured, query } from "@/lib/db";
 import { defaultSchedulesToSeed, isValidTimeZone, SCHEDULABLE_PLATFORMS } from "@/lib/postingSchedule";
 import { disconnectYouTubeChannel } from "@/lib/youtubeAccounts";
+import {
+  createWebhookEndpoint,
+  deleteWebhookEndpoint,
+  revealWebhookSecret,
+  rotateWebhookSecret,
+  sendTestEvent,
+  setWebhookEnabled,
+  updateWebhookEvents,
+} from "@/lib/webhookDelivery";
 
 const SCHEDULE_PLATFORMS = SCHEDULABLE_PLATFORMS;
 const validTimeZone = isValidTimeZone;
@@ -188,6 +197,95 @@ export async function revokeApiKeyAction(formData: FormData): Promise<void> {
   if (!result.ok) redirect("/app/settings?api_key=error");
   revalidatePath("/app/settings");
   redirect("/app/settings?api_key=revoked");
+}
+
+// ---------- Settings > Webhooks ----------
+// Webhooks are WORKSPACE data (user_id = the owner), managed by the owner and admins, like the rest
+// of this page (requireWorkspace("admin")). Results come back as ?webhook=<code> banners.
+
+const WEBHOOKS_URL = "/app/settings";
+
+function webhookRedirect(code: string, extra: Record<string, string> = {}): never {
+  const qs = new URLSearchParams({ webhook: code, ...extra });
+  redirect(`${WEBHOOKS_URL}?${qs.toString()}#webhooks`);
+}
+
+function formId(formData: FormData): string {
+  const raw = formData.get("endpoint_id");
+  return typeof raw === "string" ? raw.trim().slice(0, 64) : "";
+}
+
+export async function createWebhookAction(formData: FormData): Promise<void> {
+  const user = await requireWorkspaceUser("admin");
+  if (!isDbConfigured()) webhookRedirect("error");
+  const url = formData.get("webhook_url");
+  const result = await createWebhookEndpoint(user.id, typeof url === "string" ? url : "", formData.getAll("events"));
+  revalidatePath(WEBHOOKS_URL);
+  if (!result.ok) webhookRedirect("invalid", { msg: result.error.slice(0, 300) });
+  webhookRedirect("created");
+}
+
+export async function updateWebhookEventsAction(formData: FormData): Promise<void> {
+  const user = await requireWorkspaceUser("admin");
+  const id = formId(formData);
+  if (!isDbConfigured() || !id) webhookRedirect("error");
+  const result = await updateWebhookEvents(user.id, id, formData.getAll("events")).catch(() => ({ ok: false as const, error: "Could not save. Please try again." }));
+  revalidatePath(WEBHOOKS_URL);
+  if (!result.ok) webhookRedirect("invalid", { msg: result.error });
+  webhookRedirect("saved");
+}
+
+export async function toggleWebhookAction(formData: FormData): Promise<void> {
+  const user = await requireWorkspaceUser("admin");
+  const id = formId(formData);
+  if (!isDbConfigured() || !id) webhookRedirect("error");
+  const enable = formData.get("enable") === "1";
+  try {
+    await setWebhookEnabled(user.id, id, enable);
+  } catch {
+    webhookRedirect("error");
+  }
+  revalidatePath(WEBHOOKS_URL);
+  webhookRedirect(enable ? "enabled" : "disabled");
+}
+
+export async function deleteWebhookAction(formData: FormData): Promise<void> {
+  const user = await requireWorkspaceUser("admin");
+  const id = formId(formData);
+  if (!isDbConfigured() || !id) webhookRedirect("error");
+  try {
+    await deleteWebhookEndpoint(user.id, id);
+  } catch {
+    webhookRedirect("error");
+  }
+  revalidatePath(WEBHOOKS_URL);
+  webhookRedirect("deleted");
+}
+
+export async function rotateWebhookSecretAction(formData: FormData): Promise<void> {
+  const user = await requireWorkspaceUser("admin");
+  const id = formId(formData);
+  if (!isDbConfigured() || !id) webhookRedirect("error");
+  const ok = await rotateWebhookSecret(user.id, id).catch(() => false);
+  revalidatePath(WEBHOOKS_URL);
+  webhookRedirect(ok ? "rotated" : "error");
+}
+
+export async function testWebhookAction(formData: FormData): Promise<void> {
+  const user = await requireWorkspaceUser("admin");
+  const id = formId(formData);
+  if (!isDbConfigured() || !id) webhookRedirect("error");
+  const r = await sendTestEvent(user.id, id).catch(() => ({ ok: false, status: null, error: "Could not send the test. Please try again." }));
+  revalidatePath(WEBHOOKS_URL);
+  if (r.ok) webhookRedirect("test_ok", { status: String(r.status ?? "") });
+  webhookRedirect("test_failed", { msg: (r.error ?? "Failed").slice(0, 300) });
+}
+
+/** Called by the "Show secret" button; returns the decrypted secret to owners / admins only. */
+export async function revealWebhookSecretAction(endpointId: string): Promise<string | null> {
+  const user = await requireWorkspaceUser("admin");
+  if (!isDbConfigured() || typeof endpointId !== "string" || endpointId.length > 64) return null;
+  return revealWebhookSecret(user.id, endpointId).catch(() => null);
 }
 
 // Self-serve account deletion: wipes every table row that belongs to the user, then the user row itself

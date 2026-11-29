@@ -12,6 +12,7 @@ import {
   type MessageEvent,
 } from "@/lib/messageParse";
 import { nextAttemptDelayMs } from "@/lib/sendPolicy";
+import { notifyContactCaptured } from "@/lib/webhookDelivery";
 
 export type { MessageEvent };
 export { extractEmail, extractMessageEvents, extractPhone };
@@ -165,12 +166,13 @@ async function handleStoryReply(account: { id: string; user_id: string }, event:
   const hit = matchComment(event.text, rules);
   if (!hit) return false;
   const rule = hit.rule;
-  const contacts = await query<{ id: string; email: string | null }>(
-    `insert into socialapp.contacts(user_id, social_account_id, platform, external_id, username, source_rule_id) values ($1,$2,'instagram',$3,$4,$5) on conflict (user_id, platform, external_id) do update set last_seen_at=now(), username=coalesce(excluded.username, socialapp.contacts.username) returning id, email`,
+  const contacts = await query<{ id: string; email: string | null; inserted?: boolean }>(
+    `insert into socialapp.contacts(user_id, social_account_id, platform, external_id, username, source_rule_id) values ($1,$2,'instagram',$3,$4,$5) on conflict (user_id, platform, external_id) do update set last_seen_at=now(), username=coalesce(excluded.username, socialapp.contacts.username) returning id, email, (xmax = 0) as inserted`,
     [account.user_id, account.id, event.senderId, null, rule.id],
   );
   const contact = contacts[0];
   if (!contact) return true;
+  if (contact.inserted === true) void notifyContactCaptured(contact.id, "new_contact", rule.id);
   const emailGate = rule.email_gate && !contact.email;
   const gated = emailGate || rule.follow_gate;
   const resolvedLink = !gated && rule.link_url ? await linkFor(account.user_id, rule.id, rule.link_url) : null;
@@ -208,12 +210,13 @@ async function handleDmKeyword(account: { id: string; user_id: string }, event: 
   const hit = matchComment(event.text, rules);
   if (!hit) return false;
   const rule = hit.rule;
-  const contacts = await query<{ id: string; email: string | null }>(
-    `insert into socialapp.contacts(user_id, social_account_id, platform, external_id, username, source_rule_id) values ($1,$2,'instagram',$3,$4,$5) on conflict (user_id, platform, external_id) do update set last_seen_at=now(), username=coalesce(excluded.username, socialapp.contacts.username) returning id, email`,
+  const contacts = await query<{ id: string; email: string | null; inserted?: boolean }>(
+    `insert into socialapp.contacts(user_id, social_account_id, platform, external_id, username, source_rule_id) values ($1,$2,'instagram',$3,$4,$5) on conflict (user_id, platform, external_id) do update set last_seen_at=now(), username=coalesce(excluded.username, socialapp.contacts.username) returning id, email, (xmax = 0) as inserted`,
     [account.user_id, account.id, event.senderId, null, rule.id],
   );
   const contact = contacts[0];
   if (!contact) return true;
+  if (contact.inserted === true) void notifyContactCaptured(contact.id, "new_contact", rule.id);
   const emailGate = rule.email_gate && !contact.email;
   const gated = emailGate || rule.follow_gate;
   const resolvedLink = !gated && rule.link_url ? await linkFor(account.user_id, rule.id, rule.link_url) : null;
@@ -313,6 +316,11 @@ export async function processMessageEvents(
       );
       updated += rows.length;
       const contactId = rows[0]?.id ?? contactBefore?.id;
+      // Outgoing webhook when an email / phone shows up for the first time (never throws).
+      const newEmail = email !== null && !contactBefore?.email;
+      if (contactId && (newEmail || (phone !== null && !contactBefore))) {
+        void notifyContactCaptured(contactId, newEmail ? "email_shared" : "phone_shared", pending?.rule_id ?? null);
+      }
       if (!pending && contactId && aiEligible) {
         void maybeQueueAiReply({
           userId: account.user_id,

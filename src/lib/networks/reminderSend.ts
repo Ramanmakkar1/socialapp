@@ -4,6 +4,7 @@
 // the owner marks it as posted or REMINDER_MEDIA_HOLD_DAYS pass.
 import { query } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
+import { notifyPostTarget } from "@/lib/webhookDelivery";
 import { isFeatureReady } from "@/lib/featureReadiness";
 import { absoluteUrl, reminderEmail } from "@/lib/emailTemplates";
 import { NETWORK_LABEL, type PublishInput, type PublishOutcome } from "@/lib/networks/common";
@@ -88,7 +89,10 @@ export async function markReminderPosted(targetId: string): Promise<{ postId: st
   );
   const r = rows[0];
   if (!r) return null;
-  return { postId: r.post_id, already: r.was === "published" && r.ext === "reminder:confirmed" };
+  const already = r.was === "published" && r.ext === "reminder:confirmed";
+  // Outgoing webhook once the owner confirms they posted it (never throws).
+  if (!already) await notifyPostTarget(targetId, "post.published");
+  return { postId: r.post_id, already };
 }
 
 /**

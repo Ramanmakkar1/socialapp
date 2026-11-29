@@ -13,6 +13,7 @@ import { isNetworkId, NETWORK_LABEL } from "@/lib/networks/common";
 import { networkTargetError, normalizeNetOptions } from "@/lib/networks/validate";
 import { scheduledMediaError } from "@/lib/mediaLifecycle";
 import { EXTRA_NETWORK_IDS } from "@/lib/networks/tokenNetworks";
+import { notifyApprovalRequested } from "@/lib/webhookDelivery";
 
 export const ALLOWED_PLATFORMS: PlatformId[] = [
   "instagram", "facebook", "threads", "youtube", "tiktok", "bluesky", "mastodon", "linkedin", "pinterest", "x", "gbp",
@@ -607,6 +608,9 @@ export async function savePostForUser(
   } finally {
     client.release();
   }
+
+  // Outgoing webhook for owners / admins who review elsewhere (never throws).
+  if (status === "pending_approval") await notifyApprovalRequested(id);
 
   return { ok: true, id: id! };
 }

@@ -12,6 +12,7 @@ import { expireReminders } from "@/lib/networks/reminderSend";
 import { releasePostMedia, releasePublishedMediaSweep } from "@/lib/mediaLifecycle";
 import { classifyPublishError, type PublishErrorKind } from "@/lib/publishErrors";
 import { gaveUpNote, nextRetryDelayMs } from "@/lib/publishRetry";
+import { notifyPostTarget } from "@/lib/webhookDelivery";
 
 const PUBLISH_TIMEOUT_MS = 20_000;
 const YT_VIDEO_FETCH_TIMEOUT_MS = 5 * 60_000;
@@ -292,6 +293,8 @@ export async function markTargetFailed(
     [targetId, cleanError(cleaned + gaveUpNote(kind, attempts), token), kind, raw],
   );
   await refreshPostStatus(postId);
+  // Outgoing webhook (src/lib/webhookDelivery.ts); never throws.
+  await notifyPostTarget(targetId, "post.failed");
   // Owner alert e-mail, at most one per post (src/lib/emailNotify.ts). Never blocks publishing.
   void import("@/lib/emailNotify").then((m) => m.inBackground("post_failed", () => m.notifyPostFailed(postId))).catch(() => undefined);
   return "failed";
@@ -690,13 +693,13 @@ export function parseYtMetadata(raw: unknown): YouTubeVideoMeta {
  */
 export async function recoverStuckPublishing(staleMs = STUCK_PUBLISHING_MS): Promise<number> {
   const pool = getPool();
-  const res = await pool.query<{ post_id: string }>(
+  const res = await pool.query<{ id?: string; post_id: string }>(
     `update socialapp.post_targets t set status='failed', error=$1, published_at=null
      from socialapp.scheduled_posts p
      where t.post_id=p.id and t.status='publishing'
        and ((p.status='publishing' and p.updated_at < now() - ($2::int * interval '1 millisecond'))
          or (p.status='scheduled' and p.scheduled_at < now() - ($2::int * interval '1 millisecond')))
-     returning t.post_id`,
+     returning t.id, t.post_id`,
     [STUCK_PUBLISHING_ERROR, staleMs],
   );
   const postIds = [...new Set(res.rows.map((r) => r.post_id))];
@@ -704,6 +707,7 @@ export async function recoverStuckPublishing(staleMs = STUCK_PUBLISHING_MS): Pro
     console.error("publisher: recovered interrupted publish, post", postId);
     await refreshPostStatus(postId);
   }
+  for (const r of res.rows) await notifyPostTarget(r.id, "post.failed");
   return res.rows.length;
 }
 
@@ -845,6 +849,7 @@ export async function publishDuePosts(limit = 20): Promise<PublishResult> {
          published_at=now(), error=null, error_kind=null, error_raw=null, next_retry_at=null, social_account_id=$3 where id=$1`,
         [row.id, outcome.externalPostId, account.id],
       );
+      await notifyPostTarget(row.id, "post.published");
       if (shouldPostFirstComment(igFormat, row.first_comment)) {
         try {
           const comment = await postForId(
@@ -961,6 +966,7 @@ export async function publishDuePosts(limit = 20): Promise<PublishResult> {
          published_at=now(), error=null, error_kind=null, error_raw=null, next_retry_at=null, social_account_id=$3 where id=$1`,
         [row.id, outcome.postId, account.id],
       );
+      await notifyPostTarget(row.id, "post.published");
       await refreshPostStatus(row.post_id);
       result.published += 1;
     } else {
@@ -1033,6 +1039,7 @@ export async function publishDuePosts(limit = 20): Promise<PublishResult> {
            published_at=now(), error=null, error_kind=null, error_raw=null, next_retry_at=null, social_account_id=$3 where id=$1`,
           [row.id, outcome.id, account.id],
         );
+        await notifyPostTarget(row.id, "post.published");
         await refreshPostStatus(row.post_id);
         result.published += 1;
       } else {
@@ -1127,6 +1134,7 @@ export async function publishDuePosts(limit = 20): Promise<PublishResult> {
            published_at=now(), error=null, error_kind=null, error_raw=null, next_retry_at=null, youtube_channel_id=$3 where id=$1`,
           [row.id, outcome.videoUrl, channel.id],
         );
+        await notifyPostTarget(row.id, "post.published");
         await refreshPostStatus(row.post_id);
         result.published += 1;
       } else {
