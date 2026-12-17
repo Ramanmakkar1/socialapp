@@ -78,7 +78,7 @@ export function postResultNotification(t: PostResultFacts, type: "post.published
       kind: "post_published",
       title: `Your post went live on ${where}`,
       body: excerpt || null,
-      href: "/app/publish?view=list&status=published",
+      href: "/app/publish?view=grid",
       dedupeKey: `post:${t.target_id}:published`,
     };
   }

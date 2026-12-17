@@ -81,6 +81,8 @@ function nextSlotLocal(hourUtc: number): Date {
   return d;
 }
 
+const UNSAVED_CAPTION_KEY = "poskoo.composer.unsavedCaption";
+
 export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, initialIdea, facebookReady = false, threadsReady = false, schedulePlatforms = [], youtubeReady = false, scheduledUsage = null, accountNames = {}, networkReady = {}, captionMaxOverrides = {}, networkData = {}, mediaPlan = "Free", accountChoices = {}, needsApproval = false }: { needsApproval?: boolean; accountChoices?: AccountChoices; mediaPlan?: PlanName; networkReady?: Partial<Record<string, boolean>>; captionMaxOverrides?: Partial<Record<string, number>>; networkData?: NetworkPanelData; rules?: RuleOption[]; bestHoursUtc?: number[]; initialDraft?: ComposerDraftInitial; initialIdea?: { id: string; caption: string; mediaUrls: string[] }; facebookReady?: boolean; threadsReady?: boolean; schedulePlatforms?: string[]; youtubeReady?: boolean; scheduledUsage?: { used: number; limit: number | null } | null; accountNames?: Record<string, string> }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -142,6 +144,32 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
     return saved;
   });
   const [mainCaption, setMainCaption] = useState(init.mainCaption);
+  // A new post's caption is kept in this browser tab until it is saved, so leaving the page (another
+  // menu item, a reload) no longer loses what was typed. Drafts opened for editing are not touched.
+  const freshPost = !initialDraft && !initialIdea;
+  const unsavedReady = useRef(false);
+  useEffect(() => {
+    if (!freshPost) return;
+    if (!unsavedReady.current) {
+      // First run after mount: bring back what was typed before (storage is browser-only, so this
+      // cannot be the initial state without a hydration mismatch).
+      unsavedReady.current = true;
+      try {
+        const kept = window.sessionStorage.getItem(UNSAVED_CAPTION_KEY);
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        if (kept && kept.trim() && !mainCaption.trim()) setMainCaption(kept);
+      } catch {
+        // Storage is blocked (private mode): nothing to restore.
+      }
+      return;
+    }
+    try {
+      if (mainCaption.trim()) window.sessionStorage.setItem(UNSAVED_CAPTION_KEY, mainCaption.slice(0, 70000));
+      else window.sessionStorage.removeItem(UNSAVED_CAPTION_KEY);
+    } catch {
+      // Storage is blocked: the caption simply isn't kept.
+    }
+  }, [freshPost, mainCaption]);
   // A caption saved by a free tool before signup fills an otherwise empty composer once.
   const signupDraftAppliedRef = useRef(false);
   useEffect(() => {
@@ -233,6 +261,11 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
   );
 
   const resetComposerForNewPost = useCallback(() => {
+    try {
+      window.sessionStorage.removeItem(UNSAVED_CAPTION_KEY);
+    } catch {
+      // Storage is blocked: nothing was kept.
+    }
     const blank = blankComposerState();
     // A fresh post starts with the workspace's auto-add signature, like the first one did.
     setMainCaption(appendSignature(blank.mainCaption, autoSignatureRef.current));
@@ -1709,7 +1742,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
                 <UploadCloud className="mx-auto h-8 w-8 text-[var(--poskoo-violet)]" aria-hidden />
                 <p className="mt-2 text-sm font-medium text-[var(--poskoo-ink)]">Drag &amp; drop images or videos</p>
                 <p className="mt-1 text-xs text-[var(--poskoo-muted)]">
-                  JPG or PNG up to {formatBytes(maxBytesForTargets("image", { plan: mediaPlan, platforms: selectedPlatforms, igFormat: enabled.instagram ? igFormat : "feed" }))} · MP4 or MOV up to {formatBytes(maxBytesForTargets("video", { plan: mediaPlan, platforms: selectedPlatforms, igFormat: enabled.instagram ? igFormat : "feed" }))} · up to 10 images
+                  {enabled.instagram ? "JPG (Instagram does not take PNG)" : "JPG or PNG"} up to {formatBytes(maxBytesForTargets("image", { plan: mediaPlan, platforms: selectedPlatforms, igFormat: enabled.instagram ? igFormat : "feed" }))} · MP4 or MOV up to {formatBytes(maxBytesForTargets("video", { plan: mediaPlan, platforms: selectedPlatforms, igFormat: enabled.instagram ? igFormat : "feed" }))} · up to 10 images
                 </p>
                 <label
                   htmlFor={mediaInputId}
@@ -2251,7 +2284,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
                 )}
                 {!queueReady && (
                   <p className="mt-1 text-xs text-[var(--poskoo-muted)]">
-                    Set a posting schedule in Settings → Channels to use “Next available” and “Add to queue”.
+                    Set a posting schedule in Settings → Posting schedule to use “Next available” and “Add to queue”.
                   </p>
                 )}
                 <p className="mt-1 text-xs text-[var(--poskoo-muted)]">Timezone: {timeZone || "…"}</p>
@@ -2330,7 +2363,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
             type="button"
             disabled={isPending || uploading || !queueReady || storyMediaError}
             onClick={() => handleSave("queue")}
-            title={queueReady ? undefined : "Set a posting schedule in Settings → Channels first"}
+            title={queueReady ? undefined : "Set a posting schedule in Settings → Posting schedule first"}
             className="whitespace-nowrap rounded-full border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2 text-sm font-medium text-[var(--poskoo-ink)] transition-colors hover:border-[var(--poskoo-violet)] hover:text-[var(--poskoo-violet)] disabled:opacity-60 sm:px-4"
           >
             {isPending ? "Saving…" : needsApproval ? "Queue for approval" : "Add to queue"}

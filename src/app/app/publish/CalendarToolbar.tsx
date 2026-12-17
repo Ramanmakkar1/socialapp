@@ -156,7 +156,7 @@ export default function CalendarToolbar({ view, label, subLabel, prevHref, nextH
             <ChevronDown width={14} height={14} aria-hidden="true" />
           </span>
         )}
-        {view === "week" && (
+        {(view === "week" || view === "month" || view === "day") && (
           <details className={styles.dropdown}>
             <summary className={styles.toolSelect} aria-label={`No date: ${noDate.length} ${noDate.length === 1 ? "draft" : "drafts"} without a time`}>
               <CalendarOff width={14} height={14} aria-hidden="true" />

@@ -192,7 +192,8 @@ export async function savePostForUser(
     return { ok: false, error: "Invalid draft." };
   }
 
-  if (input.platforms.length === 0) {
+  // A draft may be saved before any channel is picked; scheduling needs at least one.
+  if (input.platforms.length === 0 && input.mode !== "draft") {
     return { ok: false, error: "Select at least one platform." };
   }
 

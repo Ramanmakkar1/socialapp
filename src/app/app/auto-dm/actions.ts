@@ -47,7 +47,13 @@ export async function createRule(input: RuleFormInput): Promise<RuleActionResult
     return dbNotReady();
   }
   const user = await requireWorkspaceUser();
-  const result = await createDmRuleForUser(user.id, input, "active");
+  // "Go live" with no working Instagram account would show a rule as live that cannot run:
+  // save it paused instead, and it can be switched on once Instagram is connected.
+  const connected = await query<{ ok: number }>(
+    "select 1 as ok from socialapp.social_accounts where user_id = $1 and platform = 'instagram' and status = 'active' limit 1",
+    [user.id],
+  ).catch(() => [{ ok: 1 }]);
+  const result = await createDmRuleForUser(user.id, input, connected.length > 0 ? "active" : "paused");
   if (!result.ok) return result;
   revalidatePath("/app/auto-dm");
   revalidatePath("/app"); // Home lists automations too

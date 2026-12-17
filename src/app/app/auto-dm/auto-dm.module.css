@@ -143,7 +143,8 @@
 .builderBar {
   position: sticky;
   z-index: 30;
-  top: 8px;
+  /* Below the dashboard top bar (52px on desktop, 56px on phones), never underneath it. */
+  top: 64px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
