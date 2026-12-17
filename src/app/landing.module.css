@@ -18,6 +18,9 @@
   --red:var(--poskoo-red);
   --sans:var(--font-instrument-sans), "Segoe UI", system-ui, sans-serif;
   --serif:var(--font-instrument-serif), Georgia, "Times New Roman", serif;
+  /* Rebrand accent (2026-12-17). Defined once here; used by the homepage rules at the end of this file. */
+  --ip-accent:#e0241f;
+  --ip-accent-hover:#c41c18;
   color-scheme:light;
 }
 .landing :global(*){
@@ -1792,3 +1795,100 @@
   .landing :global(.ipMarquee){order:3}
 }
 @media (prefers-reduced-motion: reduce){ .landing :global(.ipTrack){animation:none} }
+
+/* ---------- 2026-12-17 HOMEPAGE REBRAND (owner: "we are doing rebranding like impact"): the whole homepage follows the hero.
+   Scoped to the home page only (main.landing.ipHome in src/app/page.tsx), so the other public pages that share
+   SiteHeader / SiteFooter / PlanCards keep their look. Palette: warm off-white, near-black, one red accent
+   (--ip-accent), mint for the soft panel gradients. Style system only; all imagery is Poskoo's own. ---------- */
+/* Palette + type. The accent is defined once (--ip-accent on .landing, above); everything below reads it. */
+.landing:global(.ipHome){--paper:#f8f4ee;--card:#ffffff;--ink:#151312;--muted:#5c5852;--line:#e7e0d5;
+  --ip-beige:#f1ebe2;--ip-accent-on-dark:#ff6b63;--ip-mint:#a8f0e4;--ip-mint-soft:#d3f7f0;--ip-sand:#fbe9a6;--ip-accent-text:#c81e1a;
+  --lime:var(--ip-mint);--lilac:var(--ip-beige);--peach:var(--ip-beige);--pink:var(--ip-beige);--violet:var(--ink);--green:#0e8f7a;
+  --poskoo-band:var(--ip-beige);--poskoo-violet:var(--ink);--poskoo-ink:#151312;--poskoo-muted:#5c5852;--poskoo-line:#e7e0d5;--poskoo-paper:#f8f4ee;
+  --sans:var(--font-outfit), "Segoe UI", system-ui, sans-serif;--font-instrument-sans:var(--font-outfit);
+  --poskoo-type-heading-ls:-.028em;--ip-lift:0 22px 44px -30px rgba(40,30,20,.38)}
+.landing:global(.ipHome) h2,.landing:global(.ipHome) h3{font-weight:600}
+.landing:global(.ipHome) section{padding-block:64px}
+.landing:global(.ipHome) :global(.btn):focus-visible,.landing:global(.ipHome) a:focus-visible,.landing:global(.ipHome) summary:focus-visible,.landing:global(.ipHome) button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+/* Header: a white pill on the page, above the hero panel. */
+.landing:global(.ipHome) :global(.ipNav) nav:global(.top){position:relative;margin-top:14px;padding:10px 12px 10px 22px;border-radius:999px;background:#fff;border:1px solid var(--line);box-shadow:0 10px 30px -22px rgba(40,30,20,.25)}
+.landing:global(.ipHome) nav:global(.top) :global(.navr) :global(.btn-dark){background:var(--ip-accent);color:#fff}
+.landing:global(.ipHome) nav:global(.top) :global(.navr) :global(.btn-dark):hover{background:var(--ip-accent-hover)}
+.landing:global(.ipHome) :global(.menuBtn){border:1px solid var(--line)}
+@media (max-width:640px){
+  .landing:global(.ipHome) :global(.ipNav) nav:global(.top){margin-top:10px;padding-left:16px}
+}
+
+/* Hero: one rounded panel filled edge to edge with the video under a dark overlay; all copy is white.
+   The overlay is darkest behind the copy and the strip so white (and the lighter accent red) pass AA. */
+.landing:global(.ipHome) :global(.tpHero){--tp-violet:var(--ip-accent);--tp-violet-hover:var(--ip-accent-hover);--tp-lav:var(--ip-beige);--tp-lav-2:var(--line);--tp-ink:#fff}
+.landing:global(.ipHome) :global(.tpHero):global(.ipHero){display:flex;flex-direction:column;min-height:min(92svh, 920px);margin-top:12px;padding-bottom:0;background:#14110f;box-shadow:none;color:#fff}
+.landing:global(.ipHome) :global(.tpHero):global(.ipHero) :global(.heroVideoFrame){position:absolute;inset:0;z-index:0;width:auto;height:auto;margin:0;aspect-ratio:auto;order:0;background-size:cover;background-position:center}
+.landing:global(.ipHome) :global(.tpHero):global(.ipHero) :global(.heroVideoFrame) :global(.heroVideo){position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center}
+.landing:global(.ipHome) :global(.tpHero):global(.ipHero) :global(.heroVideoFrame)::after{content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse 62% 48% at 50% 46%, rgba(12,10,9,.42) 0%, rgba(12,10,9,0) 100%),linear-gradient(180deg, rgba(12,10,9,.6) 0%, rgba(12,10,9,.62) 50%, rgba(12,10,9,.8) 100%)}
+.landing:global(.ipHome) :global(.tpHero):global(.ipHero) > :global(.wrap){min-width:0;display:flex;flex-direction:column;justify-content:center;flex:1}
+.landing:global(.ipHome) :global(.tpHero):global(.ipHero) :global(.hero):global(.heroCenter){width:100%;min-width:0;padding-block:clamp(40px, 7vh, 88px) clamp(28px, 5vh, 56px);gap:16px}
+.landing:global(.ipHome) :global(.tpHero):global(.ipHero) :global(.hero):global(.heroCenter) h1{color:#fff;font-weight:600;letter-spacing:-.035em;font-size:clamp(1.9rem, 4.8vw + .6rem, 4.3rem)}
+.landing:global(.ipHome) :global(.tpHero):global(.ipHero) :global(.ipAccent){color:var(--ip-accent-on-dark)}
+.landing:global(.ipHome) :global(.tpHero):global(.ipHero) :global(.hero):global(.heroCenter) h1 em:global(.mark){color:#fff}
+.landing:global(.ipHome) :global(.tpHero):global(.ipHero) :global(.lede){color:rgba(255,255,255,.88)}
+.landing:global(.ipHome) :global(.tpHero) :global(.heroPill){background:rgba(12,10,9,.45);border:1px solid rgba(255,255,255,.22);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.landing:global(.ipHome) :global(.tpHero) :global(.heroPill)::before{display:none}
+.landing:global(.ipHome) :global(.tpHero) :global(.heroPill) span{background:var(--ip-accent);color:#fff}
+.landing:global(.ipHome) :global(.tpHero) :global(.glassBar){background:#fff;box-shadow:0 18px 40px -20px rgba(0,0,0,.6)}
+.landing:global(.ipHome) :global(.tpHero) :global(.glassBar) input{color:#151312}
+.landing:global(.ipHome) :global(.tpHero) :global(.glassBar):focus-within{box-shadow:0 18px 40px -20px rgba(0,0,0,.6),0 0 0 3px rgba(255,255,255,.55)}
+.landing:global(.ipHome) :global(.tpHero) :global(.heroSignup) :global(.glassBar) button{color:#fff;box-shadow:none}
+.landing:global(.ipHome) :global(.tpHero) :global(.heroSignup) :global(.glassBar) button:hover{box-shadow:none}
+.landing:global(.ipHome) :global(.tpHero):global(.ipHero) :global(.heroAlt){color:#fff;background:rgba(12,10,9,.5);box-shadow:0 0 0 1px rgba(255,255,255,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.landing:global(.ipHome) :global(.tpHero) :global(.heroAlt) :global(.googleChip){background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);color:#fff;box-shadow:none}
+.landing:global(.ipHome) :global(.tpHero) :global(.heroAlt) :global(.googleChip):hover{background:rgba(255,255,255,.2)}
+.landing:global(.ipHome) :global(.tpHero) :global(.heroAlt) :global(.heroFine){color:#fff}
+.landing:global(.ipHome) :global(.tpHero) :global(.heroLogin){color:rgba(255,255,255,.88);border-left-color:rgba(255,255,255,.22)}
+.landing:global(.ipHome) :global(.tpHero) :global(.heroLogin) a{color:#fff}
+.landing:global(.ipHome) :global(.tpHero) a:focus-visible,.landing:global(.ipHome) :global(.tpHero) button:focus-visible{outline-color:#fff}
+.landing:global(.ipHome) :global(.ipMarquee){height:68px;background:none;border-top:1px solid rgba(255,255,255,.12)}
+.landing:global(.ipHome) :global(.ipTrack) li{color:#fff;font-weight:500}
+.landing:global(.ipHome) :global(.ipTrack) li span{filter:brightness(0) invert(1);opacity:.9}
+.landing:global(.ipHome) :global(.ipTrack) li i{background:var(--ip-accent-on-dark)}
+@media (max-width:860px){
+  .landing:global(.ipHome) :global(.tpHero):global(.ipHero){min-height:560px}
+}
+.landing:global(.ipHome) :global(.tpFloatHead) em,.landing:global(.ipHome) :global(.tpFloatHead) q{background:var(--ip-mint-soft);color:#0b5c4f}
+.landing:global(.ipHome) :global(.tpSpark){stroke:var(--ip-accent)}
+.landing:global(.ipHome) :global(.tpShot){border-color:var(--line);box-shadow:0 40px 90px -40px rgba(40,30,20,.35),0 12px 30px -18px rgba(41,41,40,.22)}
+.landing:global(.ipHome) :global(.tpFloat){box-shadow:0 24px 48px -24px rgba(40,30,20,.35),0 6px 16px -8px rgba(41,41,40,.16)}
+.landing:global(.ipHome) :global(.tpDrop){background:var(--ip-mint-soft);border-color:#0e8f7a}
+.landing:global(.ipHome) :global(.tpDrop) b{background:var(--ip-mint);color:#151312}
+.landing:global(.ipHome) :global(.works){border-bottom:0;padding-bottom:8px}
+
+/* Section heads: small-caps accent eyebrow over a left-aligned title; key words take the accent. */
+.landing:global(.ipHome) :global(.eyebrow){color:var(--ip-accent-text);font:600 .78rem/1 var(--sans);letter-spacing:.1em}
+.landing:global(.ipHome) :global(.head){text-align:left;align-items:flex-start;max-width:none;margin:0 0 40px;gap:12px}
+.landing:global(.ipHome) :global(.head) h2,.landing:global(.ipHome) :global(.copy) h2{font-size:clamp(2rem, 3.3vw, 3rem);line-height:1.06;max-width:22ch}
+.landing:global(.ipHome) section em:global(.s),.landing:global(.ipHome) :global(.cta) em:global(.s){font-family:inherit;font-style:normal;font-weight:inherit;letter-spacing:inherit;color:var(--ip-accent)}
+.landing:global(.ipHome) section em:global(.mark){background:none;padding:0;border-radius:0}
+
+/* Buttons: accent pill = primary, near-black pill = secondary. */
+.landing:global(.ipHome) :global(.btn){transition:transform .2s, background .2s, box-shadow .2s}
+.landing:global(.ipHome) :global(.btn):hover{transform:translateY(-2px)}
+.landing:global(.ipHome) :global(.btn-dark){background:var(--ink);color:#fff}
+.landing:global(.ipHome) :global(.go){text-decoration:none;font-weight:500}
+.landing:global(.ipHome) :global(.go) span{color:var(--ip-accent)}
+
+/* Big rounded section panels. */
+.landing:global(.ipHome) section:global(.ipPanel){border-radius:28px;margin-block:16px;padding-block:72px}
+.landing:global(.ipHome) :global(.ipBeige){background:var(--ip-beige)}
+.landing:global(.ipHome) :global(.ipGrad){background:linear-gradient(180deg, var(--ip-beige) 0%, var(--ip-beige) 38%, var(--ip-mint) 100%)}
+@media (max-width:1299px){
+  .landing:global(.ipHome) section > :global(.wrap),.landing:global(.ipHome) > :global(.wrap){padding-inline:clamp(8px, 2.4vw, 28px)}
+}
+@media (max-width:640px){
+  .landing:global(.ipHome) section{padding-block:52px}
+  .landing:global(.ipHome) section:global(.ipPanel){margin-inline:-8px;border-radius:22px;margin-block:10px}
+  .landing:global(.ipHome) section:global(.ipPanel) > :global(.wrap){padding-inline:16px}
+  .landing:global(.ipHome) :global(.head){margin-bottom:28px}
+}
+

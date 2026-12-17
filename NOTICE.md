@@ -15,4 +15,7 @@ Poskoo includes or adapts work from these AGPL-3.0 projects. Thank you to their 
 - **TryPost** (https://github.com/trypostit/trypost), AGPL-3.0.
   The in-app dashboard layout and colour palette are inspired by TryPost's interface (no code copied).
 
+- Homepage hero video: Pexels video 8126231 (Pexels licence). Files: `public/landing/hero-people.mp4`,
+  `public/landing/hero-people-poster.webp`.
+
 Other dependencies keep their own licences (see `package.json` and `node_modules/*/LICENSE`).

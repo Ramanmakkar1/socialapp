@@ -11,7 +11,7 @@ import { HOME_DESCRIPTION_WITH_AI, PAGE_DESCRIPTIONS } from "@/lib/public-pages"
 import { cancelAnswer, plansFor, plansNote } from "@/lib/plans";
 import { isFeatureReadyNow, planReadinessNow } from "@/lib/featureReadinessNow";
 import { PlanCards } from "@/components/PlanCta";
-import { instrumentSans, instrumentSerif } from "@/lib/fonts";
+import { instrumentSerif, outfit } from "@/lib/fonts";
 import styles from "./landing.module.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -85,22 +85,24 @@ const worksWith = [
 ];
 const faqList = faqs.map((f) => (f.q === "Can I cancel any time?" ? { ...f, a: cancelAnswer(r) } : f));
 const jsonLd = homePageJsonLd(faqList, r, title);
-return <main className={`${styles.landing} ${instrumentSans.variable} ${instrumentSerif.variable}`}>
+return <main className={`${styles.landing} ipHome ${outfit.variable} ${instrumentSerif.variable}`}>
 <HomeSchema data={jsonLd} />
 <svg width="0" height="0" style={{"position": "absolute"}} aria-hidden="true"><defs>
   <symbol id="ok" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="var(--green)"/><path d="M5 9.3l2.6 2.5L13 6.4" stroke="#fff" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round"/></symbol>
   <symbol id="no" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="var(--red)"/><path d="M6 6l6 6M12 6l-6 6" stroke="#fff" strokeWidth="2.2" strokeLinecap="round"/></symbol>
+  <symbol id="ipOk" viewBox="0 0 18 18"><path d="M3.5 9.6l3.4 3.3L14.5 5" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round"/></symbol>
+  <symbol id="ipNo" viewBox="0 0 18 18"><path d="M5 5l8 8M13 5l-8 8" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round"/></symbol>
 </defs></svg>
 
-{/* OWNER-APPROVED 2026-11-24, updated 2026-12-17 at Raman's request (full-bleed video panel like impact.com's
-    hero, using Poskoo's own hero-loop.mp4: centred copy, accent-colour line, network strip along the bottom) — do not change without Raman.
-    Lavender panel, floating network tiles, centred copy + signup, our doodle characters on the ground,
-    then a framed screenshot of the Poskoo dashboard overlapping the panel's bottom edge. */}
+{/* OWNER-APPROVED 2026-11-24, updated 2026-12-17 at Raman's request (rebrand in the style of impact.com's
+    hero) — do not change without Raman. The white pill header sits on the page above the panel. The panel
+    is one rounded block filled edge to edge with a licensed stock clip (Pexels video 8126231, see NOTICE.md)
+    under a dark overlay: white centred copy with one accent line, the signup, and the network strip along
+    the bottom. A framed screenshot of the Poskoo dashboard follows below the panel. */}
+<div className="wrap ipNav"><SiteHeader onHome /></div>
 <div className="tpHero ipHero">
-  {/* Poskoo's own looping hero video (hero-loop.mp4), full-bleed inside the rounded panel. */}
-  <HeroVideo src="/landing/hero-loop.mp4?v=2" poster="/landing/hero-poster.webp?v=2" />
+  <HeroVideo src="/landing/hero-people.mp4" poster="/landing/hero-people-poster.webp" />
   <div className="wrap">
-    <SiteHeader onHome />
     <header className="hero heroCenter tpCopy" id="top">
       <Link className="pill glass heroPill" href="#channels"><span>NEW</span><b>Now publishing to {platforms.liveCountText}</b> <i aria-hidden="true">→</i></Link>
       <h1><span className="h1Line">Schedule posts.</span> <span className="h1Line ipAccent">Auto&#8209;DM every comment.</span> <em className="s mark">Grow on Poskoo.</em></h1>
@@ -174,7 +176,7 @@ return <main className={`${styles.landing} ${instrumentSans.variable} ${instrume
   <div className="works"><span>Works with</span>{worksWith.map((e) => <b key={e.id}>{hasBrandLogo(e.id) ? <BrandLogo id={e.id} size={18} /> : <i style={{ background: WORKS_COLOR[e.id] ?? "var(--ink)" }}></i>}{e.label}</b>)}{moreLive > 0 && <span>+ {moreLive} more</span>}<span>· Official APIs only</span></div>
 </div>
 
-<section className="howSection">
+<section className="howSection ipPanel ipGrad">
   <div className="wrap">
     <div className="head"><p className="eyebrow">Three steps</p><h2>How Poskoo works in 3 steps</h2></div>
     <div className="howGrid">
@@ -200,7 +202,7 @@ return <main className={`${styles.landing} ${instrumentSans.variable} ${instrume
   </div>
 </section>
 
-<section id="how"><div className="wrap">
+<section id="how" className="ipPanel ipBeige"><div className="wrap">
   <div className="head"><p className="eyebrow">Three jobs, one app</p><h2>Everything between <em className="s">posting</em> and <em className="s">getting paid</em></h2></div>
   <div className="cards">
     <article className="pcard"><AnimArt name="card-schedule" label="A creator pins post cards onto a weekly calendar next to a smiling alarm clock" /><span className="no">01 / Schedule</span><h3>Plan a month in one sitting.</h3><p>Drag posts onto the calendar and they go live at the time you choose.</p><Link className="go" href="/instagram-scheduler">See the calendar <span aria-hidden="true">→</span></Link></article>
@@ -209,7 +211,7 @@ return <main className={`${styles.landing} ${instrumentSans.variable} ${instrume
   </div>
 </div></section>
 
-<section style={{"paddingTop": "20px"}}><div className="wrap">
+<section className="ipProblem"><div className="wrap">
   <div className="split">
     <div className="art"><AnimArt name="problem" label="A tired creator at night buried under phones and chat-bubble notifications" /></div>
     <div className="copy">
@@ -225,25 +227,25 @@ return <main className={`${styles.landing} ${instrumentSans.variable} ${instrume
   </div>
   <div className="vs">
     <div><h3>Without Poskoo</h3><ul>
-      <li><svg width="18" height="18"><use href="#no"/></svg>Hours a day on copy-paste replies</li>
-      <li><svg width="18" height="18"><use href="#no"/></svg>Messages missed while you sleep or film</li>
-      <li><svg width="18" height="18"><use href="#no"/></svg>Posting by hand on every app, one by one</li>
-      <li><svg width="18" height="18"><use href="#no"/></svg>No email list from your comments</li>
-      <li><svg width="18" height="18"><use href="#no"/></svg>Paying for four or five separate tools</li></ul></div>
+      <li><svg width="18" height="18" aria-hidden="true"><use href="#ipNo"/></svg>Hours a day on copy-paste replies</li>
+      <li><svg width="18" height="18" aria-hidden="true"><use href="#ipNo"/></svg>Messages missed while you sleep or film</li>
+      <li><svg width="18" height="18" aria-hidden="true"><use href="#ipNo"/></svg>Posting by hand on every app, one by one</li>
+      <li><svg width="18" height="18" aria-hidden="true"><use href="#ipNo"/></svg>No email list from your comments</li>
+      <li><svg width="18" height="18" aria-hidden="true"><use href="#ipNo"/></svg>Paying for four or five separate tools</li></ul></div>
     <div className="with"><h3>With Poskoo</h3><ul>
-      <li><svg width="18" height="18"><use href="#ok"/></svg>Every keyword comment gets a DM, usually within a minute</li>
-      <li><svg width="18" height="18"><use href="#ok"/></svg>Works 24/7 on posts, Reels and carousels</li>
-      <li><svg width="18" height="18"><use href="#ok"/></svg>Schedule a month of Instagram posts in one sitting</li>
-      <li><svg width="18" height="18"><use href="#ok"/></svg>Emails saved as leads</li>
-      <li><svg width="18" height="18"><use href="#ok"/></svg>One plan for scheduling, DMs, links and analytics</li></ul></div>
+      <li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk"/></svg>Every keyword comment gets a DM, usually within a minute</li>
+      <li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk"/></svg>Works 24/7 on posts, Reels and carousels</li>
+      <li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk"/></svg>Schedule a month of Instagram posts in one sitting</li>
+      <li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk"/></svg>Emails saved as leads</li>
+      <li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk"/></svg>One plan for scheduling, DMs, links and analytics</li></ul></div>
   </div>
 </div></section>
 
-<section id="demo" style={{"paddingTop": "20px"}}><div className="wrap">
+<section id="demo"><div className="wrap">
   <LandingDemo />
 </div></section>
 
-<section id="channels" style={{"paddingTop": "20px"}}><div className="wrap">
+<section id="channels"><div className="wrap">
   <div className="split rev">
     <div className="copy">
       <p className="eyebrow">Multi-channel scheduling</p>
@@ -264,7 +266,7 @@ return <main className={`${styles.landing} ${instrumentSans.variable} ${instrume
   </div>
 </div></section>
 
-<section id="features" style={{"paddingTop": "20px"}}><div className="wrap">
+<section id="features" className="ipPanel ipBeige"><div className="wrap">
   <div className="head"><p className="eyebrow">What you get</p><h2>One app for the whole <em className="s">post-to-lead</em> loop</h2></div>
   <div className="bento">
     <article className="bentoCard">
@@ -302,7 +304,7 @@ return <main className={`${styles.landing} ${instrumentSans.variable} ${instrume
   <p className="chLinks" style={{"marginTop": "28px"}}><Link className="go" href="/features">Explore every Poskoo feature <span aria-hidden="true">→</span></Link><Link className="go" href="/social-media-inbox">See the social media inbox <span aria-hidden="true">→</span></Link><Link className="go" href="/pricing">Compare plans and pricing <span aria-hidden="true">→</span></Link><Link className="go" href="/metricool-alternative">Metricool alternative with Instagram auto-DM <span aria-hidden="true">→</span></Link><Link className="go" href="/tools/youtube-title-counter">YouTube title and description counter <span aria-hidden="true">→</span></Link></p>
 </div></section>
 
-<section style={{"paddingTop": "20px"}}><div className="wrap">
+<section className="ipSub"><div className="wrap">
   <div className="split subSplit">
     <div className="art"><Image sizes="(max-width: 960px) 100vw, (min-width: 1800px) 43vw, 570px" src="/landing/onesub.webp" width={1400} height={933} loading="lazy" decoding="async" alt="A happy creator in an armchair holds one membership card while app cards and bills fly away" /></div>
     <div className="copy">
@@ -318,13 +320,13 @@ return <main className={`${styles.landing} ${instrumentSans.variable} ${instrume
   </div>
 </div></section>
 
-<section id="pricing"><div className="wrap">
+<section id="pricing" className="ipPanel ipGrad"><div className="wrap">
   <div className="head"><p className="eyebrow">Pricing</p><h2>Simple plans. <em className="s">Start free</em></h2></div>
   <PlanCards plans={plans} />
   <p className="small" style={{ textAlign: "center", marginTop: "20px" }}>{plansNote(r)}</p>
 </div></section>
 
-<section id="faq" style={{"paddingTop": "20px"}}><div className="wrap">
+<section id="faq"><div className="wrap">
   {/* 2026-11-24 FAQ redesign (owner request): sticky intro + help card on the left, numbered
       accordion on the right. Questions/answers and the FAQPage JSON-LD (faqList) are unchanged. */}
   <div className="faqV2">
@@ -364,9 +366,9 @@ return <main className={`${styles.landing} ${instrumentSans.variable} ${instrume
         <button type="submit">Get started free <ArrowRight size={18} aria-hidden="true" /></button>
       </form>
       <ul className="ctaChecks">
-        <li><svg width="18" height="18" aria-hidden="true"><use href="#ok" /></svg>Free plan</li>
-        <li><svg width="18" height="18" aria-hidden="true"><use href="#ok" /></svg>No credit card</li>
-        <li><svg width="18" height="18" aria-hidden="true"><use href="#ok" /></svg>Official Meta API</li>
+        <li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk" /></svg>Free plan</li>
+        <li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk" /></svg>No credit card</li>
+        <li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk" /></svg>Official Meta API</li>
       </ul>
       <p className="ctaLogin">Already have an account? <Link href="/login">Log in</Link> · <Link href="/features">See all features</Link> · <Link href="/pricing">View pricing</Link></p>
     </div>
