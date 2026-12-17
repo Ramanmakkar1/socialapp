@@ -5,7 +5,7 @@
 .title { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 700; }
 .count {
   display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 2px 9px;
-  background: var(--accent-tint, var(--poskoo-band)); color: var(--poskoo-violet);
+  background: color-mix(in srgb, var(--poskoo-coral) 14%, var(--poskoo-card)); color: var(--poskoo-ink);
   font-size: .74rem; font-weight: 700; text-decoration: none;
 }
 a.count:hover { text-decoration: underline; }
