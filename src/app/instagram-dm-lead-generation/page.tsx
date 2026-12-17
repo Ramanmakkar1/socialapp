@@ -362,10 +362,7 @@ export default function InstagramDmLeadGenerationPage() {
                 Start free <span aria-hidden="true">→</span>
               </Link>
             </div>
-            <AnimArt
-              name="card-dm"
-              label="A relaxed creator while DMs and new leads fly out of his phone"
-            />
+            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
           </div>
         </div>
       </section>

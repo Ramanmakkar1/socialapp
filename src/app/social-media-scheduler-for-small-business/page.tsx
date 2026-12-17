@@ -364,10 +364,7 @@ export default function SocialMediaSchedulerForSmallBusinessPage() {
                 Start scheduling free <span aria-hidden="true">→</span>
               </Link>
             </div>
-            <AnimArt
-              name="feat-calendar"
-              label="A friendly calendar illustration shows a week of scheduled social posts"
-            />
+            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
           </div>
         </div>
       </section>

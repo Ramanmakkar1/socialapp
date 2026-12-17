@@ -226,6 +226,8 @@ body {
   --ip-head: var(--font-outfit), "Segoe UI", system-ui, sans-serif;
   --ip-card-shadow: 0 1px 2px rgba(21, 19, 18, 0.04), 0 14px 34px -26px rgba(21, 19, 18, 0.28);
   --ip-lift: 0 22px 44px -30px rgba(40, 30, 20, 0.38);
+  /* One page container for every public page: the window minus a gutter, capped at 1760px. */
+  --ip-page: min(100% - 2 * clamp(0px, 2.2vw - 16px, 24px), 1760px);
   --sp-section: clamp(56px, 6vw, 112px);
   --sp-panel: clamp(44px, 4.4vw, 80px);
   --sp-head: clamp(28px, 2.8vw, 52px);

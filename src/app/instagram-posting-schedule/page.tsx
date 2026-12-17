@@ -324,10 +324,7 @@ export default function InstagramPostingSchedulePage() {
                 Open the Instagram scheduler <span aria-hidden="true">→</span>
               </Link>
             </div>
-            <AnimArt
-              name="feat-calendar"
-              label="A creator plans posts on a weekly calendar"
-            />
+            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
           </div>
         </div>
       </section>

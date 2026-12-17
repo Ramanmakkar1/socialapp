@@ -272,7 +272,7 @@ export default function BlueskySchedulerPage() {
               <p>Start free, connect with an app password, and schedule text and image posts beside your other channels.</p>
               <Link className="btn" href="/signup">Start scheduling Bluesky posts free <span aria-hidden="true">→</span></Link>
             </div>
-            <AnimArt name="card-schedule" />
+            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
           </div>
         </div>
       </section>

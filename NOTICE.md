@@ -20,7 +20,8 @@ Poskoo includes or adapts work from these AGPL-3.0 projects. Thank you to their 
 - Homepage photos: Pexels photos (Pexels licence), cropped. Files in `public/landing/photos/`:
   `photo-creator.webp` (Pexels photo 13929353), `photo-coach.webp` (6551439), `photo-shop-owner.webp` (5410096),
   `photo-agency.webp` (7212926), `photo-restaurant.webp` (6612701), `photo-online-shop.webp` (6995108),
-  `photo-real-estate.webp` (7641856), `replying-at-desk.webp` (8367843), `team-at-laptop.webp` (6147022), `baker-boxing-order.webp` (8902305)
+  `photo-real-estate.webp` (7641856), `replying-at-desk.webp` (8367843), `team-at-laptop.webp` (6147022), `net-youtube.webp` (39219438), `net-pinterest.webp` (7667453),
+  `net-tiktok.webp` (8360441), `baker-boxing-order.webp` (8902305)
   (each at https://www.pexels.com/photo/<id>/). The people shown are stock models, not Poskoo customers.
 - Homepage background clips (Pexels licence; trimmed, resized and looped forwards then backwards; posters are
   their first frames; each has a smaller `-sm` rendition for phones). Files in `public/landing/video/`:

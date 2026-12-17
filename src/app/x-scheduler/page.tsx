@@ -299,7 +299,7 @@ export default function XSchedulerPage() {
               <p>Start free with Instagram, Facebook and Threads, then add X on the Agency plan.</p>
               <Link className="btn" href="/signup">Start scheduling posts <span aria-hidden="true">→</span></Link>
             </div>
-            <AnimArt name="card-schedule" />
+            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
           </div>
         </div>
       </section>

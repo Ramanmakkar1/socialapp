@@ -171,7 +171,7 @@ export function AudienceSchedulerPage({ c }: { c: AudiencePageContent }) {
               <p>{c.ctaText}</p>
               <Link className="btn" href="/signup">Start free <span aria-hidden="true">→</span></Link>
             </div>
-            <AnimArt name="feat-calendar" label="A friendly calendar illustration shows a week of scheduled social posts" />
+            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
           </div>
         </div>
       </section>

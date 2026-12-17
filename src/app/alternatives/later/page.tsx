@@ -349,7 +349,7 @@ export default function LaterAlternativeComparison() {
                 Start free <span aria-hidden="true">→</span>
               </Link>
             </div>
-            <AnimArt name="card-schedule" />
+            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
           </div>
           <p className="small" style={{ textAlign: "center", marginTop: 24 }}>
             <Link className={s.vlink} href="/features/instagram-comment-to-dm">

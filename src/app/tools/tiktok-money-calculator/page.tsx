@@ -290,7 +290,7 @@ const signupCta = (
           <li><svg width="18" height="18" aria-hidden="true"><use href="#tool-ok" /></svg>Email capture in the DM</li>
         </ul>
       </div>
-      <AnimArt name="card-schedule" label="A creator pins post cards onto a weekly calendar next to a smiling alarm clock" />
+      <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
     </div>
   </section>
 );

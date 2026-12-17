@@ -4,6 +4,8 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { AUDIENCE_MEDIA, MEDIA, NETWORK_MEDIA } from "@/components/site/media";
 import { MockBio, MockChart, MockComposer, MockConnect, MockContact, MockEmailAsk, MockHelp, MockKeyword, MockLeads, MockNetworkPost, MockPickTime, MockQueue, MockThread, MockVersus, MockWeek } from "@/components/home/HomeMocks";
 
 // Animated doodle illustration with a transparent background (Grok video, see public/landing/anim/).
@@ -90,8 +92,8 @@ const SWAP: Partial<Record<AnimName, () => ReactNode>> = {
   "legal": () => <MockConnect />,
   "developers": () => <MockKeyword />,
   "writing": () => <MockComposer />,
-  "visual": () => <MockPickTime />,
-  "hashtag": () => <MockComposer />,
+  "visual": () => <MockNetworkPost id="instagram" network="Instagram" kind="Carousel" />,
+  "hashtag": () => <MockKeyword />,
   "pricing": () => <MockQueue />,
 };
 
@@ -101,33 +103,32 @@ const NETWORKS: Record<string, [string, string, string]> = {
   tiktok: ["tiktok", "TikTok", "Video"], youtube: ["youtube", "YouTube", "Short"], linkedin: ["linkedin", "LinkedIn", "Post"],
   pinterest: ["pinterest", "Pinterest", "Pin"], x: ["x", "X", "Post"], bluesky: ["bluesky", "Bluesky", "Post"], mastodon: ["mastodon", "Mastodon", "Post"],
 };
-const AUDIENCE: Record<string, [string, string]> = {
-  creators: ["photo-creator", "A content creator adjusting her phone on a tripod next to a ring light"],
-  coaches: ["photo-coach", "A personal trainer guiding a client on a rowing machine in a gym"],
-  "small-business": ["photo-shop-owner", "A florist in an apron laughing on the phone in her flower shop"],
-  agencies: ["photo-agency", "A young professional talking with a colleague at a laptop in a creative office"],
-  restaurants: ["photo-restaurant", "Someone in a cafe taking an order on the phone while holding a tablet"],
-  ecommerce: ["photo-online-shop", "Someone sorting clothes at a desk with a laptop, boxes and a clothes rail behind them"],
-  "real-estate": ["photo-real-estate", "An estate agent showing a bright empty room to a couple"],
-};
 const NAME_CASE: Record<string, string> = { manychat: "ManyChat", socialbee: "SocialBee", linktree: "Linktree" };
 const titleCase = (slug: string) => NAME_CASE[slug] ?? slug.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
 
+// Hero visual by page: real footage or a photo with one product mock-up floating over a corner.
 function heroVisual(path: string, name: AnimName): ReactNode | null | undefined {
   const sched = path.match(/^\/([a-z]+)-scheduler(?:\/|$)/);
-  if (sched && NETWORKS[sched[1]]) { const [id, network, kind] = NETWORKS[sched[1]]; return <MockNetworkPost id={id} network={network} kind={kind} />; }
-  const aud = path.match(/^\/social-media-scheduler-for-([a-z-]+)/);
-  if (aud && AUDIENCE[aud[1]]) {
-    const [img, alt] = AUDIENCE[aud[1]];
-    return <Image className="ipArtImg" src={`/landing/photos/${img}.webp`} width={1120} height={1400} sizes="(max-width: 960px) 94vw, 520px" priority alt={alt} />;
+  if (sched && NETWORKS[sched[1]]) {
+    const [id, network, kind] = NETWORKS[sched[1]];
+    return <MediaBlock priority media={NETWORK_MEDIA[sched[1]] ?? MEDIA.planningAtDesk} mock={<MockNetworkPost id={id} network={network} kind={kind} />} />;
   }
-  const alt = path.match(/^\/([a-z-]+)-alternative(?:\/|$)/);
-  if (alt) return <MockVersus other={titleCase(alt[1])} />;
-  if (/^\/(ai-|chatgpt|claude|gemini)/.test(path)) return <MockComposer />;
-  if (path === "/about") return <Image className="ipArtImg" src="/landing/photos/team-at-laptop.webp" width={1600} height={1053} sizes="(max-width: 960px) 94vw, 560px" priority alt="A small team working around a laptop at a meeting table" />;
-  if (path === "/contact") return <MockContact />;
-  if (path === "/help") return <MockHelp />;
-  if (path === "/features") return <div className="ipArtQuad"><MockComposer /><MockEmailAsk /><MockBio /><MockChart /></div>;
+  if (/-scheduler(\/|$)|^\/social-media-scheduler$|posting-schedule|content-calendar/.test(path)) return <MediaBlock priority media={MEDIA.planningAtDesk} mock={<MockWeek />} />;
+  const aud = path.match(/^\/social-media-scheduler-for-([a-z-]+)/);
+  if (aud && AUDIENCE_MEDIA[aud[1]]) return <MediaBlock priority media={AUDIENCE_MEDIA[aud[1]]} mock={<MockQueue />} ratio="4 / 4.4" />;
+  const alt = path.match(/^\/(?:alternatives\/)?([a-z-]+?)(?:-alternative)?(?:\/|$)/);
+  if (/-alternative(\/|$)|^\/alternatives\//.test(path) && alt) return <MediaBlock priority media={MEDIA.onlineShop} mock={<MockVersus other={titleCase(alt[1])} />} ratio="4 / 3.6" />;
+  if (/^\/(ai-|chatgpt|claude|gemini)/.test(path)) return <MediaBlock priority media={MEDIA.postingFromSofa} mock={<MockComposer />} />;
+  if (/auto-dm|auto-reply|comment-to-dm|dm-automation|dm-lead|social-media-inbox/.test(path)) return <MediaBlock priority media={MEDIA.handsReplying} mock={<MockThread />} />;
+  if (/link-in-bio|linktree/.test(path)) return <MediaBlock priority media={MEDIA.baker} mock={<MockBio />} />;
+  if (/analytics/.test(path)) return <MediaBlock priority media={MEDIA.shopOwnerPhone} mock={<MockChart />} />;
+  if (path === "/about") return <MediaBlock priority media={MEDIA.team} />;
+  if (path === "/contact") return <MediaBlock priority media={MEDIA.replyingAtDesk} mock={<MockContact />} />;
+  if (path === "/help" || path.startsWith("/help/")) return <MediaBlock priority media={MEDIA.smilingAtPhone} mock={<MockHelp />} />;
+  if (path === "/features") return <MediaBlock priority media={MEDIA.packingOrders} mock={<MockWeek />} />;
+  if (path === "/pricing" || path.endsWith("/pricing")) return <MediaBlock priority media={MEDIA.florist} mock={<MockQueue />} ratio="4 / 3.6" />;
+  if (path === "/tools" || /^\/tools\/[a-z]+-tools$/.test(path)) return <MediaBlock priority media={MEDIA.tiktokCreator} mock={<MockComposer />} />;
+  if (path === "/guides") return <MediaBlock priority media={MEDIA.youtubeCreator} />;
   if (name === "legal") return null; // legal pages: no visual
   return undefined;
 }
@@ -138,7 +139,7 @@ export function AnimArt(props: { name: AnimName; label?: string; className?: str
   if (props.hero && !props.keep) {
     const v = heroVisual(path, props.name);
     if (v === null) return null;
-    if (v !== undefined) return <div className={cls(/^\/(social-media-scheduler-for-|about$)/.test(path) ? (path === "/about" ? "ipArtPhoto ipArtWide " : "ipArtPhoto ") : "")}>{v}</div>;
+    if (v !== undefined) return <>{v}</>;
   }
   if (!props.keep && props.name === "problem") {
     return (

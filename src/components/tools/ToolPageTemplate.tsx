@@ -351,9 +351,9 @@ export function ToolCta({ cta }: { cta?: ToolPageConfig["cta"] }) {
           </ul>
         </div>
         {c.art ? (
-          <AnimArt name={c.art} label={c.artLabel ?? ANIM_LABELS[c.art]} />
+          <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
         ) : (
-          <AnimArt name="card-schedule" label="A creator pins post cards onto a weekly calendar next to a smiling alarm clock" />
+          <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
         )}
       </div>
     </section>

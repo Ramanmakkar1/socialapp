@@ -421,10 +421,7 @@ export default function SocialMediaSchedulerForRealEstatePage() {
                 Start scheduling free <span aria-hidden="true">→</span>
               </Link>
             </div>
-            <AnimArt
-              name="feat-linkbio"
-              label="An illustrated profile page with listing links ready to share"
-            />
+            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
           </div>
         </div>
       </section>

@@ -1815,6 +1815,163 @@
 .landing:global(.ipSite) :global(.hero-art) :global(.ipArt):has(:global(.ipArtQuad)){aspect-ratio:auto;padding:16px}
 .landing:global(.ipSite) :global(.logo) b{color:var(--poskoo-logo)}
 
+/* ================= Round twelve: the homepage's media sections on inner pages ================= */
+.landing:global(.ipSite) section:global(.ipPanel){border-radius:28px;margin-block:16px;padding-block:68px}
+.landing:global(.ipSite) :global(.ipBeige){background:var(--ip-beige)}
+.landing:global(.ipSite) :global(.ipGrad){background:linear-gradient(180deg, var(--ip-beige) 0%, var(--ip-beige) 38%, var(--ip-mint) 100%)}
+.landing:global(.ipSite) :global(.ipGradSide){background:linear-gradient(135deg, var(--ip-beige) 0%, var(--ip-beige) 45%, var(--ip-mint) 100%)}
+.landing:global(.ipSite) :global(.howStep){background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:none;padding:12px 12px 24px;gap:10px;transition:transform .25s, box-shadow .25s}
+.landing:global(.ipSite) :global(.howStep):hover{transform:translateY(-4px);box-shadow:var(--ip-lift)}
+.landing:global(.ipSite) :global(.howStep) > :not(:global(.howArt)){margin-inline:12px}
+.landing:global(.ipSite) :global(.howStep):nth-child(n) :global(.howArt){display:flex;align-items:center;justify-content:center;width:auto;height:auto;min-height:280px;padding:22px 14px;margin-bottom:10px;border-radius:16px;background:linear-gradient(155deg, #fff 0%, var(--ip-mint-soft) 100%)}
+.landing:global(.ipSite) :global(.howStep) h3{font-size:var(--ip-fs-card);letter-spacing:-.015em;line-height:1.2}
+.landing:global(.ipSite) :global(.howStep) p{color:var(--muted);font-size:1rem}
+.landing:global(.ipSite) :global(.howGrid){gap:20px;align-items:stretch}
+.landing:global(.ipSite) :global(.howNo){background:var(--ip-mint);color:#151312;font-weight:500;letter-spacing:0;text-transform:none;font-size:var(--ip-fs-small);padding:.3rem .75rem}
+.landing:global(.ipSite) :global(.howStep):nth-child(1) :global(.howNo){background:var(--ip-sand)}
+.landing:global(.ipSite) :global(.ipJobMedia) :global(.ipVid){aspect-ratio:4 / 3;border-radius:28px}
+.landing:global(.ipSite) :global(.split):global(.ipRow){gap:clamp(28px, 5vw, 72px);align-items:center;grid-template-columns:1fr 1fr}
+.landing:global(.ipSite) :global(.ipPhoto) img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:24px;display:block}
+.landing:global(.ipSite) :global(.ipProblem) :global(.split):global(.ipRow){grid-template-columns:minmax(0, 1.08fr) minmax(0, 1fr)}
+.landing:global(.ipSite) :global(.ipVid){position:relative;overflow:hidden;aspect-ratio:var(--ip-ar, 16 / 9);background:var(--ip-beige)}
+.landing:global(.ipSite) :global(.ipVid) img,.landing:global(.ipSite) :global(.ipVid) video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.landing:global(.ipSite) :global(.ipVid) video{opacity:0;transition:opacity .5s}
+.landing:global(.ipSite) :global(.ipShow) :global(.ipVid){aspect-ratio:16 / 10}
+.landing:global(.ipSite) :global(.ipRowVid) :global(.ipVid){aspect-ratio:1 / 1;border-radius:28px}
+.landing:global(.ipSite) :global(.ipBento){display:grid;grid-template-columns:repeat(12, minmax(0, 1fr));gap:20px}
+.landing:global(.ipSite) :global(.ipTile){grid-column:span 3;position:relative;display:flex;flex-direction:column;gap:8px;min-width:0;padding:12px 12px 24px;border-radius:24px;border:1px solid var(--line);background:var(--card);overflow:hidden;transition:transform .25s, box-shadow .25s}
+.landing:global(.ipSite) :global(.ipTile):hover{transform:translateY(-4px);box-shadow:var(--ip-lift)}
+.landing:global(.ipSite) :global(.ipTall) li{transition:transform .25s, box-shadow .25s}
+.landing:global(.ipSite) :global(.ipTall) li:hover{transform:translateY(-4px);box-shadow:var(--ip-lift)}
+.landing:global(.ipSite) :global(.ipTile) > h3,.landing:global(.ipSite) :global(.ipTile) > p,.landing:global(.ipSite) :global(.ipTile) > a{margin-inline:12px}
+.landing:global(.ipSite) :global(.ipTile) > p{color:var(--muted);font-size:1rem}
+.landing:global(.ipSite) :global(.ipTile) > h3{font-size:1.6rem;line-height:1.15;margin-top:4px}
+.landing:global(.ipSite) :global(.ipTileArt){position:relative;display:flex;align-items:center;justify-content:center;min-height:320px;padding:22px 14px;margin-bottom:10px;border-radius:16px;background:var(--ip-fill);overflow:hidden}
+.landing:global(.ipSite) :global(.ipTileArt) > :not(:global(.ipTileBg)){position:relative;z-index:1}
+.landing:global(.ipSite) :global(.ipTileBg){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.82)}
+.landing:global(.ipSite) :global(.ipTileDark){background:var(--ink);border-color:var(--ink);color:#fff}
+.landing:global(.ipSite) :global(.ipTileDark) > p{color:rgba(255,255,255,.74)}
+.landing:global(.ipSite) :global(.ipTileDark) :global(.ipTileArt){background:linear-gradient(160deg, #2a2623 0%, #1c1917 100%)}
+.landing:global(.ipSite) :global(.ipTileMint){background:linear-gradient(165deg, var(--ip-mint-soft) 0%, var(--ip-mint) 100%);border-color:transparent}
+.landing:global(.ipSite) :global(.ipTileMint) > p{color:#27433d}
+.landing:global(.ipSite) :global(.ipTileMint) :global(.ipTileArt){background:rgba(255,255,255,.5)}
+.landing:global(.ipSite) :global(.ipTileSoft) :global(.ipTileArt){background:linear-gradient(160deg, #fff 0%, #f6e6b8 150%)}
+.landing:global(.ipSite) :global(.ipTile) :global(.ipStretch){margin-top:auto}
+.landing:global(.ipSite) :global(.ipTile) :global(.ipStretch)::after{content:"";position:absolute;inset:0;border-radius:24px}
+.landing:global(.ipSite) :global(.ipTileBig){grid-column:span 6;min-height:460px;padding:0;border:0;background:#14110f;color:#fff}
+.landing:global(.ipSite) :global(.ipTileBig) :global(.ipVid){position:absolute;inset:0;aspect-ratio:auto}
+.landing:global(.ipSite) :global(.ipTileBig)::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg, rgba(12,10,9,.18) 0%, rgba(12,10,9,.12) 40%, rgba(12,10,9,.84) 100%)}
+.landing:global(.ipSite) :global(.ipTileMock){position:absolute;z-index:2;top:24px;right:24px;width:min(340px, 66%);color:var(--ink);filter:drop-shadow(0 26px 30px rgba(0,0,0,.4))}
+.landing:global(.ipSite) :global(.ipTileMockCard){padding:14px;border-radius:20px;background:#fff}
+.landing:global(.ipSite) :global(.ipTileCap){position:absolute;z-index:2;left:28px;right:28px;bottom:26px}
+.landing:global(.ipSite) :global(.ipTileCap) h3{font-size:clamp(1.6rem, 2.2vw, 2rem);line-height:1.1;color:#fff}
+.landing:global(.ipSite) :global(.ipTileCap) p{margin-top:8px;max-width:30em;color:rgba(255,255,255,.9);font-size:1.02rem}
+.landing:global(.ipSite) :global(.ipTall){display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:20px;margin:0;padding:0;list-style:none}
+.landing:global(.ipSite) :global(.ipTall) li{position:relative;border-radius:24px;overflow:hidden;background:#14110f}
+.landing:global(.ipSite) :global(.ipTall) :global(.ipVid){aspect-ratio:3 / 4}
+.landing:global(.ipSite) :global(.ipTall) li::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg, rgba(12,10,9,0) 45%, rgba(12,10,9,.82) 100%)}
+.landing:global(.ipSite) :global(.ipTall) p{position:absolute;z-index:2;left:22px;right:22px;bottom:20px;color:#fff;font:500 clamp(1.15rem, 1.6vw, 1.45rem)/1.2 var(--ip-head);letter-spacing:-.015em}
+.landing:global(.ipSite) :global(.ipFacts){display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
+.landing:global(.ipSite) :global(.ipFact){display:flex;align-items:center;justify-content:center;gap:18px;margin:0;padding:20px 32px;border-radius:999px;background:var(--ip-accent);color:#fff}
+.landing:global(.ipSite) :global(.ipFact) b{font:500 clamp(2.1rem, 3.4vw, 3rem)/1 var(--ip-head);letter-spacing:-.02em;white-space:nowrap}
+.landing:global(.ipSite) :global(.ipFact) span{max-width:15em;font-size:.98rem;line-height:1.35}
+.landing:global(.ipSite) :global(.tpHero):global(.ipHero) > :global(.wrap),.landing:global(.ipSite) section:global(.ipPanel) > :global(.wrap){width:100%}
+.landing:global(.ipSite) section:global(.ipPanel){width:var(--ip-page);margin-inline:auto;padding-inline:clamp(16px, 3.4vw, 64px)}
+.landing:global(.ipSite) :global(.split):global(.ipRow) > :global(.copy){width:100%;max-width:38rem;justify-self:center}
+.landing:global(.ipSite) :global(.ipRowVid) :global(.ipVid){aspect-ratio:4 / 3}
+.landing:global(.ipSite) :global(.ipTileBig){min-height:clamp(460px, 31vw, 580px)}
+.landing:global(.ipSite) :global(.ipTileMock){top:auto;bottom:26px;right:26px;width:min(340px, 44%)}
+.landing:global(.ipSite) :global(.ipTileMockCard){padding:0;border-radius:0;background:none}
+.landing:global(.ipSite) :global(.ipTileCap){right:auto;max-width:calc(56% - 54px)}
+.landing:global(.ipSite) :global(.ipTileArt){height:360px;min-height:0}
+.landing:global(.ipSite) :global(.ipTileBig){min-height:clamp(480px, 31vw, 600px)}
+.landing:global(.ipSite) :global(.ipTileMock){width:min(320px, 42%)}
+.landing:global(.ipSite) :global(.split):global(.ipRow) > :global(.copy){max-width:41rem}
+.landing:global(.ipSite) :global(.ipTile):has(:global(.ipStretch)){cursor:pointer}
+.landing:global(.ipSite) :global(.ipTile):has(:global(.ipStretch)):hover{border-color:var(--ink)}
+.landing:global(.ipSite) :global(.ipTileDark):has(:global(.ipStretch)):hover,.landing:global(.ipSite) :global(.ipTileMint):has(:global(.ipStretch)):hover{border-color:transparent}
+.landing:global(.ipSite) :global(.ipTile) :global(.ipStretch):focus-visible{outline:none}
+.landing:global(.ipSite) :global(.ipTile):has(:global(.ipStretch):focus-visible){outline:3px solid var(--ink);outline-offset:3px}
+.landing:global(.ipSite) :global(.ipTileDark) :global(.bentoLink){color:#fff}
+.landing:global(.ipSite) :global(.ipTileDark) :global(.bentoLink) span{color:var(--ip-accent-on-dark)}
+.landing:global(.ipSite) :global(.ipTileMint) :global(.bentoLink) span{color:var(--ip-accent-text)}
+.landing:global(.ipSite) :global(.ipNav) nav:global(.top),.landing:global(.ipSite) :global(.pain),.landing:global(.ipSite) :global(.vs) > div:not(:global(.with)),.landing:global(.ipSite) :global(.ipNet),.landing:global(.ipSite) :global(.ipTile):not(:global(.ipTileBig)):not(:global(.ipTileDark)):not(:global(.ipTileMint)),.landing:global(.ipSite) :global(.faqV2) details,.landing:global(.ipSite) :global(.chLinks) :global(.go),.landing:global(.ipSite) :global(.ipShowCard){box-shadow:var(--ip-card-shadow)}
+.landing:global(.ipSite) :global(.howGrid){position:relative;gap:clamp(16px, 1.6vw, 28px)}
+.landing:global(.ipSite) :global(.howStep){position:relative;padding:14px 14px 28px;overflow:visible}
+.landing:global(.ipSite) :global(.howStep):not(:last-child)::after{content:"\2192" / "";position:absolute;z-index:2;top:calc(clamp(300px, 24vw, 420px) / 2 - 8px);right:calc(-1 * clamp(16px, 1.6vw, 28px) / 2 - 22px);display:grid;place-items:center;width:44px;height:44px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ip-accent);font-size:1.1rem;box-shadow:0 10px 22px -14px rgba(21,19,18,.5)}
+.landing:global(.ipSite) :global(.howStep):nth-child(n) :global(.howArt){min-height:clamp(300px, 24vw, 420px);padding:18px 14px;border-radius:18px}
+.landing:global(.ipSite) :global(.howStep):nth-child(1) :global(.howArt){background:radial-gradient(120% 90% at 100% 0%, rgba(168,240,228,.22) 0%, rgba(168,240,228,0) 60%), #151312}
+.landing:global(.ipSite) :global(.howStep):nth-child(2) :global(.howArt){background:linear-gradient(155deg, #fff 0%, #f8e7ae 140%)}
+.landing:global(.ipSite) :global(.howStep):nth-child(3) :global(.howArt){background:linear-gradient(155deg, var(--ip-mint-soft) 0%, var(--ip-mint) 120%)}
+.landing:global(.ipSite) :global(.howHead){display:flex;align-items:center;gap:14px;margin-top:8px}
+.landing:global(.ipSite) :global(.howNum){font:500 clamp(2.6rem, 2.4vw + 1.4rem, 4rem)/1 var(--ip-head);letter-spacing:-.03em;color:var(--ip-accent)}
+.landing:global(.ipSite) :global(.howStep) h3{font-size:clamp(1.375rem, .6vw + 1.1rem, 1.75rem)}
+.landing:global(.ipSite) :global(.howStep) p{font-size:1.05rem;max-width:36ch}
+.landing:global(.ipSite) :global(.ipPhoto) img{aspect-ratio:5 / 4;object-position:35% 50%}
+.landing:global(.ipSite) :global(.ipSub) :global(.split):global(.ipRow){grid-template-columns:1fr;justify-items:center;gap:clamp(28px, 3vw, 44px);max-width:1080px;margin-inline:auto}
+.landing:global(.ipSite) :global(.ipSub) :global(.split):global(.ipRow) > :global(.copy){align-items:center;text-align:center;max-width:44rem}
+.landing:global(.ipSite) section:global(.ipPanel){padding-block:var(--sp-panel);margin-block:var(--sp-section)}
+.landing:global(.ipSite) section:global(.howSection):global(.ipPanel){margin-top:calc(var(--sp-section) / 2)}
+.landing:global(.ipSite) :global(.howGrid),.landing:global(.ipSite) :global(.ipBento),.landing:global(.ipSite) :global(.ipTall),.landing:global(.ipSite) :global(.ipFacts),.landing:global(.ipSite) :global(.plans),.landing:global(.ipSite) :global(.vs){gap:var(--sp-gap)}
+.landing:global(.ipSite) :global(.ipFacts){margin-top:var(--sp-gap)}
+.landing:global(.ipSite) :global(.howStep):not(:last-child)::after{right:calc(-1 * var(--sp-gap) / 2 - 22px)}
+.landing:global(.ipSite) :global(.split):global(.ipRow) > :global(.copy){justify-self:start}
+.landing:global(.ipSite) :global(.ipSub) :global(.split):global(.ipRow) > :global(.copy){justify-self:center}
+.landing:global(.ipSite) main section:global(.ipPanel){width:auto}
+.landing:global(.ipSite) :global(.ipTileArt) > *,.landing:global(.ipSite) :global(.ipTileMock) > *,.landing:global(.ipSite) :global(.ipMediaMock) > *{--line:var(--poskoo-line);--ink:var(--poskoo-ink)}
+.landing:global(.ipSite) :global(.ipTile) :global(.ipArt),.landing:global(.ipSite) :global(.ipTileMock) :global(.ipArt){min-height:0;padding:0;background:none;border-radius:0}
+.landing:global(.ipSite) :global(.ipTileMock){color:var(--poskoo-ink)}
+/* Media block: a large rounded photo or clip with one mock-up floating over a corner. */
+.landing:global(.ipSite) :global(.ipMedia){position:relative;width:100%}
+.landing:global(.ipSite) :global(.ipMedia) :global(.ipVid){aspect-ratio:var(--ip-ar, 4 / 3);border-radius:28px}
+.landing:global(.ipSite) :global(.ipMediaMock){position:absolute;z-index:2;left:-22px;bottom:-22px;width:min(320px, 62%);filter:drop-shadow(0 26px 30px rgba(40,30,20,.32));--line:var(--poskoo-line);--ink:var(--poskoo-ink)}
+.landing:global(.ipSite) :global(.hero-art):has(:global(.ipMedia)){max-width:none;padding:0;aspect-ratio:auto;overflow:visible}
+.landing:global(.ipSite) :global(.hero):not(:global(.heroCenter)):has(:global(.ipMedia)){align-items:center;gap:clamp(28px, 5vw, 80px);padding-bottom:28px}
+@media (min-width:1000px){
+  .landing:global(.ipSite) :global(.hero):not(:global(.heroCenter)):has(:global(.ipMedia)){display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1fr)}
+  .landing:global(.ipSite) :global(.hero):not(:global(.heroCenter)):has(:global(.ipMedia)) > :global(.hero-art){grid-column:2;grid-row:1 / span 20;justify-self:stretch;width:100%}
+}
+@media (max-width:999px){
+  .landing:global(.ipSite) :global(.ipMediaMock){left:auto;right:10px;bottom:-18px;width:min(250px, 66%)}
+  .landing:global(.ipSite) :global(.hero-art):has(:global(.ipMedia)){margin-bottom:22px}
+}
+/* Tiles and tall footage on small screens. */
+@media (max-width:1100px){
+  .landing:global(.ipSite) :global(.ipTile){grid-column:span 6}
+  .landing:global(.ipSite) :global(.ipTileBig){grid-column:span 12;min-height:420px}
+}
+@media (max-width:760px){
+  .landing:global(.ipSite) :global(.ipTile){grid-column:span 12}
+  .landing:global(.ipSite) :global(.ipTileBig){min-height:500px}
+  .landing:global(.ipSite) :global(.ipTileMock){top:18px;bottom:auto;right:18px;width:min(300px, 80%)}
+  .landing:global(.ipSite) :global(.ipTileCap){left:20px;right:20px;bottom:20px;max-width:none}
+  .landing:global(.ipSite) :global(.ipTall){display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:14px}
+  .landing:global(.ipSite) :global(.ipTall) li{flex:0 0 76%;scroll-snap-align:start}
+  .landing:global(.ipSite) :global(.howGrid){grid-template-columns:1fr;gap:44px}
+  .landing:global(.ipSite) :global(.howStep):not(:last-child)::after{content:"\2193" / "";top:auto;right:auto;left:50%;bottom:-32px;translate:-50% 0}
+}
+@media (max-width:960px){
+  .landing:global(.ipSite) :global(.split):global(.ipRow){grid-template-columns:1fr}
+}
+/* Format cards: a small phone frame showing a photo instead of a hollow shape. */
+.landing:global(.ipSite) :global(.formatShape){width:64px;max-height:none;border:3px solid var(--poskoo-ink);border-radius:14px;background:url(/landing/photos/photo-creator.webp) 50% 20% / cover no-repeat;box-shadow:0 14px 24px -16px rgba(21,19,18,.6)}
+.landing:global(.ipSite) :global(.formatCard):nth-child(2) :global(.formatShape){background-image:url(/landing/photos/net-tiktok.webp)}
+.landing:global(.ipSite) :global(.formatCard):nth-child(3) :global(.formatShape){background-image:url(/landing/photos/net-pinterest.webp)}
+.landing:global(.ipSite) :global(.formatCard):nth-child(4) :global(.formatShape){background-image:url(/landing/photos/photo-shop-owner.webp)}
+.landing:global(.ipSite) :global(.formatShape) i{display:none}
+.landing:global(.ipSite) :global(.formatCard){border:1px solid var(--poskoo-line);border-radius:24px;box-shadow:var(--ip-card-shadow)}
+
+/* QA fixes (see /tmp/posko-site/qa-before.md). */
+.landing:global(.ipSite) main > section,.landing:global(.ipSite) main section{scroll-margin-top:96px}
+.landing:global(.ipSite) :global(.hero):not(:global(.heroCenter)){padding-top:clamp(16px, 2.4vw, 40px)}
+.landing:global(.ipSite) :global(.cta) :global(.animArt){border-radius:24px}
+@media (min-width:1000px){
+  .landing:global(.ipSite) :global(.hero):not(:global(.heroCenter)):has(:global(.ipMedia)){gap:0 clamp(28px, 5vw, 80px);grid-auto-rows:min-content;align-content:center}
+  .landing:global(.ipSite) :global(.hero):not(:global(.heroCenter)):has(:global(.ipMedia)) > :not(:global(.hero-art)){grid-column:1;margin-bottom:16px}
+  .landing:global(.ipSite) :global(.hero):not(:global(.heroCenter)):has(:global(.ipMedia)) > :global(.hero-art){grid-row:1 / span 12;align-self:center;max-width:none;margin:0}
+}
+.landing:global(.ipSite) :global(.hero) :global(.hero-art):has(:global(.ipMedia)) > :not(:global(.ipMedia)){display:none}
+
 
 /* ---------- Homepage-only layout and sections ---------- */
 /* Tokens: palette, the two type families and one type scale. The accent is defined once (--ip-accent on .landing). */

@@ -252,7 +252,7 @@ export default function MastodonSchedulerPage() {
               <p>Start free, connect your server with OAuth, and schedule public text, image and video posts beside your other channels.</p>
               <Link className="btn" href="/signup">Start scheduling Mastodon posts free <span aria-hidden="true">→</span></Link>
             </div>
-            <AnimArt name="card-schedule" />
+            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
           </div>
         </div>
       </section>

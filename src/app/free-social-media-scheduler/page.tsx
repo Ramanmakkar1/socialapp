@@ -317,10 +317,7 @@ export default function FreeSocialMediaSchedulerPage() {
                 Start free <span aria-hidden="true">→</span>
               </Link>
             </div>
-            <AnimArt
-              name="card-schedule"
-              label="A creator schedules a post for free in the Poskoo calendar"
-            />
+            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
           </div>
         </div>
       </section>

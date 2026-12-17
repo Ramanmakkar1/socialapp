@@ -299,7 +299,7 @@ export default function PinterestSchedulerPage() {
               <p>Start free, connect through Pinterest, and schedule image Pins beside your Instagram content.</p>
               <Link className="btn" href="/signup">Start scheduling Pins free <span aria-hidden="true">→</span></Link>
             </div>
-            <AnimArt name="card-schedule" />
+            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
           </div>
         </div>
       </section>

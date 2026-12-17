@@ -394,7 +394,7 @@ export default function LinkedInTextFormatterPage() {
                 <Link className="btn" href="/signup">Sign up free</Link>
               </div>
             </div>
-            <AnimArt name="card-schedule" label="A creator pins a formatted LinkedIn post onto a weekly calendar" />
+            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
           </div>
         </section>
       </div>

@@ -205,7 +205,7 @@ export function AiAssistantGuidePage({ slug }: { slug: AssistantSlug }) {
               <p>Start free, connect a channel, create an API key and add {BRAND.name} to {g.name}.</p>
               <Link className="btn" href="/signup">Start free <span aria-hidden="true">→</span></Link>
             </div>
-            <AnimArt name="feat-ai" label={`${g.name} drafts a caption while ${BRAND.name} puts it on the calendar`} />
+            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
           </div>
           <nav aria-label="Other AI assistants" className={s.chipRow}>
             <p>Other assistants</p>

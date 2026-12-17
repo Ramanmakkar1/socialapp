@@ -309,7 +309,7 @@ export default function YouTubeSchedulerPage() {
               <p>Start free, connect with Google sign-in, and schedule videos and Shorts beside your other channels.</p>
               <Link className="btn" href="/signup">Start scheduling YouTube videos free <span aria-hidden="true">→</span></Link>
             </div>
-            <AnimArt name="card-schedule" />
+            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
           </div>
         </div>
       </section>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { MockCommentToDm, MockConnect, MockPickTime } from "@/components/home/HomeMocks";
+import { MockCommentToDm, MockConnect, MockLeads, MockPickTime } from "@/components/home/HomeMocks";
 import { withSocial } from "@/lib/page-metadata";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
@@ -13,6 +13,9 @@ import s from "@/components/site.module.css";
 import { ArrowRight } from "lucide-react";
 import { AnimArt, ANIM_LABELS, type AnimName } from "@/components/AnimArt";
 import { LandingDemo } from "@/app/LandingDemo";
+import { LoopVideo } from "@/components/home/LoopVideo";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { MEDIA } from "@/components/site/media";
 
 // Readiness / platform copy follows the RUNTIME env (the Docker build has no env): regenerate at most every 10 minutes.
 export const revalidate = 600;
@@ -188,10 +191,17 @@ export default async function InstagramScheduler() {
             <p className="eyebrow">Features</p>
             <h2>Everything you need to <em className="s">schedule Instagram</em></h2>
           </div>
-          <div className="bento">
-            {shownBenefits.map((b) => (
-              <article key={b.title} className="bentoCard">
-                <div className="bentoArt"><AnimArt name={b.art} label={ANIM_LABELS[b.art]} /></div>
+          {/* Bento like the homepage: the first two features over footage with their mock-up floating, the rest as tiles. */}
+          <div className="ipBento">
+            {shownBenefits.map((b, i) => i < 2 ? (
+              <article key={b.title} className="ipTile ipTileBig">
+                <LoopVideo name={i === 0 ? "planning-at-desk" : "packing-orders-laptop"} width={1280} height={i === 0 ? 960 : 720} />
+                <div className="ipTileMock"><AnimArt name={b.art} label={ANIM_LABELS[b.art]} /></div>
+                <div className="ipTileCap"><h3>{b.title}{b.soon ? <> <SoonBadge /></> : null}</h3><p>{b.text}</p></div>
+              </article>
+            ) : (
+              <article key={b.title} className={`ipTile${i === 2 ? " ipTileDark" : i === 3 ? " ipTileMint" : i === 5 ? " ipTileSoft" : ""}`}>
+                <div className="ipTileArt"><AnimArt name={b.art} label={ANIM_LABELS[b.art]} /></div>
                 <h3>{b.title}{b.soon ? <> <SoonBadge /></> : null}</h3>
                 <p>{b.text}</p>
               </article>
@@ -200,14 +210,14 @@ export default async function InstagramScheduler() {
         </div>
       </section>
 
-      <section id="how" className="howSection">
+      <section id="how" className="howSection ipPanel ipGrad">
         <div className="wrap">
           <div className="head"><p className="eyebrow">How it works</p><h2>Three steps to your <em className="s mark">first scheduled post</em></h2></div>
           <div className="howGrid">
             {steps.map((st) => (
               <article key={st.n} className="howStep">
                 <div className="howArt">{st.n === "1" ? <MockConnect /> : st.n === "2" ? <MockPickTime /> : <MockCommentToDm />}</div>
-                <span className="howNo">Step {st.n}</span>
+                <span className="howHead"><span className="howNum" aria-hidden="true">0{st.n}</span><span className="howNo">Step {st.n}</span></span>
                 <h3>{st.title}</h3>
                 <p>{st.text}</p>
               </article>
@@ -257,11 +267,25 @@ export default async function InstagramScheduler() {
       </section>
 
       <section>
-        <div className="wrap" style={{ maxWidth: 760 }}>
+        <div className="wrap split ipRow">
+          <MediaBlock media={MEDIA.handsReplying} mock={<MockLeads />} />
+          <div className="copy">
           <h2>Schedule Instagram posts and auto-DM commenters <em className="s">from one place</em></h2>
           <p className="small">
             {BRAND.name} is a scheduler and an <Link className={s.vlink} href="/instagram-auto-dm">Instagram comment-to-DM automation</Link> tool in one. Set up <Link className={s.vlink} href="/help/auto-dm-instagram-comments">auto-DM on Instagram comments</Link>, follow the guides to <Link className={s.vlink} href="/help/schedule-instagram-posts">schedule Instagram posts</Link> and <Link className={s.vlink} href="/help/schedule-instagram-reels">schedule Instagram Reels</Link>, then compare <Link className={s.vlink} href="/pricing">plans and limits</Link> and see <Link className={s.vlink} href="/features">everything in {BRAND.name}</Link>.
           </p>
+        </div>
+        </div>
+      </section>
+
+      <section aria-label="Scheduling at work">
+        <div className="wrap">
+          {/* Three tall footage tiles; the captions repeat the first three feature titles above. */}
+          <ul className="ipTall">
+            <li><LoopVideo name="creator-filming-kitchen" width={720} height={960} /><p>Week and month calendar</p></li>
+            <li><LoopVideo name="friends-on-phones" width={720} height={960} /><p>Posts, reels, carousels and stories</p></li>
+            <li><LoopVideo name="barista-at-work" width={720} height={960} /><p>Suggested times to post</p></li>
+          </ul>
         </div>
       </section>
 
@@ -313,7 +337,7 @@ export default async function InstagramScheduler() {
                 <li><svg width="18" height="18" aria-hidden="true"><use href="#sched-ok" /></svg>Official Meta API</li>
               </ul>
             </div>
-            <AnimArt name="card-schedule" label="A creator pins post cards onto a weekly calendar next to a smiling alarm clock" />
+            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
           </div>
         </div>
       </section>
