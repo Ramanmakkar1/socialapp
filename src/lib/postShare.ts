@@ -5,6 +5,7 @@
 // Every member-side function takes the workspace OWNER id and scopes its SQL to it; every public-side
 // function starts from the URL token. Pure cleaning / anchor logic lives in src/lib/shareAnchors.ts.
 // Behaviour follows Postiz's preview comments (github.com/gitroomhq/postiz-app, AGPL-3.0; reimplemented).
+import { addNotification } from "@/lib/notifications";
 import { createHmac, randomBytes } from "node:crypto";
 import { BRAND } from "@/lib/brand";
 import { isDbConfigured, query } from "@/lib/db";
@@ -515,7 +516,13 @@ export type ShareCommentEvent = { ownerUserId: string; postId: string; commentId
  * notification for the workspace owner / team). Keep it non-throwing and fast; the comment is
  * already saved when this runs.
  */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- placeholder until notifications land
 export async function onShareComment(event: ShareCommentEvent): Promise<void> {
-  // Intentionally empty.
+  // Bell entry for the workspace (src/lib/notifications.ts; never throws).
+  await addNotification(event.ownerUserId, {
+    kind: "share_comment",
+    title: `${event.authorName} commented on a shared post`,
+    body: event.excerpt,
+    href: `/app/publish?draft=${event.postId}`,
+    dedupeKey: `share-comment:${event.commentId}`,
+  });
 }
