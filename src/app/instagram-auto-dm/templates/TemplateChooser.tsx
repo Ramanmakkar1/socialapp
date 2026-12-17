@@ -52,7 +52,7 @@ export default function TemplateChooser() {
         <h2 id={`${id}-title`} className="text-2xl font-semibold tracking-tight sm:text-3xl">
           Not sure which template? <span className={ui.accent}>Start from your goal</span>
         </h2>
-        <p className="mt-2 max-w-2xl text-sm text-[#3d3450]">
+        <p className="mt-2 max-w-2xl text-sm text-[#5c5852]">
           Four steps: choose your goal, choose a message, preview what the recipient sees, then create the automation.
         </p>
 
@@ -70,7 +70,7 @@ export default function TemplateChooser() {
                     onChange={() => pickGoal(g)}
                     className="peer sr-only"
                   />
-                  <span className={`${CHIP_BASE} ${goal === g ? "border-[var(--poskoo-violet)] bg-[var(--poskoo-violet)] text-white" : "border-[var(--poskoo-line)] bg-[var(--poskoo-card)] text-[#3d3450] hover:text-[var(--poskoo-ink)]"} peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--poskoo-violet)]/40`}>
+                  <span className={`${CHIP_BASE} ${goal === g ? "border-[var(--poskoo-violet)] bg-[var(--poskoo-violet)] text-white" : "border-[var(--poskoo-line)] bg-[var(--poskoo-card)] text-[#5c5852] hover:text-[var(--poskoo-ink)]"} peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--poskoo-violet)]/40`}>
                     {g}
                   </span>
                 </label>
@@ -106,7 +106,7 @@ export default function TemplateChooser() {
         <div className="mt-6 min-w-0">
           <h3 className="text-sm font-semibold text-[var(--poskoo-ink)]">3 · Preview the recipient experience</h3>
           <div className="mt-2">
-            <label htmlFor={`${id}-url`} className="text-sm font-medium text-[#3d3450]">
+            <label htmlFor={`${id}-url`} className="text-sm font-medium text-[#5c5852]">
               Destination URL <span className="text-[var(--poskoo-muted)]">(optional here)</span>
             </label>
             <input
@@ -141,7 +141,7 @@ export default function TemplateChooser() {
 
         <div className="mt-6 rounded-2xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-4">
           <h3 className="text-sm font-semibold text-[var(--poskoo-ink)]">4 · Create the automation</h3>
-          <p className="mt-1 text-xs leading-relaxed text-[#3d3450]">
+          <p className="mt-1 text-xs leading-relaxed text-[#5c5852]">
             “Use this template” opens {selected.title} in setup, message and gates included. You add your own destination URL there, on a screen that explains each requirement in plain words.
           </p>
           <Link

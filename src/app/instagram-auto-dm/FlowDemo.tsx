@@ -24,12 +24,12 @@ function httpUrl(raw: string): string {
   }
 }
 
-const LABEL = "block text-sm font-medium text-[#3d3450]";
+const LABEL = "block text-sm font-medium text-[#5c5852]";
 const INPUT =
   "mt-1.5 w-full min-w-0 resize-y rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2.5 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)] focus:border-[var(--poskoo-violet)] focus:outline-none focus:ring-2 focus:ring-[var(--poskoo-violet)]/30";
-const HINT = "mt-1 text-xs leading-relaxed text-[#3d3450]";
+const HINT = "mt-1 text-xs leading-relaxed text-[#5c5852]";
 const TOKEN =
-  "min-h-10 rounded-full border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-1 text-xs font-medium text-[#3d3450] hover:border-[var(--poskoo-violet)] hover:text-[var(--poskoo-violet)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--poskoo-violet)]/40";
+  "min-h-10 rounded-full border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-1 text-xs font-medium text-[#5c5852] hover:border-[var(--poskoo-violet)] hover:text-[var(--poskoo-violet)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--poskoo-violet)]/40";
 const STEP_LABEL = "text-[11px] font-semibold uppercase tracking-wide text-[var(--poskoo-muted)]";
 const BUBBLE_IN =
   "mt-1 w-fit max-w-[92%] whitespace-pre-wrap rounded-2xl rounded-bl-md border border-[var(--poskoo-line)] bg-[var(--poskoo-band)] px-3 py-2 text-sm text-[var(--poskoo-ink)] [overflow-wrap:anywhere]";
@@ -98,11 +98,11 @@ export default function FlowDemo() {
             Build your first <span className={ui.accent}>comment-to-DM flow</span>
           </h2>
         </div>
-        <span className="rounded-full border border-[var(--poskoo-line)] bg-[var(--poskoo-band)] px-3 py-1 text-xs font-medium text-[#3d3450]">
+        <span className="rounded-full border border-[var(--poskoo-line)] bg-[var(--poskoo-band)] px-3 py-1 text-xs font-medium text-[#5c5852]">
           Local simulation · nothing is sent or saved
         </span>
       </div>
-      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#3d3450]">
+      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#5c5852]">
         Edit the rule on the left and the same sample comment runs through it live: your keyword decides whether it
         matches, then your DM and public reply appear exactly as they would be sent.
       </p>
@@ -156,7 +156,7 @@ export default function FlowDemo() {
               className={INPUT}
             />
             <div className="mt-1.5 flex flex-wrap items-start justify-between gap-2">
-              <p id={`${dmId}-hint`} className="text-xs leading-relaxed text-[#3d3450]">
+              <p id={`${dmId}-hint`} className="text-xs leading-relaxed text-[#5c5852]">
                 Sent privately, usually within a minute. The tokens become their name and your link.
               </p>
               <span
@@ -303,7 +303,7 @@ export default function FlowDemo() {
                         {publicReplyText}
                       </div>
                     ) : (
-                      <p className="mt-1 text-xs leading-relaxed text-[#3d3450]">
+                      <p className="mt-1 text-xs leading-relaxed text-[#5c5852]">
                         No public reply is set, so nothing posts under the comment.
                       </p>
                     )}
@@ -311,7 +311,7 @@ export default function FlowDemo() {
                 )}
               </div>
               {!match && (
-                <div className="mt-3 rounded-xl border border-dashed border-[var(--poskoo-line)] bg-[var(--poskoo-band)] px-3 py-2 text-xs leading-relaxed text-[#3d3450]">
+                <div className="mt-3 rounded-xl border border-dashed border-[var(--poskoo-line)] bg-[var(--poskoo-band)] px-3 py-2 text-xs leading-relaxed text-[#5c5852]">
                   {keywords.length === 0
                     ? "Add a keyword above to see this comment trigger a DM."
                     : "This comment does not contain your keyword, so no DM is sent and no public reply posts."}
@@ -324,7 +324,7 @@ export default function FlowDemo() {
             role="status"
             aria-live="polite"
             aria-atomic="true"
-            className="rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-band)] px-3 py-2 text-xs leading-relaxed text-[#3d3450]"
+            className="rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-band)] px-3 py-2 text-xs leading-relaxed text-[#5c5852]"
           >
             {status}
           </p>

@@ -27,8 +27,8 @@ function DemoScene() {
       <rect x="20" y="26" width="72" height="54" rx="8" fill="var(--poskoo-violet)" opacity=".18" />
       <circle cx="56" cy="48" r="11" fill="var(--poskoo-coral)" />
       <path d="M40 80c0-14 32-14 32 0Z" fill="var(--poskoo-violet)" />
-      <rect x="20" y="90" width="52" height="6" rx="3" fill="#3d3450" opacity=".4" />
-      <rect x="20" y="102" width="36" height="6" rx="3" fill="#3d3450" opacity=".25" />
+      <rect x="20" y="90" width="52" height="6" rx="3" fill="#5c5852" opacity=".4" />
+      <rect x="20" y="102" width="36" height="6" rx="3" fill="#5c5852" opacity=".25" />
       <path d="M122 46h62a10 10 0 0 1 10 10v14a10 10 0 0 1-10 10h-44l-12 9v-9a10 10 0 0 1-6-10V56a10 10 0 0 1 10-10Z" fill="var(--poskoo-card)" stroke="var(--poskoo-line)" />
       <text x="158" y="68" textAnchor="middle" fill="var(--poskoo-violet)" fontSize="13" fontWeight="700">GUIDE</text>
       <path d="M200 64h24" stroke="var(--poskoo-coral)" strokeWidth="3" strokeLinecap="round" strokeDasharray="4 5" className="motion-safe:animate-pulse motion-reduce:animate-none" />
@@ -59,11 +59,11 @@ export default function AutoDmDemo() {
           <h2 id={`${id}-title`} className="text-2xl font-semibold tracking-tight sm:text-3xl">
             Try comment-to-DM <span className={ui.accent}>before you sign up</span>
           </h2>
-          <span className="rounded-full border border-[var(--poskoo-line)] bg-[var(--poskoo-band)] px-3 py-1 text-xs font-medium text-[#3d3450]">
+          <span className="rounded-full border border-[var(--poskoo-line)] bg-[var(--poskoo-band)] px-3 py-1 text-xs font-medium text-[#5c5852]">
             Local simulation · nothing is sent or saved
           </span>
         </div>
-        <ol className="mt-4 flex flex-wrap gap-2 text-sm text-[#3d3450]">
+        <ol className="mt-4 flex flex-wrap gap-2 text-sm text-[#5c5852]">
           {STEPS.map((step, i) => (
             <li key={step} className="inline-flex items-center gap-2 rounded-full bg-[var(--poskoo-band)] px-3 py-1.5">
               <span className={`${ui.inkFill} grid h-6 w-6 place-items-center rounded-full text-xs font-semibold`}>{i + 1}</span>
@@ -93,7 +93,7 @@ export default function AutoDmDemo() {
                     />
                     <span className="min-w-0">
                       <span className="block font-medium text-[var(--poskoo-ink)]">{s.label}</span>
-                      <span className="block text-xs text-[#3d3450]">
+                      <span className="block text-xs text-[#5c5852]">
                         Keyword{s.template.keywords.length > 1 ? "s" : ""}: {s.template.keywords.join(", ")}
                       </span>
                     </span>
@@ -121,7 +121,7 @@ export default function AutoDmDemo() {
               emailGate={t.askEmail}
               followGate={t.requireFollow}
             />
-            <p className="mt-3 text-xs leading-relaxed text-[#3d3450]">
+            <p className="mt-3 text-xs leading-relaxed text-[#5c5852]">
               The link above is an illustrative example.com address. In your account, you add your own destination URL.
             </p>
             <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
