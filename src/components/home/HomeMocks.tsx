@@ -159,14 +159,14 @@ export function MockThread() {
 
 /** The caption field of the post editor with an example caption, tone chips and a character counter. */
 export function MockComposer() {
-  const lines = ["Our spring collection drops Friday at 9 AM.", "Three new colours, same soft cotton.", "Comment LINK and we will DM you early access."];
+  const lines = ["Spring drop lands Friday at 9 AM.", "Three new colours, same soft cotton.", "Comment LINK for early access."];
   return (
     <Mock label="The caption field of the post editor with an example caption, tone chips for Friendly, Professional and Playful, a Write with AI button and a character counter">
       <div className={m.card}>
         <div className={m.rowTight}><p className={m.title}>Caption</p><span className={`${m.pill} ${m.sand}`}>Example</span></div>
         <div className={`${m.textarea} ${m.typed}`}>{lines.map((t) => <span key={t}>{t}</span>)}</div>
         <div className={m.chips}><span className={`${m.pill} ${m.darkPill}`}>Friendly</span><span className={`${m.pill} ${m.line}`}>Professional</span><span className={`${m.pill} ${m.line}`}>Playful</span></div>
-        <div className={m.rowTight}><span className={`${m.pill} ${m.red}`}><Sparkles width={11} height={11} />Write with AI</span><span className={m.sub}>118 / 2,200</span></div>
+        <div className={m.rowTight}><span className={`${m.pill} ${m.red}`}><Sparkles width={11} height={11} />Write with AI</span><span className={m.sub}>101 / 2,200</span></div>
       </div>
     </Mock>
   );
