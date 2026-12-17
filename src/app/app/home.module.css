@@ -1,38 +1,56 @@
 /* Home: light Buffer-like cards; the phone-style post cards stay dark on purpose. Shell tokens only. */
 
-.page { display: flex; flex-direction: column; gap: 32px; }
+.page { display: flex; flex-direction: column; gap: 28px; }
 
-/* Page header: who you are, a one-line status, and the three main actions on the right. Plain on
-   purpose: no gradient, no art. Violet is the only accent on this page. */
+/* Welcome band: soft pastel card with avatar, greeting, real-data status line, quick actions and a doodle. */
 .band {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 14px 16px;
-  padding: 4px 0 2px;
+  gap: 18px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--poskoo-violet) 14%, var(--poskoo-line));
+  border-radius: 20px;
+  background:
+    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--poskoo-lime) 30%, transparent) 0%, transparent 45%),
+    linear-gradient(120deg, var(--poskoo-lilac) 0%, var(--poskoo-pink) 55%, var(--poskoo-peach) 100%);
+  padding: 22px 24px;
 }
 .bandAvatar {
   display: grid;
   flex: none;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--poskoo-line);
+  align-self: flex-start;
+  width: 56px;
+  height: 56px;
+  border: 3px solid var(--poskoo-card);
   border-radius: 999px;
-  background: var(--poskoo-band);
-  color: var(--poskoo-ink);
-  font-size: 1.05rem;
+  background: var(--poskoo-card);
+  box-shadow: 0 6px 16px -10px rgba(20, 18, 26, .45);
+  color: var(--poskoo-violet);
+  font-size: 1.4rem;
   font-weight: 700;
   object-fit: cover;
 }
-.bandText { display: flex; min-width: 0; flex: 1 1 280px; flex-direction: column; gap: 2px; }
-.welcome { margin: 0; color: var(--poskoo-ink); font-size: 1.5rem; font-weight: 700; letter-spacing: -.025em; line-height: 1.2; overflow-wrap: anywhere; }
-.welcome span { color: inherit; }
-.welcomeSub { margin: 0; color: var(--poskoo-muted); font-size: .9rem; font-weight: 500; }
+.bandText { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 8px; }
+.welcome { margin: 0; color: var(--poskoo-ink); font-size: clamp(1.45rem, 2.6vw, 2rem); letter-spacing: -.03em; line-height: 1.15; overflow-wrap: anywhere; }
+.welcome span { color: var(--poskoo-violet); }
+.welcome .wave { display: inline-block; color: inherit; transform-origin: 70% 70%; }
+.welcomeSub { margin: 0; color: var(--ink-2, var(--poskoo-muted)); font-size: .95rem; font-weight: 600; }
 .dot { color: var(--poskoo-muted); }
-.actions { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 8px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.bandArt { flex: none; width: 132px; height: auto; align-self: flex-end; margin: -8px -6px -14px 0; pointer-events: none; }
 @media (max-width: 720px) {
-  .actions { width: 100%; }
+  .band { flex-wrap: wrap; padding: 18px 16px; gap: 12px; }
+  .bandArt { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .welcome .wave { animation: wave 1.6s ease-in-out 1 .4s; }
+}
+@keyframes wave {
+  0%, 60%, 100% { transform: rotate(0); }
+  10%, 30% { transform: rotate(14deg); }
+  20%, 40% { transform: rotate(-8deg); }
 }
 
 .alert {
@@ -52,9 +70,9 @@
 
 .section { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .sectionHead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; }
-.sectionTitle { margin: 0; color: var(--poskoo-ink); font-size: 1.05rem; font-weight: 700; letter-spacing: -.015em; }
+.sectionTitle { margin: 0; color: var(--poskoo-ink); font-size: 1.15rem; font-weight: 700; letter-spacing: -.02em; }
 .dim { color: var(--poskoo-muted); font-weight: 600; }
-.sectionSub { margin: 2px 0 0; color: var(--poskoo-muted); font-size: .85rem; }
+.sectionSub { margin: 3px 0 0; color: var(--poskoo-muted); font-size: .88rem; }
 .headLinks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: .88rem; }
 .textLink { display: inline-flex; align-items: center; gap: 5px; color: var(--poskoo-violet); font-size: .88rem; font-weight: 700; text-decoration: none; }
 .textLink:hover { text-decoration: underline; }
@@ -80,7 +98,7 @@ button.textLink:disabled { opacity: .7; cursor: progress; }
 .emptyBlock { display: grid; justify-items: start; gap: 6px; padding: 22px 20px; }
 .emptyTitle { margin: 0; color: var(--poskoo-ink); font-size: .98rem; font-weight: 700; }
 .emptyText { margin: 0 0 8px; color: var(--poskoo-muted); font-size: .88rem; }
-.emptyCard { border: 1px solid var(--poskoo-line); border-radius: 14px; background: var(--poskoo-paper); padding: 20px; }
+.emptyCard { border: 1px dashed var(--poskoo-line); border-radius: 14px; background: var(--poskoo-paper); padding: 20px; }
 .emptyCard p { margin: 0; color: var(--poskoo-muted); font-size: .92rem; }
 .emptyCard a { color: var(--poskoo-violet); font-weight: 700; }
 
@@ -176,9 +194,10 @@ a.more:hover { background: rgba(255, 255, 255, .1); }
 .deltaUp { background: color-mix(in srgb, var(--poskoo-green) 14%, transparent); color: color-mix(in srgb, var(--poskoo-green) 70%, var(--poskoo-ink)); }
 .deltaDown { background: color-mix(in srgb, var(--poskoo-red) 13%, transparent); color: color-mix(in srgb, var(--poskoo-red) 80%, var(--poskoo-ink)); }
 
-.split { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-/* Both column headers take the same height, so the two cards start on one line. */
-.split .sectionHead { min-height: 46px; align-items: flex-start; }
+.split { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
+/* Both column headers take the same height, so the two cards start on one line and end on one line. */
+@media (min-width: 1101px) { .split .sectionHead { min-height: 46px; align-items: flex-start; } }
+.split .section > .card { flex: 1; }
 
 /* Active automations table. */
 .tableCard { position: relative; overflow-x: auto; container-type: inline-size; border: 1px solid var(--poskoo-line); border-radius: 14px; background: var(--poskoo-card); box-shadow: var(--poskoo-shadow-card); }
@@ -222,6 +241,7 @@ a.more:hover { background: rgba(255, 255, 255, .1); }
 .rowMenuList { position: absolute; z-index: 5; top: calc(100% + 4px); right: 0; display: grid; min-width: 170px; border: 1px solid var(--poskoo-line); border-radius: 10px; background: var(--poskoo-card); padding: 4px; box-shadow: var(--poskoo-shadow-float); }
 .rowMenuList a { border-radius: 7px; padding: 8px 10px; color: var(--poskoo-ink); font-size: .85rem; font-weight: 600; text-decoration: none; }
 .rowMenuList a:hover { background: var(--poskoo-band); }
+.split .card > .empty { display: grid; height: 100%; place-items: center; }
 .empty { margin: 0; padding: 22px; color: var(--poskoo-muted); font-size: .9rem; text-align: center; }
 .empty a { color: var(--poskoo-violet); font-weight: 700; }
 
@@ -277,12 +297,15 @@ a.more:hover { background: rgba(255, 255, 255, .1); }
 .fscSteps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 4px 12px; margin: 0; padding: 0; list-style: none; }
 .fscStep {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
   min-height: 42px;
-  border-radius: var(--poskoo-radius-sm);
-  padding: 4px 8px 4px 4px;
+  border-radius: 12px;
+  padding: 8px 10px 8px 8px;
 }
+/* Every step starts on the same line: number, then label, then one line of help. */
+.fscStep .fscDot { margin-top: 1px; }
+.fscStep .fscNext { margin-top: 2px; }
 .fscStep:hover { background: var(--poskoo-paper); }
 .fscDot {
   display: inline-grid;
@@ -306,8 +329,8 @@ a.more:hover { background: rgba(255, 255, 255, .1); }
 .fscNext {
   flex: none;
   border-radius: var(--poskoo-radius-pill);
-  background: color-mix(in srgb, var(--poskoo-violet) 12%, transparent);
-  color: var(--poskoo-violet);
+  background: var(--poskoo-lime);
+  color: #1e1631;
   padding: 3px 10px;
   font-size: .72rem;
   font-weight: 700;
@@ -381,7 +404,7 @@ a.more:hover { background: rgba(255, 255, 255, .1); }
 }
 
 /* Dashboard "AI tools" (AiTools.tsx): one card per AI feature. */
-.aiGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.aiGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .aiCard { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; }
 .aiCardHead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; }
 /* The title keeps its line; the status badge wraps under it instead of squeezing it to one letter per line. */

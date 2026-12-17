@@ -10,6 +10,7 @@ import { isDbConfigured, query } from "@/lib/db";
 import { automationSummary, getAutomationRows, getSnapshot, EMPTY_SNAPSHOT, pctChange } from "@/lib/homeStats";
 import { filterComments, loadInbox } from "@/lib/inbox";
 import { homeStatusParts } from "@/lib/homeGreeting";
+import { AnimArt } from "@/components/AnimArt";
 import { InitialAvatar, LiveFollowers, ProfileAvatar, TodaysActionsFeed, type HomeIgAccount } from "./HomeInstagram";
 import Greeting from "./Greeting";
 import RefreshInstagramButton from "./RefreshInstagramButton";
@@ -224,28 +225,29 @@ export default async function AppHome() {
         </Suspense>
         <div className={home.bandText}>
           <h1 className={home.welcome}>
-            <Greeting />{handle ? <>, <span>@{handle}</span></> : null}
+            <Greeting />{handle ? <>, <span>@{handle}</span></> : null} <span className={home.wave} aria-hidden="true">👋</span>
           </h1>
           <p className={home.welcomeSub}>
             {status.map((part, i) => (
               <span key={part}>{i > 0 && <span className={home.dot} aria-hidden="true"> · </span>}{part}</span>
             ))}
           </p>
+          <div className={home.actions}>
+            <BtnLink href="/app/publish?compose=1" size="sm">
+              <Plus width={16} height={16} aria-hidden="true" /> New post
+            </BtnLink>
+            <BtnLink href="/app/auto-dm" variant="lime" size="sm">
+              <Plus width={16} height={16} aria-hidden="true" /> New Auto-DM
+            </BtnLink>
+            <BtnLink href="/app/inbox" variant="ghost" size="sm">
+              <Inbox width={16} height={16} aria-hidden="true" /> Open inbox
+              {unanswered > 0 && (
+                <span className={home.countBadge} aria-label={`${unanswered} unanswered`}>{unanswered > 99 ? "99+" : unanswered}</span>
+              )}
+            </BtnLink>
+          </div>
         </div>
-        <div className={home.actions}>
-          <BtnLink href="/app/inbox" variant="ghost" size="sm">
-            <Inbox width={16} height={16} aria-hidden="true" /> Inbox
-            {unanswered > 0 && (
-              <span className={home.countBadge} aria-label={`${unanswered} unanswered`}>{unanswered > 99 ? "99+" : unanswered}</span>
-            )}
-          </BtnLink>
-          <BtnLink href="/app/auto-dm" variant="line" size="sm">
-            <Plus width={16} height={16} aria-hidden="true" /> New Auto-DM
-          </BtnLink>
-          <BtnLink href="/app/publish?compose=1" size="sm">
-            <Plus width={16} height={16} aria-hidden="true" /> New post
-          </BtnLink>
-        </div>
+        <AnimArt name="feat-dm" className={home.bandArt} />
       </header>
 
       {stats.failed > 0 && (
@@ -257,6 +259,10 @@ export default async function AppHome() {
       )}
 
       <SignupDraftBanner />
+
+      {!checklistDone && (
+        <FirstSessionChecklist connected={channelConnected} postCreated={postCreated} postScheduled={stats.hasPost} automationCreated={automationCreated} />
+      )}
 
       <section className={home.section} aria-labelledby="snapshot">
         <div className={home.sectionHead}>
@@ -293,9 +299,24 @@ export default async function AppHome() {
         </div>
       </section>
 
-      {!checklistDone && (
-        <FirstSessionChecklist connected={channelConnected} postCreated={postCreated} postScheduled={stats.hasPost} automationCreated={automationCreated} />
-      )}
+      <section className={home.section} aria-labelledby="todays-actions">
+        <div className={home.sectionHead}>
+          <div>
+            <h2 id="todays-actions" className={home.sectionTitle}>Today&apos;s actions</h2>
+            <p className={home.sectionSub}>Your latest posts and reels, and whether an Auto-DM answers their comments.</p>
+          </div>
+          <div className={home.headLinks}>
+            <Link href="/app/inbox?filter=unanswered" className={home.pillLink}>
+              <Inbox width={14} height={14} aria-hidden="true" />
+              {unanswered.toLocaleString("en-US")} unanswered {unanswered === 1 ? "comment" : "comments"}
+            </Link>
+            {account && <RefreshInstagramButton className={home.textLink} />}
+          </div>
+        </div>
+        <Suspense fallback={<CardRowSkeleton count={4} h={360} />}>
+          <TodaysActionsFeed account={account} scopes={scopes} hasAnyAccount={stats.hasAccount || dbHandle !== null} fallbackHandle={handle} />
+        </Suspense>
+      </section>
 
       <div className={home.split}>
         <section className={home.section} aria-labelledby="up-next">
@@ -355,25 +376,6 @@ export default async function AppHome() {
         </section>
       </div>
 
-      <section className={home.section} aria-labelledby="todays-actions">
-        <div className={home.sectionHead}>
-          <div>
-            <h2 id="todays-actions" className={home.sectionTitle}>Today&apos;s actions</h2>
-            <p className={home.sectionSub}>Your latest posts and reels, and whether an Auto-DM answers their comments.</p>
-          </div>
-          <div className={home.headLinks}>
-            <Link href="/app/inbox?filter=unanswered" className={home.pillLink}>
-              <Inbox width={14} height={14} aria-hidden="true" />
-              {unanswered.toLocaleString("en-US")} unanswered {unanswered === 1 ? "comment" : "comments"}
-            </Link>
-            {account && <RefreshInstagramButton className={home.textLink} />}
-          </div>
-        </div>
-        <Suspense fallback={<CardRowSkeleton count={4} h={360} />}>
-          <TodaysActionsFeed account={account} scopes={scopes} hasAnyAccount={stats.hasAccount || dbHandle !== null} fallbackHandle={handle} />
-        </Suspense>
-      </section>
-
       <section className={home.section} aria-labelledby="active-automations">
         <div className={home.sectionHead}>
           <div>
@@ -388,10 +390,6 @@ export default async function AppHome() {
       </section>
 
       <AiTools ready={aiReady} repliesReady={aiRepliesReady} isAdmin={isAdmin(user)} />
-
-
-
-
     </div>
   );
 }
