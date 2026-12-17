@@ -3,7 +3,7 @@
 // Auto-DM, Contacts, Link in bio, Insights) and sample content only. Not illustrations: no characters.
 // Each one is exposed to assistive tech as a single image with a text description.
 import type { ReactNode } from "react";
-import { ArrowDown, Check, Clock, Image as ImageIcon, Link2, Mail, Sparkles, User } from "lucide-react";
+import { ArrowDown, Check, Clock, Link2, Mail, Sparkles, User } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import m from "./homeMocks.module.css";
 
@@ -18,17 +18,20 @@ function Mock({ label, children, wide }: { label: string; children: ReactNode; w
 const Logo = ({ id }: { id: string }) => <span className={m.logo}><BrandLogo id={id} size={14} /></span>;
 const Ok = () => <Check width={11} height={11} strokeWidth={2.4} />;
 
-/** Step 1: the connect dialog, two channels connected and one waiting. */
+/** Step 1: the connect dialog. Two channels connected, a third switching to Connected, two waiting. */
 export function MockConnect() {
+  const rows: [string, string, "on" | "now" | "off"][] = [["instagram", "Instagram", "on"], ["facebook", "Facebook Pages", "on"], ["threads", "Threads", "now"], ["youtube", "YouTube", "off"], ["linkedin", "LinkedIn", "off"]];
   return (
-    <Mock label="The connect screen: Instagram and Facebook Pages are connected, Threads is ready to connect">
+    <Mock label="The connect screen with five networks: Instagram and Facebook Pages are connected, Threads is being connected, YouTube and LinkedIn are ready to connect">
       <div className={m.card}>
-        <p className={m.title}>Connect a channel</p>
-        {[["instagram", "Instagram", true], ["facebook", "Facebook Pages", true], ["threads", "Threads", false]].map(([id, name, on]) => (
-          <div className={m.row} key={id as string}>
-            <Logo id={id as string} />
+        <div className={m.rowTight}><p className={m.title}>Connect a channel</p><span className={m.sub}>Official login</span></div>
+        {rows.map(([id, name, st]) => (
+          <div className={m.row} key={id}>
+            <Logo id={id} />
             <span className={m.grow}>{name}</span>
-            {on ? <span className={`${m.pill} ${m.mint}`}><Ok />Connected</span> : <span className={`${m.pill} ${m.line}`}>Connect</span>}
+            {st === "on" ? <span className={`${m.pill} ${m.mint}`}><Ok />Connected</span> : st === "off" ? <span className={`${m.pill} ${m.line}`}>Connect</span> : (
+              <span className={m.swap}><span className={`${m.pill} ${m.darkPill}`}>Connect</span><span className={`${m.pill} ${m.mint}`}><Ok />Connected</span></span>
+            )}
           </div>
         ))}
       </div>
@@ -36,32 +39,35 @@ export function MockConnect() {
   );
 }
 
-/** Step 2: a week strip with one day picked and a time. */
+/** Step 2: a week of the calendar with a day picked, two posts and their times. */
 export function MockPickTime() {
   const days: [string, string][] = [["S", "7"], ["M", "8"], ["T", "9"], ["W", "10"], ["T", "11"], ["F", "12"], ["S", "13"]];
+  const posts: [string, string, string][] = [["Reel", "instagram", "9:00 AM"], ["Carousel", "facebook", "12:00 PM"]];
   return (
-    <Mock label="A week of the calendar with Thursday picked and a post scheduled for 9:00 AM">
+    <Mock label="A week of the calendar with Thursday picked, a Reel scheduled for 9:00 AM and a carousel for 12:00 PM">
       <div className={m.card}>
-        <div className={m.rowTight}><p className={m.title}>June 2026</p><span className={`${m.pill} ${m.sand}`}>Week</span></div>
+        <div className={m.rowTight}><p className={m.title}>June 2026</p><span className={m.tabs}><i>List</i><i className={m.tabOn}>Calendar</i><i>Grid</i></span></div>
         <div className={m.week}>
           {days.map(([d, n], i) => <span key={i} className={i === 4 ? m.dayOn : m.day}><i>{d}</i>{n}</span>)}
         </div>
-        <div className={m.row}>
-          <span className={m.thumb}><ImageIcon width={13} height={13} /></span>
-          <span className={m.grow}><b>Reel</b><span className={m.sub}>Instagram</span></span>
-          <span className={`${m.pill} ${m.line}`}><Clock width={11} height={11} />9:00 AM</span>
-        </div>
-        <span className={`${m.pill} ${m.mint} ${m.self}`}><Ok />Scheduled</span>
+        {posts.map(([kind, id, time]) => (
+          <div className={m.row} key={kind}>
+            <Logo id={id} />
+            <span className={m.grow}><b>{kind}</b></span>
+            <span className={`${m.pill} ${m.line}`}><Clock width={11} height={11} />{time}</span>
+            <span className={`${m.pill} ${m.mint}`}><Ok />Scheduled</span>
+          </div>
+        ))}
       </div>
     </Mock>
   );
 }
 
-/** Step 3: a keyword comment turns into an automatic DM. */
+/** Step 3: a keyword comment, the automatic DM it triggers, and the link inside it, in order. */
 export function MockCommentToDm() {
   return (
     <Mock label="A comment with the keyword GUIDE turns into an automatic DM that carries the link">
-      <div className={m.stack}>
+      <div className={`${m.stack} ${m.seq}`}>
         <div className={`${m.card} ${m.slim}`}>
           <div className={m.row}><span className={m.avatar}><User width={12} height={12} /></span><span className={m.grow}><span className={m.sub}>New comment</span><b>GUIDE please</b></span><span className={`${m.pill} ${m.sand}`}>Keyword</span></div>
         </div>
@@ -69,6 +75,7 @@ export function MockCommentToDm() {
         <div className={`${m.card} ${m.slim} ${m.dark}`}>
           <div className={m.row}><span className={m.grow}><span className={m.sub}>Auto-DM</span><b>Here is your link</b></span><span className={`${m.pill} ${m.red}`}><Link2 width={11} height={11} />Open</span></div>
         </div>
+        <span className={`${m.pill} ${m.mint} ${m.center}`}><Ok />Auto-DM sent</span>
       </div>
     </Mock>
   );

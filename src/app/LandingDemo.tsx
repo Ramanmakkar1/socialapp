@@ -48,8 +48,9 @@ function CommentPreview({ art }: { art?: ReactNode }) {
 /** `hideLink`: leave out the feature link that points at the page the demo sits on.
  *  `art`: optional replacement visuals for the two panels (the homepage passes product mock-ups);
  *  without it the doodle animations are shown, as on every other page.
+ *  `steps`: optional short step list per workflow, shown as a small timeline for the selected tab.
  *  `hideHead`: the caller renders the eyebrow and the h2 itself (the homepage sets them over a video panel). */
-export function LandingDemo({ hideLink, art, hideHead }: { hideLink?: "/instagram-scheduler" | "/instagram-auto-dm" | "/social-media-scheduler"; art?: { schedule: ReactNode; dm: ReactNode }; hideHead?: boolean } = {}) {
+export function LandingDemo({ hideLink, art, hideHead, steps }: { hideLink?: "/instagram-scheduler" | "/instagram-auto-dm" | "/social-media-scheduler"; art?: { schedule: ReactNode; dm: ReactNode }; hideHead?: boolean; steps?: { schedule: string[]; dm: string[] } } = {}) {
   const [activeTab, setActiveTab] = useState<TabId>("schedule");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -102,6 +103,7 @@ export function LandingDemo({ hideLink, art, hideHead }: { hideLink?: "/instagra
             </button>
           ))}
         </div>
+        {steps ? <ol className="demoSteps" key={activeTab}>{steps[activeTab].map((t, i) => <li key={t}><i aria-hidden="true">{i + 1}</i>{t}</li>)}</ol> : null}
         <div className="demoActions">
           <Link className="btn btn-dark" href="/signup">Start free <span aria-hidden="true">→</span></Link>
         </div>
