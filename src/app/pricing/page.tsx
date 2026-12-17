@@ -129,14 +129,7 @@ export default async function PricingPage() {
               </div>
             </div>
             <div className="art">
-              <Image
-                sizes="(max-width: 960px) 100vw, 50vw"
-                src="/landing/multichannel.webp"
-                width={1536}
-                height={1024}
-                loading="lazy"
-                alt="A creator at a laptop sends one post that splits to several phones and screens"
-              />
+              <AnimArt name="multichannel" />
             </div>
           </div>
         </div>

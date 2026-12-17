@@ -205,14 +205,7 @@ export default function InstagramContentPlannerPage() {
                 Open the Instagram scheduler <span aria-hidden="true">→</span>
               </Link>
             </div>
-            <Image
-              sizes="(max-width: 960px) 100vw, 50vw"
-              src="/landing/card-schedule.webp"
-              width={900}
-              height={900}
-              loading="lazy"
-              alt="A creator pins post cards onto a weekly calendar next to a smiling alarm clock"
-            />
+            <AnimArt name="card-schedule" />
           </div>
         </div>
       </section>

@@ -350,14 +350,7 @@ export default function LaterAlternativeComparison() {
                 Start free <span aria-hidden="true">→</span>
               </Link>
             </div>
-            <Image
-              sizes="(max-width: 960px) 100vw, 50vw"
-              src="/landing/card-schedule.webp"
-              width={900}
-              height={900}
-              loading="lazy"
-              alt="A creator scheduling posts on a calendar while comment replies queue up"
-            />
+            <AnimArt name="card-schedule" />
           </div>
           <p className="small" style={{ textAlign: "center", marginTop: 24 }}>
             <Link className={s.vlink} href="/features/instagram-comment-to-dm">

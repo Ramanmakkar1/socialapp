@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { instrumentSans, instrumentSerif } from "@/lib/fonts";
+import { lexend, outfit } from "@/lib/fonts";
 import landing from "@/app/landing.module.css";
 import s from "./site.module.css";
 import { SiteHeader } from "./SiteHeader";
@@ -14,7 +14,7 @@ const tokenBridge = {
   "--bg": "var(--poskoo-paper)",
   "--surface": "var(--poskoo-card)",
   "--surface-2": "var(--poskoo-band)",
-  "--ink-2": "#3d3450",
+  "--ink-2": "var(--poskoo-muted)",
   "--brand": "var(--poskoo-violet)",
   "--brand-2": "var(--poskoo-coral)",
   "--ok": "var(--poskoo-green)",
@@ -41,10 +41,10 @@ export default function PublicShell({
     breadcrumbs && breadcrumbs.length > 0 ? [{ name: "Home", path: "/" }, ...breadcrumbs] : null;
   return (
     <div
-      className={`${landing.landing} ${s.shell} ${instrumentSans.variable} ${instrumentSerif.variable}${className ? ` ${className}` : ""}`}
+      className={`${landing.landing} ipSite ${s.shell} ${outfit.variable} ${lexend.variable}${className ? ` ${className}` : ""}`}
       style={tokenBridge}
     >
-      <div className="wrap">
+      <div className="wrap ipNav">
         <SiteHeader />
       </div>
       <main className={`wrap ${s.main}`}>

@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
-import { instrumentSans, instrumentSerif } from "@/lib/fonts";
+import { lexend, outfit } from "@/lib/fonts";
 import AuthIllustration from "@/components/AuthIllustration";
 import PoskooMark from "@/components/PoskooMark";
 import landing from "@/app/landing.module.css";
@@ -11,7 +11,7 @@ const tokenBridge = {
   "--line": "var(--poskoo-line)",
   "--surface": "var(--poskoo-card)",
   "--surface-2": "var(--poskoo-band)",
-  "--ink-2": "#3d3450",
+  "--ink-2": "var(--poskoo-muted)",
   "--brand": "var(--poskoo-violet)",
   "--brand-2": "var(--poskoo-coral)",
   "--ok": "var(--poskoo-green)",
@@ -33,7 +33,7 @@ export default function AuthFrame({
   art?: "login" | "signup";
 }) {
   return (
-    <main className={`${landing.landing} ${instrumentSans.variable} ${instrumentSerif.variable} ${a.page}`} style={tokenBridge}>
+    <main className={`${landing.landing} ipSite ${outfit.variable} ${lexend.variable} ${a.page}`} style={tokenBridge}>
       <div className={`wrap ${a.grid}`}>
         <div className={a.card}>
           <Link className="logo" href="/">

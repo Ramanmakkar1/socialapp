@@ -251,14 +251,7 @@ export default function LinktreeAlternative() {
                 Start free <span aria-hidden="true">→</span>
               </Link>
             </div>
-            <Image
-              sizes="(max-width: 960px) 100vw, 50vw"
-              src="/landing/card-schedule.webp"
-              width={900}
-              height={900}
-              loading="lazy"
-              alt="Scheduled posts on a calendar, ready to publish"
-            />
+            <AnimArt name="card-schedule" />
           </div>
           <p className="small" style={{ textAlign: "center", marginTop: 24 }}>
             <Link className={s.vlink} href="/instagram-link-in-bio">

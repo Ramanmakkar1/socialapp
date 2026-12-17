@@ -4,7 +4,7 @@ import { BtnA } from "@/components/ui/kit";
 import ui from "@/components/ui/ui.module.css";
 import { isDbConfigured } from "@/lib/db";
 import { isFeatureReady } from "@/lib/featureReadiness";
-import { instrumentSans, instrumentSerif } from "@/lib/fonts";
+import { lexend, outfit } from "@/lib/fonts";
 import { formatMoney } from "@/lib/money";
 import { getUpiOrderForBuyer } from "@/lib/upiOrders";
 import styles from "../../../product.module.css";
@@ -33,7 +33,7 @@ export default async function UpiOrderPage({ params, searchParams }: Props) {
     ["Order", order.order_ref ?? "-"],
   ];
   return (
-    <main className={`${styles.page} ${instrumentSans.variable} ${instrumentSerif.variable}`}>
+    <main className={`${styles.page} ipSite ${outfit.variable} ${lexend.variable}`}>
       <div className={styles.shell}>
         <article className={styles.card}>
           <div className={styles.body}>

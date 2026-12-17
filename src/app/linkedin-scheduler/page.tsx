@@ -241,14 +241,7 @@ export default function LinkedInSchedulerPage() {
               </p>
             </div>
             <div className="art">
-              <Image
-                sizes="(max-width: 960px) 100vw, 50vw"
-                src="/landing/card-schedule.webp"
-                width={900}
-                height={900}
-                loading="lazy"
-                alt="A creator adds a scheduled LinkedIn post to a weekly calendar next to a friendly alarm clock"
-              />
+              <AnimArt name="card-schedule" />
             </div>
           </div>
         </div>

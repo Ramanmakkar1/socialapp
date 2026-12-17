@@ -272,7 +272,7 @@ export default async function InstagramAutoDm() {
               </p>
             </div>
             <div className="art">
-              <Image sizes="(max-width: 960px) 100vw, 50vw" src="/landing/problem.webp" width={900} height={900} loading="lazy" alt="A tired creator at night buried under chat-bubble notifications, before automating replies" />
+              <AnimArt name="problem" />
             </div>
           </div>
         </div>

@@ -165,14 +165,7 @@ export default function MastodonSchedulerPage() {
               </div>
             </div>
             <div className="art">
-              <Image
-                sizes="(max-width: 960px) 100vw, 50vw"
-                src="/landing/card-schedule.webp"
-                width={900}
-                height={900}
-                loading="lazy"
-                alt="A creator adds a scheduled Mastodon post to a weekly calendar next to a friendly alarm clock"
-              />
+              <AnimArt name="card-schedule" />
             </div>
           </div>
         </div>
@@ -267,14 +260,7 @@ export default function MastodonSchedulerPage() {
               <p>Start free, connect your server with OAuth, and schedule public text, image and video posts beside your other channels.</p>
               <Link className="btn" href="/signup">Start scheduling Mastodon posts free <span aria-hidden="true">→</span></Link>
             </div>
-            <Image
-              sizes="(max-width: 960px) 100vw, 50vw"
-              src="/landing/card-schedule.webp"
-              width={900}
-              height={900}
-              loading="lazy"
-              alt="A creator schedules a Mastodon post on a calendar beside a friendly alarm clock"
-            />
+            <AnimArt name="card-schedule" />
           </div>
         </div>
       </section>

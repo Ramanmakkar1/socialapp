@@ -202,14 +202,7 @@ export default function GoogleBusinessProfileSchedulerPage() {
               </p>
             </div>
             <div className="art">
-              <Image
-                sizes="(max-width: 960px) 100vw, 50vw"
-                src="/landing/card-schedule.webp"
-                width={900}
-                height={900}
-                loading="lazy"
-                alt="A business owner waits beside a calendar while a Google Business Profile post is prepared for publishing"
-              />
+              <AnimArt name="card-schedule" />
             </div>
           </div>
         </div>
@@ -234,14 +227,7 @@ export default function GoogleBusinessProfileSchedulerPage() {
               </ol>
             </div>
             <div className="art">
-              <Image
-                sizes="(max-width: 960px) 100vw, 50vw"
-                src="/landing/card-schedule.webp"
-                width={900}
-                height={900}
-                loading="lazy"
-                alt="A creator adds a scheduled Google Business Profile post to a weekly calendar next to a friendly alarm clock"
-              />
+              <AnimArt name="card-schedule" />
             </div>
           </div>
         </div>
@@ -307,14 +293,7 @@ export default function GoogleBusinessProfileSchedulerPage() {
               <p>Start free, connect through Google, and schedule updates, offers and events beside your other channels.</p>
               <Link className="btn" href="/signup">Start scheduling free <span aria-hidden="true">→</span></Link>
             </div>
-            <Image
-              sizes="(max-width: 960px) 100vw, 50vw"
-              src="/landing/card-schedule.webp"
-              width={900}
-              height={900}
-              loading="lazy"
-              alt="A business owner schedules a Google Business Profile post on a calendar beside a friendly alarm clock"
-            />
+            <AnimArt name="card-schedule" />
           </div>
         </div>
       </section>

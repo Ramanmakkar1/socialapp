@@ -1,6 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef } from "react";
+import type { ReactNode } from "react";
+import { MockBio, MockChart, MockComposer, MockConnect, MockEmailAsk, MockKeyword, MockLeads, MockPickTime, MockQueue, MockThread, MockWeek } from "@/components/home/HomeMocks";
 
 // Animated doodle illustration with a transparent background (Grok video, see public/landing/anim/).
 // Safari plays HEVC-with-alpha (.mov); every other browser plays VP9-with-alpha (.webm).
@@ -64,7 +67,47 @@ function isSafari() {
   return /safari/i.test(ua) && !/chrome|chromium|crios|fxios|edg|android/i.test(ua);
 }
 
-export function AnimArt({ name, label, className }: { name: AnimName; label?: string; className?: string }) {
+// 2026-12-17 rebrand: public pages no longer show the doodle illustrations. Each illustration name now
+// renders a product mock-up (or, for "problem", a real photo) in a soft tinted panel instead. The one
+// exception is "card-leads" (the high-five art in the final call-to-action panel), which the owner asked
+// to keep; pass `keep` to show any other original.
+const SWAP: Partial<Record<AnimName, () => ReactNode>> = {
+  "analytics": () => <MockChart />,
+  "card-dm": () => <MockThread />,
+  "card-schedule": () => <MockWeek />,
+  "demo-dm": () => <MockEmailAsk />,
+  "demo-schedule": () => <MockWeek />,
+  "feat-ai": () => <MockComposer />,
+  "feat-calendar": () => <MockPickTime />,
+  "feat-dm": () => <MockThread />,
+  "feat-leads": () => <MockLeads />,
+  "feat-linkbio": () => <MockBio />,
+  "multichannel": () => <MockConnect />,
+  "compare": () => <MockQueue />,
+  "help": () => <MockEmailAsk />,
+  "features": () => <MockWeek />,
+  "legal": () => <MockConnect />,
+  "developers": () => <MockKeyword />,
+  "writing": () => <MockComposer />,
+  "visual": () => <MockPickTime />,
+  "hashtag": () => <MockComposer />,
+  "pricing": () => <MockQueue />,
+};
+
+export function AnimArt(props: { name: AnimName; label?: string; className?: string; keep?: boolean }) {
+  if (!props.keep && props.name === "problem") {
+    return (
+      <div className={props.className ? `ipArt ipArtPhoto ${props.className}` : "ipArt ipArtPhoto"}>
+        <Image src="/landing/photos/replying-at-desk.webp" width={1800} height={1200} sizes="(max-width: 960px) 94vw, 50vw" loading="lazy" alt="Someone at a desk with an open notebook and a laptop, typing on a phone" />
+      </div>
+    );
+  }
+  const swap = props.keep ? undefined : SWAP[props.name];
+  if (swap) return <div className={props.className ? `ipArt ${props.className}` : "ipArt"}>{swap()}</div>;
+  return <AnimVideo {...props} />;
+}
+
+function AnimVideo({ name, label, className }: { name: AnimName; label?: string; className?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [width, height] = ANIM_SIZES[name];
   const base = `/landing/anim/${name}`;

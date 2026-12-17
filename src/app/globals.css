@@ -176,3 +176,57 @@ body {
     animation-delay: -3s;
   }
 }
+
+/* Public-site brand system (2026-12-17 rebrand). Any public root that carries the class "ipSite" gets the
+   new palette, type families and spacing through the same token names the old look used, so shared
+   components follow without per-component colours. The logged-in app does not use this class. */
+.ipSite {
+  --poskoo-paper: #ffffff;
+  --poskoo-card: #ffffff;
+  --poskoo-ink: #151312;
+  --poskoo-muted: #5c5852;
+  --poskoo-line: #e9e6e1;
+  --poskoo-lilac: #f4f0e9;
+  --poskoo-peach: #f4f0e9;
+  --poskoo-pink: #f4f0e9;
+  --poskoo-mint: #d3f7f0;
+  --poskoo-lime: #a8f0e4;
+  --poskoo-coral: #e0241f;
+  --poskoo-violet: #151312;
+  --poskoo-green: #0e8f7a;
+  --poskoo-red: #e0241f;
+  --poskoo-band: #f4f0e9;
+  --poskoo-pill-border: #e9e6e1;
+  --poskoo-radius-sm: 16px;
+  --poskoo-radius-md: 18px;
+  --poskoo-radius-panel: 24px;
+  --poskoo-radius-card: 24px;
+  --poskoo-radius-band: 28px;
+  --poskoo-shadow-card: 0 1px 2px rgba(21, 19, 18, 0.04), 0 14px 34px -26px rgba(21, 19, 18, 0.28);
+  --poskoo-shadow-float: 0 22px 44px -30px rgba(40, 30, 20, 0.38);
+  --poskoo-shadow-accent: 0 1px 2px rgba(21, 19, 18, 0.04), 0 14px 34px -26px rgba(21, 19, 18, 0.28);
+  --poskoo-type-base: 16.5px;
+  --poskoo-type-base-lh: 1.55;
+  --poskoo-type-heading-ls: -0.015em;
+  --poskoo-type-heading-lh: 1.1;
+  /* The old family names resolve to the new families, so every stylesheet that names them follows. */
+  --font-instrument-sans: var(--font-lexend);
+  --font-instrument-serif: var(--font-outfit);
+  --ip-accent: #e0241f;
+  --ip-accent-hover: #c41c18;
+  --ip-accent-text: #c81e1a;
+  --ip-accent-on-dark: #ff6b63;
+  --ip-beige: #f4f0e9;
+  --ip-fill: #f7f6f3;
+  --ip-mint: #a8f0e4;
+  --ip-mint-soft: #d3f7f0;
+  --ip-sand: #fbe9a6;
+  --ip-head: var(--font-outfit), "Segoe UI", system-ui, sans-serif;
+  --ip-card-shadow: 0 1px 2px rgba(21, 19, 18, 0.04), 0 14px 34px -26px rgba(21, 19, 18, 0.28);
+  --ip-lift: 0 22px 44px -30px rgba(40, 30, 20, 0.38);
+  --sp-section: clamp(56px, 6vw, 112px);
+  --sp-panel: clamp(44px, 4.4vw, 80px);
+  --sp-head: clamp(28px, 2.8vw, 52px);
+  --sp-card: clamp(22px, 1.9vw, 32px);
+  --sp-gap: clamp(14px, 1.3vw, 24px);
+}

@@ -1608,6 +1608,179 @@
    Scoped to the home page only (main.landing.ipHome in src/app/page.tsx), so the other public pages that share
    SiteHeader / SiteFooter / PlanCards keep their look. Palette: warm off-white, near-black, one red accent
    (--ip-accent), mint for the soft panel gradients. Style system only; all imagery is Poskoo's own. ---------- */
+/* ================= Public-site brand system (2026-12-17) =================
+   Everything under .landing.ipSite applies to every public page: PublicShell pages (features, pricing,
+   schedulers, alternatives, audience pages, tools, guides, help, legal, 404), the auth pages and the homepage.
+   Tokens live in globals.css (.ipSite). Homepage-only layout follows further down under .ipHome. */
+.landing:global(.ipSite){--sans:var(--font-lexend), "Segoe UI", system-ui, sans-serif;--serif:var(--ip-head);--muted:var(--poskoo-muted);--green:#0e8f7a;
+  --ip-fs-title:clamp(1.8rem, 1.9vw + 1rem, 2.5rem);--ip-fs-card:1.375rem;--ip-fs-body:1.03rem;--ip-fs-small:.875rem;--ip-fs-eyebrow:.75rem;
+  font-weight:400}
+:global(body):has(:global(.ipSite)){background:#fff}
+:global(body):has(:global(.ipSite)) [aria-label="Cookie notice"]{background:#151312}
+.landing:global(.ipSite) h1,.landing:global(.ipSite) h2,.landing:global(.ipSite) h3{font-family:var(--ip-head);font-weight:500;letter-spacing:-.015em}
+.landing:global(.ipSite) b,.landing:global(.ipSite) strong{font-weight:500}
+.landing:global(.ipSite) :global(.btn):focus-visible,.landing:global(.ipSite) a:focus-visible,.landing:global(.ipSite) summary:focus-visible,.landing:global(.ipSite) button:focus-visible,.landing:global(.ipSite) :global(.ipCarTrack):focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.landing:global(.ipSite) :global(.logo){font-family:var(--ip-head);font-weight:600;letter-spacing:-.03em}
+.landing:global(.ipSite) :global(.links){font-weight:400}
+.landing:global(.ipSite) :global(.navr) :global(.login){font-weight:500}
+.landing:global(.ipSite) :global(.small){font-size:var(--ip-fs-small)}
+.landing:global(.ipSite) :global(.ipNav){position:sticky;top:8px;z-index:40}
+.landing:global(.ipSite) :global(.ipNav) nav:global(.top){position:relative;margin-top:14px;transition:box-shadow .25s, background .25s;padding:10px 12px 10px 22px;border-radius:999px;background:#fff;border:1px solid var(--line);box-shadow:0 10px 30px -22px rgba(40,30,20,.25)}
+.landing:global(.ipSite) nav:global(.top) :global(.navr) :global(.btn-dark){background:var(--ip-accent);color:#fff}
+.landing:global(.ipSite) nav:global(.top) :global(.navr) :global(.btn-dark):hover{background:var(--ip-accent-hover)}
+.landing:global(.ipSite):global(.ipScrolled) :global(.ipNav) nav:global(.top){background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 16px 36px -22px rgba(40,30,20,.45)}
+.landing:global(.ipSite) :global(.menuBtn){border:1px solid var(--line)}
+.landing:global(.ipSite) :global(.menuSheet) li a,.landing:global(.ipSite) :global(.menuTitle){font-weight:500}
+.landing:global(.ipSite) :global(.glassBar) input{font-weight:400}
+.landing:global(.ipSite) :global(.glassBar) button{font-weight:500}
+.landing:global(.ipSite) :global(.eyebrow){color:var(--ip-accent-text);font:500 var(--ip-fs-eyebrow)/1 var(--sans);letter-spacing:.08em;text-transform:uppercase}
+.landing:global(.ipSite) :global(.head) > p:not(:global(.eyebrow)){color:var(--muted);font-size:var(--ip-fs-body);max-width:60ch}
+.landing:global(.ipSite) :global(.copy) > p:not(:global(.eyebrow)){color:var(--muted);font-size:var(--ip-fs-body);max-width:52ch}
+.landing:global(.ipSite) section em:global(.s),.landing:global(.ipSite) :global(.cta) em:global(.s){font-family:inherit;font-style:normal;font-weight:inherit;letter-spacing:inherit;color:var(--ip-accent)}
+.landing:global(.ipSite) section em:global(.mark){background:none;padding:0;border-radius:0}
+.landing:global(.ipSite) :global(.btn){font-weight:500;transition:transform .2s, background .2s, box-shadow .2s}
+.landing:global(.ipSite) :global(.btn):hover{transform:translateY(-2px)}
+.landing:global(.ipSite) :global(.btn-dark){background:var(--ink);color:#fff}
+.landing:global(.ipSite) :global(.go){text-decoration:none;font-weight:500}
+.landing:global(.ipSite) :global(.go) span{color:var(--ip-accent)}
+.landing:global(.ipSite) :global(.ipChecks){display:flex;flex-direction:column;gap:10px;margin:2px 0 0;padding:16px 0 0;border-top:1px solid var(--line);list-style:none;width:100%;max-width:38ch;font-size:1rem}
+.landing:global(.ipSite) :global(.ipChecks) li{display:flex;gap:.65rem;align-items:flex-start}
+.landing:global(.ipSite) :global(.ipChecks) svg{flex:none;margin-top:.22em;color:var(--ip-accent)}
+.landing:global(.ipSite) :global(.chLinks) :global(.go){border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 1rem;font-size:var(--ip-fs-small);font-weight:400;gap:.4em;transition:border-color .2s, transform .2s}
+.landing:global(.ipSite) :global(.chLinks) :global(.go):hover{border-color:var(--ink);transform:translateY(-1px)}
+.landing:global(.ipSite) :global(.ipPhotoCard) a:focus-visible{outline-offset:-3px}
+.landing:global(.ipSite) :global(.pains){gap:10px;margin-top:10px}
+.landing:global(.ipSite) :global(.pain){display:grid;grid-template-columns:auto 1fr;column-gap:14px;row-gap:2px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.landing:global(.ipSite) :global(.pain) > i{grid-row:span 2;display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#fde3e1;color:var(--ip-accent-text)}
+.landing:global(.ipSite) :global(.pain) b{font:500 1.08rem/1.25 var(--ip-head);white-space:normal}
+.landing:global(.ipSite) :global(.pain) span{font-size:.98rem;color:var(--muted)}
+.landing:global(.ipSite) :global(.ipVid){position:relative;overflow:hidden;aspect-ratio:var(--ip-ar, 16 / 9);background:var(--ip-beige)}
+.landing:global(.ipSite) :global(.ipVid) img,.landing:global(.ipSite) :global(.ipVid) video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.landing:global(.ipSite) :global(.ipVid) video{opacity:0;transition:opacity .5s}
+.landing:global(.ipSite) :global(.channels) li{border:1px solid var(--line);border-radius:16px}
+.landing:global(.ipSite) :global(.channels) li:hover{transform:translateY(-2px);border-color:#cfc6b8}
+.landing:global(.ipSite) :global(.chLive){background:var(--ip-mint-soft);color:#0b5c4f;font-weight:500}
+.landing:global(.ipSite) :global(.ipRowVid) :global(.ipVid){aspect-ratio:1 / 1;border-radius:28px}
+.landing:global(.ipSite) :global(.ipChips){display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px;padding:0;list-style:none}
+.landing:global(.ipSite) :global(.ipChips) li{display:inline-flex;align-items:center;gap:7px;padding:.42rem .8rem;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:var(--ip-fs-small);line-height:1.2}
+.landing:global(.ipSite) :global(.ipChips) li > i{width:7px;height:7px;border-radius:999px;background:#b9b1a5}
+.landing:global(.ipSite) :global(.ipChipsSoon) li{background:var(--ip-fill);color:var(--muted)}
+.landing:global(.ipSite) :global(.ipChipsSoon) li svg{filter:grayscale(1);opacity:.6}
+.landing:global(.ipSite) :global(.ipTall) :global(.ipVid){aspect-ratio:3 / 4}
+.landing:global(.ipSite) :global(.plans){gap:20px;padding-top:0}
+.landing:global(.ipSite) :global(.plans) > :global(.plan){border:1px solid var(--line);border-radius:24px;padding:28px;gap:12px;box-shadow:none;margin-right:0;transition:transform .25s, box-shadow .25s}
+.landing:global(.ipSite) :global(.plans) > :global(.plan):hover{transform:translateY(-3px);box-shadow:var(--ip-lift)}
+.landing:global(.ipSite) :global(.plan) :global(.tag){top:26px;left:auto;right:24px;background:var(--ip-sand);color:#151312;border:0;font-weight:500;font-size:.8rem}
+.landing:global(.ipSite) :global(.plan):global(.pop) :global(.tag){background:var(--ip-mint)}
+.landing:global(.ipSite) :global(.plan) h3{font-size:var(--ip-fs-card);letter-spacing:-.015em}
+.landing:global(.ipSite) :global(.price){font-family:var(--ip-head);font-weight:500;font-size:3.1rem;letter-spacing:-.02em}
+.landing:global(.ipSite) :global(.price) small{font-family:var(--sans);font-weight:400;font-size:var(--ip-fs-small)}
+.landing:global(.ipSite) :global(.plan) ul{border-top:1px solid var(--line);padding-top:18px;margin-top:6px;font-size:1rem}
+.landing:global(.ipSite) :global(.plan) li svg{width:18px;height:18px;margin-top:calc((1.45em - 18px) / 2)}
+.landing:global(.ipSite) :global(.plan) li svg circle{fill:none}
+.landing:global(.ipSite) :global(.plan) li svg path{stroke:var(--ink);stroke-width:1.7}
+.landing:global(.ipSite) :global(.plan) :global(.btn){background:var(--ink);color:#fff;border-color:transparent;line-height:1.2}
+.landing:global(.ipSite) :global(.plans) > :global(.plan):global(.pop){background:var(--ink);border-color:var(--ink);color:#fff}
+.landing:global(.ipSite) :global(.plan):global(.pop) :global(.price) small,.landing:global(.ipSite) :global(.plan):global(.pop) :global(.priceYearly),.landing:global(.ipSite) :global(.plan):global(.pop) :global(.priceYearly) a{color:rgba(255,255,255,.72)}
+.landing:global(.ipSite) :global(.plan):global(.pop) ul{border-top-color:rgba(255,255,255,.16)}
+.landing:global(.ipSite) :global(.plan):global(.pop) li svg path{stroke:var(--ip-mint)}
+.landing:global(.ipSite) :global(.plan):global(.pop) :global(.soonPill),.landing:global(.ipSite) :global(.plan):global(.pop) :global(.soonBadge){background:rgba(255,255,255,.12);color:rgba(255,255,255,.85)}
+.landing:global(.ipSite) :global(.plan):global(.pop) :global(.btn){background:var(--ip-accent)}
+.landing:global(.ipSite) :global(.plan):global(.pop) :global(.btn):hover{background:var(--ip-accent-hover)}
+.landing:global(.ipSite) :global(.plan) :global(.btn)::after{content:"\2192" / ""}
+.landing:global(.ipSite) :global(.soonPill),.landing:global(.ipSite) :global(.soonBadge){background:var(--ip-beige);color:var(--muted);font-weight:500}
+.landing:global(.ipSite) :global(.faqV2) summary:focus-visible{box-shadow:0 0 0 3px var(--ink)}
+.landing:global(.ipSite) :global(.cta){border-radius:28px;background:#151312}
+.landing:global(.ipSite) :global(.cta) h2{font-weight:600;letter-spacing:-.028em;font-size:clamp(2.1rem, 4.4vw, 3.4rem);line-height:1.02}
+.landing:global(.ipSite) :global(.ctaEyebrow){color:#ff8a84 !important;letter-spacing:.1em;font-weight:500}
+.landing:global(.ipSite) :global(.cta) em:global(.s){color:#ff6f69}
+.landing:global(.ipSite) :global(.ctaBar) button{background:var(--ip-accent);border-color:var(--ip-accent);color:#fff}
+.landing:global(.ipSite) :global(.ctaBar) button:hover{background:var(--ip-accent-hover);border-color:var(--ip-accent-hover)}
+.landing:global(.ipSite) :global(.ctaChecks) svg{color:var(--ip-mint)}
+.landing:global(.ipSite) :global(.ctaLogin) a{font-weight:500}
+.landing:global(.ipSite) footer:global(.rich){border-top:0;padding-top:56px}
+.landing:global(.ipSite) footer:global(.rich) :global(.fart){display:none}
+.landing:global(.ipSite) footer:global(.rich) :global(.fh){font-weight:500}
+.landing:global(.ipSite) footer:global(.rich) :global(.fchannels) li{border-color:var(--line);font-weight:400}
+.landing:global(.ipSite) footer:global(.rich) :global(.fhelp) a{font-weight:500}
+.landing:global(.ipSite) :global(.ipRowVid) :global(.ipVid){aspect-ratio:4 / 3}
+.landing:global(.ipSite) :global(.new) :global(.btn){margin-top:16px;background:var(--ip-accent);color:#fff}
+.landing:global(.ipSite) :global(.new) :global(.btn):hover{background:var(--ip-accent-hover)}
+.landing:global(.ipSite) :global(.ipChecks){display:grid;grid-template-columns:repeat(auto-fit, minmax(230px, 1fr));gap:10px;max-width:none;padding:0;border:0;font-size:.98rem}
+.landing:global(.ipSite) :global(.ipChecks) li{align-items:center;gap:12px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:#fff;box-shadow:var(--ip-card-shadow);line-height:1.35}
+.landing:global(.ipSite) :global(.ipChecks) svg{box-sizing:content-box;margin:0;padding:8px;border-radius:11px;background:#fde3e1;color:var(--ip-accent-text)}
+.landing:global(.ipSite) footer:global(.rich){margin:28px 0 16px;padding:clamp(28px, 4vw, 64px);border-radius:28px;border-top:0;background:#1d1a18;color:rgba(255,255,255,.7);gap:clamp(20px, 2.4vw, 40px)}
+.landing:global(.ipSite) footer:global(.rich) :global(.logo){color:#fff}
+.landing:global(.ipSite) footer:global(.rich) :global(.fbrand) > p{color:rgba(255,255,255,.7)}
+.landing:global(.ipSite) footer:global(.rich) :global(.fh){color:#fff;font-size:var(--ip-fs-eyebrow);font-weight:500;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.landing:global(.ipSite) footer:global(.rich) a{color:rgba(255,255,255,.7);transition:color .2s}
+.landing:global(.ipSite) footer:global(.rich) a:hover{color:#fff;text-decoration:underline;text-decoration-color:var(--ip-accent-on-dark);text-underline-offset:4px}
+.landing:global(.ipSite) footer:global(.rich) a:focus-visible{outline-color:#fff}
+.landing:global(.ipSite) footer:global(.rich) :global(.fchannels) li{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.08);color:#fff}
+.landing:global(.ipSite) footer:global(.rich) :global(.fchannels) li i[style*="--ink"]{background:#fff !important}
+.landing:global(.ipSite) footer:global(.rich) :global(.fctas) :global(.btn-dark){background:var(--ip-accent);color:#fff}
+.landing:global(.ipSite) footer:global(.rich) :global(.fctas) :global(.btn-dark):hover{background:var(--ip-accent-hover);text-decoration:none}
+.landing:global(.ipSite) footer:global(.rich) :global(.fctas) :global(.btn-line){border-color:rgba(255,255,255,.6);background:transparent;color:#fff}
+.landing:global(.ipSite) footer:global(.rich) :global(.fctas) :global(.btn-line):hover{background:rgba(255,255,255,.1);text-decoration:none}
+.landing:global(.ipSite) footer:global(.rich) :global(.fhelp){color:rgba(255,255,255,.7)}
+.landing:global(.ipSite) footer:global(.rich) :global(.fhelp) a{color:#fff}
+.landing:global(.ipSite) footer:global(.rich) :global(.legal){border-top-color:rgba(255,255,255,.12);color:rgba(255,255,255,.55)}
+.landing:global(.ipSite) footer:global(.rich) :global(.legalLinks) a{color:rgba(255,255,255,.6)}
+
+/* Inner pages: type, emphasis and the pieces the old look coloured with pastels. */
+.landing:global(.ipSite) h1{font-weight:500;letter-spacing:-.02em;line-height:1.06}
+.landing:global(.ipSite) h2{line-height:1.1}
+.landing:global(.ipSite) h3{line-height:1.2}
+.landing:global(.ipSite) h1 em,.landing:global(.ipSite) h2 em,.landing:global(.ipSite) h3 em,.landing:global(.ipSite) em:global(.s){font-family:inherit;font-style:normal;font-weight:inherit;letter-spacing:inherit;color:var(--ip-accent)}
+.landing:global(.ipSite) :global(.mark){background:none;padding:0;border-radius:0}
+.landing:global(.ipSite) :global(.pill){background:var(--ip-fill);border:1px solid var(--poskoo-line);font-size:var(--ip-fs-small);font-weight:400}
+.landing:global(.ipSite) :global(.pill) span{background:var(--ip-accent);color:#fff;font-weight:500}
+.landing:global(.ipSite) :global(.hero):not(:global(.heroCenter)) h1{font-size:clamp(2.2rem, 3vw + 1rem, 3.75rem)}
+.landing:global(.ipSite) :global(.hero) :global(.lede){color:var(--poskoo-muted)}
+.landing:global(.ipSite) :global(.head) h2,.landing:global(.ipSite) :global(.copy) h2{font-weight:500}
+.landing:global(.ipSite) :global(.pcard):nth-child(n){background:#fff;transform:none;border:1px solid var(--poskoo-line);box-shadow:var(--ip-card-shadow);border-radius:24px}
+.landing:global(.ipSite) :global(.pcard):nth-child(n):hover{transform:translateY(-3px);box-shadow:var(--ip-lift)}
+.landing:global(.ipSite) :global(.pcard) :global(.no){color:var(--ip-accent-text);letter-spacing:.08em;font-weight:500}
+.landing:global(.ipSite) :global(.pcard) h3{font-size:var(--ip-fs-card);letter-spacing:-.015em}
+.landing:global(.ipSite) :global(.pcard) p{color:var(--poskoo-muted)}
+.landing:global(.ipSite) :global(.pcard) :global(.go){border-top:1px solid var(--poskoo-line)}
+.landing:global(.ipSite) :global(.howStep),.landing:global(.ipSite) :global(.bentoCard){border:1px solid var(--poskoo-line);border-radius:24px;box-shadow:var(--ip-card-shadow)}
+.landing:global(.ipSite) :global(.howStep):nth-child(n) :global(.howArt),.landing:global(.ipSite) :global(.bentoArt){height:auto;min-height:230px;padding:16px 12px;border-radius:16px;background:linear-gradient(155deg, #fff 0%, var(--ip-mint-soft) 110%)}
+.landing:global(.ipSite) :global(.howStep):nth-child(2) :global(.howArt){background:linear-gradient(155deg, #fff 0%, #f8e7ae 150%)}
+.landing:global(.ipSite) :global(.howNo){background:var(--ip-mint);color:#151312;font-weight:500;letter-spacing:0;text-transform:none}
+.landing:global(.ipSite) :global(.bentoLink){color:var(--poskoo-ink);font-weight:500}
+.landing:global(.ipSite) :global(.vs) > div{border:1px solid var(--poskoo-line);border-radius:24px;box-shadow:var(--ip-card-shadow)}
+.landing:global(.ipSite) :global(.vs) :global(.with){border:1px solid #151312;background:#151312;color:#fff;box-shadow:none}
+.landing:global(.ipSite) :global(.vs) :global(.with) li{color:#fff}
+.landing:global(.ipSite) :global(.band){background:var(--ip-beige);border-radius:28px}
+.landing:global(.ipSite) details{border:1px solid var(--poskoo-line);box-shadow:var(--ip-card-shadow)}
+.landing:global(.ipSite) summary{font-family:var(--ip-head);font-weight:500}
+.landing:global(.ipSite) :global(.old) span{text-decoration-color:var(--ip-accent)}
+.landing:global(.ipSite) :global(.cmpWrap){border:1px solid var(--poskoo-line);box-shadow:var(--ip-card-shadow)}
+.landing:global(.ipSite) :global(.cmpTable) :global(.cmpPop){background:var(--ip-fill)}
+.landing:global(.ipSite) :global(.cmpYes){font-weight:500;color:#0b5c4f}
+.landing:global(.ipSite) :global(.channelNote) a{color:var(--ip-accent-text)}
+.landing:global(.ipSite) :global(.jumprow) a{border:1px solid var(--poskoo-line)}
+.landing:global(.ipSite) :global(.heroFine){color:var(--poskoo-muted)}
+.landing:global(.ipSite) :global(.fart){display:none}
+.landing:global(.ipSite) :global(.hero-art) > svg{display:none}
+
+/* Replacement visuals: wherever a doodle illustration used to be, a product mock-up sits in a soft panel. */
+.landing:global(.ipSite) :global(.ipArt){display:grid;place-items:center;width:100%;min-height:230px;padding:18px 12px;border-radius:20px;background:linear-gradient(155deg, var(--ip-beige) 0%, var(--ip-mint-soft) 120%);--line:var(--poskoo-line);--ink:var(--poskoo-ink)}
+.landing:global(.ipSite) :global(.hero-art) :global(.ipArt),.landing:global(.ipSite) :global(.split) :global(.art) :global(.ipArt),.landing:global(.ipSite) :global(.band) :global(.art) :global(.ipArt),.landing:global(.ipSite) :global(.cta) :global(.ipArt){min-height:clamp(300px, 30vw, 440px);border-radius:28px}
+.landing:global(.ipSite) :global(.howArt) :global(.ipArt),.landing:global(.ipSite) :global(.bentoArt) :global(.ipArt),.landing:global(.ipSite) :global(.pcard) :global(.ipArt){min-height:200px;padding:0;background:none;border-radius:0}
+.landing:global(.ipSite) :global(.pcard) :global(.ipArt){min-height:220px;margin-bottom:8px;padding:14px 8px;border-radius:16px;background:var(--ip-fill)}
+.landing:global(.ipSite) :global(.ipArtPhoto){padding:0;background:none}
+.landing:global(.ipSite) :global(.ipArtPhoto) img{width:100%;height:100%;min-height:inherit;object-fit:cover;border-radius:inherit;display:block}
+.landing:global(.ipSite) :global(.cta) :global(.ipArt){background:rgba(255,255,255,.08)}
+
+/* Header on inner pages: the same sticky white pill as the homepage. */
+.landing:global(.ipSite) :global(.ipNav){position:sticky;top:8px;z-index:40}
+.landing:global(.ipSite) :global(.ipNav) nav:global(.top){background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.landing:global(.ipSite) footer:global(.rich){margin:var(--sp-section) 0 16px}
+
+
+/* ---------- Homepage-only layout and sections ---------- */
 /* Tokens: palette, the two type families and one type scale. The accent is defined once (--ip-accent on .landing). */
 .landing:global(.ipHome){--paper:#ffffff;--card:#ffffff;--ink:#151312;--muted:#5c5852;--line:#e9e6e1;--ip-fill:#f7f6f3;
   --ip-beige:#f4f0e9;--ip-accent-on-dark:#ff6b63;--ip-mint:#a8f0e4;--ip-mint-soft:#d3f7f0;--ip-sand:#fbe9a6;--ip-accent-text:#c81e1a;
@@ -2060,10 +2233,10 @@
 }
 
 /* Cookie notice while the homepage is open: same bar, new palette (it is rendered by the layout, outside <main>). */
-:global(body):has(.landing:global(.ipHome)) [aria-label="Cookie notice"]{background:#151312}
-:global(body):has(.landing:global(.ipHome)) [aria-label="Cookie notice"] button{background:#e0241f;color:#fff;font-weight:500}
-:global(body):has(.landing:global(.ipHome)) [aria-label="Cookie notice"] a{font-weight:500}
-:global(body):has(.landing:global(.ipHome)) [aria-label="Cookie notice"] a:focus-visible,:global(body):has(.landing:global(.ipHome)) [aria-label="Cookie notice"] button:focus-visible{outline-color:#fff}
+:global(body):has(:global(.ipSite)) [aria-label="Cookie notice"]{background:#151312}
+:global(body):has(:global(.ipSite)) [aria-label="Cookie notice"] button{background:#e0241f;color:#fff;font-weight:500}
+:global(body):has(:global(.ipSite)) [aria-label="Cookie notice"] a{font-weight:500}
+:global(body):has(:global(.ipSite)) [aria-label="Cookie notice"] a:focus-visible,:global(body):has(:global(.ipSite)) [aria-label="Cookie notice"] button:focus-visible{outline-color:#fff}
 @media (max-width:960px){
   .landing:global(.ipHome) :global(.ipRowVid) :global(.ipVid){aspect-ratio:16 / 10}
 }
@@ -2190,7 +2363,7 @@
 
 /* ================= Round seven ================= */
 /* White page. Cards that sit directly on the page get a soft shadow so their edges hold. */
-:global(body):has(.landing:global(.ipHome)){background:#fff}
+:global(body):has(:global(.ipSite)){background:#fff}
 .landing:global(.ipHome){--ip-card-shadow:0 1px 2px rgba(21,19,18,.04), 0 14px 34px -26px rgba(21,19,18,.28)}
 .landing:global(.ipHome) :global(.ipNav) nav:global(.top),.landing:global(.ipHome) :global(.pain),.landing:global(.ipHome) :global(.vs) > div:not(:global(.with)),.landing:global(.ipHome) :global(.ipNet),.landing:global(.ipHome) :global(.ipTile):not(:global(.ipTileBig)):not(:global(.ipTileDark)):not(:global(.ipTileMint)),.landing:global(.ipHome) :global(.faqV2) details,.landing:global(.ipHome) :global(.chLinks) :global(.go),.landing:global(.ipHome) :global(.ipShowCard){box-shadow:var(--ip-card-shadow)}
 .landing:global(.ipHome) :global(.ipShowCard){box-shadow:0 1px 2px rgba(21,19,18,.05), 0 40px 80px -48px rgba(21,19,18,.5)}

@@ -201,14 +201,7 @@ export default function XSchedulerPage() {
               </ol>
             </div>
             <div className="art">
-              <Image
-                sizes="(max-width: 960px) 100vw, 50vw"
-                src="/landing/card-schedule.webp"
-                width={900}
-                height={900}
-                loading="lazy"
-                alt="A creator adds a scheduled post to a weekly calendar next to a friendly alarm clock"
-              />
+              <AnimArt name="card-schedule" />
             </div>
           </div>
         </div>
@@ -314,14 +307,7 @@ export default function XSchedulerPage() {
               <p>Start free with Instagram, Facebook and Threads, then add X on the Agency plan.</p>
               <Link className="btn" href="/signup">Start scheduling posts <span aria-hidden="true">→</span></Link>
             </div>
-            <Image
-              sizes="(max-width: 960px) 100vw, 50vw"
-              src="/landing/card-schedule.webp"
-              width={900}
-              height={900}
-              loading="lazy"
-              alt="A creator schedules a post on a calendar beside a friendly alarm clock"
-            />
+            <AnimArt name="card-schedule" />
           </div>
         </div>
       </section>

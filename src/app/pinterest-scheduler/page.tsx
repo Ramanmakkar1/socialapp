@@ -203,14 +203,7 @@ export default function PinterestSchedulerPage() {
               </ol>
             </div>
             <div className="art">
-              <Image
-                sizes="(max-width: 960px) 100vw, 50vw"
-                src="/landing/card-schedule.webp"
-                width={900}
-                height={900}
-                loading="lazy"
-                alt="A creator adds a scheduled Pinterest Pin to a weekly calendar next to a friendly alarm clock"
-              />
+              <AnimArt name="card-schedule" />
             </div>
           </div>
         </div>
@@ -314,14 +307,7 @@ export default function PinterestSchedulerPage() {
               <p>Start free, connect through Pinterest, and schedule image Pins beside your Instagram content.</p>
               <Link className="btn" href="/signup">Start scheduling Pins free <span aria-hidden="true">→</span></Link>
             </div>
-            <Image
-              sizes="(max-width: 960px) 100vw, 50vw"
-              src="/landing/card-schedule.webp"
-              width={900}
-              height={900}
-              loading="lazy"
-              alt="A creator schedules a Pinterest Pin on a calendar beside a friendly alarm clock"
-            />
+            <AnimArt name="card-schedule" />
           </div>
         </div>
       </section>

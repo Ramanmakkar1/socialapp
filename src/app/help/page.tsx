@@ -264,14 +264,7 @@ export default function HelpHubPage() {
               </div>
             </div>
             <div className="art">
-              <Image
-                sizes="(max-width: 960px) 100vw, 50vw"
-                src="/landing/card-dm.webp"
-                width={900}
-                height={900}
-                loading="lazy"
-                alt="A relaxed creator on a beanbag while DMs fly out of their phone to followers"
-              />
+              <AnimArt name="card-dm" />
             </div>
           </div>
         </div>

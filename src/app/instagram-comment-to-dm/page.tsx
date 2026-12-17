@@ -253,14 +253,7 @@ export default function InstagramCommentToDmPage() {
               </p>
             </div>
             <div className="art">
-              <Image
-                sizes="(max-width: 960px) 100vw, 50vw"
-                src="/landing/step-dm.webp"
-                width={900}
-                height={900}
-                loading="lazy"
-                alt="An automated Instagram DM with a link arriving on a follower's phone"
-              />
+              <AnimArt name="card-dm" />
             </div>
           </div>
         </div>

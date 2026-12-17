@@ -213,14 +213,7 @@ export default function YouTubeSchedulerPage() {
               </p>
             </div>
             <div className="art">
-              <Image
-                sizes="(max-width: 960px) 100vw, 50vw"
-                src="/landing/card-schedule.webp"
-                width={900}
-                height={900}
-                loading="lazy"
-                alt="A creator adds a scheduled YouTube video to a weekly calendar next to a friendly alarm clock"
-              />
+              <AnimArt name="card-schedule" />
             </div>
           </div>
         </div>
@@ -324,14 +317,7 @@ export default function YouTubeSchedulerPage() {
               <p>Start free, connect with Google sign-in, and schedule videos and Shorts beside your other channels.</p>
               <Link className="btn" href="/signup">Start scheduling YouTube videos free <span aria-hidden="true">→</span></Link>
             </div>
-            <Image
-              sizes="(max-width: 960px) 100vw, 50vw"
-              src="/landing/card-schedule.webp"
-              width={900}
-              height={900}
-              loading="lazy"
-              alt="A creator schedules a YouTube video on a calendar beside a friendly alarm clock"
-            />
+            <AnimArt name="card-schedule" />
           </div>
         </div>
       </section>

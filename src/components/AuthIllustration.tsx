@@ -1,18 +1,18 @@
 import Image from "next/image";
 import a from "@/app/login/auth.module.css";
 
-// Right-hand panel of /login and /signup: the landing's doodle art on a tilted
-// coloured card (peach for log in, lilac for sign up), like the landing's cards.
+// Right-hand panel of /login and /signup: a real photo (Pexels, see NOTICE.md) in a rounded panel
+// with a short title and three points over a dark gradient. The people are anonymous stock models.
 export default function AuthIllustration({ mode }: { mode: "login" | "signup" }) {
   const signup = mode === "signup";
   return (
     <aside className={`${a.panel} ${signup ? a.panelLilac : a.panelPeach}`}>
       <div className={a.art}>
         <Image
-          src={signup ? "/illustrations/auth-signup.webp" : "/illustrations/auth-login.webp"}
+          src={signup ? "/landing/photos/photo-creator.webp" : "/landing/photos/photo-agency.webp"}
           alt=""
-          width={1122}
-          height={1402}
+          width={1120}
+          height={1400}
           sizes="(max-width: 1100px) 340px, 400px"
           priority
         />

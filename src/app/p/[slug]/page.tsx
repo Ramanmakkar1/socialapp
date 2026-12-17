@@ -12,7 +12,7 @@ import { newOrderRef, upiAmount, upiDeepLink, upiNote } from "@/lib/upi";
 import { randomBytes } from "node:crypto";
 import UpiCheckout from "./UpiCheckout";
 import { getBioPage } from "@/lib/bioPage";
-import { instrumentSans, instrumentSerif } from "@/lib/fonts";
+import { lexend, outfit } from "@/lib/fonts";
 import PoskooMark from "@/components/PoskooMark";
 import styles from "../product.module.css";
 
@@ -57,7 +57,7 @@ export default async function ProductBuyPage({ params, searchParams }: Props) {
   const creator = bio?.published ? bio : null;
   const delivery = product.delivery_type === "file" ? "download" : "link";
   return (
-    <main className={`${styles.page} ${instrumentSans.variable} ${instrumentSerif.variable}`}>
+    <main className={`${styles.page} ipSite ${outfit.variable} ${lexend.variable}`}>
       <div className={styles.layout}>
         <div className={styles.media}>
           {product.cover_url ? (

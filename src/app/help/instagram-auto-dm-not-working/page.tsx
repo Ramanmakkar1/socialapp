@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { AnimArt } from "@/components/AnimArt";
 import type { Metadata } from "next";
 import { withSocial } from "@/lib/page-metadata";
 import Image from "next/image";
@@ -129,14 +130,7 @@ export default function InstagramAutoDmNotWorkingPage() {
               </div>
             </div>
             <div className="art">
-              <Image
-                sizes="(max-width: 960px) 100vw, 50vw"
-                src="/landing/card-dm.webp"
-                width={900}
-                height={900}
-                loading="lazy"
-                alt="A relaxed creator on a beanbag while DMs fly out of their phone to followers"
-              />
+              <AnimArt name="card-dm" />
             </div>
           </div>
         </div>

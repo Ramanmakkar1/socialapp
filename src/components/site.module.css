@@ -532,7 +532,7 @@
   border: 1.5px solid var(--poskoo-ink);
 }
 .stayText {
-  color: #3d3450;
+  color: var(--poskoo-muted);
   font-size: 1.04rem;
   line-height: 1.65;
   padding-top: 8px;
@@ -1070,7 +1070,7 @@
   font-size: 1.12rem;
 }
 .shell.pub .prose > div[id^="step-"] > p {
-  color: #3d3450;
+  color: var(--poskoo-muted);
 }
 
 /* Card links ("Read guide →") sit on the bottom edge so every row lines up. */

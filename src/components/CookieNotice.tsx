@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { instrumentSans } from "@/lib/fonts";
+import { lexend } from "@/lib/fonts";
 import c from "./cookieNotice.module.css";
 
 const STORAGE_KEY = "cookie-notice-ok";
@@ -54,7 +54,7 @@ export default function CookieNotice() {
   }
 
   return (
-    <div role="region" aria-label="Cookie notice" className={`${instrumentSans.variable} ${c.bar}`}>
+    <div role="region" aria-label="Cookie notice" className={`ipSite ${lexend.variable} ${c.bar}`}>
       <p className={c.text}>Essential cookies only.</p>
       <Link href="/privacy#cookies" className={c.more}>
         Cookie policy

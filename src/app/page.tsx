@@ -108,7 +108,7 @@ const freePlan = plans.find((p) => p.name === "Free");
 const freeDms = freePlan?.items.map((i) => i.text.match(/^([\d,]+)\s+(auto-DMs.*)$/)).find(Boolean);
 const faqList = faqs.map((f) => (f.q === "Can I cancel any time?" ? { ...f, a: cancelAnswer(r) } : f));
 const jsonLd = homePageJsonLd(faqList, r, title);
-return <main className={`${styles.landing} ipHome ${outfit.variable} ${lexend.variable}`}>
+return <main className={`${styles.landing} ipSite ipHome ${outfit.variable} ${lexend.variable}`}>
 <HomeSchema data={jsonLd} />
 <HomeMotion />
 <svg width="0" height="0" style={{"position": "absolute"}} aria-hidden="true"><defs>

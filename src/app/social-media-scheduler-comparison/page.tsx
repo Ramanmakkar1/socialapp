@@ -390,14 +390,7 @@ export default function SocialMediaSchedulerComparisonPage() {
               <p>Start free. No credit card. Connect through Meta&apos;s official login.</p>
               <Link className="btn" href="/signup">Start free <span aria-hidden="true">→</span></Link>
             </div>
-            <Image
-              sizes="(max-width: 960px) 100vw, 50vw"
-              src="/landing/card-schedule.webp"
-              width={900}
-              height={900}
-              loading="lazy"
-              alt="A creator pins scheduled post cards to a weekly calendar beside a friendly alarm clock"
-            />
+            <AnimArt name="card-schedule" />
           </div>
         </div>
       </section>

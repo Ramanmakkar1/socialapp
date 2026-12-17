@@ -65,7 +65,7 @@
 }
 .brand { display: inline-flex; align-items: center; gap: 8px; color: var(--poskoo-ink); text-decoration: none; }
 /* The mark keeps its dark outline in both themes. */
-.mark { --poskoo-ink: #1e1631; display: inline-flex; }
+.mark { --poskoo-ink: var(--poskoo-ink); display: inline-flex; }
 .wordmark { font-size: 1.4rem; font-weight: 700; letter-spacing: -.045em; }
 .dot { color: var(--poskoo-coral); }
 .topNote { color: var(--poskoo-muted); font-size: .85rem; font-weight: 600; }
@@ -166,7 +166,7 @@ button.quote:hover { background: var(--sh-hl-active); }
 
 .comment { display: flex; gap: 10px; min-width: 0; }
 .commentMain { min-width: 0; flex: 1; }
-.avatar { display: grid; flex: none; place-items: center; width: 30px; height: 30px; border-radius: 999px; background: var(--poskoo-peach); color: #1e1631; font-size: .8rem; font-weight: 700; }
+.avatar { display: grid; flex: none; place-items: center; width: 30px; height: 30px; border-radius: 999px; background: var(--poskoo-peach); color: var(--poskoo-ink); font-size: .8rem; font-weight: 700; }
 .avatarTeam { background: var(--poskoo-lilac); }
 .byline { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; }
 .author { overflow-wrap: anywhere; font-size: .9rem; font-weight: 700; }
@@ -215,7 +215,7 @@ textarea.input { min-height: 76px; resize: vertical; }
 /* Floating "Comment on this" next to a text selection. */
 .pick {
   position: fixed; z-index: 40; display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 180px; min-height: 40px;
-  border: 0; border-radius: 999px; background: var(--fill-strong, #1e1631); color: #fff;
+  border: 0; border-radius: 999px; background: var(--fill-strong, var(--poskoo-ink)); color: #fff;
   font: 600 .86rem var(--font-instrument-sans), "Segoe UI", system-ui, sans-serif; cursor: pointer;
   box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .55);
 }

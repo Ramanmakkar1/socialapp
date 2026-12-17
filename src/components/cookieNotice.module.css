@@ -29,7 +29,7 @@
 .more {
   flex: none;
   color: #fff;
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 3px;
   min-height: 44px;
@@ -47,13 +47,13 @@
   padding: 0 18px;
   border: 0;
   border-radius: var(--poskoo-radius-pill);
-  background: var(--poskoo-lime);
-  color: var(--poskoo-ink);
-  font: 700 14px/1 var(--font-instrument-sans), "Segoe UI", system-ui, sans-serif;
+  background: var(--ip-accent, var(--poskoo-lime));
+  color: #fff;
+  font: 500 14px/1 var(--font-instrument-sans), "Segoe UI", system-ui, sans-serif;
   cursor: pointer;
 }
 .more:focus-visible,
 .ok:focus-visible {
-  outline: 3px solid var(--poskoo-lilac);
+  outline: 3px solid #fff;
   outline-offset: 2px;
 }

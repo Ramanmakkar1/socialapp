@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AnimArt } from "@/components/AnimArt";
 import { withSocial } from "@/lib/page-metadata";
 import Image from "next/image";
 import Link from "next/link";
@@ -73,14 +74,7 @@ export default function GettingStartedHelpPage() {
               </div>
             </div>
             <div className="art">
-              <Image
-                sizes="(max-width: 960px) 100vw, 50vw"
-                src="/landing/card-schedule.webp"
-                width={900}
-                height={900}
-                loading="lazy"
-                alt="A creator pins post cards onto a weekly calendar next to a smiling alarm clock"
-              />
+              <AnimArt name="card-schedule" />
             </div>
           </div>
         </div>

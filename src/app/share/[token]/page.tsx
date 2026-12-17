@@ -8,7 +8,7 @@ import { CalendarClock, MessageSquareText } from "lucide-react";
 import LocalTime from "@/components/LocalTime";
 import PoskooMark from "@/components/PoskooMark";
 import { BRAND } from "@/lib/brand";
-import { instrumentSans } from "@/lib/fonts";
+import { lexend, outfit } from "@/lib/fonts";
 import { listShareComments, loadSharedPost, type SharedPost } from "@/lib/postShare";
 import ShareReview from "./ShareReview";
 import { workspaceMember } from "./viewer";
@@ -50,7 +50,7 @@ export default async function SharePage({ params }: { params: Promise<{ token: s
   const open = comments.filter((c) => !c.parentId && !c.resolved).length;
 
   return (
-    <div className={`${instrumentSans.variable} ${s.page}`}>
+    <div className={`ipSite ${outfit.variable} ${lexend.variable} ${s.page}`}>
       <header className={s.top}>
         <Link href="/" className={s.brand} aria-label={`${BRAND.name} home`}>
           <span className={s.mark}><PoskooMark size={28} animated={false} /></span>

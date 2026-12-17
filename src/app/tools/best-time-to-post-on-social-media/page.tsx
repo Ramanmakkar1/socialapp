@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AnimArt } from "@/components/AnimArt";
 import Image from "next/image";
 import Link from "next/link";
 import PublicShell from "@/components/PublicShell";
@@ -105,13 +106,7 @@ export default function BestTimeToPostOnSocialMediaPage() {
           </p>
         </div>
         <div className="hero-art">
-          <Image
-            src="/landing/anim/card-schedule.webp"
-            width={480}
-            height={480}
-            priority
-            alt="A creator pins social media post cards onto a weekly calendar next to a smiling alarm clock"
-          />
+          <AnimArt name="card-schedule" />
         </div>
       </header>
 

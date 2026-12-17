@@ -184,14 +184,7 @@ export default function BlueskySchedulerPage() {
               </ol>
             </div>
             <div className="art">
-              <Image
-                sizes="(max-width: 960px) 100vw, 50vw"
-                src="/landing/card-schedule.webp"
-                width={900}
-                height={900}
-                loading="lazy"
-                alt="A creator adds a scheduled Bluesky post to a weekly calendar next to a friendly alarm clock"
-              />
+              <AnimArt name="card-schedule" />
             </div>
           </div>
         </div>
@@ -287,14 +280,7 @@ export default function BlueskySchedulerPage() {
               <p>Start free, connect with an app password, and schedule text and image posts beside your other channels.</p>
               <Link className="btn" href="/signup">Start scheduling Bluesky posts free <span aria-hidden="true">→</span></Link>
             </div>
-            <Image
-              sizes="(max-width: 960px) 100vw, 50vw"
-              src="/landing/card-schedule.webp"
-              width={900}
-              height={900}
-              loading="lazy"
-              alt="A creator schedules a Bluesky post on a calendar beside a friendly alarm clock"
-            />
+            <AnimArt name="card-schedule" />
           </div>
         </div>
       </section>

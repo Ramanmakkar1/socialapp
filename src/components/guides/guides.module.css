@@ -134,7 +134,7 @@
   font-size: clamp(2rem, 3.6vw, 3.2rem); line-height: 1.04; letter-spacing: var(--poskoo-type-heading-ls);
   max-width: 22ch; text-wrap: balance;
 }
-.subtitle { font-size: 1.12rem; line-height: 1.55; color: #3d3450; max-width: 56ch; }
+.subtitle { font-size: 1.12rem; line-height: 1.55; color: var(--poskoo-muted); max-width: 56ch; }
 .byline { display: flex; align-items: center; gap: 12px; }
 .avatar {
   flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%;
@@ -188,8 +188,8 @@
 .prose h2 { font-size: clamp(1.65rem, 2.8vw, 2.25rem); line-height: 1.1; margin-bottom: 16px; scroll-margin-top: 20px; }
 .prose h3 { font-size: 1.32rem; letter-spacing: -.01em; margin: 30px 0 10px; line-height: 1.2; }
 .prose h4 { font-size: 1.12rem; margin: 0 0 8px; }
-.prose p { margin: 0 0 16px; color: #3d3450; line-height: 1.75; }
-.prose ul, .prose ol { margin: 0 0 18px; padding-left: 1.3rem; display: grid; gap: 8px; color: #3d3450; line-height: 1.7; }
+.prose p { margin: 0 0 16px; color: var(--poskoo-muted); line-height: 1.75; }
+.prose ul, .prose ol { margin: 0 0 18px; padding-left: 1.3rem; display: grid; gap: 8px; color: var(--poskoo-muted); line-height: 1.7; }
 /* Tailwind preflight strips list markers; give plain guide lists their bullets/numbers back
    (:where keeps this weaker than the custom list classes below). */
 .prose :where(ul) { list-style: disc outside; }
@@ -232,7 +232,7 @@
 .table th, .table td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .table thead th { background: var(--poskoo-band); font-weight: 700; white-space: nowrap; }
 .table tbody th { font-weight: 700; color: var(--ink); }
-.table td { color: #3d3450; }
+.table td { color: var(--poskoo-muted); }
 .table tr:last-child th, .table tr:last-child td { border-bottom: 0; }
 @media (max-width: 560px) {
   .table { font-size: .88rem; }
