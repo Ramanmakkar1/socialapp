@@ -22,6 +22,12 @@ Poskoo includes or adapts work from these AGPL-3.0 projects. Thank you to their 
   `photo-agency.webp` (7212926). The people shown are stock models, not Poskoo customers.
 - Homepage "Sound familiar?" picture: generated image (no third-party rights; not a real person).
   File: `public/landing/photos/replying-by-hand.webp`.
+- Homepage background clips (Pexels licence; trimmed, resized and looped; posters are their first frames).
+  Files in `public/landing/video/`:
+  `creator-filming-at-home` = Pexels video 7514448, `hands-replying-on-phone` = 7278611,
+  `shop-owner-at-desk` = 7287526, `planning-at-laptop` = 6764509, `creator-recording-phone` = 6003996,
+  `friends-on-phones` = 7128627, `barista-at-work` = 13736688
+  (each at https://www.pexels.com/video/<id>/).
 - Homepage fonts: Outfit and Lexend (SIL Open Font Licence 1.1), loaded through `next/font/google`.
 
 Other dependencies keep their own licences (see `package.json` and `node_modules/*/LICENSE`).
