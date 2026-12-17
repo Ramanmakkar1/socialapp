@@ -58,7 +58,7 @@ const PLATFORM_ICON: Record<PlatformId, typeof Instagram> = {
 
 function counterClass(length: number, max: number): string {
   if (length > max) return "text-[var(--poskoo-coral)]";
-  if (length >= max * 0.9) return "text-[var(--poskoo-coral)]";
+  if (length >= max * 0.9) return "text-[color-mix(in_srgb,#b26b00_85%,var(--poskoo-ink))]";
   return "text-[var(--poskoo-muted)]";
 }
 
@@ -970,6 +970,54 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
     });
   }
 
+  // One channel button (connected ones toggle; the rest are disabled with a "connect it" hint).
+  const renderChannel = (platform: (typeof PLATFORM_ORDER)[number]) => {
+    const Icon = PLATFORM_ICON[platform];
+    const live = livePlatforms.includes(platform);
+    const on = enabled[platform];
+    const disabledLabel = !live
+      ? platform === "facebook"
+        ? "Facebook: reconnect in Settings and allow Page posting to enable"
+        : platform === "threads"
+          ? "Threads: connect your Threads account in Settings to enable"
+          : platform === "youtube"
+            ? "YouTube: connect a channel in Settings to enable"
+            : `${PLATFORMS[platform].label}: connect it with “Connect a channel” to enable`
+      : undefined;
+    return (
+      <span key={platform} className="contents">
+      <button
+        type="button"
+        disabled={!live}
+        aria-disabled={!live || undefined}
+        aria-pressed={live ? on : undefined}
+        aria-label={live ? `${on ? "Remove" : "Add"} ${PLATFORMS[platform].label}${isReminderNetwork(platform) ? " (reminder: Poskoo e-mails you to post it)" : ""}` : disabledLabel}
+        title={disabledLabel}
+        onClick={() => togglePlatform(platform)}
+        className={`group relative grid place-items-center rounded-full border-2 transition ${live ? "h-11 w-11" : "h-9 w-9 self-center"} ${
+          live
+            ? on
+              ? "border-[var(--poskoo-violet)] opacity-100"
+              : "border-transparent opacity-45 grayscale hover:opacity-80"
+            : "cursor-not-allowed border-transparent opacity-35 grayscale"
+        }`}
+      >
+        <span className={`grid place-items-center rounded-full text-white ${live ? "h-9 w-9" : "h-7 w-7"}`} style={{ background: NET_COLOR[platform] }} aria-hidden>
+          <Icon className={live ? "h-[18px] w-[18px]" : "h-[14px] w-[14px]"} />
+        </span>
+        {on && live && (
+          <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-[var(--poskoo-violet)] text-[11px] font-bold leading-none text-white" aria-hidden>✓</span>
+        )}
+        {live && isReminderNetwork(platform) && (
+          <span className="absolute -bottom-1 -right-1 grid h-4 w-4 place-items-center rounded-full border border-[var(--poskoo-card)] bg-[var(--poskoo-band)] text-[var(--poskoo-violet)]" aria-hidden>
+            <Bell className="h-2.5 w-2.5" />
+          </span>
+        )}
+      </button>
+      </span>
+    );
+  };
+
   return (
     <section id="new" className="mt-6 scroll-mt-20" aria-labelledby={`${mainId}-heading`}>
       <h2 id={`${mainId}-heading`} className="sr-only">
@@ -981,1256 +1029,1235 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
         </Link>
       )}
       <div className="composerPanes grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
-        <div className="composerEditor min-w-0 space-y-5">
-          <div className="rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-4 py-3">
-            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-              <span id={`${setNameId}-label`} className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--poskoo-ink)]">
-                <Layers className="h-4 w-4 text-[var(--poskoo-violet)]" aria-hidden />
-                {isNewPost && !draftId && sets.length > 0 ? "Start from a set" : "Sets"}
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setSetFormError("");
-                  setSetFormOpen((open) => !open);
-                }}
-                aria-expanded={setFormOpen}
-                aria-controls={`${setNameId}-form`}
-                className="rounded-full border border-[var(--poskoo-line)] px-3 py-1.5 text-xs font-medium text-[var(--poskoo-ink)] hover:border-[var(--poskoo-violet)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--poskoo-violet)]"
+        <div className="composerEditor min-w-0 space-y-6">
+          <section aria-label="Channels" className="composerGroup space-y-4">
+            <h3 className="composerGroupTitle">Channels</h3>
+            <div>
+              <span className="sr-only">Channels</span>
+              <div
+                id={platformsFocusId}
+                tabIndex={-1}
+                className="mt-2 flex w-full min-w-0 max-w-full flex-wrap gap-2.5 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-[var(--poskoo-violet)] sm:gap-3"
               >
-                Save as set
-              </button>
-            </div>
-            {isNewPost && !draftId && sets.length > 0 ? (
-              <>
-                <div role="group" aria-labelledby={`${setNameId}-label`} className="mt-2 flex max-h-28 flex-wrap gap-2 overflow-y-auto py-0.5">
-                  {sets.map((set) => {
-                    const on = loadedSet?.id === set.id;
-                    return (
-                      <button
-                        key={set.id}
-                        type="button"
-                        aria-pressed={on}
-                        title={set.content.platforms.map((p) => PLATFORMS[p].label).join(", ") || undefined}
-                        onClick={() => {
-                          // Ask first when the caption holds something the user wrote (not just the signature or the last set's text).
-                          const written = mainCaption.trim();
-                          const untouched = ["", autoSignatureRef.current.trim(), (loadedSet?.caption ?? "").trim()].includes(written);
-                          if (!untouched && !window.confirm(`Start from “${set.name}”? It replaces the caption and channels you have now. Media and the date stay.`)) return;
-                          applySetToComposer(set);
-                        }}
-                        className={`inline-flex max-w-full items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--poskoo-violet)] ${
-                          on
-                            ? "border-[var(--poskoo-violet)] bg-[var(--poskoo-band)] text-[var(--poskoo-ink)]"
-                            : "border-[var(--poskoo-line)] text-[var(--poskoo-ink)] hover:border-[var(--poskoo-violet)]"
-                        }`}
-                      >
-                        <span className="truncate">{set.name}</span>
-                        <span className="flex-none text-[var(--poskoo-muted)]">{set.content.platforms.length} {set.content.platforms.length === 1 ? "channel" : "channels"}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-                {!loadedSet && !setNote && <p className="mt-2 text-xs text-[var(--poskoo-muted)]">Pick a set to fill in the channels, captions, tags and options, or just start writing below.</p>}
-              </>
-            ) : (
-              !setFormOpen && !setNote && <p className="mt-1 text-xs text-[var(--poskoo-muted)]">Reuse this post&apos;s channels, captions, tags and options later. Media and the date are not saved.</p>
-            )}
-            {setNote && (
-              <p role={setNote.kind === "err" ? "alert" : "status"} className={`mt-2 rounded-lg px-3 py-2 text-xs text-[var(--poskoo-ink)] ${setNote.kind === "err" ? "bg-[var(--poskoo-peach)]" : "bg-[var(--poskoo-band)]"}`}>
-                {setNote.text}
-              </p>
-            )}
-            {setFormOpen && (
-              <div id={`${setNameId}-form`} className="mt-3">
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <div className="min-w-0 flex-1">
-                    <label htmlFor={setNameId} className="sr-only">Set name</label>
-                    <input
-                      id={setNameId}
-                      value={setName}
-                      maxLength={SET_NAME_MAX}
-                      autoComplete="off"
-                      onChange={(event) => setSetName(event.target.value)}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter") {
-                          event.preventDefault();
-                          if (!setSavePending) handleSetSave();
-                        }
-                      }}
-                      placeholder="Set name, for example: Weekly tips"
-                      aria-invalid={setFormError ? true : undefined}
-                      aria-describedby={setFormError ? `${setNameId}-error` : `${setNameId}-hint`}
-                      className="w-full rounded-lg border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] px-3 py-2 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)] focus:border-[var(--poskoo-violet)] focus:outline-none focus:ring-2 focus:ring-[var(--poskoo-pill-border)]"
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    disabled={setSavePending || !setName.trim()}
-                    aria-busy={setSavePending || undefined}
-                    onClick={handleSetSave}
-                    className="rounded-full bg-[var(--poskoo-violet)] px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
-                  >
-                    {setSavePending ? "Saving…" : loadedSet && loadedSet.name.toLowerCase() === setName.trim().toLowerCase() ? "Update set" : "Save set"}
-                  </button>
-                </div>
-                {setFormError ? (
-                  <p id={`${setNameId}-error`} role="alert" className="mt-1.5 text-xs text-[var(--poskoo-red)]">{setFormError}</p>
-                ) : (
-                  <p id={`${setNameId}-hint`} className="mt-1.5 text-xs text-[var(--poskoo-muted)]">
-                    Saves the channels, accounts, captions, tags, first comment and network options. Using the name of an existing set updates it.
-                  </p>
+                {PLATFORM_ORDER.filter((p) => livePlatforms.includes(p)).map(renderChannel)}
+                {PLATFORM_ORDER.some((p) => !livePlatforms.includes(p)) && (
+                  <a href="#connect" className="inline-flex items-center gap-1 self-center rounded-full px-2 py-1 text-xs font-medium text-[var(--poskoo-muted)] hover:bg-[var(--poskoo-band)] hover:text-[var(--poskoo-violet)]">
+                    <Plus className="h-3.5 w-3.5" aria-hidden /> Connect
+                  </a>
                 )}
               </div>
-            )}
-          </div>
-
-          <div>
-            <span className="text-sm font-medium text-[var(--poskoo-ink)]">Channels</span>
-            <div
-              id={platformsFocusId}
-              tabIndex={-1}
-              className="mt-2 flex w-full min-w-0 max-w-full flex-wrap gap-2.5 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-[var(--poskoo-violet)] sm:gap-3"
-            >
-              {[...PLATFORM_ORDER.filter((p) => livePlatforms.includes(p)), ...PLATFORM_ORDER.filter((p) => !livePlatforms.includes(p))].map((platform, index, ordered) => {
-                const Icon = PLATFORM_ICON[platform];
-                const live = livePlatforms.includes(platform);
-                const firstOff = !live && (index === 0 || livePlatforms.includes(ordered[index - 1]));
-                const on = enabled[platform];
-                const disabledLabel = !live
-                  ? platform === "facebook"
-                    ? "Facebook: reconnect in Settings and allow Page posting to enable"
-                    : platform === "threads"
-                      ? "Threads: connect your Threads account in Settings to enable"
-                      : platform === "youtube"
-                        ? "YouTube: connect a channel in Settings to enable"
-                        : `${PLATFORMS[platform].label}: connect it with “Connect a channel” to enable`
-                  : undefined;
-                return (
-                  <span key={platform} className="contents">
-                  {firstOff && index > 0 && <span className="mx-0.5 h-8 w-px self-center bg-[var(--poskoo-line)]" aria-hidden />}
-                  <button
-                    type="button"
-                    disabled={!live}
-                    aria-disabled={!live || undefined}
-                    aria-pressed={live ? on : undefined}
-                    aria-label={live ? `${on ? "Remove" : "Add"} ${PLATFORMS[platform].label}${isReminderNetwork(platform) ? " (reminder: Poskoo e-mails you to post it)" : ""}` : disabledLabel}
-                    title={disabledLabel}
-                    onClick={() => togglePlatform(platform)}
-                    className={`group relative grid place-items-center rounded-full border-2 transition ${live ? "h-11 w-11" : "h-9 w-9 self-center"} ${
-                      live
-                        ? on
-                          ? "border-[var(--poskoo-violet)] opacity-100"
-                          : "border-transparent opacity-45 grayscale hover:opacity-80"
-                        : "cursor-not-allowed border-transparent opacity-35 grayscale"
-                    }`}
-                  >
-                    <span className={`grid place-items-center rounded-full text-white ${live ? "h-9 w-9" : "h-7 w-7"}`} style={{ background: NET_COLOR[platform] }} aria-hidden>
-                      <Icon className={live ? "h-[18px] w-[18px]" : "h-[14px] w-[14px]"} />
-                    </span>
-                    {on && live && (
-                      <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-[var(--poskoo-violet)] text-[11px] font-bold leading-none text-white" aria-hidden>✓</span>
-                    )}
-                    {live && isReminderNetwork(platform) && (
-                      <span className="absolute -bottom-1 -right-1 grid h-4 w-4 place-items-center rounded-full border border-[var(--poskoo-card)] bg-[var(--poskoo-lime)] text-[#1e1631]" aria-hidden>
-                        <Bell className="h-2.5 w-2.5" />
-                      </span>
-                    )}
-                  </button>
-                  </span>
-                );
-              })}
               {PLATFORM_ORDER.some((p) => !livePlatforms.includes(p)) && (
-                <a href="#connect" className="inline-flex items-center gap-1 self-center rounded-full px-2 py-1 text-xs font-medium text-[var(--poskoo-muted)] hover:bg-[var(--poskoo-band)] hover:text-[var(--poskoo-violet)]">
-                  <Plus className="h-3.5 w-3.5" aria-hidden /> Connect
-                </a>
+                <details className="composerMoreNets group mt-2">
+                  <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-full py-1 text-xs font-medium text-[var(--poskoo-muted)] outline-none hover:text-[var(--poskoo-ink)] focus-visible:ring-2 focus-visible:ring-[var(--poskoo-violet)] [&::-webkit-details-marker]:hidden">
+                    {PLATFORM_ORDER.filter((p) => !livePlatforms.includes(p)).length} more networks you can connect
+                    <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" aria-hidden />
+                  </summary>
+                  <div className="mt-2 flex w-full min-w-0 max-w-full flex-wrap gap-2">
+                    {PLATFORM_ORDER.filter((p) => !livePlatforms.includes(p)).map(renderChannel)}
+                  </div>
+                </details>
               )}
-            </div>
-            {PLATFORM_ORDER.some((p) => enabled[p] && isReminderNetwork(p) && livePlatforms.includes(p)) && (
-              <p className="mt-2 flex items-start gap-2 rounded-xl bg-[var(--poskoo-band)] px-3 py-2 text-xs text-[var(--poskoo-ink)]">
-                <Bell className="mt-0.5 h-3.5 w-3.5 flex-none text-[var(--poskoo-violet)]" aria-hidden />
-                <span>
-                  Poskoo will remind you to post this to{" "}
-                  {PLATFORM_ORDER.filter((p) => enabled[p] && isReminderNetwork(p)).map((p) => PLATFORMS[p].label).join(" and ")}. At the scheduled time you get an e-mail with the caption and files, ready to post.
-                </span>
-              </p>
-            )}
-            {PLATFORM_ORDER.filter((p) => enabled[p] && livePlatforms.includes(p) && (accountChoices[p]?.length ?? 0) > 1).map((platform) => (
-              <fieldset key={platform} className="mt-3 min-w-0">
-                <legend className="text-xs font-medium text-[var(--poskoo-muted)]">{PLATFORMS[platform].label} accounts</legend>
-                <div className="mt-1.5 flex flex-wrap gap-2">
-                  {(accountChoices[platform] ?? []).map((choice) => {
-                    const on = picked[platform]?.includes(choice.id) ?? false;
-                    const last = on && (picked[platform]?.length ?? 0) === 1;
-                    return (
-                      <button
-                        key={choice.id}
-                        type="button"
-                        aria-pressed={on}
-                        title={last ? `At least one ${PLATFORMS[platform].label} account stays picked. Untick ${PLATFORMS[platform].label} above to skip it.` : undefined}
-                        onClick={() => togglePickedAccount(platform, choice.id)}
-                        className={`inline-flex max-w-full items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition ${
-                          on
-                            ? "border-[var(--poskoo-violet)] bg-[var(--poskoo-band)] text-[var(--poskoo-ink)]"
-                            : "border-[var(--poskoo-line)] text-[var(--poskoo-muted)] hover:border-[var(--poskoo-violet)]"
-                        }`}
-                      >
-                        <span className="h-2 w-2 flex-none rounded-full" style={{ background: on ? NET_COLOR[platform] : "var(--poskoo-line)" }} aria-hidden />
-                        <span className="truncate">{choice.name}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </fieldset>
-            ))}
-          </div>
-
-          <details className="group rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-4 py-3">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg text-sm font-medium text-[var(--poskoo-ink)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--poskoo-violet)] [&::-webkit-details-marker]:hidden">
-              Saved post templates
-              <ChevronDown className="h-4 w-4 text-[var(--poskoo-muted)] transition-transform group-open:rotate-180" aria-hidden />
-            </summary>
-            {templates.length > 0 && (
-              <div className="mt-3 space-y-2">
-                {templates.map((template) => (
-                  <article key={template.id} className="flex flex-wrap items-center gap-2 rounded-lg bg-[var(--poskoo-paper)] p-3">
-                    <div className="min-w-0 flex-1">
-                      <h3 className="text-sm font-semibold text-[var(--poskoo-ink)]">{template.name}</h3>
-                      <p className="mt-1 line-clamp-2 whitespace-pre-wrap text-xs text-[var(--poskoo-muted)]">{template.caption}</p>
-                    </div>
-                    <button type="button" onClick={() => applyTemplate(template)} className="rounded-full border border-[var(--poskoo-violet)] px-3 py-1.5 text-xs font-medium text-[var(--poskoo-violet)]">Insert</button>
-                    <button type="button" disabled={extrasPending} onClick={() => handleTemplateDelete(template.id)} aria-label={`Delete template ${template.name}`} className="rounded-full border border-[var(--poskoo-line)] px-3 py-1.5 text-xs text-[var(--poskoo-muted)] disabled:opacity-60">Delete</button>
-                  </article>
-                ))}
-              </div>
-            )}
-            <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-              <div className="min-w-0 flex-1">
-                <label htmlFor={templateNameId} className="sr-only">New template name</label>
-                <input id={templateNameId} value={templateName} maxLength={80} onChange={(event) => setTemplateName(event.target.value)} placeholder="Template name" className="w-full rounded-lg border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] px-3 py-2 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)]" />
-              </div>
-              <button type="button" disabled={extrasPending || !templateName.trim()} onClick={handleTemplateSave} className="rounded-full border border-[var(--poskoo-line)] px-3 py-2 text-sm font-medium text-[var(--poskoo-ink)] disabled:opacity-60">Save current as template</button>
-            </div>
-          </details>
-
-          <div className="rounded-2xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-3 shadow-[0_1px_2px_rgba(30,22,49,.05)] focus-within:border-[var(--poskoo-violet)]">
-            <div className="flex items-center gap-2 px-1 pb-2">
-              {selected.slice(0, 4).map((platform) => {
-                const Icon = PLATFORM_ICON[platform];
-                return <Icon key={platform} className="h-4 w-4" style={{ color: NET_COLOR[platform] }} aria-hidden />;
-              })}
-              <label htmlFor={mainId} className="text-sm font-semibold text-[var(--poskoo-ink)]">
-                Caption
-              </label>
-            </div>
-            <textarea
-              ref={captionRef}
-              id={mainId}
-              value={mainCaption}
-              onChange={(e) => setMainCaption(e.target.value)}
-              rows={7}
-              placeholder="Start writing or get inspired with Templates. Write once, then customize per network below if you need to."
-              className="w-full resize-y rounded-xl border-0 bg-transparent px-1 py-1 text-[15px] leading-relaxed text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)] focus:outline-none"
-            />
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--poskoo-line)] px-1 pt-2 text-xs text-[var(--poskoo-muted)]">
-              <div className="flex items-center gap-1">
-                <div className="relative" data-composer-pop>
-                  <button
-                    type="button"
-                    onClick={() => setOpenTool((tool) => (tool === "emoji" ? null : "emoji"))}
-                    aria-expanded={openTool === "emoji"}
-                    aria-haspopup="true"
-                    aria-label="Insert emoji"
-                    title="Emoji"
-                    className="grid h-8 w-8 place-items-center rounded-lg text-[var(--poskoo-muted)] hover:bg-[var(--poskoo-band)] hover:text-[var(--poskoo-ink)]"
-                  >
-                    <Smile className="h-4 w-4" aria-hidden />
-                  </button>
-                  {openTool === "emoji" && (
-                    <div role="group" aria-label="Emoji" className="absolute bottom-full left-0 z-30 mb-2 grid w-[264px] grid-cols-8 gap-0.5 rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-2 shadow-[0_8px_24px_rgba(30,22,49,.12)]">
-                      {COMPOSER_EMOJI.map((emoji) => (
-                        <button
-                          key={emoji}
-                          type="button"
-                          onClick={() => insertIntoCaption(emoji)}
-                          aria-label={`Insert ${emoji}`}
-                          className="grid h-8 w-8 place-items-center rounded-md text-lg hover:bg-[var(--poskoo-band)]"
-                        >
-                          {emoji}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-                <div className="relative" data-composer-pop>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (hashtagGroups.length === 0) {
-                        insertIntoCaption("#");
-                        return;
-                      }
-                      setOpenTool((tool) => (tool === "hashtag" ? null : "hashtag"));
-                    }}
-                    aria-expanded={hashtagGroups.length > 0 ? openTool === "hashtag" : undefined}
-                    aria-haspopup={hashtagGroups.length > 0 ? "true" : undefined}
-                    aria-label={hashtagGroups.length > 0 ? "Insert saved hashtags" : "Insert a hashtag"}
-                    title="Hashtags"
-                    className="grid h-8 w-8 place-items-center rounded-lg text-[var(--poskoo-muted)] hover:bg-[var(--poskoo-band)] hover:text-[var(--poskoo-ink)]"
-                  >
-                    <Hash className="h-4 w-4" aria-hidden />
-                  </button>
-                  {openTool === "hashtag" && (
-                    <div role="group" aria-label="Saved hashtag groups" className="absolute bottom-full left-0 z-30 mb-2 w-[260px] rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-1.5 shadow-[0_8px_24px_rgba(30,22,49,.12)]">
-                      {hashtagGroups.map((group) => (
-                        <button
-                          key={group.id}
-                          type="button"
-                          onClick={() => {
-                            setMainCaption((caption) => insertHashtags(caption, group.hashtags));
-                            setOpenTool(null);
-                          }}
-                          className="block w-full rounded-lg px-2.5 py-2 text-left hover:bg-[var(--poskoo-band)]"
-                        >
-                          <span className="block text-sm font-medium text-[var(--poskoo-ink)]">{group.name}</span>
-                          <span className="block truncate text-xs text-[var(--poskoo-muted)]">{group.hashtags.map((tag) => `#${tag}`).join(" ")}</span>
-                        </button>
-                      ))}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setOpenTool(null);
-                          insertIntoCaption("#");
-                        }}
-                        className="mt-1 block w-full rounded-lg border-t border-[var(--poskoo-line)] px-2.5 py-2 text-left text-sm text-[var(--poskoo-violet)] hover:bg-[var(--poskoo-band)]"
-                      >
-                        Type a new # hashtag
-                      </button>
-                    </div>
-                  )}
-                </div>
-                <div className="relative" data-composer-pop>
-                  <button
-                    type="button"
-                    onClick={() => setOpenTool((tool) => (tool === "signature" ? null : "signature"))}
-                    aria-expanded={openTool === "signature"}
-                    aria-haspopup="true"
-                    aria-label="Add a signature"
-                    title="Signature"
-                    className="grid h-8 w-8 place-items-center rounded-lg text-[var(--poskoo-muted)] hover:bg-[var(--poskoo-band)] hover:text-[var(--poskoo-ink)]"
-                  >
-                    <SignatureIcon className="h-4 w-4" aria-hidden />
-                  </button>
-                  {openTool === "signature" && (
-                    <div role="group" aria-label="Saved signatures" className="absolute bottom-full left-0 z-30 mb-2 max-h-72 w-[min(260px,70vw)] overflow-y-auto rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-1.5 shadow-[0_8px_24px_rgba(30,22,49,.12)]">
-                      {signatures.length === 0 ? (
-                        <p className="px-2.5 py-2 text-sm text-[var(--poskoo-ink)]">
-                          No signatures yet.{" "}
-                          <span className="text-[var(--poskoo-muted)]">A signature is a saved ending for your captions.</span>
-                        </p>
-                      ) : (
-                        signatures.map((signature) => (
-                          <button
-                            key={signature.id}
-                            type="button"
-                            onClick={() => {
-                              setOpenTool(null);
-                              const next = appendSignature(mainCaption, signature.content);
-                              setMainCaption(next);
-                              requestAnimationFrame(() => {
-                                const el = captionRef.current;
-                                if (!el) return;
-                                el.focus();
-                                el.setSelectionRange(next.length, next.length);
-                              });
-                            }}
-                            className="block w-full rounded-lg px-2.5 py-2 text-left hover:bg-[var(--poskoo-band)]"
-                          >
-                            <span className="block text-sm font-medium text-[var(--poskoo-ink)]">
-                              {signature.name}
-                              {signature.auto_add && <span className="ml-1.5 text-xs font-normal text-[var(--poskoo-muted)]">· auto</span>}
-                            </span>
-                            <span className="block truncate text-xs text-[var(--poskoo-muted)]">{signaturePreview(signature.content, 60)}</span>
-                          </button>
-                        ))
-                      )}
-                      {canManageExtras ? (
-                        <Link
-                          href="/app/settings#signatures"
-                          target="_blank"
-                          rel="noopener"
-                          className="mt-1 block w-full rounded-lg border-t border-[var(--poskoo-line)] px-2.5 py-2 text-left text-sm text-[var(--poskoo-violet)] hover:bg-[var(--poskoo-band)]"
-                        >
-                          Manage signatures (opens in a new tab)
-                        </Link>
-                      ) : (
-                        signatures.length === 0 && <p className="px-2.5 pb-2 text-xs text-[var(--poskoo-muted)]">Ask a workspace owner or admin to add one in Settings.</p>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </div>
-              <span className={counterClass(countChars(mainCaption), captionMax ?? 2200)} aria-live="polite">
-                {countChars(mainCaption)} / {captionMax ?? "∞"}
-              </span>
-            </div>
-          </div>
-          <div>
-            {aiOn === false ? (
-              <>
-                <button
-                  type="button"
-                  disabled
-                  aria-describedby={`${aiTopicId}-off`}
-                  className="mt-2 inline-flex cursor-not-allowed items-center gap-1.5 text-sm font-medium text-[var(--poskoo-violet)] opacity-60"
-                >
-                  <Sparkles className="h-4 w-4" aria-hidden />
-                  Write with AI
-                </button>
-                <span id={`${aiTopicId}-off`}>
-                  <AiOffNote isAdmin={aiAdmin}>
-                    AI caption ideas will appear here. For now, write your caption yourself or get ideas from our free{" "}
-                    <Link href="/tools/instagram-caption-generator" target="_blank" rel="noopener" className="underline font-medium text-[var(--poskoo-violet)]">caption generator</Link>.
-                  </AiOffNote>
-                </span>
-              </>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setAiOpen((open) => !open)}
-                className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--poskoo-violet)]"
-              >
-                <Sparkles className="h-4 w-4" aria-hidden />
-                Write with AI
-              </button>
-            )}
-            {aiOpen && aiOn && (
-              <div className="mt-3 rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-4">
-                <div className="flex flex-col gap-3 sm:flex-row">
-                  <div className="min-w-0 flex-1">
-                    <label htmlFor={aiTopicId} className="text-sm font-medium text-[var(--poskoo-ink)]">
-                      What is this post about?
-                    </label>
-                    <input
-                      id={aiTopicId}
-                      type="text"
-                      maxLength={300}
-                      value={aiTopic}
-                      onChange={(e) => setAiTopic(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] px-3 py-2 text-sm text-[var(--poskoo-ink)] focus:border-[var(--poskoo-violet)] focus:outline-none"
-                    />
-                  </div>
-                  <div className="sm:w-44">
-                    <label htmlFor={aiToneId} className="text-sm font-medium text-[var(--poskoo-ink)]">
-                      Tone
-                    </label>
-                    <select
-                      id={aiToneId}
-                      value={aiTone}
-                      onChange={(e) => setAiTone(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] px-3 py-2 text-sm text-[var(--poskoo-ink)] focus:border-[var(--poskoo-violet)] focus:outline-none"
-                    >
-                      {(["friendly", "professional", "playful", "bold"] as const).map((tone) => (
-                        <option key={tone} value={tone}>{tone[0].toUpperCase() + tone.slice(1)}</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  disabled={aiPending || !aiTopic.trim()}
-                  onClick={() => {
-                    setAiError("");
-                    setAiIdeas([]);
-                    startAiTransition(async () => {
-                      try {
-                        const result = await suggestCaptions({ topic: aiTopic, draft: mainCaption, tone: aiTone });
-                        if (result.ok) setAiIdeas(result.ideas);
-                        else setAiError(result.error);
-                      } catch {
-                        setAiError("AI request failed. Try again.");
-                      }
-                    });
-                  }}
-                  className="mt-3 rounded-full border border-[var(--poskoo-line)] px-3 py-1.5 text-sm font-medium text-[var(--poskoo-ink)] disabled:opacity-60"
-                >
-                  {aiPending ? "Thinking…" : "Get ideas"}
-                </button>
-                {aiError && <p className="mt-2 text-sm text-[var(--poskoo-coral)]" aria-live="polite">{aiError}</p>}
-                {aiIdeas.length > 0 && (
-                  <div className="mt-3 space-y-2">
-                    {aiIdeas.map((idea, index) => (
-                      <article key={`${index}-${idea.caption}`} className="rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] p-3">
-                        <p className="whitespace-pre-wrap text-sm text-[var(--poskoo-ink)]">{idea.caption}</p>
-                        {idea.hashtags.length > 0 && (
-                          <p className="mt-2 text-sm text-[var(--poskoo-muted)]">{idea.hashtags.join(" ")}</p>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setMainCaption(idea.hashtags.length > 0 ? `${idea.caption}\n\n${idea.hashtags.join(" ")}` : idea.caption);
-                            setAiOpen(false);
-                          }}
-                          className="mt-2 text-sm font-medium text-[var(--poskoo-violet)]"
-                        >
-                          Use this
-                        </button>
-                      </article>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-
-          <div>
-            <label htmlFor={postTagsId} className="text-sm font-medium text-[var(--poskoo-ink)]">Campaign tags (optional)</label>
-            <input id={postTagsId} value={postTags} onChange={(event) => setPostTags(event.target.value)} placeholder="Spring launch, awareness" aria-describedby={`${postTagsId}-help`} className="mt-2 w-full rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2.5 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)] focus:border-[var(--poskoo-violet)] focus:outline-none" />
-            <p id={`${postTagsId}-help`} className="mt-1 text-xs text-[var(--poskoo-muted)]">Separate up to 10 tags with commas. Use them to filter the queue and calendar.</p>
-          </div>
-
-          <details className="group rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-4 py-3">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg text-sm font-medium text-[var(--poskoo-ink)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--poskoo-violet)] [&::-webkit-details-marker]:hidden">
-              Saved hashtag groups
-              <ChevronDown className="h-4 w-4 text-[var(--poskoo-muted)] transition-transform group-open:rotate-180" aria-hidden />
-            </summary>
-            {hashtagGroups.length > 0 && (
-              <div className="mt-3 space-y-2">
-                {hashtagGroups.map((group) => (
-                  <article key={group.id} className="rounded-lg bg-[var(--poskoo-paper)] p-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="min-w-0 flex-1 text-sm font-semibold text-[var(--poskoo-ink)]">{group.name}</h3>
-                      <button type="button" onClick={() => setMainCaption((caption) => insertHashtags(caption, group.hashtags))} className="rounded-full border border-[var(--poskoo-violet)] px-3 py-1.5 text-xs font-medium text-[var(--poskoo-violet)]">Insert hashtags</button>
-                      <button type="button" disabled={extrasPending} onClick={() => handleHashtagGroupDelete(group.id)} aria-label={`Delete hashtag group ${group.name}`} className="rounded-full border border-[var(--poskoo-line)] px-3 py-1.5 text-xs text-[var(--poskoo-muted)] disabled:opacity-60">Delete</button>
-                    </div>
-                    <p className="mt-2 break-words text-xs text-[var(--poskoo-muted)]">{group.hashtags.map((hashtag) => `#${hashtag}`).join(" ")}</p>
-                  </article>
-                ))}
-              </div>
-            )}
-            <div className="mt-3 grid gap-2 sm:grid-cols-2">
-              <div>
-                <label htmlFor={hashtagGroupNameId} className="sr-only">New hashtag group name</label>
-                <input id={hashtagGroupNameId} value={hashtagGroupName} maxLength={80} onChange={(event) => setHashtagGroupName(event.target.value)} placeholder="Group name" className="w-full rounded-lg border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] px-3 py-2 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)]" />
-              </div>
-              <div>
-                <label htmlFor={hashtagTextId} className="sr-only">Hashtags for the new group</label>
-                <input id={hashtagTextId} value={hashtagText} onChange={(event) => setHashtagText(event.target.value)} placeholder="#launch #newproduct" className="w-full rounded-lg border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] px-3 py-2 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)]" />
-              </div>
-            </div>
-            <button type="button" disabled={extrasPending || !hashtagGroupName.trim() || !hashtagText.trim()} onClick={handleHashtagGroupSave} className="mt-2 rounded-full border border-[var(--poskoo-line)] px-3 py-2 text-sm font-medium text-[var(--poskoo-ink)] disabled:opacity-60">Save hashtag group</button>
-          </details>
-
-          {igFormat !== "story" && (
-            <div>
-              <label htmlFor={firstCommentId} className="text-sm font-medium text-[var(--poskoo-ink)]">
-                First comment (Instagram) (optional)
-              </label>
-              <textarea
-                id={firstCommentId}
-                value={firstComment}
-                onChange={(e) => setFirstComment(e.target.value)}
-                rows={3}
-                aria-describedby={`${firstCommentId}-help`}
-                className="mt-2 w-full resize-y rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2.5 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)] focus:border-[var(--poskoo-violet)] focus:outline-none"
-              />
-              <p id={`${firstCommentId}-help`} className="mt-1 text-xs text-[var(--poskoo-muted)]">
-                Posted from your account right after the post goes live. Good for hashtags.
-              </p>
-              <p className={`mt-1 text-xs ${counterClass(countChars(firstComment), PLATFORM_LIMITS.instagram.max ?? 2200)}`}>
-                {countChars(firstComment)} / {PLATFORM_LIMITS.instagram.max} characters
-              </p>
-            </div>
-          )}
-
-          <div>
-            <span className="text-sm font-medium text-[var(--poskoo-ink)]">Media</span>
-            <div
-              id={imageId}
-              tabIndex={-1}
-              onDragOver={(event) => {
-                event.preventDefault();
-                setDragActive(true);
-              }}
-              onDragLeave={() => setDragActive(false)}
-              onDrop={handleMediaDrop}
-              className={`mt-2 rounded-2xl border-2 border-dashed p-4 text-center outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--poskoo-violet)] ${
-                dragActive
-                  ? "border-[var(--poskoo-violet)] bg-[var(--poskoo-violet)]/5"
-                  : "border-[var(--poskoo-line)] bg-[var(--poskoo-card)]"
-              }`}
-            >
-              <UploadCloud className="mx-auto h-8 w-8 text-[var(--poskoo-violet)]" aria-hidden />
-              <p className="mt-2 text-sm font-medium text-[var(--poskoo-ink)]">Drag &amp; drop images or videos</p>
-              <p className="mt-1 text-xs text-[var(--poskoo-muted)]">
-                JPG or PNG up to {formatBytes(maxBytesForTargets("image", { plan: mediaPlan, platforms: selectedPlatforms, igFormat: enabled.instagram ? igFormat : "feed" }))} · MP4 or MOV up to {formatBytes(maxBytesForTargets("video", { plan: mediaPlan, platforms: selectedPlatforms, igFormat: enabled.instagram ? igFormat : "feed" }))} · up to 10 images
-              </p>
-              <label
-                htmlFor={mediaInputId}
-                className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--poskoo-violet)] px-4 py-2 text-sm font-medium text-[var(--poskoo-violet)] transition-colors hover:bg-[var(--poskoo-violet)]/10"
-              >
-                {uploading ? (
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-                ) : (
-                  <UploadCloud className="h-4 w-4" aria-hidden />
-                )}
-                {uploading ? "Uploading…" : "Choose files"}
-              </label>
-              <input
-                id={mediaInputId}
-                type="file"
-                accept="image/jpeg,image/png,video/mp4,video/quicktime"
-                multiple
-                disabled={uploading}
-                onChange={handleMediaInput}
-                className="sr-only"
-              />
-            </div>
-            {uploadProgress && (
-              <div className="mt-2 flex items-center gap-3" aria-live="polite">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs text-[var(--poskoo-muted)]">
-                    Uploading {uploadProgress.name} · {formatBytes(uploadProgress.loaded)} of {formatBytes(uploadProgress.total)}
-                  </p>
-                  <div
-                    className="mt-1 h-2 overflow-hidden rounded-full bg-[var(--poskoo-line)]"
-                    role="progressbar"
-                    aria-label={`Uploading ${uploadProgress.name}`}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={Math.round((uploadProgress.loaded / Math.max(1, uploadProgress.total)) * 100)}
-                  >
-                    <div
-                      className="h-full rounded-full bg-[var(--poskoo-violet)] transition-[width]"
-                      style={{ width: `${Math.min(100, Math.round((uploadProgress.loaded / Math.max(1, uploadProgress.total)) * 100))}%` }}
-                    />
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={cancelUpload}
-                  className="shrink-0 rounded-full border border-[var(--poskoo-line)] px-3 py-1 text-xs font-medium text-[var(--poskoo-ink)] hover:bg-[var(--poskoo-line)]/40"
-                >
-                  Cancel
-                </button>
-              </div>
-            )}
-            {uploadError && (
-              <p className="mt-2 text-sm text-[var(--poskoo-coral)]" role="alert">
-                {uploadError}
-              </p>
-            )}
-            {attachedMediaIssues.length > 0 && (
-              <ul className="mt-2 space-y-1 text-xs text-[var(--poskoo-coral)]" role="status">
-                {attachedMediaIssues.map((issue) => (
-                  <li key={issue}>{issue}</li>
-                ))}
-              </ul>
-            )}
-            {mediaWarnings.length > 0 && (
-              <ul className="mt-2 space-y-1 text-xs text-[var(--poskoo-coral)]">
-                {mediaWarnings.map((warning) => (
-                  <li key={warning}>{warning}</li>
-                ))}
-              </ul>
-            )}
-            {filledMediaCount > 0 && (
-              <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {mediaUrls.map((url, index) => {
-                  const trimmed = url.trim();
-                  if (!trimmed) return null;
-                  const kind = mediaKindFromUrl(trimmed);
-                  return (
-                    <li
-                      key={`${trimmed}-${index}`}
-                      className="relative overflow-hidden rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)]"
-                    >
-                      {kind === "video" ? (
-                        <video
-                          src={trimmed}
-                          className="h-28 w-full object-cover"
-                          muted
-                          playsInline
-                          preload="metadata"
-                        />
-                      ) : (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={trimmed}
-                          alt={`Media ${index + 1}`}
-                          className="h-28 w-full object-cover"
-                        />
-                      )}
-                      <span className="absolute left-1 top-1 rounded bg-black/60 px-1.5 py-0.5 text-[11px] font-medium text-white">
-                        {index + 1}
-                      </span>
-                      <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-black/55 p-1">
-                        <div className="flex gap-1">
-                          <button
-                            type="button"
-                            onClick={() => moveMedia(index, -1)}
-                            disabled={index === 0}
-                            aria-label="Move media earlier"
-                            className="rounded bg-white/90 p-1 text-[var(--poskoo-ink)] disabled:opacity-40"
-                          >
-                            <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => moveMedia(index, 1)}
-                            disabled={index === mediaUrls.length - 1}
-                            aria-label="Move media later"
-                            className="rounded bg-white/90 p-1 text-[var(--poskoo-ink)] disabled:opacity-40"
-                          >
-                            <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-                          </button>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => removeMedia(index)}
-                          aria-label="Remove media"
-                          className="rounded bg-white/90 p-1 text-[var(--poskoo-coral)]"
-                        >
-                          <X className="h-3.5 w-3.5" aria-hidden />
-                        </button>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-            {mediaUrls.some((u) => u.trim() && mediaKindFromUrl(u.trim()) !== "video") && (
-              <details className="mt-3 rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2">
-                <summary className="cursor-pointer text-sm font-medium text-[var(--poskoo-ink)]">
-                  Alt text{" "}
-                  <span className="font-normal text-[var(--poskoo-muted)]">
-                    ({mediaUrls.filter((u) => u.trim() && mediaAlts[u.trim()]?.trim()).length} of {mediaUrls.filter((u) => u.trim() && mediaKindFromUrl(u.trim()) !== "video").length} described)
+              {PLATFORM_ORDER.some((p) => enabled[p] && isReminderNetwork(p) && livePlatforms.includes(p)) && (
+                <p className="mt-2 flex items-start gap-2 rounded-xl bg-[var(--poskoo-band)] px-3 py-2 text-xs text-[var(--poskoo-ink)]">
+                  <Bell className="mt-0.5 h-3.5 w-3.5 flex-none text-[var(--poskoo-violet)]" aria-hidden />
+                  <span>
+                    Poskoo will remind you to post this to{" "}
+                    {PLATFORM_ORDER.filter((p) => enabled[p] && isReminderNetwork(p)).map((p) => PLATFORMS[p].label).join(" and ")}. At the scheduled time you get an e-mail with the caption and files, ready to post.
                   </span>
-                </summary>
-                <div className="mt-2 space-y-2">
-                  {mediaUrls.map((url, index) => {
-                    const trimmed = url.trim();
-                    if (!trimmed || mediaKindFromUrl(trimmed) === "video") return null;
-                    const altId = `${imageId}-alt-${index}`;
-                    return (
-                      <div key={altId} className="flex items-start gap-2">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={trimmed} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" />
-                        <label htmlFor={altId} className="sr-only">Alt text for image {index + 1}</label>
-                        <textarea
-                          id={altId}
-                          rows={2}
-                          maxLength={1000}
-                          value={mediaAlts[trimmed] ?? ""}
-                          onChange={(e) => setMediaAlts((prev) => ({ ...prev, [trimmed]: e.target.value }))}
-                          placeholder={`Describe image ${index + 1} for screen readers`}
-                          className="min-w-0 flex-1 resize-y rounded-lg border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-2.5 py-1.5 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)] focus:border-[var(--poskoo-violet)] focus:outline-none"
-                        />
-                      </div>
-                    );
-                  })}
-                  <p className="text-xs text-[var(--poskoo-muted)]">Sent to Bluesky, Mastodon, X and LinkedIn with the post.</p>
-                </div>
-              </details>
-            )}
-            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-              <button
-                type="button"
-                onClick={() => setLibraryOpen(true)}
-                disabled={!(enabled.instagram && igFormat === "story") && filledMediaCount >= 10}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--poskoo-violet)] disabled:opacity-50"
-              >
-                <Images className="h-4 w-4" aria-hidden />
-                From media library
-              </button>
-              <button
-                type="button"
-                onClick={() => setLinkMode((open) => !open)}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--poskoo-violet)]"
-              >
-                <Link2 className="h-4 w-4" aria-hidden />
-                {linkMode ? "Hide link fields" : "Add from link"}
-              </button>
-            </div>
-            {libraryOpen && (
-              <LibraryPicker
-                max={enabled.instagram && igFormat === "story" ? 1 : Math.max(0, 10 - filledMediaCount)}
-                onClose={() => setLibraryOpen(false)}
-                onPick={(assets) => {
-                  attachLibraryAssets(assets);
-                  setLibraryOpen(false);
-                }}
-              />
-            )}
-            {linkMode && (
-              <div className="mt-2 space-y-2">
-                {mediaUrls.map((url, index) => {
-                  const fieldId = index === 0 ? `${imageId}-link` : `${imageId}-link-${index}`;
-                  return (
-                    <div key={fieldId} className="flex gap-2">
-                      <input
-                        id={fieldId}
-                        type="url"
-                        value={url}
-                        onChange={(e) =>
-                          setMediaUrls((prev) =>
-                            prev.map((u, i) => (i === index ? e.target.value : u)),
-                          )
-                        }
-                        placeholder="https://example.com/photo.jpg"
-                        className="min-w-0 flex-1 rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2.5 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)] focus:border-[var(--poskoo-violet)] focus:outline-none"
-                      />
-                      {mediaUrls.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() => removeMedia(index)}
-                          className="shrink-0 rounded-lg border border-[var(--poskoo-line)] px-2 py-2 text-xs font-medium text-[var(--poskoo-muted)] transition-colors hover:bg-[var(--poskoo-band)]"
-                        >
-                          Remove
-                        </button>
-                      )}
-                    </div>
-                  );
-                })}
-                {mediaUrls.length < 10 && !(enabled.instagram && igFormat === "story") && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setMediaUrls((prev) => (prev.length >= 10 ? prev : [...prev, ""]))
-                    }
-                    className="text-sm font-medium text-[var(--poskoo-violet)] hover:underline"
-                  >
-                    + Add another link
-                  </button>
-                )}
-                <p className="text-xs text-[var(--poskoo-muted)]">
-                  Paste a public https link (for example from your website or cloud storage); a .mp4 link is posted as a Reel. 2–10 image links = carousel post.
                 </p>
-              </div>
-            )}
-            {enabled.instagram && (
-              <fieldset id={igFormatLegendId} tabIndex={-1} className="mt-3 border-0 p-0 outline-none focus-visible:ring-2 focus-visible:ring-[var(--poskoo-violet)]">
-                <legend className="text-sm font-medium text-[var(--poskoo-ink)]">
-                  Instagram format:
-                </legend>
-                <div
-                  className="mt-2 inline-flex rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-0.5 text-sm"
-                  role="radiogroup"
-                  aria-label="Instagram format"
-                >
-                  <label
-                    className={`cursor-pointer rounded-lg px-3 py-1.5 font-medium transition-colors ${
-                      igFormat === "feed" ? "bg-[var(--poskoo-violet)]/10 text-[var(--poskoo-violet)]" : "text-[var(--poskoo-muted)]"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="ig_format"
-                      value="feed"
-                      checked={igFormat === "feed"}
-                      onChange={() => setIgFormat("feed")}
-                      className="sr-only"
-                    />
-                    Post
-                  </label>
-                  <label
-                    className={`cursor-pointer rounded-lg px-3 py-1.5 font-medium transition-colors ${
-                      igFormat === "story" ? "bg-[var(--poskoo-violet)]/10 text-[var(--poskoo-violet)]" : "text-[var(--poskoo-muted)]"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="ig_format"
-                      value="story"
-                      checked={igFormat === "story"}
-                      onChange={() => {
-                        setIgFormat("story");
-                        setMediaUrls((prev) => [prev.map((u) => u.trim()).find((u) => u !== "") ?? prev[0] ?? ""]);
-                      }}
-                      className="sr-only"
-                    />
-                    Story
-                  </label>
-                </div>
-                {igFormat === "story" && (
-                  <p className="mt-1 text-xs text-[var(--poskoo-muted)]">
-                    Stories show the image or video only. The caption is not shown on Instagram.
-                  </p>
-                )}
-              </fieldset>
-            )}
-            {storyMediaError && (
-              <p className="mt-2 text-sm text-[var(--poskoo-coral)]" aria-live="polite">
-                A Story takes one image or video.
-              </p>
-            )}
-          </div>
-
-          {enabled.youtube && (
-            <div>
-              <span className="text-sm font-medium text-[var(--poskoo-ink)]">YouTube video details</span>
-              <div className="mt-2 space-y-3">
-                <div>
-                  <label htmlFor={ytTitleId} className="text-sm font-medium text-[var(--poskoo-ink)]">
-                    Video title
-                  </label>
-                  <input
-                    id={ytTitleId}
-                    type="text"
-                    maxLength={100}
-                    value={ytTitle}
-                    onChange={(e) => setYtTitle(e.target.value)}
-                    placeholder="Your video title"
-                    className="mt-1 w-full rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)] focus:border-[var(--poskoo-violet)] focus:outline-none"
-                  />
-                  <p className={`mt-1 text-xs ${counterClass(ytTitle.length, 100)}`}>
-                    {ytTitle.length} / 100 characters
-                  </p>
-                </div>
-                <div>
-                  <label htmlFor={ytTagsId} className="text-sm font-medium text-[var(--poskoo-ink)]">
-                    Tags (comma separated, optional)
-                  </label>
-                  <input
-                    id={ytTagsId}
-                    type="text"
-                    value={ytTags}
-                    onChange={(e) => setYtTags(e.target.value)}
-                    placeholder="e.g. garage, sale, tips"
-                    className="mt-1 w-full rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)] focus:border-[var(--poskoo-violet)] focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label htmlFor={ytPrivacyId} className="text-sm font-medium text-[var(--poskoo-ink)]">
-                    Visibility
-                  </label>
-                  <select
-                    id={ytPrivacyId}
-                    value={ytPrivacy}
-                    onChange={(e) => setYtPrivacy(e.target.value as "public" | "unlisted" | "private")}
-                    className="mt-1 w-full rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2 text-sm text-[var(--poskoo-ink)] focus:border-[var(--poskoo-violet)] focus:outline-none"
-                  >
-                    <option value="public">Public</option>
-                    <option value="unlisted">Unlisted</option>
-                    <option value="private">Private</option>
-                  </select>
-                </div>
-                <label className="flex cursor-pointer items-center gap-2 text-sm text-[var(--poskoo-ink)]">
-                  <input
-                    type="checkbox"
-                    checked={ytShorts}
-                    onChange={(e) => setYtShorts(e.target.checked)}
-                    className="rounded border-[var(--poskoo-line)] text-[var(--poskoo-violet)] focus:ring-[var(--poskoo-violet)]"
-                  />
-                  This is a Short (vertical, under 60 seconds)
-                </label>
-                <p className="text-xs text-[var(--poskoo-muted)]">
-                  The caption above is used as the video description. Upload an MP4 video above or add a link.
-                </p>
-              </div>
-            </div>
-          )}
-
-          <NetworkOptionsPanel
-            enabled={enabled}
-            options={netOptions}
-            onChange={(network, value) => setNetOptions((prev) => ({ ...prev, [network]: value }))}
-            mediaUrls={mediaUrls}
-            data={networkData}
-          />
-
-          <div>
-            {rules.length > 0 ? (
-              <>
-                <label htmlFor={dmRuleId} className="text-sm font-medium text-[var(--poskoo-ink)]">
-                  Auto-DM rule (optional)
-                </label>
-                <select
-                  id={dmRuleId}
-                  value={selectedRuleId}
-                  onChange={(e) => setSelectedRuleId(e.target.value)}
-                  className="mt-2 w-full rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2 text-sm text-[var(--poskoo-ink)] focus:border-[var(--poskoo-violet)] focus:outline-none"
-                >
-                  <option value="">None</option>
-                  {rules.map((rule) => (
-                    <option key={rule.id} value={rule.id}>
-                      {rule.name}
-                      {rule.status === "paused" ? " (paused)" : ""}
-                    </option>
-                  ))}
-                </select>
-                <p className="mt-1 text-xs text-[var(--poskoo-muted)]">
-                  We switch this rule on when the post goes live, so you can keep it paused until then.
-                </p>
-              </>
-            ) : (
-              <>
-                <span className="text-sm font-medium text-[var(--poskoo-ink)]">Auto-DM rule (optional)</span>
-                <p className="mt-1 text-xs text-[var(--poskoo-muted)]">
-                  <Link href="/app/auto-dm" className="text-[var(--poskoo-violet)] hover:underline">
-                    Create an auto-DM rule
-                  </Link>
-                </p>
-              </>
-            )}
-          </div>
-
-          {selected.length > 0 && (
-            <div>
-              {aiOn === false && (
-                <div className="mb-2">
-                  <button
-                    type="button"
-                    disabled
-                    className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-full border border-[var(--poskoo-line)] px-3 py-1.5 text-sm font-medium text-[var(--poskoo-violet)] opacity-60"
-                  >
-                    <Sparkles className="h-4 w-4" aria-hidden /> Tailor per network
-                  </button>
-                  <AiOffNote isAdmin={aiAdmin}>“Tailor per network” rewrites your caption for each network. Until then, tick “Customize” on a network tab to edit it by hand.</AiOffNote>
-                </div>
               )}
-              {aiOn && (
-                <div className="mb-2 flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    disabled={tailorPending || !mainCaption.trim()}
-                    onClick={() => {
-                      setTailorMsg(null);
-                      startTailorTransition(async () => {
-                        try {
-                          const result = await tailorCaptions({ caption: mainCaption, platforms: selected });
-                          if (!result.ok) {
-                            setTailorMsg({ kind: "err", text: result.error });
-                            return;
+              {PLATFORM_ORDER.filter((p) => enabled[p] && livePlatforms.includes(p) && (accountChoices[p]?.length ?? 0) > 1).map((platform) => (
+                <fieldset key={platform} className="mt-3 min-w-0">
+                  <legend className="text-xs font-medium text-[var(--poskoo-muted)]">{PLATFORMS[platform].label} accounts</legend>
+                  <div className="mt-1.5 flex flex-wrap gap-2">
+                    {(accountChoices[platform] ?? []).map((choice) => {
+                      const on = picked[platform]?.includes(choice.id) ?? false;
+                      const last = on && (picked[platform]?.length ?? 0) === 1;
+                      return (
+                        <button
+                          key={choice.id}
+                          type="button"
+                          aria-pressed={on}
+                          title={last ? `At least one ${PLATFORMS[platform].label} account stays picked. Untick ${PLATFORMS[platform].label} above to skip it.` : undefined}
+                          onClick={() => togglePickedAccount(platform, choice.id)}
+                          className={`inline-flex max-w-full items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition ${
+                            on
+                              ? "border-[var(--poskoo-violet)] bg-[var(--poskoo-band)] text-[var(--poskoo-ink)]"
+                              : "border-[var(--poskoo-line)] text-[var(--poskoo-muted)] hover:border-[var(--poskoo-violet)]"
+                          }`}
+                        >
+                          <span className="h-2 w-2 flex-none rounded-full" style={{ background: on ? NET_COLOR[platform] : "var(--poskoo-line)" }} aria-hidden />
+                          <span className="truncate">{choice.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+              ))}
+            </div>
+
+            <div className="rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-4 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                <span id={`${setNameId}-label`} className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--poskoo-ink)]">
+                  <Layers className="h-4 w-4 text-[var(--poskoo-violet)]" aria-hidden />
+                  {isNewPost && !draftId && sets.length > 0 ? "Start from a set" : "Sets"}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSetFormError("");
+                    setSetFormOpen((open) => !open);
+                  }}
+                  aria-expanded={setFormOpen}
+                  aria-controls={`${setNameId}-form`}
+                  className="rounded-full border border-[var(--poskoo-line)] px-3 py-1.5 text-xs font-medium text-[var(--poskoo-ink)] hover:border-[var(--poskoo-violet)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--poskoo-violet)]"
+                >
+                  Save as set
+                </button>
+              </div>
+              {isNewPost && !draftId && sets.length > 0 ? (
+                <>
+                  <div role="group" aria-labelledby={`${setNameId}-label`} className="mt-2 flex max-h-28 flex-wrap gap-2 overflow-y-auto py-0.5">
+                    {sets.map((set) => {
+                      const on = loadedSet?.id === set.id;
+                      return (
+                        <button
+                          key={set.id}
+                          type="button"
+                          aria-pressed={on}
+                          title={set.content.platforms.map((p) => PLATFORMS[p].label).join(", ") || undefined}
+                          onClick={() => {
+                            // Ask first when the caption holds something the user wrote (not just the signature or the last set's text).
+                            const written = mainCaption.trim();
+                            const untouched = ["", autoSignatureRef.current.trim(), (loadedSet?.caption ?? "").trim()].includes(written);
+                            if (!untouched && !window.confirm(`Start from “${set.name}”? It replaces the caption and channels you have now. Media and the date stay.`)) return;
+                            applySetToComposer(set);
+                          }}
+                          className={`inline-flex max-w-full items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--poskoo-violet)] ${
+                            on
+                              ? "border-[var(--poskoo-violet)] bg-[var(--poskoo-band)] text-[var(--poskoo-ink)]"
+                              : "border-[var(--poskoo-line)] text-[var(--poskoo-ink)] hover:border-[var(--poskoo-violet)]"
+                          }`}
+                        >
+                          <span className="truncate">{set.name}</span>
+                          <span className="flex-none text-[var(--poskoo-muted)]">{set.content.platforms.length} {set.content.platforms.length === 1 ? "channel" : "channels"}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {!loadedSet && !setNote && <p className="mt-2 text-xs text-[var(--poskoo-muted)]">Pick a set to fill in the channels, captions, tags and options, or just start writing below.</p>}
+                </>
+              ) : (
+                !setFormOpen && !setNote && <p className="mt-1 text-xs text-[var(--poskoo-muted)]">Reuse this post&apos;s channels, captions, tags and options later. Media and the date are not saved.</p>
+              )}
+              {setNote && (
+                <p role={setNote.kind === "err" ? "alert" : "status"} className={`mt-2 rounded-lg px-3 py-2 text-xs text-[var(--poskoo-ink)] ${setNote.kind === "err" ? "bg-[var(--poskoo-peach)]" : "bg-[var(--poskoo-band)]"}`}>
+                  {setNote.text}
+                </p>
+              )}
+              {setFormOpen && (
+                <div id={`${setNameId}-form`} className="mt-3">
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <div className="min-w-0 flex-1">
+                      <label htmlFor={setNameId} className="sr-only">Set name</label>
+                      <input
+                        id={setNameId}
+                        value={setName}
+                        maxLength={SET_NAME_MAX}
+                        autoComplete="off"
+                        onChange={(event) => setSetName(event.target.value)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter") {
+                            event.preventDefault();
+                            if (!setSavePending) handleSetSave();
                           }
-                          const tailored = selected.filter((p) => typeof result.variants[p] === "string");
-                          setCustomCaption((c) => ({ ...c, ...result.variants }));
-                          setCustomize((c) => ({ ...c, ...Object.fromEntries(tailored.map((p) => [p, true])) }));
-                          setTailorMsg({
-                            kind: "ok",
-                            text: `Tailored for ${tailored.map((p) => PLATFORMS[p].label).join(", ")}. Edit any of them below; untick “Customize” to go back to the main caption.`,
-                          });
-                        } catch {
-                          setTailorMsg({ kind: "err", text: "AI request failed. Try again." });
-                        }
-                      });
-                    }}
-                    title={mainCaption.trim() ? undefined : "Write the main caption first"}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--poskoo-line)] px-3 py-1.5 text-sm font-medium text-[var(--poskoo-violet)] disabled:opacity-60"
-                  >
-                    {tailorPending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Sparkles className="h-4 w-4" aria-hidden />}
-                    {tailorPending ? "Tailoring…" : "Tailor per network"}
-                  </button>
-                  {tailorMsg && (
-                    <p className={`text-xs ${tailorMsg.kind === "err" ? "text-[var(--poskoo-coral)]" : "text-[var(--poskoo-muted)]"}`} aria-live="polite">
-                      {tailorMsg.text}
+                        }}
+                        placeholder="Set name, for example: Weekly tips"
+                        aria-invalid={setFormError ? true : undefined}
+                        aria-describedby={setFormError ? `${setNameId}-error` : `${setNameId}-hint`}
+                        className="w-full rounded-lg border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] px-3 py-2 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)] focus:border-[var(--poskoo-violet)] focus:outline-none focus:ring-2 focus:ring-[var(--poskoo-pill-border)]"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      disabled={setSavePending || !setName.trim()}
+                      aria-busy={setSavePending || undefined}
+                      onClick={handleSetSave}
+                      className="rounded-full bg-[var(--poskoo-violet)] px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+                    >
+                      {setSavePending ? "Saving…" : loadedSet && loadedSet.name.toLowerCase() === setName.trim().toLowerCase() ? "Update set" : "Save set"}
+                    </button>
+                  </div>
+                  {setFormError ? (
+                    <p id={`${setNameId}-error`} role="alert" className="mt-1.5 text-xs text-[var(--poskoo-red)]">{setFormError}</p>
+                  ) : (
+                    <p id={`${setNameId}-hint`} className="mt-1.5 text-xs text-[var(--poskoo-muted)]">
+                      Saves the channels, accounts, captions, tags, first comment and network options. Using the name of an existing set updates it.
                     </p>
                   )}
                 </div>
               )}
-              <div role="tablist" aria-label="Customize per network" className="flex gap-1 overflow-x-auto border-b border-[var(--poskoo-line)] [scrollbar-width:none]">
-                {selected.map((platform) => {
-                  const TabIcon = PLATFORM_ICON[platform];
-                  const on = activeTab === platform;
-                  return (
-                    <button
-                      key={platform}
-                      type="button"
-                      role="tab"
-                      aria-selected={on}
-                      onClick={() => setActiveTab(platform)}
-                      className={`-mb-px inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
-                        on ? "border-[var(--poskoo-ink)] text-[var(--poskoo-ink)]" : "border-transparent text-[var(--poskoo-muted)] hover:text-[var(--poskoo-ink)]"
-                      }`}
-                    >
-                      <TabIcon className="h-4 w-4" style={{ color: NET_COLOR[platform] }} aria-hidden />
-                      {PLATFORMS[platform].label}
-                    </button>
-                  );
-                })}
-              </div>
-              <div role="tabpanel" className="rounded-b-xl border border-t-0 border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-4">
-                {(() => {
-                  const platform = activeTab;
-                  if (!enabled[platform]) return null;
-                  const config = PLATFORMS[platform];
-                  const text = effectiveCaption(platform, mainCaption, customize, customCaption);
-                  const check = checkCaption(platform, text, captionMaxOverrides[platform]);
-                  return (
-                    <>
-                      <label className="flex cursor-pointer items-center gap-2 text-sm text-[var(--poskoo-ink)]">
-                        <input
-                          type="checkbox"
-                          checked={customize[platform]}
-                          onChange={(e) =>
-                            setCustomize((c) => ({ ...c, [platform]: e.target.checked }))
-                          }
-                          className="rounded border-[var(--poskoo-line)] text-[var(--poskoo-violet)] focus:ring-[var(--poskoo-violet)]"
-                        />
-                        Customize for {config.label}
-                      </label>
-                      {customize[platform] && (
-                        <textarea
-                          id={`${customCaptionId}-${platform}`}
-                          aria-label={`${config.label} caption`}
-                          value={customCaption[platform]}
-                          onChange={(e) =>
-                            setCustomCaption((c) => ({ ...c, [platform]: e.target.value }))
-                          }
-                          rows={4}
-                          className="mt-3 w-full resize-y rounded-lg border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] px-3 py-2 text-sm focus:border-[var(--poskoo-violet)] focus:outline-none"
-                        />
-                      )}
-                      <p className={`mt-3 text-sm tabular-nums ${counterClass(check.length, check.max)}`}>
-                        {check.length.toLocaleString("en-US")} / {check.max.toLocaleString("en-US")}
-                        {platform === "bluesky" ? " characters (graphemes)" : platform === "x" ? " (links count as 23)" : ""}
-                      </p>
-                      {check.errors.length > 0 && (
-                        <ul className="mt-2 space-y-1 text-sm text-[var(--poskoo-coral)]" aria-live="polite">
-                          {check.errors.map((msg) => (
-                            <li key={msg}>{msg}</li>
-                          ))}
-                        </ul>
-                      )}
-                      {check.warnings.length > 0 && (
-                        <ul className="mt-2 space-y-1 text-sm text-[var(--poskoo-coral)]" aria-live="polite">
-                          {check.warnings.map((msg) => (
-                            <li key={msg}>{msg}</li>
-                          ))}
-                        </ul>
-                      )}
-                    </>
-                  );
-                })()}
-              </div>
             </div>
-          )}
+          </section>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor={scheduleId} className="text-sm font-medium text-[var(--poskoo-ink)]">
-                Schedule
-              </label>
-              <input
-                ref={scheduleInputRef}
-                id={scheduleId}
-                type="datetime-local"
-                value={scheduledAt}
-                onChange={(e) => changeScheduledAt(e.target.value)}
-                className="mt-2 w-full rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2 text-sm focus:border-[var(--poskoo-violet)] focus:outline-none"
-              />
-              {selectedScheduleLabel && (
-                <p className="mt-2 text-sm font-medium text-[var(--poskoo-ink)]" aria-live="polite">
-                  Selected: {selectedScheduleLabel}{timeZone ? ` (${timeZone})` : ""}
-                </p>
-              )}
-              {nextSlotLabel && (
-                <p className="mt-1 text-xs text-[var(--poskoo-muted)]">
-                  Account schedule: {nextSlotLabel}
-                </p>
-              )}
-              {timeZone && bestHoursUtc.length > 0 && (
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <span className="text-xs text-[var(--poskoo-muted)]">Best times:</span>
-                  {bestHoursUtc.map((h) => {
-                    const label = nextSlotLocal(h).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" });
-                    return (
-                      <button
-                        key={h}
-                        type="button"
-                        aria-label={`Schedule for ${label}`}
-                        onClick={() => changeScheduledAt(toLocalInputValue(nextSlotLocal(h)))}
-                        className="rounded-full border border-[var(--poskoo-line)] px-3 py-1 text-xs text-[var(--poskoo-ink)] hover:border-[var(--poskoo-violet)] hover:text-[var(--poskoo-violet)]"
-                      >
-                        {label}
-                      </button>
-                    );
-                  })}
+          <section aria-label="Content" className="composerGroup space-y-4">
+            <h3 className="composerGroupTitle">Content</h3>
+            <details className="group rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-4 py-3">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg text-sm font-medium text-[var(--poskoo-ink)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--poskoo-violet)] [&::-webkit-details-marker]:hidden">
+                Saved post templates
+                <ChevronDown className="h-4 w-4 text-[var(--poskoo-muted)] transition-transform group-open:rotate-180" aria-hidden />
+              </summary>
+              {templates.length > 0 && (
+                <div className="mt-3 space-y-2">
+                  {templates.map((template) => (
+                    <article key={template.id} className="flex flex-wrap items-center gap-2 rounded-lg bg-[var(--poskoo-paper)] p-3">
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-sm font-semibold text-[var(--poskoo-ink)]">{template.name}</h3>
+                        <p className="mt-1 line-clamp-2 whitespace-pre-wrap text-xs text-[var(--poskoo-muted)]">{template.caption}</p>
+                      </div>
+                      <button type="button" onClick={() => applyTemplate(template)} className="rounded-full border border-[var(--poskoo-violet)] px-3 py-1.5 text-xs font-medium text-[var(--poskoo-violet)]">Insert</button>
+                      <button type="button" disabled={extrasPending} onClick={() => handleTemplateDelete(template.id)} aria-label={`Delete template ${template.name}`} className="rounded-full border border-[var(--poskoo-line)] px-3 py-1.5 text-xs text-[var(--poskoo-muted)] disabled:opacity-60">Delete</button>
+                    </article>
+                  ))}
                 </div>
               )}
-              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                <div className="min-w-0 flex-1">
+                  <label htmlFor={templateNameId} className="sr-only">New template name</label>
+                  <input id={templateNameId} value={templateName} maxLength={80} onChange={(event) => setTemplateName(event.target.value)} placeholder="Template name" className="w-full rounded-lg border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] px-3 py-2 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)]" />
+                </div>
+                <button type="button" disabled={extrasPending || !templateName.trim()} onClick={handleTemplateSave} className="rounded-full border border-[var(--poskoo-line)] px-3 py-2 text-sm font-medium text-[var(--poskoo-ink)] disabled:opacity-60">Save current as template</button>
+              </div>
+            </details>
+
+            <div className="rounded-2xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-3 shadow-[0_1px_2px_rgba(30,22,49,.05)] focus-within:border-[var(--poskoo-violet)]">
+              <div className="flex items-center gap-2 px-1 pb-2">
+                {selected.slice(0, 4).map((platform) => {
+                  const Icon = PLATFORM_ICON[platform];
+                  return <Icon key={platform} className="h-4 w-4" style={{ color: NET_COLOR[platform] }} aria-hidden />;
+                })}
+                <label htmlFor={mainId} className="text-sm font-semibold text-[var(--poskoo-ink)]">
+                  Caption
+                </label>
+              </div>
+              <textarea
+                ref={captionRef}
+                id={mainId}
+                value={mainCaption}
+                onChange={(e) => setMainCaption(e.target.value)}
+                rows={7}
+                placeholder="Start writing or get inspired with Templates. Write once, then customize per network below if you need to."
+                className="w-full resize-y rounded-xl border-0 bg-transparent px-1 py-1 text-[15px] leading-relaxed text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)] focus:outline-none"
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--poskoo-line)] px-1 pt-2 text-xs text-[var(--poskoo-muted)]">
+                <div className="flex items-center gap-1">
+                  <div className="relative" data-composer-pop>
+                    <button
+                      type="button"
+                      onClick={() => setOpenTool((tool) => (tool === "emoji" ? null : "emoji"))}
+                      aria-expanded={openTool === "emoji"}
+                      aria-haspopup="true"
+                      aria-label="Insert emoji"
+                      title="Emoji"
+                      className="grid h-8 w-8 place-items-center rounded-lg text-[var(--poskoo-muted)] hover:bg-[var(--poskoo-band)] hover:text-[var(--poskoo-ink)]"
+                    >
+                      <Smile className="h-4 w-4" aria-hidden />
+                    </button>
+                    {openTool === "emoji" && (
+                      <div role="group" aria-label="Emoji" className="absolute bottom-full left-0 z-30 mb-2 grid w-[264px] grid-cols-8 gap-0.5 rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-2 shadow-[0_8px_24px_rgba(30,22,49,.12)]">
+                        {COMPOSER_EMOJI.map((emoji) => (
+                          <button
+                            key={emoji}
+                            type="button"
+                            onClick={() => insertIntoCaption(emoji)}
+                            aria-label={`Insert ${emoji}`}
+                            className="grid h-8 w-8 place-items-center rounded-md text-lg hover:bg-[var(--poskoo-band)]"
+                          >
+                            {emoji}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <div className="relative" data-composer-pop>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (hashtagGroups.length === 0) {
+                          insertIntoCaption("#");
+                          return;
+                        }
+                        setOpenTool((tool) => (tool === "hashtag" ? null : "hashtag"));
+                      }}
+                      aria-expanded={hashtagGroups.length > 0 ? openTool === "hashtag" : undefined}
+                      aria-haspopup={hashtagGroups.length > 0 ? "true" : undefined}
+                      aria-label={hashtagGroups.length > 0 ? "Insert saved hashtags" : "Insert a hashtag"}
+                      title="Hashtags"
+                      className="grid h-8 w-8 place-items-center rounded-lg text-[var(--poskoo-muted)] hover:bg-[var(--poskoo-band)] hover:text-[var(--poskoo-ink)]"
+                    >
+                      <Hash className="h-4 w-4" aria-hidden />
+                    </button>
+                    {openTool === "hashtag" && (
+                      <div role="group" aria-label="Saved hashtag groups" className="absolute bottom-full left-0 z-30 mb-2 w-[260px] rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-1.5 shadow-[0_8px_24px_rgba(30,22,49,.12)]">
+                        {hashtagGroups.map((group) => (
+                          <button
+                            key={group.id}
+                            type="button"
+                            onClick={() => {
+                              setMainCaption((caption) => insertHashtags(caption, group.hashtags));
+                              setOpenTool(null);
+                            }}
+                            className="block w-full rounded-lg px-2.5 py-2 text-left hover:bg-[var(--poskoo-band)]"
+                          >
+                            <span className="block text-sm font-medium text-[var(--poskoo-ink)]">{group.name}</span>
+                            <span className="block truncate text-xs text-[var(--poskoo-muted)]">{group.hashtags.map((tag) => `#${tag}`).join(" ")}</span>
+                          </button>
+                        ))}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpenTool(null);
+                            insertIntoCaption("#");
+                          }}
+                          className="mt-1 block w-full rounded-lg border-t border-[var(--poskoo-line)] px-2.5 py-2 text-left text-sm text-[var(--poskoo-violet)] hover:bg-[var(--poskoo-band)]"
+                        >
+                          Type a new # hashtag
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                  <div className="relative" data-composer-pop>
+                    <button
+                      type="button"
+                      onClick={() => setOpenTool((tool) => (tool === "signature" ? null : "signature"))}
+                      aria-expanded={openTool === "signature"}
+                      aria-haspopup="true"
+                      aria-label="Add a signature"
+                      title="Signature"
+                      className="grid h-8 w-8 place-items-center rounded-lg text-[var(--poskoo-muted)] hover:bg-[var(--poskoo-band)] hover:text-[var(--poskoo-ink)]"
+                    >
+                      <SignatureIcon className="h-4 w-4" aria-hidden />
+                    </button>
+                    {openTool === "signature" && (
+                      <div role="group" aria-label="Saved signatures" className="absolute bottom-full left-0 z-30 mb-2 max-h-72 w-[min(260px,70vw)] overflow-y-auto rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-1.5 shadow-[0_8px_24px_rgba(30,22,49,.12)]">
+                        {signatures.length === 0 ? (
+                          <p className="px-2.5 py-2 text-sm text-[var(--poskoo-ink)]">
+                            No signatures yet.{" "}
+                            <span className="text-[var(--poskoo-muted)]">A signature is a saved ending for your captions.</span>
+                          </p>
+                        ) : (
+                          signatures.map((signature) => (
+                            <button
+                              key={signature.id}
+                              type="button"
+                              onClick={() => {
+                                setOpenTool(null);
+                                const next = appendSignature(mainCaption, signature.content);
+                                setMainCaption(next);
+                                requestAnimationFrame(() => {
+                                  const el = captionRef.current;
+                                  if (!el) return;
+                                  el.focus();
+                                  el.setSelectionRange(next.length, next.length);
+                                });
+                              }}
+                              className="block w-full rounded-lg px-2.5 py-2 text-left hover:bg-[var(--poskoo-band)]"
+                            >
+                              <span className="block text-sm font-medium text-[var(--poskoo-ink)]">
+                                {signature.name}
+                                {signature.auto_add && <span className="ml-1.5 text-xs font-normal text-[var(--poskoo-muted)]">· auto</span>}
+                              </span>
+                              <span className="block truncate text-xs text-[var(--poskoo-muted)]">{signaturePreview(signature.content, 60)}</span>
+                            </button>
+                          ))
+                        )}
+                        {canManageExtras ? (
+                          <Link
+                            href="/app/settings#signatures"
+                            target="_blank"
+                            rel="noopener"
+                            className="mt-1 block w-full rounded-lg border-t border-[var(--poskoo-line)] px-2.5 py-2 text-left text-sm text-[var(--poskoo-violet)] hover:bg-[var(--poskoo-band)]"
+                          >
+                            Manage signatures (opens in a new tab)
+                          </Link>
+                        ) : (
+                          signatures.length === 0 && <p className="px-2.5 pb-2 text-xs text-[var(--poskoo-muted)]">Ask a workspace owner or admin to add one in Settings.</p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <span className={counterClass(countChars(mainCaption), captionMax ?? 2200)} aria-live="polite">
+                  {countChars(mainCaption)} / {captionMax ?? "∞"}
+                </span>
+              </div>
+            </div>
+
+            <div>
+              {aiOn === false ? (
+                <>
+                  <button
+                    type="button"
+                    disabled
+                    aria-describedby={`${aiTopicId}-off`}
+                    className="mt-2 inline-flex cursor-not-allowed items-center gap-1.5 text-sm font-medium text-[var(--poskoo-violet)] opacity-60"
+                  >
+                    <Sparkles className="h-4 w-4" aria-hidden />
+                    Write with AI
+                  </button>
+                  <span id={`${aiTopicId}-off`}>
+                    <AiOffNote isAdmin={aiAdmin}>
+                      AI caption ideas will appear here. For now, write your caption yourself or get ideas from our free{" "}
+                      <Link href="/tools/instagram-caption-generator" target="_blank" rel="noopener" className="underline font-medium text-[var(--poskoo-violet)]">caption generator</Link>.
+                    </AiOffNote>
+                  </span>
+                </>
+              ) : (
                 <button
                   type="button"
-                  disabled={isPending}
-                  onClick={() => {
-                    changeScheduledAt(toLocalInputValue(new Date(Date.now() + 2 * 60 * 1000)));
-                    setPostNow(true);
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--poskoo-line)] px-3 py-1 text-xs font-medium text-[var(--poskoo-violet)] hover:bg-[var(--poskoo-band)] disabled:opacity-60"
+                  onClick={() => setAiOpen((open) => !open)}
+                  className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--poskoo-violet)]"
                 >
-                  <Clock className="h-3.5 w-3.5" aria-hidden /> Post now
+                  <Sparkles className="h-4 w-4" aria-hidden />
+                  Write with AI
                 </button>
-                {postNow && (
-                  <span className="text-xs text-[var(--poskoo-muted)]" aria-live="polite">
-                    Publishes within a few minutes
-                  </span>
-                )}
-              </div>
-              {queueReady && (
-                <div className="relative mt-2 inline-flex" data-composer-pop>
-                  <button
-                    type="button"
-                    disabled={isPending}
-                    onClick={handleNextAvailable}
-                    className="inline-flex items-center gap-1.5 rounded-l-full border border-[var(--poskoo-line)] py-1 pl-3 pr-2.5 text-xs font-medium text-[var(--poskoo-violet)] hover:bg-[var(--poskoo-band)] disabled:opacity-60"
-                  >
-                    Next available
-                  </button>
-                  <button
-                    type="button"
-                    disabled={isPending}
-                    onClick={toggleSlotMenu}
-                    aria-expanded={openTool === "slots"}
-                    aria-haspopup="menu"
-                    aria-label="More times"
-                    className="-ml-px inline-flex items-center rounded-r-full border border-[var(--poskoo-line)] px-2 py-1 text-[var(--poskoo-violet)] hover:bg-[var(--poskoo-band)] disabled:opacity-60"
-                  >
-                    <ChevronDown className="h-3.5 w-3.5" aria-hidden />
-                  </button>
-                  {openTool === "slots" && (
-                    <div role="menu" aria-label="Pick a time" className="absolute left-0 top-full z-30 mt-1.5 w-[260px] rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-1.5 shadow-[0_8px_24px_rgba(30,22,49,.12)]">
-                      <p className="m-0 px-2.5 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--poskoo-muted)]">Next free slots</p>
-                      {slotOptions === null && !slotsError && (
-                        <p className="m-0 flex items-center gap-2 px-2.5 py-2 text-sm text-[var(--poskoo-muted)]">
-                          <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Finding times…
-                        </p>
-                      )}
-                      {slotsError && <p className="m-0 px-2.5 py-2 text-sm text-[var(--poskoo-coral)]">{slotsError}</p>}
-                      {slotOptions?.map((slot) => {
-                        const at = new Date(slot.iso);
-                        return (
-                          <button
-                            key={slot.iso}
-                            type="button"
-                            role="menuitem"
-                            onClick={() => applySlot(slot.iso, slot.timeZone)}
-                            className="block w-full rounded-lg px-2.5 py-2 text-left text-sm text-[var(--poskoo-ink)] hover:bg-[var(--poskoo-band)]"
-                          >
-                            {at.toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
-                          </button>
-                        );
-                      })}
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={pickDateTime}
-                        className="mt-1 flex w-full items-center gap-2 rounded-lg border-t border-[var(--poskoo-line)] px-2.5 py-2 text-left text-sm font-medium text-[var(--poskoo-violet)] hover:bg-[var(--poskoo-band)]"
+              )}
+              {aiOpen && aiOn && (
+                <div className="mt-3 rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-4">
+                  <div className="flex flex-col gap-3 sm:flex-row">
+                    <div className="min-w-0 flex-1">
+                      <label htmlFor={aiTopicId} className="text-sm font-medium text-[var(--poskoo-ink)]">
+                        What is this post about?
+                      </label>
+                      <input
+                        id={aiTopicId}
+                        type="text"
+                        maxLength={300}
+                        value={aiTopic}
+                        onChange={(e) => setAiTopic(e.target.value)}
+                        className="mt-1 w-full rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] px-3 py-2 text-sm text-[var(--poskoo-ink)] focus:border-[var(--poskoo-violet)] focus:outline-none"
+                      />
+                    </div>
+                    <div className="sm:w-44">
+                      <label htmlFor={aiToneId} className="text-sm font-medium text-[var(--poskoo-ink)]">
+                        Tone
+                      </label>
+                      <select
+                        id={aiToneId}
+                        value={aiTone}
+                        onChange={(e) => setAiTone(e.target.value)}
+                        className="mt-1 w-full rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] px-3 py-2 text-sm text-[var(--poskoo-ink)] focus:border-[var(--poskoo-violet)] focus:outline-none"
                       >
-                        <CalendarClock className="h-4 w-4" aria-hidden /> Pick date &amp; time
-                      </button>
+                        {(["friendly", "professional", "playful", "bold"] as const).map((tone) => (
+                          <option key={tone} value={tone}>{tone[0].toUpperCase() + tone.slice(1)}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={aiPending || !aiTopic.trim()}
+                    onClick={() => {
+                      setAiError("");
+                      setAiIdeas([]);
+                      startAiTransition(async () => {
+                        try {
+                          const result = await suggestCaptions({ topic: aiTopic, draft: mainCaption, tone: aiTone });
+                          if (result.ok) setAiIdeas(result.ideas);
+                          else setAiError(result.error);
+                        } catch {
+                          setAiError("AI request failed. Try again.");
+                        }
+                      });
+                    }}
+                    className="mt-3 rounded-full border border-[var(--poskoo-line)] px-3 py-1.5 text-sm font-medium text-[var(--poskoo-ink)] disabled:opacity-60"
+                  >
+                    {aiPending ? "Thinking…" : "Get ideas"}
+                  </button>
+                  {aiError && <p className="mt-2 text-sm text-[var(--poskoo-coral)]" aria-live="polite">{aiError}</p>}
+                  {aiIdeas.length > 0 && (
+                    <div className="mt-3 space-y-2">
+                      {aiIdeas.map((idea, index) => (
+                        <article key={`${index}-${idea.caption}`} className="rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] p-3">
+                          <p className="whitespace-pre-wrap text-sm text-[var(--poskoo-ink)]">{idea.caption}</p>
+                          {idea.hashtags.length > 0 && (
+                            <p className="mt-2 text-sm text-[var(--poskoo-muted)]">{idea.hashtags.join(" ")}</p>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setMainCaption(idea.hashtags.length > 0 ? `${idea.caption}\n\n${idea.hashtags.join(" ")}` : idea.caption);
+                              setAiOpen(false);
+                            }}
+                            className="mt-2 text-sm font-medium text-[var(--poskoo-violet)]"
+                          >
+                            Use this
+                          </button>
+                        </article>
+                      ))}
                     </div>
                   )}
                 </div>
               )}
-              {!queueReady && (
+            </div>
+
+            {selected.length > 0 && (
+              <div>
+                {aiOn === false && (
+                  <div className="mb-2">
+                    <button
+                      type="button"
+                      disabled
+                      className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-full border border-[var(--poskoo-line)] px-3 py-1.5 text-sm font-medium text-[var(--poskoo-violet)] opacity-60"
+                    >
+                      <Sparkles className="h-4 w-4" aria-hidden /> Tailor per network
+                    </button>
+                    <AiOffNote isAdmin={aiAdmin}>“Tailor per network” rewrites your caption for each network. Until then, tick “Customize” on a network tab to edit it by hand.</AiOffNote>
+                  </div>
+                )}
+                {aiOn && (
+                  <div className="mb-2 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={tailorPending || !mainCaption.trim()}
+                      onClick={() => {
+                        setTailorMsg(null);
+                        startTailorTransition(async () => {
+                          try {
+                            const result = await tailorCaptions({ caption: mainCaption, platforms: selected });
+                            if (!result.ok) {
+                              setTailorMsg({ kind: "err", text: result.error });
+                              return;
+                            }
+                            const tailored = selected.filter((p) => typeof result.variants[p] === "string");
+                            setCustomCaption((c) => ({ ...c, ...result.variants }));
+                            setCustomize((c) => ({ ...c, ...Object.fromEntries(tailored.map((p) => [p, true])) }));
+                            setTailorMsg({
+                              kind: "ok",
+                              text: `Tailored for ${tailored.map((p) => PLATFORMS[p].label).join(", ")}. Edit any of them below; untick “Customize” to go back to the main caption.`,
+                            });
+                          } catch {
+                            setTailorMsg({ kind: "err", text: "AI request failed. Try again." });
+                          }
+                        });
+                      }}
+                      title={mainCaption.trim() ? undefined : "Write the main caption first"}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[var(--poskoo-line)] px-3 py-1.5 text-sm font-medium text-[var(--poskoo-violet)] disabled:opacity-60"
+                    >
+                      {tailorPending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Sparkles className="h-4 w-4" aria-hidden />}
+                      {tailorPending ? "Tailoring…" : "Tailor per network"}
+                    </button>
+                    {tailorMsg && (
+                      <p className={`text-xs ${tailorMsg.kind === "err" ? "text-[var(--poskoo-coral)]" : "text-[var(--poskoo-muted)]"}`} aria-live="polite">
+                        {tailorMsg.text}
+                      </p>
+                    )}
+                  </div>
+                )}
+                <div role="tablist" aria-label="Customize per network" className="flex gap-1 overflow-x-auto border-b border-[var(--poskoo-line)] [scrollbar-width:none]">
+                  {selected.map((platform) => {
+                    const TabIcon = PLATFORM_ICON[platform];
+                    const on = activeTab === platform;
+                    return (
+                      <button
+                        key={platform}
+                        type="button"
+                        role="tab"
+                        aria-selected={on}
+                        onClick={() => setActiveTab(platform)}
+                        className={`-mb-px inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
+                          on ? "border-[var(--poskoo-ink)] text-[var(--poskoo-ink)]" : "border-transparent text-[var(--poskoo-muted)] hover:text-[var(--poskoo-ink)]"
+                        }`}
+                      >
+                        <TabIcon className="h-4 w-4" style={{ color: NET_COLOR[platform] }} aria-hidden />
+                        {PLATFORMS[platform].label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div role="tabpanel" className="rounded-b-xl border border-t-0 border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-4">
+                  {(() => {
+                    const platform = activeTab;
+                    if (!enabled[platform]) return null;
+                    const config = PLATFORMS[platform];
+                    const text = effectiveCaption(platform, mainCaption, customize, customCaption);
+                    const check = checkCaption(platform, text, captionMaxOverrides[platform]);
+                    return (
+                      <>
+                        <label className="flex cursor-pointer items-center gap-2 text-sm text-[var(--poskoo-ink)]">
+                          <input
+                            type="checkbox"
+                            checked={customize[platform]}
+                            onChange={(e) =>
+                              setCustomize((c) => ({ ...c, [platform]: e.target.checked }))
+                            }
+                            className="rounded border-[var(--poskoo-line)] text-[var(--poskoo-violet)] focus:ring-[var(--poskoo-violet)]"
+                          />
+                          Customize for {config.label}
+                        </label>
+                        {customize[platform] && (
+                          <textarea
+                            id={`${customCaptionId}-${platform}`}
+                            aria-label={`${config.label} caption`}
+                            value={customCaption[platform]}
+                            onChange={(e) =>
+                              setCustomCaption((c) => ({ ...c, [platform]: e.target.value }))
+                            }
+                            rows={4}
+                            className="mt-3 w-full resize-y rounded-lg border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] px-3 py-2 text-sm focus:border-[var(--poskoo-violet)] focus:outline-none"
+                          />
+                        )}
+                        <p className={`mt-3 text-sm tabular-nums ${counterClass(check.length, check.max)}`}>
+                          {check.length.toLocaleString("en-US")} / {check.max.toLocaleString("en-US")}
+                          {platform === "bluesky" ? " characters (graphemes)" : platform === "x" ? " (links count as 23)" : ""}
+                        </p>
+                        {check.errors.length > 0 && (
+                          <ul className="mt-2 space-y-1 text-sm text-[var(--poskoo-coral)]" aria-live="polite">
+                            {check.errors.map((msg) => (
+                              <li key={msg}>{msg}</li>
+                            ))}
+                          </ul>
+                        )}
+                        {check.warnings.length > 0 && (
+                          <ul className="mt-2 space-y-1 text-sm text-[color-mix(in_srgb,#b26b00_85%,var(--poskoo-ink))]" aria-live="polite">
+                            {check.warnings.map((msg) => (
+                              <li key={msg}>{msg}</li>
+                            ))}
+                          </ul>
+                        )}
+                      </>
+                    );
+                  })()}
+                </div>
+              </div>
+            )}
+
+            <details className="group rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-4 py-3">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg text-sm font-medium text-[var(--poskoo-ink)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--poskoo-violet)] [&::-webkit-details-marker]:hidden">
+                Saved hashtag groups
+                <ChevronDown className="h-4 w-4 text-[var(--poskoo-muted)] transition-transform group-open:rotate-180" aria-hidden />
+              </summary>
+              {hashtagGroups.length > 0 && (
+                <div className="mt-3 space-y-2">
+                  {hashtagGroups.map((group) => (
+                    <article key={group.id} className="rounded-lg bg-[var(--poskoo-paper)] p-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="min-w-0 flex-1 text-sm font-semibold text-[var(--poskoo-ink)]">{group.name}</h3>
+                        <button type="button" onClick={() => setMainCaption((caption) => insertHashtags(caption, group.hashtags))} className="rounded-full border border-[var(--poskoo-violet)] px-3 py-1.5 text-xs font-medium text-[var(--poskoo-violet)]">Insert hashtags</button>
+                        <button type="button" disabled={extrasPending} onClick={() => handleHashtagGroupDelete(group.id)} aria-label={`Delete hashtag group ${group.name}`} className="rounded-full border border-[var(--poskoo-line)] px-3 py-1.5 text-xs text-[var(--poskoo-muted)] disabled:opacity-60">Delete</button>
+                      </div>
+                      <p className="mt-2 break-words text-xs text-[var(--poskoo-muted)]">{group.hashtags.map((hashtag) => `#${hashtag}`).join(" ")}</p>
+                    </article>
+                  ))}
+                </div>
+              )}
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                <div>
+                  <label htmlFor={hashtagGroupNameId} className="sr-only">New hashtag group name</label>
+                  <input id={hashtagGroupNameId} value={hashtagGroupName} maxLength={80} onChange={(event) => setHashtagGroupName(event.target.value)} placeholder="Group name" className="w-full rounded-lg border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] px-3 py-2 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)]" />
+                </div>
+                <div>
+                  <label htmlFor={hashtagTextId} className="sr-only">Hashtags for the new group</label>
+                  <input id={hashtagTextId} value={hashtagText} onChange={(event) => setHashtagText(event.target.value)} placeholder="#launch #newproduct" className="w-full rounded-lg border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] px-3 py-2 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)]" />
+                </div>
+              </div>
+              <button type="button" disabled={extrasPending || !hashtagGroupName.trim() || !hashtagText.trim()} onClick={handleHashtagGroupSave} className="mt-2 rounded-full border border-[var(--poskoo-line)] px-3 py-2 text-sm font-medium text-[var(--poskoo-ink)] disabled:opacity-60">Save hashtag group</button>
+            </details>
+
+            {igFormat !== "story" && (
+              <div>
+                <label htmlFor={firstCommentId} className="text-sm font-medium text-[var(--poskoo-ink)]">
+                  First comment (Instagram) (optional)
+                </label>
+                <textarea
+                  id={firstCommentId}
+                  value={firstComment}
+                  onChange={(e) => setFirstComment(e.target.value)}
+                  rows={3}
+                  aria-describedby={`${firstCommentId}-help`}
+                  className="mt-2 w-full resize-y rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2.5 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)] focus:border-[var(--poskoo-violet)] focus:outline-none"
+                />
+                <p id={`${firstCommentId}-help`} className="mt-1 text-xs text-[var(--poskoo-muted)]">
+                  Posted from your account right after the post goes live. Good for hashtags.
+                </p>
+                <p className={`mt-1 text-xs ${counterClass(countChars(firstComment), PLATFORM_LIMITS.instagram.max ?? 2200)}`}>
+                  {countChars(firstComment)} / {PLATFORM_LIMITS.instagram.max} characters
+                </p>
+              </div>
+            )}
+          </section>
+
+          <section aria-label="Media" className="composerGroup space-y-4">
+            <h3 className="composerGroupTitle">Media</h3>
+            <div>
+              <span className="sr-only">Media</span>
+              <div
+                id={imageId}
+                tabIndex={-1}
+                onDragOver={(event) => {
+                  event.preventDefault();
+                  setDragActive(true);
+                }}
+                onDragLeave={() => setDragActive(false)}
+                onDrop={handleMediaDrop}
+                className={`mt-2 rounded-2xl border-2 border-dashed p-4 text-center outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--poskoo-violet)] ${
+                  dragActive
+                    ? "border-[var(--poskoo-violet)] bg-[var(--poskoo-violet)]/5"
+                    : "border-[var(--poskoo-line)] bg-[var(--poskoo-card)]"
+                }`}
+              >
+                <UploadCloud className="mx-auto h-8 w-8 text-[var(--poskoo-violet)]" aria-hidden />
+                <p className="mt-2 text-sm font-medium text-[var(--poskoo-ink)]">Drag &amp; drop images or videos</p>
                 <p className="mt-1 text-xs text-[var(--poskoo-muted)]">
-                  Set a posting schedule in Settings → Channels to use “Next available” and “Add to queue”.
+                  JPG or PNG up to {formatBytes(maxBytesForTargets("image", { plan: mediaPlan, platforms: selectedPlatforms, igFormat: enabled.instagram ? igFormat : "feed" }))} · MP4 or MOV up to {formatBytes(maxBytesForTargets("video", { plan: mediaPlan, platforms: selectedPlatforms, igFormat: enabled.instagram ? igFormat : "feed" }))} · up to 10 images
+                </p>
+                <label
+                  htmlFor={mediaInputId}
+                  className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--poskoo-violet)] px-4 py-2 text-sm font-medium text-[var(--poskoo-violet)] transition-colors hover:bg-[var(--poskoo-violet)]/10"
+                >
+                  {uploading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                  ) : (
+                    <UploadCloud className="h-4 w-4" aria-hidden />
+                  )}
+                  {uploading ? "Uploading…" : "Choose files"}
+                </label>
+                <input
+                  id={mediaInputId}
+                  type="file"
+                  accept="image/jpeg,image/png,video/mp4,video/quicktime"
+                  multiple
+                  disabled={uploading}
+                  onChange={handleMediaInput}
+                  className="sr-only"
+                />
+              </div>
+              {uploadProgress && (
+                <div className="mt-2 flex items-center gap-3" aria-live="polite">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-xs text-[var(--poskoo-muted)]">
+                      Uploading {uploadProgress.name} · {formatBytes(uploadProgress.loaded)} of {formatBytes(uploadProgress.total)}
+                    </p>
+                    <div
+                      className="mt-1 h-2 overflow-hidden rounded-full bg-[var(--poskoo-line)]"
+                      role="progressbar"
+                      aria-label={`Uploading ${uploadProgress.name}`}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={Math.round((uploadProgress.loaded / Math.max(1, uploadProgress.total)) * 100)}
+                    >
+                      <div
+                        className="h-full rounded-full bg-[var(--poskoo-violet)] transition-[width]"
+                        style={{ width: `${Math.min(100, Math.round((uploadProgress.loaded / Math.max(1, uploadProgress.total)) * 100))}%` }}
+                      />
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={cancelUpload}
+                    className="shrink-0 rounded-full border border-[var(--poskoo-line)] px-3 py-1 text-xs font-medium text-[var(--poskoo-ink)] hover:bg-[var(--poskoo-line)]/40"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              )}
+              {uploadError && (
+                <p className="mt-2 text-sm text-[var(--poskoo-coral)]" role="alert">
+                  {uploadError}
                 </p>
               )}
-              <p className="mt-1 text-xs text-[var(--poskoo-muted)]">Timezone: {timeZone || "…"}</p>
+              {attachedMediaIssues.length > 0 && (
+                <ul className="mt-2 space-y-1 text-xs text-[var(--poskoo-coral)]" role="status">
+                  {attachedMediaIssues.map((issue) => (
+                    <li key={issue}>{issue}</li>
+                  ))}
+                </ul>
+              )}
+              {mediaWarnings.length > 0 && (
+                <ul className="mt-2 space-y-1 text-xs text-[var(--poskoo-coral)]">
+                  {mediaWarnings.map((warning) => (
+                    <li key={warning}>{warning}</li>
+                  ))}
+                </ul>
+              )}
+              {filledMediaCount > 0 && (
+                <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {mediaUrls.map((url, index) => {
+                    const trimmed = url.trim();
+                    if (!trimmed) return null;
+                    const kind = mediaKindFromUrl(trimmed);
+                    return (
+                      <li
+                        key={`${trimmed}-${index}`}
+                        className="relative overflow-hidden rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)]"
+                      >
+                        {kind === "video" ? (
+                          <video
+                            src={trimmed}
+                            className="h-28 w-full object-cover"
+                            muted
+                            playsInline
+                            preload="metadata"
+                          />
+                        ) : (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={trimmed}
+                            alt={`Media ${index + 1}`}
+                            className="h-28 w-full object-cover"
+                          />
+                        )}
+                        <span className="absolute left-1 top-1 rounded bg-black/60 px-1.5 py-0.5 text-[11px] font-medium text-white">
+                          {index + 1}
+                        </span>
+                        <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-black/55 p-1">
+                          <div className="flex gap-1">
+                            <button
+                              type="button"
+                              onClick={() => moveMedia(index, -1)}
+                              disabled={index === 0}
+                              aria-label="Move media earlier"
+                              className="rounded bg-white/90 p-1 text-[var(--poskoo-ink)] disabled:opacity-40"
+                            >
+                              <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => moveMedia(index, 1)}
+                              disabled={index === mediaUrls.length - 1}
+                              aria-label="Move media later"
+                              className="rounded bg-white/90 p-1 text-[var(--poskoo-ink)] disabled:opacity-40"
+                            >
+                              <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                            </button>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => removeMedia(index)}
+                            aria-label="Remove media"
+                            className="rounded bg-white/90 p-1 text-[var(--poskoo-coral)]"
+                          >
+                            <X className="h-3.5 w-3.5" aria-hidden />
+                          </button>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              {mediaUrls.some((u) => u.trim() && mediaKindFromUrl(u.trim()) !== "video") && (
+                <details className="mt-3 rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2">
+                  <summary className="cursor-pointer text-sm font-medium text-[var(--poskoo-ink)]">
+                    Alt text{" "}
+                    <span className="font-normal text-[var(--poskoo-muted)]">
+                      ({mediaUrls.filter((u) => u.trim() && mediaAlts[u.trim()]?.trim()).length} of {mediaUrls.filter((u) => u.trim() && mediaKindFromUrl(u.trim()) !== "video").length} described)
+                    </span>
+                  </summary>
+                  <div className="mt-2 space-y-2">
+                    {mediaUrls.map((url, index) => {
+                      const trimmed = url.trim();
+                      if (!trimmed || mediaKindFromUrl(trimmed) === "video") return null;
+                      const altId = `${imageId}-alt-${index}`;
+                      return (
+                        <div key={altId} className="flex items-start gap-2">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={trimmed} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" />
+                          <label htmlFor={altId} className="sr-only">Alt text for image {index + 1}</label>
+                          <textarea
+                            id={altId}
+                            rows={2}
+                            maxLength={1000}
+                            value={mediaAlts[trimmed] ?? ""}
+                            onChange={(e) => setMediaAlts((prev) => ({ ...prev, [trimmed]: e.target.value }))}
+                            placeholder={`Describe image ${index + 1} for screen readers`}
+                            className="min-w-0 flex-1 resize-y rounded-lg border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-2.5 py-1.5 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)] focus:border-[var(--poskoo-violet)] focus:outline-none"
+                          />
+                        </div>
+                      );
+                    })}
+                    <p className="text-xs text-[var(--poskoo-muted)]">Sent to Bluesky, Mastodon, X and LinkedIn with the post.</p>
+                  </div>
+                </details>
+              )}
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <button
+                  type="button"
+                  onClick={() => setLibraryOpen(true)}
+                  disabled={!(enabled.instagram && igFormat === "story") && filledMediaCount >= 10}
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--poskoo-violet)] disabled:opacity-50"
+                >
+                  <Images className="h-4 w-4" aria-hidden />
+                  From media library
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLinkMode((open) => !open)}
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--poskoo-violet)]"
+                >
+                  <Link2 className="h-4 w-4" aria-hidden />
+                  {linkMode ? "Hide link fields" : "Add from link"}
+                </button>
+              </div>
+              {libraryOpen && (
+                <LibraryPicker
+                  max={enabled.instagram && igFormat === "story" ? 1 : Math.max(0, 10 - filledMediaCount)}
+                  onClose={() => setLibraryOpen(false)}
+                  onPick={(assets) => {
+                    attachLibraryAssets(assets);
+                    setLibraryOpen(false);
+                  }}
+                />
+              )}
+              {linkMode && (
+                <div className="mt-2 space-y-2">
+                  {mediaUrls.map((url, index) => {
+                    const fieldId = index === 0 ? `${imageId}-link` : `${imageId}-link-${index}`;
+                    return (
+                      <div key={fieldId} className="flex gap-2">
+                        <input
+                          id={fieldId}
+                          type="url"
+                          value={url}
+                          onChange={(e) =>
+                            setMediaUrls((prev) =>
+                              prev.map((u, i) => (i === index ? e.target.value : u)),
+                            )
+                          }
+                          placeholder="https://example.com/photo.jpg"
+                          className="min-w-0 flex-1 rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2.5 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)] focus:border-[var(--poskoo-violet)] focus:outline-none"
+                        />
+                        {mediaUrls.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => removeMedia(index)}
+                            className="shrink-0 rounded-lg border border-[var(--poskoo-line)] px-2 py-2 text-xs font-medium text-[var(--poskoo-muted)] transition-colors hover:bg-[var(--poskoo-band)]"
+                          >
+                            Remove
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                  {mediaUrls.length < 10 && !(enabled.instagram && igFormat === "story") && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setMediaUrls((prev) => (prev.length >= 10 ? prev : [...prev, ""]))
+                      }
+                      className="text-sm font-medium text-[var(--poskoo-violet)] hover:underline"
+                    >
+                      + Add another link
+                    </button>
+                  )}
+                  <p className="text-xs text-[var(--poskoo-muted)]">
+                    Paste a public https link (for example from your website or cloud storage); a .mp4 link is posted as a Reel. 2–10 image links = carousel post.
+                  </p>
+                </div>
+              )}
+              {enabled.instagram && (
+                <fieldset id={igFormatLegendId} tabIndex={-1} className="mt-3 border-0 p-0 outline-none focus-visible:ring-2 focus-visible:ring-[var(--poskoo-violet)]">
+                  <legend className="text-sm font-medium text-[var(--poskoo-ink)]">
+                    Instagram format:
+                  </legend>
+                  <div
+                    className="mt-2 inline-flex rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-0.5 text-sm"
+                    role="radiogroup"
+                    aria-label="Instagram format"
+                  >
+                    <label
+                      className={`cursor-pointer rounded-lg px-3 py-1.5 font-medium transition-colors ${
+                        igFormat === "feed" ? "bg-[var(--poskoo-violet)]/10 text-[var(--poskoo-violet)]" : "text-[var(--poskoo-muted)]"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="ig_format"
+                        value="feed"
+                        checked={igFormat === "feed"}
+                        onChange={() => setIgFormat("feed")}
+                        className="sr-only"
+                      />
+                      Post
+                    </label>
+                    <label
+                      className={`cursor-pointer rounded-lg px-3 py-1.5 font-medium transition-colors ${
+                        igFormat === "story" ? "bg-[var(--poskoo-violet)]/10 text-[var(--poskoo-violet)]" : "text-[var(--poskoo-muted)]"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="ig_format"
+                        value="story"
+                        checked={igFormat === "story"}
+                        onChange={() => {
+                          setIgFormat("story");
+                          setMediaUrls((prev) => [prev.map((u) => u.trim()).find((u) => u !== "") ?? prev[0] ?? ""]);
+                        }}
+                        className="sr-only"
+                      />
+                      Story
+                    </label>
+                  </div>
+                  {igFormat === "story" && (
+                    <p className="mt-1 text-xs text-[var(--poskoo-muted)]">
+                      Stories show the image or video only. The caption is not shown on Instagram.
+                    </p>
+                  )}
+                </fieldset>
+              )}
+              {storyMediaError && (
+                <p className="mt-2 text-sm text-[var(--poskoo-coral)]" aria-live="polite">
+                  A Story takes one image or video.
+                </p>
+              )}
             </div>
-          </div>
+          </section>
 
+          <section aria-label="Options" className="composerGroup space-y-4">
+            <h3 className="composerGroupTitle">Options</h3>
+            {enabled.youtube && (
+              <div>
+                <span className="text-sm font-medium text-[var(--poskoo-ink)]">YouTube video details</span>
+                <div className="mt-2 space-y-3">
+                  <div>
+                    <label htmlFor={ytTitleId} className="text-sm font-medium text-[var(--poskoo-ink)]">
+                      Video title
+                    </label>
+                    <input
+                      id={ytTitleId}
+                      type="text"
+                      maxLength={100}
+                      value={ytTitle}
+                      onChange={(e) => setYtTitle(e.target.value)}
+                      placeholder="Your video title"
+                      className="mt-1 w-full rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)] focus:border-[var(--poskoo-violet)] focus:outline-none"
+                    />
+                    <p className={`mt-1 text-xs ${counterClass(ytTitle.length, 100)}`}>
+                      {ytTitle.length} / 100 characters
+                    </p>
+                  </div>
+                  <div>
+                    <label htmlFor={ytTagsId} className="text-sm font-medium text-[var(--poskoo-ink)]">
+                      Tags (comma separated, optional)
+                    </label>
+                    <input
+                      id={ytTagsId}
+                      type="text"
+                      value={ytTags}
+                      onChange={(e) => setYtTags(e.target.value)}
+                      placeholder="e.g. garage, sale, tips"
+                      className="mt-1 w-full rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)] focus:border-[var(--poskoo-violet)] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor={ytPrivacyId} className="text-sm font-medium text-[var(--poskoo-ink)]">
+                      Visibility
+                    </label>
+                    <select
+                      id={ytPrivacyId}
+                      value={ytPrivacy}
+                      onChange={(e) => setYtPrivacy(e.target.value as "public" | "unlisted" | "private")}
+                      className="mt-1 w-full rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2 text-sm text-[var(--poskoo-ink)] focus:border-[var(--poskoo-violet)] focus:outline-none"
+                    >
+                      <option value="public">Public</option>
+                      <option value="unlisted">Unlisted</option>
+                      <option value="private">Private</option>
+                    </select>
+                  </div>
+                  <label className="flex cursor-pointer items-center gap-2 text-sm text-[var(--poskoo-ink)]">
+                    <input
+                      type="checkbox"
+                      checked={ytShorts}
+                      onChange={(e) => setYtShorts(e.target.checked)}
+                      className="rounded border-[var(--poskoo-line)] text-[var(--poskoo-violet)] focus:ring-[var(--poskoo-violet)]"
+                    />
+                    This is a Short (vertical, under 60 seconds)
+                  </label>
+                  <p className="text-xs text-[var(--poskoo-muted)]">
+                    The caption above is used as the video description. Upload an MP4 video above or add a link.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            <NetworkOptionsPanel
+              enabled={enabled}
+              options={netOptions}
+              onChange={(network, value) => setNetOptions((prev) => ({ ...prev, [network]: value }))}
+              mediaUrls={mediaUrls}
+              data={networkData}
+            />
+
+            <div>
+              {rules.length > 0 ? (
+                <>
+                  <label htmlFor={dmRuleId} className="text-sm font-medium text-[var(--poskoo-ink)]">
+                    Auto-DM rule (optional)
+                  </label>
+                  <select
+                    id={dmRuleId}
+                    value={selectedRuleId}
+                    onChange={(e) => setSelectedRuleId(e.target.value)}
+                    className="mt-2 w-full rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2 text-sm text-[var(--poskoo-ink)] focus:border-[var(--poskoo-violet)] focus:outline-none"
+                  >
+                    <option value="">None</option>
+                    {rules.map((rule) => (
+                      <option key={rule.id} value={rule.id}>
+                        {rule.name}
+                        {rule.status === "paused" ? " (paused)" : ""}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="mt-1 text-xs text-[var(--poskoo-muted)]">
+                    We switch this rule on when the post goes live, so you can keep it paused until then.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <span className="text-sm font-medium text-[var(--poskoo-ink)]">Auto-DM rule (optional)</span>
+                  <p className="mt-1 text-xs text-[var(--poskoo-muted)]">
+                    <Link href="/app/auto-dm" className="text-[var(--poskoo-violet)] hover:underline">
+                      Create an auto-DM rule
+                    </Link>
+                  </p>
+                </>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor={postTagsId} className="text-sm font-medium text-[var(--poskoo-ink)]">Campaign tags (optional)</label>
+              <input id={postTagsId} value={postTags} onChange={(event) => setPostTags(event.target.value)} placeholder="Spring launch, awareness" aria-describedby={`${postTagsId}-help`} className="mt-2 w-full rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2.5 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)] focus:border-[var(--poskoo-violet)] focus:outline-none" />
+              <p id={`${postTagsId}-help`} className="mt-1 text-xs text-[var(--poskoo-muted)]">Separate up to 10 tags with commas. Use them to filter the queue and calendar.</p>
+            </div>
+          </section>
+
+          <section aria-label="When" className="composerGroup space-y-4">
+            <h3 className="composerGroupTitle">When</h3>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor={scheduleId} className="text-sm font-medium text-[var(--poskoo-ink)]">
+                  Schedule
+                </label>
+                <input
+                  ref={scheduleInputRef}
+                  id={scheduleId}
+                  type="datetime-local"
+                  value={scheduledAt}
+                  onChange={(e) => changeScheduledAt(e.target.value)}
+                  className="mt-2 w-full rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2 text-sm focus:border-[var(--poskoo-violet)] focus:outline-none"
+                />
+                {selectedScheduleLabel && (
+                  <p className="mt-2 text-sm font-medium text-[var(--poskoo-ink)]" aria-live="polite">
+                    Selected: {selectedScheduleLabel}{timeZone ? ` (${timeZone})` : ""}
+                  </p>
+                )}
+                {nextSlotLabel && (
+                  <p className="mt-1 text-xs text-[var(--poskoo-muted)]">
+                    Account schedule: {nextSlotLabel}
+                  </p>
+                )}
+                {timeZone && bestHoursUtc.length > 0 && (
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <span className="text-xs text-[var(--poskoo-muted)]">Best times:</span>
+                    {bestHoursUtc.map((h) => {
+                      const label = nextSlotLocal(h).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" });
+                      return (
+                        <button
+                          key={h}
+                          type="button"
+                          aria-label={`Schedule for ${label}`}
+                          onClick={() => changeScheduledAt(toLocalInputValue(nextSlotLocal(h)))}
+                          className="rounded-full border border-[var(--poskoo-line)] px-3 py-1 text-xs text-[var(--poskoo-ink)] hover:border-[var(--poskoo-violet)] hover:text-[var(--poskoo-violet)]"
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <button
+                    type="button"
+                    disabled={isPending}
+                    onClick={() => {
+                      changeScheduledAt(toLocalInputValue(new Date(Date.now() + 2 * 60 * 1000)));
+                      setPostNow(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--poskoo-line)] px-3 py-1 text-xs font-medium text-[var(--poskoo-violet)] hover:bg-[var(--poskoo-band)] disabled:opacity-60"
+                  >
+                    <Clock className="h-3.5 w-3.5" aria-hidden /> Post now
+                  </button>
+                  {postNow && (
+                    <span className="text-xs text-[var(--poskoo-muted)]" aria-live="polite">
+                      Publishes within a few minutes
+                    </span>
+                  )}
+                </div>
+                {queueReady && (
+                  <div className="relative mt-2 inline-flex" data-composer-pop>
+                    <button
+                      type="button"
+                      disabled={isPending}
+                      onClick={handleNextAvailable}
+                      className="inline-flex items-center gap-1.5 rounded-l-full border border-[var(--poskoo-line)] py-1 pl-3 pr-2.5 text-xs font-medium text-[var(--poskoo-violet)] hover:bg-[var(--poskoo-band)] disabled:opacity-60"
+                    >
+                      Next available
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isPending}
+                      onClick={toggleSlotMenu}
+                      aria-expanded={openTool === "slots"}
+                      aria-haspopup="menu"
+                      aria-label="More times"
+                      className="-ml-px inline-flex items-center rounded-r-full border border-[var(--poskoo-line)] px-2 py-1 text-[var(--poskoo-violet)] hover:bg-[var(--poskoo-band)] disabled:opacity-60"
+                    >
+                      <ChevronDown className="h-3.5 w-3.5" aria-hidden />
+                    </button>
+                    {openTool === "slots" && (
+                      <div role="menu" aria-label="Pick a time" className="absolute left-0 top-full z-30 mt-1.5 w-[260px] rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-1.5 shadow-[0_8px_24px_rgba(30,22,49,.12)]">
+                        <p className="m-0 px-2.5 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--poskoo-muted)]">Next free slots</p>
+                        {slotOptions === null && !slotsError && (
+                          <p className="m-0 flex items-center gap-2 px-2.5 py-2 text-sm text-[var(--poskoo-muted)]">
+                            <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Finding times…
+                          </p>
+                        )}
+                        {slotsError && <p className="m-0 px-2.5 py-2 text-sm text-[var(--poskoo-coral)]">{slotsError}</p>}
+                        {slotOptions?.map((slot) => {
+                          const at = new Date(slot.iso);
+                          return (
+                            <button
+                              key={slot.iso}
+                              type="button"
+                              role="menuitem"
+                              onClick={() => applySlot(slot.iso, slot.timeZone)}
+                              className="block w-full rounded-lg px-2.5 py-2 text-left text-sm text-[var(--poskoo-ink)] hover:bg-[var(--poskoo-band)]"
+                            >
+                              {at.toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+                            </button>
+                          );
+                        })}
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={pickDateTime}
+                          className="mt-1 flex w-full items-center gap-2 rounded-lg border-t border-[var(--poskoo-line)] px-2.5 py-2 text-left text-sm font-medium text-[var(--poskoo-violet)] hover:bg-[var(--poskoo-band)]"
+                        >
+                          <CalendarClock className="h-4 w-4" aria-hidden /> Pick date &amp; time
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+                {!queueReady && (
+                  <p className="mt-1 text-xs text-[var(--poskoo-muted)]">
+                    Set a posting schedule in Settings → Channels to use “Next available” and “Add to queue”.
+                  </p>
+                )}
+                <p className="mt-1 text-xs text-[var(--poskoo-muted)]">Timezone: {timeZone || "…"}</p>
+              </div>
+            </div>
+          </section>
 
         </div>
 

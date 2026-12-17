@@ -1185,3 +1185,9 @@
   .cardCompact .cardStatus { display: none; }
   .cardCompact .cardTop { gap: 3px; }
 }
+
+/* ---------- Composer sections (Composer.tsx): Channels, Content, Media, Options, When ---------- */
+.calendarPage :global(.composerGroup + .composerGroup) { border-top: 1px solid var(--poskoo-line); padding-top: 20px; }
+.calendarPage :global(.composerGroupTitle) { margin: 0 0 12px; color: var(--poskoo-ink); font-size: 1rem; font-weight: 700; letter-spacing: -.015em; }
+/* The first control of a section sits right under its title (its own label is screen-reader only). */
+.calendarPage :global(.composerGroup > div > .sr-only + .mt-2) { margin-top: 0; }
