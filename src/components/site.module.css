@@ -1232,3 +1232,19 @@
 .shell.sched :global(.cards > .pcard:nth-child(n)) { background: var(--ip-fill); }
 .shell :global(.split .art) { max-width: none; width: 100%; }
 .shell.shell :global(.ipNav nav.top) { margin-top: 6px; }
+
+/* Round fourteen: on phones, tables of three or more columns become one card per row (labels come from the
+   header row, see site/StackTables.tsx), so the Poskoo column is never off-screen. */
+@media (max-width: 640px) {
+  .shell :global(table[data-stack]) { display: block; width: 100%; min-width: 0 !important; table-layout: auto; border: 0; }
+  .shell :global(table[data-stack] thead) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .shell :global(table[data-stack] tbody) { display: flex; flex-direction: column; gap: 12px; }
+  .shell :global(table[data-stack] tr) { display: block; border: 1px solid var(--poskoo-line); border-radius: 18px; background: #fff; overflow: hidden; box-shadow: var(--ip-card-shadow); }
+  .shell :global(table[data-stack] :is(td, th)) { display: block; width: auto !important; position: static !important; padding: 10px 16px !important; border: 0 !important; border-top: 1px solid var(--poskoo-line) !important; text-align: left !important; font-size: .95rem; }
+  .shell :global(table[data-stack]) :is(td, th):not(.oursCol) { background: #fff !important; }
+  .shell :global(table[data-stack]) .oursCol { background: var(--ip-mint-soft) !important; }
+  .shell :global(table[data-stack] tr > :first-child) { border-top: 0 !important; background: var(--ip-fill) !important; font-weight: 500; font-family: var(--ip-head); font-size: 1.05rem; }
+  .shell :global(table[data-stack] [data-label]) { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); gap: 12px; align-items: baseline; }
+  .shell :global(table[data-stack] [data-label]::before) { content: attr(data-label); display: block; color: var(--poskoo-muted); font: 500 .72rem/1.4 var(--sans); letter-spacing: .08em; text-transform: uppercase; }
+  .tableWrap:has(> :global(table[data-stack])), .shell :global(.cmpWrap:has(> table[data-stack])) { overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; }
+}

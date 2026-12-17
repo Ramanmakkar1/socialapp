@@ -5,6 +5,7 @@ import s from "./site.module.css";
 import { SiteHeader } from "./SiteHeader";
 import { SiteFooter } from "./SiteFooter";
 import Breadcrumbs from "./Breadcrumbs";
+import { StackTables } from "./site/StackTables";
 
 // Existing components style themselves with the generic token names
 // (--surface, --brand, …). Inside the landing wrapper we bridge those names to
@@ -52,6 +53,7 @@ export default function PublicShell({
           <Breadcrumbs items={crumbs.map((c) => ({ name: c.name, href: c.path }))} />
         )}
         {children}
+        <StackTables />
       </main>
       <div className="wrap">
         <SiteFooter />

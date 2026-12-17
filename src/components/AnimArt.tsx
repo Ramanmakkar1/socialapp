@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import { MediaBlock } from "@/components/site/MediaBlock";
-import { ALTERNATIVE_POOL, AUDIENCE_MEDIA, MEDIA, MESSAGING_POOL, NETWORK_MEDIA, SITE, pickFrom } from "@/components/site/media";
+import { type Media, ALTERNATIVE_MEDIA, ALTERNATIVE_POOL, AUDIENCE_MEDIA, MEDIA, MESSAGING_POOL, NETWORK_MEDIA, SITE, TOOL_HUB_MEDIA, pickFrom } from "@/components/site/media";
 import { MockBio, MockChart, MockComposer, MockConnect, MockContact, MockEmailAsk, MockHelp, MockKeyword, MockLeads, MockNetworkPost, MockPickTime, MockQueue, MockThread, MockVersus, MockWeek } from "@/components/home/HomeMocks";
 
 // Animated doodle illustration with a transparent background (Grok video, see public/landing/anim/).
@@ -119,12 +119,16 @@ function heroVisual(path: string, name: AnimName): ReactNode | null | undefined 
     return <MediaBlock priority media={NETWORK_MEDIA[sched[1]] ?? MEDIA.planningAtDesk} mock={<MockNetworkPost id={id} network={network} kind={kind} />} />;
   }
   if (/^\/google-business/.test(path)) return <MediaBlock priority media={NETWORK_MEDIA["google-business"]} mock={<MockWeek />} />;
-  if (/-scheduler(\/|$)|^\/social-media-scheduler$|posting-schedule|content-calendar/.test(path)) return <MediaBlock priority media={SITE.planningNotebookAndLaptop} mock={<MockWeek />} />;
+  if (/-scheduler(\/|$)|^\/social-media-scheduler$|posting-schedule|content-calendar/.test(path)) {
+    // One picture per planning page, so the planning clip is not on more than three pages.
+    const plan: Record<string, Media> = { "/free-social-media-scheduler": MEDIA.smilingAtPhone, "/instagram-posting-schedule": SITE.planningAtDeskTall, "/tools/social-media-content-calendar": MEDIA.planningAtDesk };
+    return <MediaBlock priority media={plan[path] ?? SITE.planningNotebookAndLaptop} mock={<MockWeek />} />;
+  }
   const aud = path.match(/^\/social-media-scheduler-for-([a-z-]+)/);
   if (aud && AUDIENCE_MEDIA[aud[1]]) return <MediaBlock priority media={AUDIENCE_MEDIA[aud[1]]} mock={<MockQueue />} />;
   const alt = path.match(/^\/(?:alternatives\/)?([a-z-]+?)(?:-alternative)?(?:\/|$)/);
   if (/-alternative(\/|$)|^\/alternatives\//.test(path) && alt) {
-    const pick = pickFrom(ALTERNATIVE_POOL, alt[1]);
+    const pick = ALTERNATIVE_MEDIA[alt[1]] ?? pickFrom(ALTERNATIVE_POOL, alt[1]);
     return <MediaBlock priority media={pick} mock={<MockVersus other={titleCase(alt[1])} />} />;
   }
   if (/^\/(ai-|chatgpt|claude|gemini)/.test(path)) return <MediaBlock priority media={SITE.planningLaptopAndNotepad} mock={<MockComposer />} />;
@@ -137,7 +141,9 @@ function heroVisual(path: string, name: AnimName): ReactNode | null | undefined 
   if (path === "/help") return <MediaBlock priority media={SITE.teamStickyNoteSession} mock={<MockHelp />} />;
   if (path === "/features") return <MediaBlock priority media={SITE.ordersPackingTogether} mock={<MockWeek />} />;
   if (path === "/pricing" || path.endsWith("/pricing")) return <MediaBlock priority media={SITE.googleBusinessOwnersOpenSign} mock={<MockQueue />} />;
-  if (path === "/tools" || /^\/tools\/[a-z]+-tools$/.test(path)) return <MediaBlock priority media={SITE.tiktokGroupDanceToPhone} mock={<MockComposer />} />;
+  const hub = path.match(/^\/tools\/([a-z]+)-tools$/);
+  if (hub) return <MediaBlock priority media={TOOL_HUB_MEDIA[hub[1]] ?? SITE.tiktokGroupDanceToPhone} mock={<MockComposer />} />;
+  if (path === "/tools") return <MediaBlock priority media={SITE.tiktokGroupDanceToPhone} mock={<MockComposer />} />;
   if (path === "/guides") return <MediaBlock priority media={SITE.youtubeCreatorTalkingToCamera} />;
   if (name === "legal") return null; // legal pages: no visual
   return undefined;

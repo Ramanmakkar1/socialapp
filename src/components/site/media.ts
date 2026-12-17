@@ -97,7 +97,56 @@ export const AUDIENCE_MEDIA: Record<string, Media> = {
 export const ALTERNATIVE_POOL: Media[] = [
   SITE.instagramMountingPhoneOnTripod, SITE.tiktokCreatorNeonTripod, SITE.youtubeCreatorTalkingToCamera, SITE.linkedinPresentingToTeam,
   SITE.facebookFloristOnPhone, SITE.threadsPhoneOnBalcony, SITE.googleBusinessOwnersOpenSign, SITE.planningLaptopAndNotepad,
-  SITE.teamAroundLaptop, SITE.ordersPackingBoxes, SITE.teamStickyNoteSession, SITE.ordersPackingTogether, SITE.planningNotebookAndLaptop,
+  SITE.teamAroundLaptop, SITE.ordersPackingBoxes,
 ];
 export const MESSAGING_POOL: Media[] = [SITE.replyingTypingCloseup, MEDIA.handsReplying, SITE.threadsPhoneAndCoffee, SITE.threadsPhoneOnBalcony, MEDIA.replyingAtDesk];
+/** Where a floating mock-up may sit over each file without covering a face, from the `facesSafeArea` notes in
+ *  public/landing/site-media.json (bl = bottom-left, br = bottom-right, tl = top-left, tr = top-right). The
+ *  `-card` crops share the note of their source photo. Files without a note use bottom-left. */
+export type MockCorner = "bl" | "br" | "tl" | "tr";
+const MOCK_CORNER: Record<string, MockCorner> = {
+  "site/instagram-phone-tripod-shoot": "bl", "site/tiktok-creator-talking-to-phone": "br", "site/tiktok-group-dance-to-phone": "bl",
+  "site/youtube-creator-mic-ring-light": "br", "site/linkedin-laptop-bright-office": "bl", "site/facebook-shop-owner-on-phone": "br",
+  "site/threads-hands-typing-phone": "br", "site/bluesky-laptop-on-sofa": "bl", "site/google-business-opening-shop": "bl",
+  "site/planning-notebook-and-laptop": "br", "site/team-sticky-note-session": "br", "site/replying-typing-closeup": "tl",
+  "site/orders-packing-together": "bl", "site/coaches-home-workout-filming": "br", "site/agencies-team-meeting": "br",
+  "site/restaurants-chef-plating": "bl", "site/online-shops-product-photo": "br", "site/real-estate-house-viewing": "bl",
+  "site/google-business-open-sign-tall": "bl", "site/threads-texting-by-window-tall": "bl", "site/planning-at-desk-tall": "tl",
+  "site/creators-talking-to-camera-tall": "tr", "site/restaurants-manager-on-phone-tall": "bl", "site/pinterest-styling-flat-lay-tall": "bl",
+  "site/instagram-mounting-phone-on-tripod": "br", "site/instagram-creator-setting-up-tripod": "br", "site/tiktok-creator-neon-tripod": "bl",
+  "site/youtube-creator-talking-to-camera": "br", "site/linkedin-presenting-to-team": "br", "site/pinterest-photographing-breakfast": "br",
+  "site/facebook-florist-phone-and-tablet": "bl", "site/facebook-florist-on-phone": "bl", "site/threads-phone-and-coffee": "bl",
+  "site/threads-phone-on-balcony": "bl", "site/bluesky-laptop-at-outdoor-cafe": "tr", "site/google-business-owners-open-sign": "bl",
+  "site/planning-laptop-and-notepad": "bl", "site/team-around-laptop": "tl", "site/orders-packing-boxes": "br",
+};
+export const mockCorner = (m: Media): MockCorner => MOCK_CORNER[m.name.replace(/-card$/, "")] ?? "bl";
+
+/** Portrait crops (1120x1400) of the site photos, for pages that need a picture of their own. */
+const card = (m: Photo): Photo => ({ ...m, name: `${m.name}-card`, w: 1120, h: 1400 });
+export const CARD = {
+  instagramMountingPhoneOnTripod: card(SITE.instagramMountingPhoneOnTripod), instagramCreatorSettingUpTripod: card(SITE.instagramCreatorSettingUpTripod),
+  tiktokCreatorNeonTripod: card(SITE.tiktokCreatorNeonTripod), youtubeCreatorTalkingToCamera: card(SITE.youtubeCreatorTalkingToCamera),
+  pinterestPhotographingBreakfast: card(SITE.pinterestPhotographingBreakfast), facebookFloristPhoneAndTablet: card(SITE.facebookFloristPhoneAndTablet),
+  facebookFloristOnPhone: card(SITE.facebookFloristOnPhone), threadsPhoneAndCoffee: card(SITE.threadsPhoneAndCoffee),
+  threadsPhoneOnBalcony: card(SITE.threadsPhoneOnBalcony), blueskyLaptopAtOutdoorCafe: card(SITE.blueskyLaptopAtOutdoorCafe),
+  googleBusinessOwnersOpenSign: card(SITE.googleBusinessOwnersOpenSign), planningLaptopAndNotepad: card(SITE.planningLaptopAndNotepad),
+  teamAroundLaptop: card(SITE.teamAroundLaptop), ordersPackingBoxes: card(SITE.ordersPackingBoxes),
+} satisfies Record<string, Photo>;
+
+/** Hero picture per comparison page (slug before "-alternative"): one each, so the family does not repeat. */
+export const ALTERNATIVE_MEDIA: Record<string, Media> = {
+  agorapulse: CARD.facebookFloristOnPhone, buffer: CARD.planningLaptopAndNotepad, hootsuite: CARD.googleBusinessOwnersOpenSign,
+  influence: CARD.threadsPhoneOnBalcony, later: CARD.instagramMountingPhoneOnTripod, linktree: CARD.pinterestPhotographingBreakfast,
+  loomly: CARD.teamAroundLaptop, manychat: CARD.threadsPhoneAndCoffee, "meta-business-suite": CARD.facebookFloristPhoneAndTablet,
+  metricool: SITE.linkedinPresentingToTeam, planoly: CARD.blueskyLaptopAtOutdoorCafe, publer: CARD.ordersPackingBoxes,
+  sendible: CARD.youtubeCreatorTalkingToCamera, socialbee: CARD.tiktokCreatorNeonTripod, "sprout-social": MEDIA.agency,
+  tailwind: CARD.instagramCreatorSettingUpTripod, "vista-social": MEDIA.restaurant, "zoho-social": MEDIA.onlineShop,
+};
+
+/** Hero media per free-tools hub (/tools/<network>-tools). */
+export const TOOL_HUB_MEDIA: Record<string, Media> = {
+  instagram: SITE.instagramCreatorSettingUpTripod, facebook: SITE.facebookFloristOnPhone, threads: SITE.threadsPhoneOnBalcony,
+  tiktok: SITE.tiktokCreatorNeonTripod, x: SITE.threadsPhoneAndCoffee, youtube: SITE.youtubeCreatorTalkingToCamera,
+};
+
 export const pickFrom = (pool: Media[], seed: string): Media => pool[[...seed].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7) % pool.length];
