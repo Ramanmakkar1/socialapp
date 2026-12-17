@@ -1231,3 +1231,4 @@
 .shell.pub :global(section > .wrap > .copy:only-child) { max-width: 760px; margin-inline: auto; }
 .shell.sched :global(.cards > .pcard:nth-child(n)) { background: var(--ip-fill); }
 .shell :global(.split .art) { max-width: none; width: 100%; }
+.shell.shell :global(.ipNav nav.top) { margin-top: 6px; }

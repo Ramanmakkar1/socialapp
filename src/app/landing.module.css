@@ -2885,3 +2885,4 @@
   .landing:global(.ipHome) :global(.band){grid-template-areas:"tabs" "copy" "steps" "stage" "foot" "links";grid-template-rows:none}
 }
 @media (max-width:640px){ .landing:global(.ipHome) section:global(.howSection):global(.ipPanel){margin-top:calc(var(--sp-section) / 2)} }
+@media (max-width:860px){ .landing:global(.ipHome) section{overflow-x:clip} }
