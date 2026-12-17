@@ -10,10 +10,12 @@
   gap: 12px;
 }
 
+/* Label above the number, like the stat tiles on Contacts and Lead magnets. */
 .stat {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 4px;
   padding: 16px 18px;
   border: 1.5px solid var(--poskoo-line);
   border-radius: var(--poskoo-radius-md);
@@ -26,6 +28,7 @@
   font-size: 1.5rem;
   font-weight: 700;
   letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
 }
 
 .form {

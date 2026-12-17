@@ -152,6 +152,7 @@ export default function SignaturesManager({ signatures }: { signatures: Signatur
       {signatures.length === 0 && editing !== "new" ? (
         <EmptyState
           icon={SignatureIcon}
+          compact
           className={css.emptyTight}
           title="No signatures yet"
           text="Save the ending you type again and again, then add it to any caption in one click."

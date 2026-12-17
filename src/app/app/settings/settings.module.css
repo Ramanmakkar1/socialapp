@@ -2,8 +2,8 @@
    come from the shared --poskoo-* tokens — no new colours. */
 
 .preview {
-  border: 1px solid var(--poskoo-line);
-  border-radius: 14px;
+  border: 1.5px solid var(--poskoo-line);
+  border-radius: var(--poskoo-radius-sm);
   background: var(--poskoo-card);
   padding: 16px;
 }
@@ -30,17 +30,18 @@
 .previewText { margin: 4px 0 0; color: var(--poskoo-ink); font-size: .95rem; }
 
 .previewBtn {
-  min-height: 38px;
+  min-height: 44px;
   border: 1.5px solid var(--poskoo-ink);
   border-radius: var(--poskoo-radius-pill);
-  background: transparent;
-  color: var(--poskoo-ink);
-  padding: .5rem .95rem;
-  font: 600 .88rem/1 var(--font-instrument-sans), "Segoe UI", system-ui, sans-serif;
+  background: var(--poskoo-ink);
+  color: #fff;
+  padding: .6rem 1.15rem;
+  font: 600 .92rem/1 var(--font-instrument-sans), "Segoe UI", system-ui, sans-serif;
   cursor: pointer;
+  transition: transform .2s, background .2s;
 }
 
-.previewBtn:hover { background: var(--poskoo-card); }
+.previewBtn:hover { background: var(--poskoo-violet); transform: translateY(-1px); }
 
 .previewBtn:focus-visible { outline: 2px solid var(--poskoo-violet); outline-offset: 2px; }
 
@@ -48,9 +49,9 @@
 
 .previewBubble {
   margin-top: 10px;
-  border: 1px solid var(--poskoo-line);
-  border-radius: 12px;
-  background: var(--poskoo-paper);
+  border: 1.5px solid var(--poskoo-line);
+  border-radius: var(--poskoo-radius-card);
+  background: var(--poskoo-mint);
   padding: 14px 16px;
   color: var(--poskoo-ink);
   font-size: .95rem;
@@ -121,13 +122,13 @@
 }
 
 /* Each settings group sits below the sticky sub-nav when jumped to. */
-.group { display: flex; flex-direction: column; gap: 32px; scroll-margin-top: 64px; }
+.group { display: flex; flex-direction: column; gap: 28px; scroll-margin-top: 64px; }
 .groupTitle {
   margin: 0;
   color: var(--poskoo-muted);
   font-size: .76rem;
   font-weight: 700;
-  letter-spacing: .06em;
+  letter-spacing: .1em;
   text-transform: uppercase;
 }
 
@@ -217,7 +218,7 @@
   min-height: 36px;
   align-items: center;
   gap: 4px;
-  border: 1px solid var(--poskoo-line);
+  border: 1px dashed var(--poskoo-pill-border);
   border-radius: 10px;
   background: none;
   padding: 0 .8rem;

@@ -2,7 +2,7 @@
 .current { display: grid; gap: 6px; padding: 18px 20px; }
 .planName { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 1.15rem; font-weight: 700; color: var(--poskoo-ink); }
 
-.meters { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.meters { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
 .meter { display: grid; gap: 6px; padding: 14px 16px; border: 1px solid var(--poskoo-line); border-radius: 16px; background: var(--poskoo-card); }
 .meterTop { display: flex; justify-content: space-between; gap: 8px; margin: 0; color: var(--poskoo-muted); font-size: .85rem; font-weight: 600; }
 .meterNum { color: var(--poskoo-ink); font-variant-numeric: tabular-nums; }

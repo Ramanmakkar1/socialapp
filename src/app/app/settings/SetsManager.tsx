@@ -113,6 +113,7 @@ export default function SetsManager({ sets }: { sets: PostSet[] }) {
         {notice && <p role={notice.kind === "err" ? "alert" : "status"} className={`${ui.notice} ${notice.kind === "err" ? ui.noticeWarn : ""}`}>{notice.text}</p>}
         <EmptyState
           icon={Layers}
+          compact
           className={css.emptyTight}
           title="No sets yet"
           text="Set up a post the way you usually do, then choose “Save as set” in the composer to reuse it."

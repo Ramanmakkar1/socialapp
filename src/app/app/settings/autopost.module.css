@@ -8,7 +8,7 @@
   display: flex;
   align-items: flex-start;
   gap: 14px;
-  border: 1px solid var(--poskoo-line);
+  border: 1.5px dashed var(--poskoo-line);
   border-radius: var(--poskoo-radius-sm);
   background: var(--poskoo-card);
   padding: 18px;
@@ -33,12 +33,12 @@
   display: grid;
   gap: 12px;
   min-width: 0;
-  border: 1px solid var(--poskoo-line);
+  border: 1.5px solid var(--poskoo-line);
   border-radius: var(--poskoo-radius-sm);
   background: var(--poskoo-card);
   padding: 16px;
 }
-.feedOff { background: var(--poskoo-paper); }
+.feedOff { border-style: dashed; }
 .feedTop { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
 .feedName { flex: 1 1 auto; min-width: 0; }
 .feedTitle { margin: 0; color: var(--poskoo-ink); font-size: 1.02rem; font-weight: 600; overflow-wrap: anywhere; }
@@ -82,7 +82,7 @@
 }
 .disclosure > summary:focus-visible { outline: 2px solid var(--poskoo-violet); outline-offset: 2px; border-radius: 6px; }
 .addBox {
-  border: 1px solid var(--poskoo-line);
+  border: 1.5px solid var(--poskoo-line);
   border-radius: var(--poskoo-radius-sm);
   background: var(--poskoo-card);
   padding: 4px 16px 16px;
@@ -102,7 +102,7 @@
   align-items: center;
   gap: .5rem;
   min-height: 44px;
-  border: 1px solid var(--poskoo-line);
+  border: 1.5px solid var(--poskoo-line);
   border-radius: var(--poskoo-radius-pill);
   background: var(--poskoo-card);
   color: var(--poskoo-ink);
@@ -135,7 +135,7 @@
 }
 .placeholder:focus-visible { outline: 2px solid var(--poskoo-violet); outline-offset: 2px; }
 .preview {
-  border: 1px solid var(--poskoo-line);
+  border: 1.5px solid var(--poskoo-line);
   border-radius: var(--poskoo-radius-sm);
   background: var(--poskoo-mint);
   color: var(--poskoo-ink);

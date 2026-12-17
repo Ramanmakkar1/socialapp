@@ -65,7 +65,10 @@
 .ruleBanner { margin: 12px 14px 0; border-radius: 10px; background: var(--poskoo-paper); padding: 12px 14px; }
 .ruleEmpty { margin: 14px; border-radius: 10px; background: var(--poskoo-paper); padding: 16px; font-size: .95rem; }
 .emptyText { margin: 0; padding: 24px 16px; color: var(--poskoo-muted); text-align: center; }
-.emptyWrap { padding: 8px 14px 14px; }
+/* The panel is already the card: the empty state inside it has no second border. */
+.emptyWrap { padding: 4px 14px 14px; }
+.emptyWrap > div { margin-top: 0; border: 0; box-shadow: none; }
+.emptyWrap > div:hover { transform: none; }
 
 .tableWrap { display: none; overflow-x: auto; }
 .table { width: 100%; border-collapse: collapse; font-size: .9rem; }
