@@ -20,6 +20,7 @@ import { HeroVideo } from "@/components/HeroVideo";
 import { GoogleButton } from "@/components/GoogleButton";
 import { AnimArt } from "@/components/AnimArt";
 import { HomeCarousel } from "@/components/home/HomeCarousel";
+import { LoopVideo } from "@/components/home/LoopVideo";
 import { MockBio, MockCaption, MockChart, MockCommentToDm, MockConnect, MockEmailAsk, MockKeyword, MockLeads, MockPickTime, MockQueue, MockThread, MockWeek } from "@/components/home/HomeMocks";
 import { ArrowRight, AtSign, Facebook, Instagram, Youtube, Send, MessageCircle } from "lucide-react";
 import { BlueskyIcon, LinkedInIcon, MastodonIcon, PinterestIcon, TikTokIcon, XIcon } from "@/components/brandIcons";
@@ -98,6 +99,9 @@ const netChip = (label: string) => {
   const id = platforms.catalog.find((e) => e.label === label)?.id ?? "";
   return <li key={label}>{hasBrandLogo(id) ? <BrandLogo id={id} size={15} /> : <i aria-hidden="true" />}{label}</li>;
 };
+// Facts for the red bands: read from the Free plan card so they can never drift from the pricing data.
+const freePlan = plans.find((p) => p.name === "Free");
+const freeDms = freePlan?.items.map((i) => i.text.match(/^([\d,]+)\s+(auto-DMs.*)$/)).find(Boolean);
 const faqList = faqs.map((f) => (f.q === "Can I cancel any time?" ? { ...f, a: cancelAnswer(r) } : f));
 const jsonLd = homePageJsonLd(faqList, r, title);
 return <main className={`${styles.landing} ipHome ${outfit.variable} ${lexend.variable}`}>
@@ -233,8 +237,17 @@ return <main className={`${styles.landing} ipHome ${outfit.variable} ${lexend.va
   </div>
 </div></section>
 
-<section id="demo" className="ipPanel ipGradSide"><div className="wrap">
-  <LandingDemo art={{ schedule: <MockWeek wide />, dm: <MockEmailAsk wide /> }} />
+<section id="demo"><div className="wrap">
+  {/* Product showcase: a large video panel carrying the section's label and headline, with the working
+      demo (tabs, links, mock-ups) in a white card that overlaps its lower edge. */}
+  <div className="ipShow">
+    <LoopVideo name="creator-filming-at-home" width={1280} height={720} />
+    <p className="ipPhotoTag">Two workflows, one app</p>
+    <h2 className="ipShowCap">From scheduled post to <em className="s">new lead</em></h2>
+  </div>
+  <div className="ipShowCard">
+    <LandingDemo hideHead art={{ schedule: <MockWeek wide />, dm: <MockEmailAsk wide /> }} />
+  </div>
 </div></section>
 
 <section id="channels"><div className="wrap">
@@ -249,52 +262,61 @@ return <main className={`${styles.landing} ipHome ${outfit.variable} ${lexend.va
         {isLive("threads") && <li><span className="chIcon" style={{ background: "var(--ink)" }}><AtSign size={20} aria-hidden="true" /></span><span className="chText"><b>Threads</b><span>Posts to your Threads profile</span></span><span className="chLive">Live</span></li>}
         {isLive("youtube") && <li><span className="chIcon" style={{ background: "#FF0000" }}><Youtube size={20} aria-hidden="true" /></span><span className="chText"><b>YouTube</b><span>Videos and Shorts to your channel</span></span><span className="chLive">Live</span></li>}
       </ul>
+      <div className="ipNet">
+        <p className="ipNetTitle">Live now</p>
+        <ul className="ipChips">{liveSocial.map((e) => netChip(e.label))}</ul>
+        <details className="ipMore">
+          <summary><span>Show all networks</span></summary>
+          {platforms.live.chat.length > 0 && <><p className="ipNetTitle">Chat</p><ul className="ipChips">{platforms.live.chat.map((l) => netChip(l))}</ul></>}
+          {platforms.live.blogs.length > 0 && <><p className="ipNetTitle">Blogs, newsletters and self-hosted</p><ul className="ipChips">{platforms.live.blogs.map((l) => netChip(l))}</ul></>}
+          {platforms.awaiting.length + platforms.soon.length > 0 && <><p className="ipNetTitle">Coming soon</p><ul className="ipChips ipChipsSoon">{[...platforms.awaiting, ...platforms.soon].map((l) => netChip(l))}</ul></>}
+        </details>
+      </div>
       <p className="chLinks"><Link className="go" href="/threads-scheduler">See the Threads scheduler <span aria-hidden="true">→</span></Link><Link className="go" href="/linkedin-scheduler">Schedule LinkedIn posts <span aria-hidden="true">→</span></Link><Link className="go" href="/social-media-scheduler-comparison">Compare social media schedulers <span aria-hidden="true">→</span></Link></p>
     </div>
-    <div className="ipNet">
-      <p className="ipNetTitle">Live now</p>
-      <ul className="ipChips">{liveSocial.map((e) => netChip(e.label))}</ul>
-      <details className="ipMore">
-        <summary><span>Show all networks</span></summary>
-        {platforms.live.chat.length > 0 && <><p className="ipNetTitle">Chat</p><ul className="ipChips">{platforms.live.chat.map((l) => netChip(l))}</ul></>}
-        {platforms.live.blogs.length > 0 && <><p className="ipNetTitle">Blogs, newsletters and self-hosted</p><ul className="ipChips">{platforms.live.blogs.map((l) => netChip(l))}</ul></>}
-        {platforms.awaiting.length + platforms.soon.length > 0 && <><p className="ipNetTitle">Coming soon</p><ul className="ipChips ipChipsSoon">{[...platforms.awaiting, ...platforms.soon].map((l) => netChip(l))}</ul></>}
-      </details>
-    </div>
+    <div className="art ipRowVid"><LoopVideo name="planning-at-laptop" width={1280} height={720} /></div>
   </div>
 </div></section>
 
-<section id="features" className="ipPanel ipBeige"><div className="wrap">
+<section id="features"><div className="wrap">
   <div className="head"><p className="eyebrow">What you get</p><h2>One app for the whole <em className="s">post-to-lead</em> loop</h2></div>
-  <div className="bento">
-    <article className="bentoCard">
-      <div className="bentoArt"><MockQueue /></div>
-      <h3>Calendar</h3>
-      <p>Plan a week of Instagram, Facebook and Threads posts on one calendar.</p>
+  {/* Bento: two large tiles over stock footage with the mock-up floating as a white card, then four
+      smaller tiles, two of them in strong colours. Titles and paragraphs are unchanged. */}
+  <div className="ipBento">
+    <article className="ipTile ipTileBig">
+      <LoopVideo name="shop-owner-at-desk" width={1280} height={720} />
+      <div className="ipTileMock"><MockQueue /></div>
+      <div className="ipTileCap">
+        <h3>Calendar</h3>
+        <p>Plan a week of Instagram, Facebook and Threads posts on one calendar.</p>
+      </div>
     </article>
-    <article className="bentoCard">
-      <div className="bentoArt"><MockThread /></div>
-      <h3>Comment to DM</h3>
-      <p>When someone comments your keyword, Poskoo sends them your link by Instagram DM.</p>
+    <article className="ipTile ipTileBig">
+      <LoopVideo name="hands-replying-on-phone" width={1280} height={720} />
+      <div className="ipTileMock ipTileMockCard"><MockThread /></div>
+      <div className="ipTileCap">
+        <h3>Comment to DM</h3>
+        <p>When someone comments your keyword, Poskoo sends them your link by Instagram DM.</p>
+      </div>
     </article>
-    <article className="bentoCard">
-      <div className="bentoArt"><MockCaption /></div>
+    <article className="ipTile ipTileDark">
+      <div className="ipTileArt"><MockCaption /></div>
       <h3>AI captions</h3>
       <p>{r.ai ? "Draft captions in your brand voice with AI, then edit and schedule." : "AI caption drafts in your brand voice are coming soon. Until then, write captions yourself and schedule them."}</p>
     </article>
-    <article className="bentoCard">
-      <div className="bentoArt"><MockEmailAsk /></div>
+    <article className="ipTile ipTileMint">
+      <div className="ipTileArt"><MockEmailAsk /></div>
       <h3>Lead capture</h3>
       <p>Ask for an email in the DM and save every new lead in one place.</p>
     </article>
-    <article className="bentoCard">
-      <div className="bentoArt"><MockBio /></div>
+    <article className="ipTile">
+      <div className="ipTileArt"><MockBio /></div>
       <h3>Link in bio</h3>
       <p>One page for every link in your Instagram bio, with click tracking and four themes.</p>
       <Link className="bentoLink" href="/instagram-link-in-bio">Build your Instagram link-in-bio page <span aria-hidden="true">→</span></Link>
     </article>
-    <article className="bentoCard">
-      <div className="bentoArt"><MockChart /></div>
+    <article className="ipTile">
+      <div className="ipTileArt"><MockChart /></div>
       <h3>Analytics</h3>
       <p>See reach, comments, DMs, link clicks and leads for every post, so you know what works.</p>
     </article>
@@ -302,7 +324,21 @@ return <main className={`${styles.landing} ipHome ${outfit.variable} ${lexend.va
   <p className="chLinks ipLinksRow"><Link className="go" href="/features">Explore every Poskoo feature <span aria-hidden="true">→</span></Link><Link className="go" href="/social-media-inbox">See the social media inbox <span aria-hidden="true">→</span></Link><Link className="go" href="/pricing">Compare plans and pricing <span aria-hidden="true">→</span></Link><Link className="go" href="/metricool-alternative">Metricool alternative with Instagram auto-DM <span aria-hidden="true">→</span></Link><Link className="go" href="/tools/youtube-title-counter">YouTube title and description counter <span aria-hidden="true">→</span></Link></p>
 </div></section>
 
-<section className="ipSub"><div className="wrap">
+<section className="ipBreather" aria-label="Poskoo at work"><div className="wrap">
+  {/* Three tall footage tiles (anonymous stock models, see NOTICE.md). The captions repeat lines from the
+      "With Poskoo" list above; the two red bands repeat facts from the Free plan card below. */}
+  <ul className="ipTall">
+    <li><LoopVideo name="creator-recording-phone" width={720} height={960} /><p>Schedule a month of Instagram posts in one sitting</p></li>
+    <li><LoopVideo name="friends-on-phones" width={720} height={960} /><p>Every keyword comment gets a DM, usually within a minute</p></li>
+    <li><LoopVideo name="barista-at-work" width={720} height={960} /><p>Works 24/7 on posts, Reels and carousels</p></li>
+  </ul>
+  {freePlan && <div className="ipFacts">
+    <p className="ipFact"><b>{freePlan.price}</b><span>{freePlan.per}. No credit card needed.</span></p>
+    {freeDms && <p className="ipFact"><b>{freeDms[1]}</b><span>{freeDms[2]} on the Free plan</span></p>}
+  </div>}
+</div></section>
+
+<section className="ipSub ipPanel ipBeige"><div className="wrap">
   <div className="split subSplit ipRow">
     <div className="copy">
       <p className="eyebrow">One subscription</p>
