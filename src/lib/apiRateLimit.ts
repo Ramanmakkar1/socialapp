@@ -26,6 +26,8 @@ export function apiTier(pathname: string): ApiTier {
   if (/^\/api\/[a-z]+\/(connect|callback)$/.test(pathname) || pathname.startsWith("/api/auth/")) {
     return { name: "auth", limit: 30, windowMs: MINUTE };
   }
+  // REST public API: authenticated per key in src/lib/restApi.ts; this per-IP tier is the outer guard.
+  if (pathname.startsWith("/api/v1/")) return { name: "v1", limit: 300, windowMs: MINUTE };
   if (pathname === "/api/mcp") return { name: "mcp", limit: 120, windowMs: MINUTE };
   return { name: "api", limit: 120, windowMs: MINUTE };
 }

@@ -37,7 +37,10 @@ export function proxy(request: NextRequest) {
     const r = rateLimit(`api:${tier.name}:${clientIp(request.headers)}`, tier.limit, tier.windowMs);
     if (!r.ok) {
       const retry = Math.max(1, Math.ceil(r.retryAfterMs / 1000));
-      return NextResponse.json({ error: "Too many requests. Please slow down and try again shortly." }, { status: 429, headers: { "Retry-After": String(retry) } });
+      const message = "Too many requests. Please slow down and try again shortly.";
+      // The REST public API (/api/v1) uses an error envelope: { error: { code, message } }.
+      const error = tier.name === "v1" ? { code: "rate_limited", message } : message;
+      return NextResponse.json({ error }, { status: 429, headers: { "Retry-After": String(retry) } });
     }
     return NextResponse.next();
   }

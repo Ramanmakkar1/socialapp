@@ -372,7 +372,7 @@ const APPROVAL_NOTE =
   "Saved as a draft. The account owner reviews and schedules it in Poskoo (Calendar → Drafts). To let this assistant schedule directly, the owner can create an API key with \"Allow publishing\".";
 
 /** Every connected, usable channel (social_accounts rows plus YouTube channels), in registry order. */
-async function connectedChannels(userId: string): Promise<PlatformId[]> {
+export async function connectedChannels(userId: string): Promise<PlatformId[]> {
   const rows = await query<{ platform: string }>(
     "select platform from socialapp.social_accounts where user_id=$1 and status='active' and access_token_enc is not null",
     [userId],
@@ -706,7 +706,8 @@ async function addIdea(userId: string, args: Record<string, unknown>): Promise<u
   return { ok: true, ideaId: rows[0].id };
 }
 
-async function analyticsSummary(userId: string, args: Record<string, unknown>): Promise<unknown> {
+/** Also served by the REST API (GET /api/v1/analytics/summary). */
+export async function analyticsSummary(userId: string, args: Record<string, unknown>): Promise<unknown> {
   const daysRaw = args.days;
   const days = daysRaw === 7 || daysRaw === 90 ? daysRaw : 30;
   const rows = await getPostPerformance(userId, days);

@@ -19,5 +19,7 @@ test("tiers", () => {
   assert.equal(apiTier("/api/media/upload")?.name, "upload");
   assert.equal(apiTier("/api/media/abc/def.jpg")?.limit, 600);
   assert.equal(apiTier("/api/mcp")?.name, "mcp");
+  assert.equal(apiTier("/api/v1/posts")?.name, "v1");
+  assert.equal(apiTier("/api/v1/media/from-url")?.name, "v1");
   assert.equal(apiTier("/api/reminders/done")?.name, "api");
 });
