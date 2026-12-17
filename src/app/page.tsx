@@ -90,16 +90,14 @@ return <main className={`${styles.landing} ${instrumentSans.variable} ${instrume
   <symbol id="no" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="var(--red)"/><path d="M6 6l6 6M12 6l-6 6" stroke="#fff" strokeWidth="2.2" strokeLinecap="round"/></symbol>
 </defs></svg>
 
-{/* OWNER-APPROVED 2026-11-24: TryPost-style hero with Poskoo illustrations — do not change without Raman.
+{/* OWNER-APPROVED 2026-11-24, updated 2026-12-17 at Raman's request ("product first" concept: network
+    logos in one row under the signup, a character either side of the dashboard) — do not change without Raman.
     Lavender panel, floating network tiles, centred copy + signup, our doodle characters on the ground,
     then a framed screenshot of the Poskoo dashboard overlapping the panel's bottom edge. */}
 <div className="tpHero">
   <div className="tpSky" aria-hidden="true">
     <Image className="tpCloud tpCloudL" src="/landing/hero-cloud-left.webp" width={188} height={102} sizes="130px" alt="" />
     <Image className="tpCloud tpCloudR" src="/landing/hero-cloud-right.webp" width={182} height={94} sizes="124px" alt="" />
-    {HERO_TILES.map(({ id, Icon, color }) => (
-      <span key={id} className={`tpTile tpTile-${id}`} style={{ color }}>{hasBrandLogo(id) ? <BrandLogo id={id} size={24} /> : <Icon width={22} height={22} strokeWidth={2} />}</span>
-    ))}
   </div>
   <div className="wrap">
     <SiteHeader onHome />
@@ -119,6 +117,12 @@ return <main className={`${styles.landing} ${instrumentSans.variable} ${instrume
           <span className="heroLogin">Have an account? <Link href="/login">Log in</Link></span>
         </div>
       </div>
+      {/* One tidy row of network logos (2026-12-17, owner picked the "product first" hero): they used to float around the headline. */}
+      <ul className="tpLogos" aria-label="Networks Poskoo publishes to">
+        {HERO_TILES.map(({ id, Icon, color }) => (
+          <li key={id} style={{ color }}>{hasBrandLogo(id) ? <BrandLogo id={id} size={20} /> : <Icon width={19} height={19} strokeWidth={2} />}</li>
+        ))}
+      </ul>
     </header>
   </div>
   <div className="tpGround" aria-hidden="true">
@@ -131,6 +135,9 @@ return <main className={`${styles.landing} ${instrumentSans.variable} ${instrume
   {/* Story cards that float over the dashboard (CSS only, staggered): AI plans the week, a comment
       becomes a DM, the post goes out everywhere, reach goes up. */}
   <div className="tpStage">
+  {/* The two characters stand either side of the dashboard on wide screens (generated in the house style). */}
+  <Image className="tpChar tpCharL" src="/landing/hero-char-left.webp" width={900} height={1385} sizes="(max-width: 1339px) 1px, 270px" alt="" aria-hidden="true" />
+  <Image className="tpChar tpCharR" src="/landing/hero-char-right.webp" width={900} height={1373} sizes="(max-width: 1339px) 1px, 270px" alt="" aria-hidden="true" />
   <div className="tpFloat tpFloatAi" aria-hidden="true">
     <div className="tpFloatHead"><span className="tpDot tpDotAi"><AtSign width={12} height={12} /></span>Your AI assistant<em>MCP</em></div>
     <p className="tpAsk">Plan next week for the studio: 3 reels and 2 carousels.</p>
