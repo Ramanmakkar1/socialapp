@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { AnimArt } from "@/components/AnimArt";
 import { useRef, useState } from "react";
-import type { KeyboardEvent } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 
 const tabs = [
   { id: "schedule", label: "Schedule a post" },
@@ -13,7 +13,7 @@ const tabs = [
 
 type TabId = (typeof tabs)[number]["id"];
 
-function SchedulePreview() {
+function SchedulePreview({ art }: { art?: ReactNode }) {
   return (
     <div
       className="demoPanel demoScene"
@@ -22,14 +22,14 @@ function SchedulePreview() {
       aria-labelledby="schedule-tab"
       tabIndex={0}
     >
-      <AnimArt name="demo-schedule" label="A creator relaxes in a beanbag with a coffee while a weekly calendar of posts publishes on its own." />
+      {art ?? <AnimArt name="demo-schedule" label="A creator relaxes in a beanbag with a coffee while a weekly calendar of posts publishes on its own." />}
       <div className="demoChip chipA"><span className="dot" style={{ background: "var(--violet)" }} aria-hidden="true" />Example: scheduled for Thu 9:00 AM</div>
       <div className="demoChip chipB"><svg width="18" height="18" aria-hidden="true"><use href="#ok" /></svg>Example: posted to Instagram</div>
     </div>
   );
 }
 
-function CommentPreview() {
+function CommentPreview({ art }: { art?: ReactNode }) {
   return (
     <div
       className="demoPanel demoScene"
@@ -38,15 +38,17 @@ function CommentPreview() {
       aria-labelledby="dm-tab"
       tabIndex={0}
     >
-      <AnimArt name="demo-dm" label="A LINK comment on a post sends a paper-plane DM with a link to a happy follower, who is saved in a box of new leads." />
+      {art ?? <AnimArt name="demo-dm" label="A LINK comment on a post sends a paper-plane DM with a link to a happy follower, who is saved in a box of new leads." />}
       <div className="demoChip chipA"><span className="dot" style={{ background: "var(--peach)" }} aria-hidden="true" />riya.makes: &ldquo;LINK please! 😍&rdquo;</div>
       <div className="demoChip chipB"><svg width="18" height="18" aria-hidden="true"><use href="#ok" /></svg>Example: new lead saved</div>
     </div>
   );
 }
 
-/** `hideLink`: leave out the feature link that points at the page the demo sits on. */
-export function LandingDemo({ hideLink }: { hideLink?: "/instagram-scheduler" | "/instagram-auto-dm" | "/social-media-scheduler" } = {}) {
+/** `hideLink`: leave out the feature link that points at the page the demo sits on.
+ *  `art`: optional replacement visuals for the two panels (the homepage passes product mock-ups);
+ *  without it the doodle animations are shown, as on every other page. */
+export function LandingDemo({ hideLink, art }: { hideLink?: "/instagram-scheduler" | "/instagram-auto-dm" | "/social-media-scheduler"; art?: { schedule: ReactNode; dm: ReactNode } } = {}) {
   const [activeTab, setActiveTab] = useState<TabId>("schedule");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -109,7 +111,7 @@ export function LandingDemo({ hideLink }: { hideLink?: "/instagram-scheduler" | 
       </div>
       <div className="demoStage">
         <p className="demoNote">Illustrative demo · sample content only</p>
-        {activeTab === "schedule" ? <SchedulePreview /> : <CommentPreview />}
+        {activeTab === "schedule" ? <SchedulePreview art={art?.schedule} /> : <CommentPreview art={art?.dm} />}
       </div>
     </div>
   );

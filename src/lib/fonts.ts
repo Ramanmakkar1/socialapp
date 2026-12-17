@@ -1,4 +1,4 @@
-import { Instrument_Sans, Instrument_Serif, Outfit } from "next/font/google";
+import { Instrument_Sans, Instrument_Serif, Lexend, Outfit } from "next/font/google";
 
 export const instrumentSans = Instrument_Sans({
   subsets: ["latin"],
@@ -12,10 +12,18 @@ export const instrumentSerif = Instrument_Serif({
   variable: "--font-instrument-serif",
 });
 
-// Homepage (impact.com-style rebrand, 2026-12-17): geometric sans, SIL Open Font Licence.
-// Variable font = one file for every weight the page uses (400-700).
+// Homepage rebrand (2026-12-17). Both families are SIL Open Font Licence, loaded with only the weights the
+// page uses. Outfit = headings (geometric, single-storey "a", medium weight); Lexend = body, nav, buttons, labels.
 export const outfit = Outfit({
   subsets: ["latin"],
+  weight: ["500", "600"],
   display: "swap",
   variable: "--font-outfit",
+});
+
+export const lexend = Lexend({
+  subsets: ["latin"],
+  weight: ["300", "400", "500"],
+  display: "swap",
+  variable: "--font-lexend",
 });
