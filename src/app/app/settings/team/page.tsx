@@ -1,5 +1,7 @@
 // Settings → Team (migration 054): invite people, choose who publishes directly and who needs
 // approval, manage pending invites, rename the workspace, or leave a workspace you were invited to.
+import CopyField from "@/components/commerce/CopyField";
+import { absoluteUrl } from "@/lib/emailTemplates";
 import { Users } from "lucide-react";
 import { BtnLink, PageHero } from "@/components/ui/kit";
 import SubmitButton from "@/components/ui/SubmitButton";
@@ -22,6 +24,7 @@ export const metadata = { title: "Team" };
 
 const DONE: Record<string, string> = {
   invited: "Invite sent. It expires in 7 days.",
+  invited_link: "Invite created. E-mail isn't switched on yet, so nothing was sent: copy the link below and share it yourself. It expires in 7 days.",
   resent: "Invite sent again with a fresh link.",
   revoked: "Invite revoked.",
   updated: "Member updated.",
@@ -50,7 +53,7 @@ function RoleFields({ role, mode, idSuffix }: { role: "admin" | "member"; mode: 
   );
 }
 
-export default async function TeamPage({ searchParams }: { searchParams: Promise<{ done?: string; error?: string }> }) {
+export default async function TeamPage({ searchParams }: { searchParams: Promise<{ done?: string; error?: string; link?: string }> }) {
   const ctx = await requireWorkspace();
   const canManage = roleAtLeast(ctx.role, "admin");
   const sp = await searchParams;
@@ -70,6 +73,9 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
         action={canManage ? <BtnLink href="/app/settings" variant="line" size="sm">Back to settings</BtnLink> : undefined}
       />
       {done && <p role="status" className={ui.notice}>{done}</p>}
+      {sp.done === "invited_link" && typeof sp.link === "string" && /^[A-Za-z0-9_-]{20,200}$/.test(sp.link) && (
+        <CopyField id="invite-link" label="Invite link" value={absoluteUrl(`/invite/${sp.link}`)} />
+      )}
       {error && <p role="alert" className={`${ui.notice} ${ui.noticeWarn}`}>{error}</p>}
 
       {ctx.role === "owner" && (

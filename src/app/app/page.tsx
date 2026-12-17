@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
-import { AlertTriangle, ArrowRight, Heart, Inbox, Link2, MessageCircle, Plus, Send, Trophy, UserPlus, Users } from "lucide-react";
+import Image from "next/image";
+import { AlertTriangle, ArrowRight, CalendarDays, Heart, Inbox, Link2, MessageCircle, MessageCircleHeart, Plus, Send, Trophy, UserPlus, Users } from "lucide-react";
 
 import { TopThumb } from "./TopThumb";
 import { instrumentSans } from "@/lib/fonts";
@@ -10,7 +11,6 @@ import { isDbConfigured, query } from "@/lib/db";
 import { automationSummary, getAutomationRows, getSnapshot, EMPTY_SNAPSHOT, pctChange } from "@/lib/homeStats";
 import { filterComments, loadInbox } from "@/lib/inbox";
 import { homeStatusParts } from "@/lib/homeGreeting";
-import { AnimArt } from "@/components/AnimArt";
 import { InitialAvatar, LiveFollowers, ProfileAvatar, TodaysActionsFeed, type HomeIgAccount } from "./HomeInstagram";
 import Greeting from "./Greeting";
 import RefreshInstagramButton from "./RefreshInstagramButton";
@@ -220,18 +220,42 @@ export default async function AppHome() {
   return (
     <div className={`${instrumentSans.variable} ${home.page}`}>
       <header className={home.band}>
-        <Suspense fallback={<InitialAvatar handle={handle} />}>
-          <ProfileAvatar account={account} handle={handle} />
-        </Suspense>
-        <div className={home.bandText}>
-          <h1 className={home.welcome}>
-            <Greeting />{handle ? <>, <span>@{handle}</span></> : null} <span className={home.wave} aria-hidden="true">👋</span>
-          </h1>
-          <p className={home.welcomeSub}>
-            {status.map((part, i) => (
-              <span key={part}>{i > 0 && <span className={home.dot} aria-hidden="true"> · </span>}{part}</span>
-            ))}
-          </p>
+        <div className={home.bandMain}>
+          <div className={home.bandWho}>
+            <Suspense fallback={<InitialAvatar handle={handle} />}>
+              <ProfileAvatar account={account} handle={handle} />
+            </Suspense>
+            <div className={home.bandText}>
+              <h1 className={home.welcome}>
+                <Greeting />{handle ? <>, <span>@{handle}</span></> : null} <span className={home.wave} aria-hidden="true">👋</span>
+              </h1>
+              <p className={home.welcomeSub}>Here&apos;s where things stand today.</p>
+            </div>
+          </div>
+          {/* The same three facts as before, as cards you can click instead of one long sentence. */}
+          <ul className={home.bandStats} aria-label={status.join(". ")}>
+            <li>
+              <Link href="/app/publish" className={home.bandStat}>
+                <span className={home.bandStatIcon} aria-hidden="true"><CalendarDays width={16} height={16} /></span>
+                <span className={home.bandStatNum}>{nextWeek.toLocaleString("en-US")}</span>
+                <span className={home.bandStatLabel}>{nextWeek === 1 ? "post" : "posts"} scheduled<br />next 7 days</span>
+              </Link>
+            </li>
+            <li>
+              <Link href="/app/auto-dm" className={home.bandStat}>
+                <span className={`${home.bandStatIcon} ${home.bandStatLime}`} aria-hidden="true"><MessageCircleHeart width={16} height={16} /></span>
+                <span className={home.bandStatNum}>{activeCount.toLocaleString("en-US")}</span>
+                <span className={home.bandStatLabel}>{activeCount === 1 ? "Auto-DM" : "Auto-DMs"} live<br />right now</span>
+              </Link>
+            </li>
+            <li>
+              <Link href="/app/inbox?filter=unanswered" className={home.bandStat}>
+                <span className={`${home.bandStatIcon} ${home.bandStatCoral}`} aria-hidden="true"><Inbox width={16} height={16} /></span>
+                <span className={home.bandStatNum}>{unanswered.toLocaleString("en-US")}</span>
+                <span className={home.bandStatLabel}>{unanswered === 1 ? "comment" : "comments"} waiting<br />for a reply</span>
+              </Link>
+            </li>
+          </ul>
           <div className={home.actions}>
             <BtnLink href="/app/publish?compose=1" size="sm">
               <Plus width={16} height={16} aria-hidden="true" /> New post
@@ -247,7 +271,7 @@ export default async function AppHome() {
             </BtnLink>
           </div>
         </div>
-        <AnimArt name="feat-dm" className={home.bandArt} />
+        <Image src="/illustrations/app/home-hero.webp" alt="" width={1496} height={1024} priority className={home.bandArt} />
       </header>
 
       {stats.failed > 0 && (

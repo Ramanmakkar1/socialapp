@@ -5,22 +5,25 @@
 /* Welcome band: soft pastel card with avatar, greeting, real-data status line, quick actions and a doodle. */
 .band {
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+  align-items: end;
+  gap: 8px 24px;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--poskoo-violet) 14%, var(--poskoo-line));
-  border-radius: 20px;
+  border-radius: 24px;
   background:
-    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--poskoo-lime) 30%, transparent) 0%, transparent 45%),
+    radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--poskoo-lime) 34%, transparent) 0%, transparent 50%),
+    radial-gradient(70% 90% at 0% 100%, color-mix(in srgb, var(--poskoo-violet) 10%, transparent) 0%, transparent 60%),
     linear-gradient(120deg, var(--poskoo-lilac) 0%, var(--poskoo-pink) 55%, var(--poskoo-peach) 100%);
-  padding: 22px 24px;
+  padding: 28px 28px 26px;
 }
+.bandMain { display: flex; min-width: 0; flex-direction: column; gap: 18px; }
+.bandWho { display: flex; min-width: 0; align-items: center; gap: 14px; }
 .bandAvatar {
   display: grid;
   flex: none;
   place-items: center;
-  align-self: flex-start;
   width: 56px;
   height: 56px;
   border: 3px solid var(--poskoo-card);
@@ -32,20 +35,55 @@
   font-weight: 700;
   object-fit: cover;
 }
-.bandText { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 8px; }
-.welcome { margin: 0; color: var(--poskoo-ink); font-size: clamp(1.45rem, 2.6vw, 2rem); letter-spacing: -.03em; line-height: 1.15; overflow-wrap: anywhere; }
+.bandText { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 4px; }
+.welcome { margin: 0; color: var(--poskoo-ink); font-size: clamp(1.6rem, 2.8vw, 2.25rem); letter-spacing: -.035em; line-height: 1.1; overflow-wrap: anywhere; }
 .welcome span { color: var(--poskoo-violet); }
 .welcome .wave { display: inline-block; color: inherit; transform-origin: 70% 70%; }
-.welcomeSub { margin: 0; color: var(--ink-2, var(--poskoo-muted)); font-size: .95rem; font-weight: 600; }
+.welcomeSub { margin: 0; color: var(--ink-2, var(--poskoo-muted)); font-size: .98rem; font-weight: 600; }
 .dot { color: var(--poskoo-muted); }
-.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-.bandArt { flex: none; width: 132px; height: auto; align-self: flex-end; margin: -8px -6px -14px 0; pointer-events: none; }
-@media (max-width: 720px) {
-  .band { flex-wrap: wrap; padding: 18px 16px; gap: 12px; }
+
+/* Three live numbers on the banner; each card opens the page behind it. */
+.bandStats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 620px; margin: 0; padding: 0; list-style: none; }
+.bandStat {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: "icon num" "label label";
+  align-items: center;
+  gap: 6px 10px;
+  height: 100%;
+  border: 1px solid color-mix(in srgb, var(--poskoo-card) 70%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--poskoo-card) 72%, transparent);
+  padding: 12px 14px;
+  color: var(--poskoo-ink);
+  text-decoration: none;
+  backdrop-filter: blur(6px);
+  transition: transform .15s ease, background .15s ease, box-shadow .15s ease;
+}
+.bandStat:hover { background: var(--poskoo-card); box-shadow: 0 10px 24px -16px rgba(20, 18, 26, .5); transform: translateY(-2px); }
+.bandStatIcon { grid-area: icon; display: grid; width: 30px; height: 30px; place-items: center; border-radius: 10px; background: color-mix(in srgb, var(--poskoo-violet) 16%, var(--poskoo-card)); color: var(--poskoo-violet); }
+.bandStatLime { background: var(--poskoo-lime); color: #1e1631; }
+.bandStatCoral { background: color-mix(in srgb, var(--poskoo-coral) 20%, var(--poskoo-card)); color: var(--poskoo-coral); }
+.bandStatNum { grid-area: num; font-size: 1.65rem; font-weight: 700; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.bandStatLabel { grid-area: label; color: var(--ink-2, var(--poskoo-muted)); font-size: .8rem; font-weight: 600; line-height: 1.3; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.bandArt { width: 100%; max-width: 340px; height: auto; justify-self: end; margin: -6px -10px -30px 0; pointer-events: none; user-select: none; }
+@media (max-width: 980px) {
+  .band { grid-template-columns: minmax(0, 1fr); padding: 22px 18px; }
   .bandArt { display: none; }
+}
+@media (max-width: 520px) {
+  .bandStats { grid-template-columns: 1fr; }
+  .bandStat { grid-template-columns: auto auto 1fr; grid-template-areas: "icon num label"; }
+  .bandStatLabel br { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .welcome .wave { animation: wave 1.6s ease-in-out 1 .4s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bandStat { transition: none; }
+  .bandStat:hover { transform: none; }
 }
 @keyframes wave {
   0%, 60%, 100% { transform: rotate(0); }
@@ -204,7 +242,12 @@ a.more:hover { background: rgba(255, 255, 255, .1); }
 .table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 /* The table fits its card (no inner scrollbar at 1280px): Clicks and CTR drop out when the card is narrow. */
 @container (max-width: 560px) { .narrowHide { display: none; } }
-@container (max-width: 380px) { .table { min-width: 380px; } }
+/* Phones: only the rule, its status and its switch; numbers live on the Auto-DM page. */
+@container (max-width: 460px) {
+  .table th.num, .table td.num { display: none; }
+  .table th, .table td { padding: 10px 8px; }
+  .rowActions { flex-wrap: wrap; }
+}
 .table th { padding: 10px 14px; border-bottom: 1px solid var(--poskoo-line); background: var(--poskoo-paper); color: var(--poskoo-muted); font-size: .76rem; font-weight: 600; text-align: left; }
 .table td { padding: 12px 14px; border-bottom: 1px solid var(--poskoo-line); color: var(--poskoo-ink); vertical-align: middle; }
 .table tr:last-child td { border-bottom: 0; }

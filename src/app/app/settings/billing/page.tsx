@@ -279,7 +279,6 @@ export default async function BillingPage({
           <p className={ui.hint}>You are on our biggest plan. Need more than {limits.socialAccounts} accounts? <a href="mailto:hello@poskoo.com" className={ui.link}>Write to us</a>.</p>
         </section>
       )}
-      <p><BtnLink href="/app/settings" variant="ghost" size="sm">Back to settings</BtnLink></p>
     </div>
   );
 }

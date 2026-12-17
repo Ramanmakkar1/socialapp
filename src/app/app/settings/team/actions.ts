@@ -2,6 +2,7 @@
 
 // Settings → Team (migration 054). Each action re-reads the workspace context; src/lib/team.ts
 // re-checks the role for every change, so a hand-crafted form post can't skip the UI's gating.
+import { isFeatureReady } from "@/lib/featureReadiness";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isDbConfigured } from "@/lib/db";
@@ -27,6 +28,8 @@ export async function inviteAction(fd: FormData): Promise<void> {
   const mode = str(fd, "publishMode");
   const r = await inviteMember(ctx, str(fd, "email"), isRole(role) ? role : "member", isPublishMode(mode) ? mode : "direct");
   if (!r.ok) back({ error: r.error });
+  // E-mail is not switched on: nothing was sent, so hand the invite link to the inviter to share.
+  if (!isFeatureReady("email")) back({ done: "invited_link", link: r.token });
   back({ done: "invited" });
 }
 

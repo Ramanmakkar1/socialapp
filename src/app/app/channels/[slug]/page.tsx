@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { CalendarDays, LayoutGrid, List, Plus, Settings } from "lucide-react";
 
 import { isDbConfigured, query } from "@/lib/db";
@@ -66,14 +66,15 @@ export default async function ChannelPage({ params, searchParams }: { params: Pr
   // Old links used the row id (/app/channels/<uuid>, /app/channels/yt-<uuid>): send them to the readable slug.
   if (UUID_RE.test(key) || (key.startsWith("yt-") && UUID_RE.test(key.slice(3)))) {
     const slug = await channelSlugForId(user.id, key).catch(() => null);
-    if (!slug) notFound();
+    if (!slug) redirect("/app/publish");
     permanentRedirect(`/app/channels/${slug}${tab !== "queue" ? `?tab=${tab}` : ""}`);
   }
   // Slugs are resolved among the signed-in user's own channels only.
   const channel = await findChannelBySlug(user.id, key).catch(() => null);
-  if (!channel?.id || !channel.slug) notFound();
+  // No such channel in this workspace (disconnected, renamed, or a mistyped link): the calendar is the useful place.
+  if (!channel?.id || !channel.slug) redirect("/app/publish");
   const account = await loadAccount(channel.id, user.id).catch(() => null);
-  if (!account) notFound();
+  if (!account) redirect("/app/publish");
 
   const match = `(t.social_account_id = $2::uuid or (t.social_account_id is null and t.platform = $3))`;
   const matchArgs = [user.id, account.accountId, account.platform];

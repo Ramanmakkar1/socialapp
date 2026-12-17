@@ -30,8 +30,9 @@
 .title { font-size: 1.02rem; font-weight: 700; letter-spacing: -.01em; }
 .desc { color: var(--poskoo-muted); font-size: .84rem; line-height: 1.4; }
 .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
-.kw { border-radius: 999px; background: color-mix(in srgb, var(--poskoo-lime) 45%, var(--poskoo-card)); padding: 1px 8px; color: #1e1631; font-size: .72rem; font-weight: 700; }
-.gate { border-radius: 999px; background: color-mix(in srgb, #f5a524 16%, var(--poskoo-card)); padding: 1px 8px; color: #8a5300; font-size: .72rem; font-weight: 700; }
+/* Solid lime with dark text: readable in light and dark (a lime tint over the dark card went olive). */
+.kw { border-radius: 999px; background: var(--poskoo-lime); padding: 1px 8px; color: #1e1631; font-size: .72rem; font-weight: 700; }
+.gate { border-radius: 999px; background: color-mix(in srgb, #f5a524 16%, var(--poskoo-card)); padding: 1px 8px; color: color-mix(in srgb, #b26b00 70%, var(--poskoo-ink)); font-size: .72rem; font-weight: 700; }
 
 .chat { display: grid; gap: 7px; margin: 8px 0 10px; border-radius: 12px; background: var(--poskoo-paper); padding: 10px; }
 .comment { display: flex; min-width: 0; align-items: center; gap: 6px; font-size: .75rem; }
