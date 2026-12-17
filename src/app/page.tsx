@@ -18,7 +18,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { LandingDemo } from "./LandingDemo";
 import { GoogleButton } from "@/components/GoogleButton";
 import { AnimArt, ANIM_LABELS } from "@/components/AnimArt";
-import { ArrowRight, AtSign, Facebook, Instagram, Youtube, Send, MessageCircle } from "lucide-react";
+import { ArrowRight, AtSign, Facebook, Instagram, Youtube, Send, MessageCircle, Check, Zap } from "lucide-react";
 import { BlueskyIcon, LinkedInIcon, MastodonIcon, PinterestIcon, TikTokIcon, XIcon } from "@/components/brandIcons";
 import { BrandLogo, hasBrandLogo } from "@/components/BrandLogo";
 import { homePageJsonLd } from "./homeJsonLd";
@@ -90,8 +90,8 @@ return <main className={`${styles.landing} ${instrumentSans.variable} ${instrume
   <symbol id="no" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="var(--red)"/><path d="M6 6l6 6M12 6l-6 6" stroke="#fff" strokeWidth="2.2" strokeLinecap="round"/></symbol>
 </defs></svg>
 
-{/* OWNER-APPROVED 2026-11-24, updated 2026-12-17 at Raman's request ("product first" concept: network
-    logos in one row under the signup, a character either side of the dashboard) — do not change without Raman.
+{/* OWNER-APPROVED 2026-11-24, updated 2026-12-17 at Raman's request (split layout: copy, signup and one row of
+    network logos on the left, one illustrated scene with two UI cards on the right) — do not change without Raman.
     Lavender panel, floating network tiles, centred copy + signup, our doodle characters on the ground,
     then a framed screenshot of the Poskoo dashboard overlapping the panel's bottom edge. */}
 <div className="tpHero">
@@ -101,6 +101,8 @@ return <main className={`${styles.landing} ${instrumentSans.variable} ${instrume
   </div>
   <div className="wrap">
     <SiteHeader onHome />
+    {/* 2026-12-17: split layout (owner picked concept A): copy and signup on the left, one big scene on the right. */}
+    <div className="tpSplit">
     <header className="hero heroCenter tpCopy" id="top">
       <Link className="pill glass heroPill" href="#channels"><span>NEW</span><b>Now publishing to {platforms.liveCountText}</b> <i aria-hidden="true">→</i></Link>
       <h1><span className="h1Line">Schedule posts.</span> <span className="h1Line">Auto&#8209;DM every comment.</span> <em className="s mark">Grow on Poskoo.</em></h1>
@@ -124,6 +126,20 @@ return <main className={`${styles.landing} ${instrumentSans.variable} ${instrume
         ))}
       </ul>
     </header>
+    <div className="tpScene" aria-hidden="true">
+      <Image className="tpSceneArt" src="/landing/hero-scene.webp" width={1402} height={1090} priority sizes="(max-width: 999px) 1px, 600px" alt="" />
+      <div className="tpCard tpCardPost">
+        <span className="tpCardThumb" />
+        <span className="tpCardOk"><Check width={12} height={12} strokeWidth={3} /></span>
+        <b>Scheduled</b><span className="tpCardDim">· Tue 9:00 AM</span>
+      </div>
+      <div className="tpCard tpCardDm">
+        <p className="tpCardRow"><span className="tpCardAva">M</span><span className="tpCardKw">GUIDE</span></p>
+        <p className="tpCardAuto"><Zap width={14} height={14} /> Auto-DM</p>
+        <p className="tpCardBubble">Here&apos;s your guide!<br /><u>poskoo.com/guide</u></p>
+      </div>
+    </div>
+    </div>
   </div>
   <div className="tpGround" aria-hidden="true">
     <Image className="tpArtL" src="/landing/hero-art-left.webp" width={725} height={381} sizes="(max-width: 860px) 44vw, 25vw" alt="" />
@@ -135,9 +151,6 @@ return <main className={`${styles.landing} ${instrumentSans.variable} ${instrume
   {/* Story cards that float over the dashboard (CSS only, staggered): AI plans the week, a comment
       becomes a DM, the post goes out everywhere, reach goes up. */}
   <div className="tpStage">
-  {/* The two characters stand either side of the dashboard on wide screens (generated in the house style). */}
-  <Image className="tpChar tpCharL" src="/landing/hero-char-left.webp" width={900} height={1385} sizes="(max-width: 1339px) 1px, 270px" alt="" aria-hidden="true" />
-  <Image className="tpChar tpCharR" src="/landing/hero-char-right.webp" width={900} height={1373} sizes="(max-width: 1339px) 1px, 270px" alt="" aria-hidden="true" />
   <div className="tpFloat tpFloatAi" aria-hidden="true">
     <div className="tpFloatHead"><span className="tpDot tpDotAi"><AtSign width={12} height={12} /></span>Your AI assistant<em>MCP</em></div>
     <p className="tpAsk">Plan next week for the studio: 3 reels and 2 carousels.</p>

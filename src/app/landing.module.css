@@ -1657,17 +1657,43 @@
 .landing :global(.tpLogos li){display:grid;place-items:center;width:42px;height:42px;border-radius:999px;background:#fff;
   box-shadow:0 8px 18px -10px rgba(150,60,20,.35),0 0 0 1px rgba(41,41,40,.06);transition:transform .18s ease}
 .landing :global(.tpLogos li:hover){transform:translateY(-3px)}
-.landing :global(.tpChar){display:none;position:absolute;z-index:4;height:auto;pointer-events:none;user-select:none}
-@media (min-width:1340px){
-  /* Sized from the free space beside the 1040px dashboard, so a character never reaches the window edge. */
-  .landing :global(.tpChar){display:block;top:clamp(-70px, -4vw, -30px);width:min(270px, calc((100vw - 1040px) / 2 + 24px))}
-  .landing :global(.tpCharL){right:calc(100% - 44px)}
-  .landing :global(.tpCharR){left:calc(100% - 44px)}
-  .landing :global(.tpGround .tpArtL),.landing :global(.tpGround .tpArtR){display:none}
-  /* The two upper story cards sit below the characters' feet instead of under them. */
-  .landing :global(.tpFloatAi){top:57%}
-  .landing :global(.tpFloatDm){top:55%}
+/* Split hero (owner picked concept A, 2026-12-17): from 1000px the copy sits left and the scene right.
+   Below that the hero stays centred with the ground art, as before. */
+.landing :global(.tpScene){display:none;position:relative}
+.landing :global(.tpSceneArt){display:block;width:100%;height:auto;user-select:none;pointer-events:none}
+.landing :global(.tpCard){position:absolute;z-index:2;display:flex;align-items:center;gap:8px;border-radius:16px;background:#fff;color:#292928;
+  padding:10px 14px;font:500 .86rem/1.35 var(--sans);white-space:nowrap;
+  box-shadow:0 24px 48px -20px rgba(150,60,20,.38),0 6px 16px -8px rgba(41,41,40,.18),0 0 0 1px rgba(41,41,40,.06);
+  animation:tpBob 6s ease-in-out infinite}
+.landing :global(.tpCardPost){top:17%;right:0}
+.landing :global(.tpCardThumb){width:44px;height:34px;flex:none;border-radius:8px;background:linear-gradient(160deg,#7cc4ff 0%,#9ad7a6 55%,#3f8f6b 100%)}
+.landing :global(.tpCardOk){display:grid;place-items:center;width:18px;height:18px;flex:none;border-radius:999px;background:#1fa971;color:#fff}
+.landing :global(.tpCardDim){color:#6b6b69}
+.landing :global(.tpCardDm){bottom:20%;right:0;flex-direction:column;align-items:flex-start;gap:6px;padding:12px 14px;animation-delay:-3s}
+.landing :global(.tpCardDm p){margin:0}
+.landing :global(.tpCardRow){display:flex;align-items:center;gap:8px}
+.landing :global(.tpCardAva){display:grid;place-items:center;width:28px;height:28px;border-radius:999px;background:#ffe1d4;color:#c2410c;font-weight:700;font-size:.8rem}
+.landing :global(.tpCardKw){border-radius:999px;background:#f1f0ee;padding:3px 10px;font-weight:700;font-size:.78rem;letter-spacing:.02em}
+.landing :global(.tpCardAuto){display:flex;align-items:center;gap:6px;font-weight:700}
+.landing :global(.tpCardAuto svg){color:#f5a524;fill:#f5a524}
+.landing :global(.tpCardBubble){border-radius:12px;background:#ece7ff;padding:8px 12px;line-height:1.4}
+.landing :global(.tpCardBubble u){color:#4f38d6}
+@media (min-width:1000px){
+  .landing :global(.tpSplit){display:grid;grid-template-columns:minmax(0, 1.08fr) minmax(0, .92fr);align-items:center;gap:clamp(12px, 2.4vw, 40px);padding-top:clamp(18px, 4vh, 44px)}
+  .landing :global(.tpSplit .hero.heroCenter){align-items:flex-start;text-align:left;max-width:none;margin:0;padding-block:6px 10px}
+  .landing :global(.tpSplit .hero.heroCenter h1){font-size:clamp(2rem, 3.25vw, 2.95rem)}
+  .landing :global(.tpSplit .hero.heroCenter h1 em){margin-left:0;margin-right:0}
+  .landing :global(.tpSplit .lede){max-width:31em}
+  .landing :global(.tpSplit .heroSignup){align-items:flex-start}
+  .landing :global(.tpSplit .heroAlt){justify-content:flex-start}
+  .landing :global(.tpSplit .tpLogos){justify-content:flex-start}
+  .landing :global(.tpScene){display:block;padding-right:clamp(8px, 2vw, 28px)}
+  /* Less empty space between the copy and the dashboard picture than the centred hero needed. */
+  .landing :global(.tpHero){padding-bottom:clamp(150px, 14vw, 205px)}
+  /* The scene carries its own clouds, plane and characters. */
+  .landing :global(.tpCloud),.landing :global(.tpGround .tpArtL),.landing :global(.tpGround .tpArtR),.landing :global(.tpGround .tpArtPlane){display:none}
 }
+@media (prefers-reduced-motion: reduce){ .landing :global(.tpCard){animation:none} }
 @media (max-width:640px){
   .landing :global(.tpLogos){gap:8px}
   .landing :global(.tpLogos li){width:36px;height:36px}
