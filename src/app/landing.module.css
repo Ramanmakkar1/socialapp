@@ -2221,7 +2221,16 @@
 .landing:global(.ipHome) :global(.ipJob),.landing:global(.ipHome) :global(.ipJob):nth-child(even){grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);gap:clamp(40px, 5vw, 96px)}
 .landing:global(.ipHome) :global(.ipJobCopy){max-width:36rem;gap:18px}
 .landing:global(.ipHome) :global(.ipJob):nth-child(odd) :global(.ipJobCopy){padding-left:0;justify-self:start}
-.landing:global(.ipHome) :global(.ipJob):nth-child(even) :global(.ipJobCopy){justify-self:end}
+/* Text-left rows start on the page's left edge like every other section (it was pushed toward the media, leaving a gap on the left). */
+.landing:global(.ipHome) :global(.ipJob):nth-child(even) :global(.ipJobCopy){justify-self:start}
+/* On desktop the text fills its half in both directions: no empty strip beside the column, checks in equal columns. */
+@media (min-width:1000px){
+  .landing:global(.ipHome) :global(.ipJob) :global(.ipJobCopy){max-width:none;justify-self:stretch}
+  .landing:global(.ipHome) :global(.ipJobCopy) h3{max-width:16ch}
+  .landing:global(.ipHome) :global(.ipJobCopy) p{max-width:44em}
+  .landing:global(.ipHome) :global(.ipJobCopy) :global(.ipChecks){width:100%;grid-template-columns:repeat(2, minmax(0, 1fr))}
+  .landing:global(.ipHome) :global(.ipJobCopy) :global(.ipChecks) li:last-child:nth-child(odd){grid-column:1 / -1}
+}
 .landing:global(.ipHome) :global(.ipJobCopy) h3{font-size:clamp(2rem, 2.3vw + .9rem, 3.5rem);line-height:1.04;max-width:12ch}
 .landing:global(.ipHome) :global(.ipJobCopy) p{font-size:clamp(1.1rem, .4vw + 1rem, 1.25rem);max-width:30em}
 .landing:global(.ipHome) :global(.ipChecks){display:grid;grid-template-columns:repeat(auto-fit, minmax(230px, 1fr));gap:10px;max-width:none;padding:0;border:0;font-size:.98rem}
