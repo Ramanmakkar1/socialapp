@@ -1,19 +1,19 @@
-/* "Start a new automation" chooser (neutral preview panels, violet accent). */
+/* "Start a new automation" chooser (light, pastel illustration panels). */
 .trigger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 38px;
+  min-height: 42px;
   border: 0;
-  border-radius: 999px;
-  background: var(--fill-strong, var(--poskoo-violet));
+  border-radius: 12px;
+  background: var(--poskoo-lime);
   padding: 0 1rem;
-  color: #fff;
-  font: 600 .88rem var(--font-instrument-sans), "Segoe UI", system-ui, sans-serif;
+  color: #1e1631;
+  font: 700 .92rem var(--font-instrument-sans), "Segoe UI", system-ui, sans-serif;
   cursor: pointer;
 }
-.trigger:hover { background: color-mix(in srgb, var(--fill-strong, var(--poskoo-violet)) 88%, black); }
+.trigger:hover { background: color-mix(in srgb, var(--poskoo-lime) 85%, black); }
 
 .dialog {
   position: fixed;
@@ -60,7 +60,9 @@
 .card:hover { border-color: var(--poskoo-pill-border); box-shadow: 0 8px 20px -12px rgba(20, 18, 26, .3); }
 .card:hover .start { gap: 8px; }
 .art { display: grid; width: 100%; height: 132px; place-items: center; margin-bottom: 8px; border-radius: 12px; }
-.lime, .blue, .pink { background: var(--poskoo-band); }
+.lime { background: color-mix(in srgb, var(--poskoo-lime) 55%, white); }
+.blue { background: #dbeafe; }
+.pink { background: color-mix(in srgb, var(--poskoo-pink) 60%, white); }
 .label { padding: 0 4px; color: var(--poskoo-muted); font-size: .6875rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .cardTitle { padding: 0 4px; font-size: 1.02rem; font-weight: 700; }
 .cardText { padding: 0 4px; color: var(--poskoo-muted); font-size: .84rem; line-height: 1.4; }
@@ -69,11 +71,11 @@
 .foot a { color: var(--poskoo-violet); font-size: .88rem; font-weight: 700; text-decoration: none; }
 .foot a:hover { text-decoration: underline; }
 
-/* Mini UI mocks inside the preview panels (the bubbles keep their own light colours in both themes). */
+/* Mini UI mocks inside the illustration panels (always light: they sit on pastel panels). */
 .mock { display: grid; width: 150px; gap: 6px; }
 .mock > span { display: block; border-radius: 10px; background: #fff; padding: 5px 8px; color: #1e1631; font-size: 11px; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
-.mockPost { height: 34px; background: #dedbd3 !important; }
-.mockStory { position: relative; height: 40px; background: #6b4eff !important; }
+.mockPost { height: 34px; background: linear-gradient(135deg, #fbe7c6, #f6b6da) !important; }
+.mockStory { position: relative; height: 40px; background: linear-gradient(160deg, #9ec5ff, #6b4eff) !important; }
 .mockStory > span { position: absolute; top: 6px; left: 8px; right: 8px; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, .8); }
 .mockComment { display: flex !important; align-items: center; gap: 5px; }
 .mockComment i { width: 12px; height: 12px; flex: none; border-radius: 50%; background: #cdbdf6; }

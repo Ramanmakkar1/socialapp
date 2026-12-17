@@ -6,19 +6,21 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 14px 16px;
-  padding: 4px 0 2px;
+  gap: 14px 20px;
 }
-.pageTitle { margin: 0; color: var(--poskoo-ink); font-size: 1.5rem; font-weight: 700; line-height: 1.2; letter-spacing: -.025em; }
-.pageSub { margin: 2px 0 0; max-width: 46rem; color: var(--poskoo-muted); font-size: .9rem; font-weight: 500; }
+.pageTitle { margin: 0; color: var(--poskoo-ink); font-size: 1.6rem; line-height: 1.1; letter-spacing: -.03em; }
+.pageIcon { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--accent-tint, var(--poskoo-band)); color: var(--poskoo-violet); }
+.pageSub { margin: 3px 0 0; max-width: 46rem; color: var(--poskoo-muted); font-size: .92rem; }
+/* Title block takes the free width, so the actions stay on its right instead of dropping below. */
+.pageHead > :first-child { flex: 1 1 320px; }
 .headActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .headLink {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 38px;
-  border-radius: 999px;
-  padding: 0 .8rem;
+  min-height: 40px;
+  border-radius: 10px;
+  padding: 0 .7rem;
   color: var(--poskoo-muted);
   font-size: .88rem;
   font-weight: 600;
@@ -29,16 +31,16 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 38px;
+  min-height: 42px;
   border: 0;
-  border-radius: 999px;
-  background: var(--fill-strong, var(--poskoo-violet));
+  border-radius: 12px;
+  background: var(--poskoo-lime);
   padding: 0 1rem;
-  color: #fff;
-  font: 600 .88rem var(--font-instrument-sans), "Segoe UI", system-ui, sans-serif;
+  color: #1e1631;
+  font: 700 .92rem var(--font-instrument-sans), "Segoe UI", system-ui, sans-serif;
   cursor: pointer;
 }
-.primaryBtn:hover { background: color-mix(in srgb, var(--fill-strong, var(--poskoo-violet)) 88%, black); }
+.primaryBtn:hover { background: color-mix(in srgb, var(--poskoo-lime) 85%, black); }
 
 .tableCard {
   margin-top: 24px;
@@ -69,9 +71,10 @@
 .table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .subRow td { background: var(--poskoo-paper); }
 .ruleCell { display: flex; min-width: 0; align-items: center; gap: 12px; max-width: 34rem; }
-.ruleIcon { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--accent-tint, var(--poskoo-band)); color: var(--poskoo-violet); }
-/* Trigger kinds share one tint; the icon itself tells them apart. */
-.iconComment, .iconStory, .iconDm { color: var(--poskoo-violet); }
+.ruleIcon { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 10px; color: #1e1631; }
+.iconComment { background: color-mix(in srgb, var(--poskoo-lime) 70%, var(--poskoo-card)); }
+.iconStory { background: #cfe3ff; }
+.iconDm { background: color-mix(in srgb, var(--poskoo-pink) 75%, var(--poskoo-card)); }
 .ruleName { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; font-weight: 700; }
 .ruleType { border-radius: 999px; background: var(--poskoo-band); padding: 1px 8px; color: var(--poskoo-muted); font-size: .7rem; font-weight: 700; }
 .ruleSummary { margin: 3px 0 0; overflow: hidden; color: var(--poskoo-muted); font-size: .8rem; text-overflow: ellipsis; white-space: nowrap; }
@@ -165,14 +168,14 @@
   gap: 6px;
   min-height: 40px;
   border: 0;
-  border-radius: 999px;
-  background: var(--fill-strong, var(--poskoo-violet));
+  border-radius: 11px;
+  background: var(--poskoo-lime);
   padding: 0 1.05rem;
-  color: #fff;
-  font: 600 .9rem var(--font-instrument-sans), "Segoe UI", system-ui, sans-serif;
+  color: #1e1631;
+  font: 700 .9rem var(--font-instrument-sans), "Segoe UI", system-ui, sans-serif;
   cursor: pointer;
 }
-.goLive:hover { background: color-mix(in srgb, var(--fill-strong, var(--poskoo-violet)) 88%, black); }
+.goLive:hover { background: color-mix(in srgb, var(--poskoo-lime) 85%, black); }
 .goLive:disabled { opacity: .6; cursor: default; }
 .lineBtn {
   display: inline-flex;
@@ -319,7 +322,7 @@
 .deliveryTitle { display: flex; align-items: baseline; gap: 8px; margin: 0; color: var(--poskoo-ink); font-size: 1.05rem; }
 .deliveryTitle span { color: var(--poskoo-muted); font-size: .8rem; font-weight: 600; }
 .userCell { display: flex; align-items: center; gap: 8px; }
-.userAvatar { display: grid; flex: none; width: 26px; height: 26px; place-items: center; border-radius: 50%; background: var(--poskoo-band); color: var(--poskoo-ink); font-size: .72rem; font-weight: 800; }
+.userAvatar { display: grid; flex: none; width: 26px; height: 26px; place-items: center; border-radius: 50%; background: var(--poskoo-lilac); color: #1e1631; font-size: .72rem; font-weight: 800; }
 .dPill { position: relative; display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 2px 9px; font-size: .74rem; font-weight: 700; white-space: nowrap; }
 .dSent { background: color-mix(in srgb, var(--poskoo-green) 14%, var(--poskoo-card)); color: color-mix(in srgb, var(--poskoo-green) 70%, var(--poskoo-ink)); }
 .dQueued { background: var(--poskoo-band); color: var(--poskoo-ink); }
@@ -348,7 +351,7 @@
 }
 .reasonWrap:hover .reasonTip, .reasonWrap:focus .reasonTip, .reasonWrap:focus-within .reasonTip { visibility: visible; opacity: 1; }
 .muted { color: var(--poskoo-muted); }
-.emptyBox { margin: 0 18px 18px; border: 1px solid var(--poskoo-line); border-radius: 12px; background: var(--poskoo-paper); padding: 22px; color: var(--poskoo-muted); font-size: .88rem; text-align: center; }
+.emptyBox { margin: 0 18px 18px; border: 1px dashed var(--poskoo-line); border-radius: 12px; padding: 22px; color: var(--poskoo-muted); font-size: .88rem; text-align: center; }
 
 /* Phones: table rows become stacked cards with inline labels. */
 @media (max-width: 639px) {

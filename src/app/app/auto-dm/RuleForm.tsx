@@ -830,6 +830,7 @@ export function AutoDmView({
     <>
       <header className={styles.pageHead}>
         <div className="flex min-w-0 items-center gap-3">
+          <span className={styles.pageIcon} aria-hidden="true"><MessageCircleHeart width={20} height={20} /></span>
           <div className="min-w-0">
           <h1 className={styles.pageTitle}>Auto-DM</h1>
           <p className={styles.pageSub}>Comment to DM: send your link to everyone who comments a keyword. Story replies and DMs work too.</p>
@@ -877,7 +878,7 @@ export function AutoDmView({
             title="No Auto-DMs yet"
             text="Create a keyword rule to send DMs when someone comments on your posts."
           >
-            <Btn variant="line" size="sm" onClick={() => openCreate()}>Create your first Auto-DM</Btn>
+            <Btn variant="lime" onClick={() => openCreate()}>Create your first Auto-DM</Btn>
           </EmptyState>
         </div>
       ) : (
