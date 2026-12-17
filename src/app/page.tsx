@@ -173,19 +173,19 @@ return <main className={`${styles.landing} ipHome ${outfit.variable} ${lexend.va
     <div className="howGrid">
       <article className="howStep">
         <div className="howArt"><MockConnect /></div>
-        <span className="howNo">Step 1</span>
+        <span className="howHead"><span className="howNum" aria-hidden="true">01</span><span className="howNo">Step 1</span></span>
         <h3>Connect your social media</h3>
         <p>Link Instagram, Facebook and Threads with each app&apos;s own official login. We never see your passwords.</p>
       </article>
       <article className="howStep">
         <div className="howArt"><MockPickTime /></div>
-        <span className="howNo">Step 2</span>
+        <span className="howHead"><span className="howNum" aria-hidden="true">02</span><span className="howNo">Step 2</span></span>
         <h3>Plan and schedule posts</h3>
         <p>Schedule Reels, carousels and single posts for the time you pick, in your time zone.</p>
       </article>
       <article className="howStep">
         <div className="howArt"><MockCommentToDm /></div>
-        <span className="howNo">Step 3</span>
+        <span className="howHead"><span className="howNum" aria-hidden="true">03</span><span className="howNo">Step 3</span></span>
         <h3>Auto-DM every keyword comment</h3>
         <p>When someone comments your keyword, Poskoo sends them your link by DM.</p>
       </article>
@@ -200,15 +200,15 @@ return <main className={`${styles.landing} ipHome ${outfit.variable} ${lexend.va
   <div className="ipJobs">
     <article className="ipJob">
       <div className="ipJobMedia"><LoopVideo name="planning-at-desk" width={1280} height={960} /><div className="ipJobMock"><MockWeek /></div></div>
-      <div className="ipJobCopy"><span className="no">01 / Schedule</span><h3>Plan a month in one sitting.</h3><p>Drag posts onto the calendar and they go live at the time you choose.</p><ul className="ipChecks"><li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk" /></svg>Schedule Reels, carousels and single posts for the time you pick, in your time zone.</li><li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk" /></svg>Plan a week of Instagram, Facebook and Threads posts on one calendar.</li></ul><Link className="go" href="/instagram-scheduler">See the calendar <span aria-hidden="true">→</span></Link></div>
+      <div className="ipJobCopy"><span className="no">01 / Schedule</span><h3>Plan a month in one sitting.</h3><p>Drag posts onto the calendar and they go live at the time you choose.</p><ul className="ipChecks"><li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk" /></svg>Schedule Reels, carousels and single posts for the time you pick, in your time zone.</li><li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk" /></svg>Plan a week of Instagram, Facebook and Threads posts on one calendar.</li></ul><ul className="ipChips ipJobExtra" aria-label="Networks you can schedule to">{liveSocial.slice(0, 6).map((e) => netChip(e.label))}</ul><Link className="go ipJobCta" href="/instagram-scheduler">See the calendar <span aria-hidden="true">→</span></Link></div>
     </article>
     <article className="ipJob">
       <div className="ipJobMedia"><LoopVideo name="smiling-at-phone" width={1280} height={960} /><div className="ipJobMock"><MockKeyword /></div></div>
-      <div className="ipJobCopy"><span className="no">02 / Auto-DM</span><h3>Every comment gets your link.</h3><p>Pick a word like LINK or PRICE. Anyone who comments it gets a DM, usually within a minute, day or night.</p><ul className="ipChecks"><li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk" /></svg>Every keyword comment gets a DM, usually within a minute</li><li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk" /></svg>Works 24/7 on posts, Reels and carousels</li></ul><Link className="go" href="/instagram-auto-dm">Watch it work <span aria-hidden="true">→</span></Link></div>
+      <div className="ipJobCopy"><span className="no">02 / Auto-DM</span><h3>Every comment gets your link.</h3><p>Pick a word like LINK or PRICE. Anyone who comments it gets a DM, usually within a minute, day or night.</p><ul className="ipChecks"><li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk" /></svg>Every keyword comment gets a DM, usually within a minute</li><li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk" /></svg>Works 24/7 on posts, Reels and carousels</li></ul><ul className="ipChips ipJobExtra ipKeys" aria-label="Example keywords"><li>LINK</li><li>PRICE</li><li>GUIDE</li><li className="ipKeyFact"><Clock width={14} height={14} aria-hidden="true" />usually within a minute</li></ul><Link className="go ipJobCta" href="/instagram-auto-dm">Watch it work <span aria-hidden="true">→</span></Link></div>
     </article>
     <article className="ipJob">
       <div className="ipJobMedia"><LoopVideo name="shop-owner-pleased-phone" width={1280} height={960} /><div className="ipJobMock"><MockLeads /></div></div>
-      <div className="ipJobCopy"><span className="no">03 / Grow</span><h3>Turn followers into leads.</h3><p>Collect emails right in the DM, then see which posts bring them in.</p><ul className="ipChecks"><li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk" /></svg>Emails saved as leads</li><li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk" /></svg>Ask for an email in the DM and save every new lead in one place.</li><li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk" /></svg>See reach, comments, DMs, link clicks and leads for every post, so you know what works.</li></ul><Link className="go" href="/instagram-auto-dm/templates">Start collecting <span aria-hidden="true">→</span></Link></div>
+      <div className="ipJobCopy"><span className="no">03 / Grow</span><h3>Turn followers into leads.</h3><p>Collect emails right in the DM, then see which posts bring them in.</p><ul className="ipChecks"><li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk" /></svg>Emails saved as leads</li><li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk" /></svg>Ask for an email in the DM and save every new lead in one place.</li><li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk" /></svg>See reach, comments, DMs, link clicks and leads for every post, so you know what works.</li></ul><p className="chLinks ipJobExtra"><Link className="go" href="/instagram-dm-lead-generation">Instagram DM lead generation <span aria-hidden="true">→</span></Link><Link className="go" href="/social-media-analytics">Social media analytics <span aria-hidden="true">→</span></Link></p><Link className="go ipJobCta" href="/instagram-auto-dm/templates">Start collecting <span aria-hidden="true">→</span></Link></div>
     </article>
   </div>
 </div></section>
@@ -230,7 +230,7 @@ return <main className={`${styles.landing} ipHome ${outfit.variable} ${lexend.va
 
 <section className="ipProblem"><div className="wrap">
   <div className="split ipRow">
-    <div className="art ipPhoto"><Image src="/landing/photos/evening-desk-phone.webp" width={1600} height={1067} sizes="(max-width: 960px) 94vw, 620px" loading="lazy" alt="Someone at a desk in the evening on the phone, with a tablet and papers in front of them" /></div>
+    <div className="art ipPhoto"><Image src="/landing/photos/replying-at-desk.webp" width={1800} height={1200} sizes="(max-width: 960px) 94vw, 50vw" loading="lazy" alt="Someone at a desk with an open notebook and a laptop, typing on a phone" /></div>
     <div className="copy">
       <p className="eyebrow">Sound familiar?</p>
       <h2>Replying by hand doesn&apos;t scale</h2>
@@ -269,7 +269,7 @@ return <main className={`${styles.landing} ipHome ${outfit.variable} ${lexend.va
     <h2 className="ipShowCap">From scheduled post to <em className="s">new lead</em></h2>
   </div>
   <div className="ipShowCard">
-    <LandingDemo hideHead art={{ schedule: <MockWeek wide />, dm: <MockEmailAsk wide /> }} />
+    <LandingDemo hideHead art={{ schedule: <MockWeek wide />, dm: <MockEmailAsk wide /> }} steps={{ schedule: ["Plan and schedule posts", "Drag posts onto the calendar", "They go live at the time you choose"], dm: ["Pick a word like LINK or PRICE", "Anyone who comments it gets a DM", "Collect emails right in the DM"] }} />
   </div>
 </div></section>
 
@@ -411,6 +411,11 @@ return <main className={`${styles.landing} ipHome ${outfit.variable} ${lexend.va
           <Link href="/guides">Read the guides <ArrowRight width={14} height={14} /></Link>
         </div>
       </div>
+      <ul className="faqLinks">
+        <li><Link href="/features">Explore every Poskoo feature <span aria-hidden="true">→</span></Link></li>
+        <li><Link href="/pricing">Compare plans and pricing <span aria-hidden="true">→</span></Link></li>
+        <li><Link href="/help">Help center <span aria-hidden="true">→</span></Link></li>
+      </ul>
     </div>
     <div className="faq">
       {faqList.map((f, i) => (

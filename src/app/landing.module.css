@@ -1609,10 +1609,10 @@
    SiteHeader / SiteFooter / PlanCards keep their look. Palette: warm off-white, near-black, one red accent
    (--ip-accent), mint for the soft panel gradients. Style system only; all imagery is Poskoo's own. ---------- */
 /* Tokens: palette, the two type families and one type scale. The accent is defined once (--ip-accent on .landing). */
-.landing:global(.ipHome){--paper:#f8f4ee;--card:#ffffff;--ink:#151312;--muted:#5c5852;--line:#e7e0d5;
-  --ip-beige:#f1ebe2;--ip-accent-on-dark:#ff6b63;--ip-mint:#a8f0e4;--ip-mint-soft:#d3f7f0;--ip-sand:#fbe9a6;--ip-accent-text:#c81e1a;
+.landing:global(.ipHome){--paper:#ffffff;--card:#ffffff;--ink:#151312;--muted:#5c5852;--line:#e9e6e1;--ip-fill:#f7f6f3;
+  --ip-beige:#f4f0e9;--ip-accent-on-dark:#ff6b63;--ip-mint:#a8f0e4;--ip-mint-soft:#d3f7f0;--ip-sand:#fbe9a6;--ip-accent-text:#c81e1a;
   --lime:var(--ip-mint);--lilac:var(--ip-beige);--peach:var(--ip-beige);--pink:var(--ip-beige);--violet:var(--ink);--green:#0e8f7a;
-  --poskoo-band:var(--ip-beige);--poskoo-violet:var(--ink);--poskoo-ink:#151312;--poskoo-muted:#5c5852;--poskoo-line:#e7e0d5;--poskoo-paper:#f8f4ee;
+  --poskoo-band:var(--ip-beige);--poskoo-violet:var(--ink);--poskoo-ink:#151312;--poskoo-muted:#5c5852;--poskoo-line:#e9e6e1;--poskoo-paper:#ffffff;
   --ip-head:var(--font-outfit), "Segoe UI", system-ui, sans-serif;
   --sans:var(--font-lexend), "Segoe UI", system-ui, sans-serif;--font-instrument-sans:var(--font-lexend);--serif:var(--ip-head);
   --ip-fs-display:clamp(1.9rem, 3.6vw + .8rem, 4rem);--ip-fs-title:clamp(1.8rem, 1.9vw + 1rem, 2.5rem);--ip-fs-card:1.375rem;--ip-fs-body:1.03rem;--ip-fs-small:.875rem;--ip-fs-eyebrow:.75rem;
@@ -1858,7 +1858,7 @@
 .landing:global(.ipHome) :global(.band) :global(.copy){gap:18px;align-items:stretch}
 .landing:global(.ipHome) :global(.band) :global(.copy) > p{max-width:none;font-size:1.05rem}
 /* Segmented control: two equal segments on one line each, with a highlight that slides to the selected one. */
-.landing:global(.ipHome) :global(.demoTabs){position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0;padding:5px;border:1px solid var(--line);border-radius:999px;background:var(--paper)}
+.landing:global(.ipHome) :global(.demoTabs){position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0;padding:5px;border:1px solid var(--line);border-radius:999px;background:var(--ip-fill)}
 .landing:global(.ipHome) :global(.demoTabs)::before{content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:999px;background:var(--ink);transition:transform .32s cubic-bezier(.3,.7,.2,1)}
 .landing:global(.ipHome) :global(.demoTabs):has(:global(.demoTab):nth-child(2)[aria-selected="true"])::before{transform:translateX(100%)}
 .landing:global(.ipHome) :global(.demoTab){position:relative;z-index:1;min-height:46px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-weight:500;font-size:.9rem;letter-spacing:-.005em;line-height:1.15;white-space:nowrap;text-align:center;transition:color .25s}
@@ -1871,8 +1871,8 @@
 .landing:global(.ipHome) :global(.demoFeatureLink):hover{border-color:var(--ink);transform:translateY(-1px)}
 .landing:global(.ipHome) :global(.demoFeatureLink) span{color:var(--ip-accent)}
 /* The stage: the mock-up fills it, with its two status chips attached above and below. */
-.landing:global(.ipHome) :global(.demoStage){background:linear-gradient(160deg, var(--paper) 0%, var(--ip-mint-soft) 120%);border:1px solid var(--line);border-radius:20px;padding:clamp(14px, 2vw, 24px)}
-.landing:global(.ipHome) :global(.demoScene){position:relative;display:flex;flex-direction:column;align-items:stretch;gap:12px;max-width:none;min-height:0;padding:0;animation:ipSwap .4s cubic-bezier(.2,.7,.2,1) backwards}
+.landing:global(.ipHome) :global(.demoStage){background:linear-gradient(160deg, var(--ip-fill) 0%, var(--ip-mint-soft) 120%);border:1px solid var(--line);border-radius:20px;padding:clamp(14px, 2vw, 24px)}
+.landing:global(.ipHome) :global(.demoScene){position:relative;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:12px;max-width:none;min-height:0;padding:0;animation:ipSwap .4s cubic-bezier(.2,.7,.2,1) backwards}
 @keyframes ipSwap{from{opacity:0;transform:translateX(14px)}}
 .landing:global(.ipHome) :global(.demoScene) :global(.demoChip){position:static;align-self:flex-start;max-width:100%;border-color:var(--line);background:var(--card);box-shadow:0 10px 24px -16px rgba(40,30,20,.35);font-weight:500;font-size:.82rem;padding:.5rem .9rem}
 .landing:global(.ipHome) :global(.demoScene) :global(.demoChip):global(.chipB){order:3;align-self:flex-end}
@@ -1892,7 +1892,7 @@
 .landing:global(.ipHome) :global(.ipChips){display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px;padding:0;list-style:none}
 .landing:global(.ipHome) :global(.ipChips) li{display:inline-flex;align-items:center;gap:7px;padding:.42rem .8rem;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:var(--ip-fs-small);line-height:1.2}
 .landing:global(.ipHome) :global(.ipChips) li > i{width:7px;height:7px;border-radius:999px;background:#b9b1a5}
-.landing:global(.ipHome) :global(.ipChipsSoon) li{background:var(--paper);color:var(--muted)}
+.landing:global(.ipHome) :global(.ipChipsSoon) li{background:var(--ip-fill);color:var(--muted)}
 .landing:global(.ipHome) :global(.ipChipsSoon) li svg{filter:grayscale(1);opacity:.6}
 .landing:global(.ipHome) details:global(.ipMore){padding:0;border:0;border-radius:0;background:none}
 .landing:global(.ipHome) :global(.ipMore) summary{display:inline-flex;align-items:center;gap:.6rem;padding:.6rem 1.1rem;border-radius:999px;background:var(--ink);color:#fff;font-size:var(--ip-fs-small);font-weight:500}
@@ -1910,7 +1910,7 @@
 .landing:global(.ipHome) :global(.ipTile) > h3,.landing:global(.ipHome) :global(.ipTile) > p,.landing:global(.ipHome) :global(.ipTile) > a{margin-inline:12px}
 .landing:global(.ipHome) :global(.ipTile) > p{color:var(--muted);font-size:1rem}
 .landing:global(.ipHome) :global(.ipTile) > h3{font-size:1.6rem;line-height:1.15;margin-top:4px}
-.landing:global(.ipHome) :global(.ipTileArt){position:relative;display:flex;align-items:center;justify-content:center;min-height:320px;padding:22px 14px;margin-bottom:10px;border-radius:16px;background:var(--paper);overflow:hidden}
+.landing:global(.ipHome) :global(.ipTileArt){position:relative;display:flex;align-items:center;justify-content:center;min-height:320px;padding:22px 14px;margin-bottom:10px;border-radius:16px;background:var(--ip-fill);overflow:hidden}
 .landing:global(.ipHome) :global(.ipTileArt) > :not(:global(.ipTileBg)){position:relative;z-index:1}
 .landing:global(.ipHome) :global(.ipTileBg){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.82)}
 .landing:global(.ipHome) :global(.ipTileDark){background:var(--ink);border-color:var(--ink);color:#fff}
@@ -1963,7 +1963,7 @@
 /* One subscription: five separate tools, struck through, flowing into one Poskoo card. */
 .landing:global(.ipHome) :global(.replace){flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:14px;padding:clamp(20px, 3vw, 32px);border-radius:24px;border:1px solid var(--line);background:var(--card)}
 .landing:global(.ipHome) :global(.old){flex-direction:row;flex-wrap:wrap;gap:8px}
-.landing:global(.ipHome) :global(.old) span{border:1px solid var(--line);border-radius:999px;background:var(--paper);text-decoration-color:var(--ip-accent);text-decoration-thickness:1.5px;padding:.45rem .9rem;font-size:var(--ip-fs-small);font-weight:400}
+.landing:global(.ipHome) :global(.old) span{border:1px solid var(--line);border-radius:999px;background:var(--ip-fill);text-decoration-color:var(--ip-accent);text-decoration-thickness:1.5px;padding:.45rem .9rem;font-size:var(--ip-fs-small);font-weight:400}
 .landing:global(.ipHome) :global(.to){align-self:center;font:400 1.6rem/1 var(--sans);font-style:normal;color:var(--ip-accent);transform:rotate(90deg)}
 .landing:global(.ipHome) :global(.new){border-radius:18px;padding:22px 24px;text-align:left}
 .landing:global(.ipHome) :global(.new) b{font:500 1.7rem/1.1 var(--ip-head);letter-spacing:-.015em}
@@ -2187,3 +2187,147 @@
   .landing:global(.ipHome) :global(.ipWorks){gap:8px 18px;padding-top:14px}
 }
 .landing:global(.ipHome) :global(.demoScene) :global(.demoChip):global(.chipA){order:-1}
+
+/* ================= Round seven ================= */
+/* White page. Cards that sit directly on the page get a soft shadow so their edges hold. */
+:global(body):has(.landing:global(.ipHome)){background:#fff}
+.landing:global(.ipHome){--ip-card-shadow:0 1px 2px rgba(21,19,18,.04), 0 14px 34px -26px rgba(21,19,18,.28)}
+.landing:global(.ipHome) :global(.ipNav) nav:global(.top),.landing:global(.ipHome) :global(.pain),.landing:global(.ipHome) :global(.vs) > div:not(:global(.with)),.landing:global(.ipHome) :global(.ipNet),.landing:global(.ipHome) :global(.ipTile):not(:global(.ipTileBig)):not(:global(.ipTileDark)):not(:global(.ipTileMint)),.landing:global(.ipHome) :global(.faqV2) details,.landing:global(.ipHome) :global(.chLinks) :global(.go),.landing:global(.ipHome) :global(.ipShowCard){box-shadow:var(--ip-card-shadow)}
+.landing:global(.ipHome) :global(.ipShowCard){box-shadow:0 1px 2px rgba(21,19,18,.05), 0 40px 80px -48px rgba(21,19,18,.5)}
+.landing:global(.ipHome) :global(.faqHelp){background:var(--ip-fill)}
+.landing:global(.ipHome) :global(.ipPhotoCard) a{background:var(--ip-fill)}
+.landing:global(.ipHome) :global(.ipPhotoFoot){box-shadow:0 1px 0 var(--line), 0 10px 24px -18px rgba(21,19,18,.4)}
+.landing:global(.ipHome) :global(.ipPhotoFoot) i{background:var(--ip-fill)}
+
+/* Three steps: a sequence. Large numerals, a connector between the cards, fuller visuals with three treatments. */
+.landing:global(.ipHome) :global(.howGrid){position:relative;gap:clamp(16px, 1.6vw, 28px)}
+.landing:global(.ipHome) :global(.howStep){position:relative;padding:14px 14px 28px;overflow:visible}
+.landing:global(.ipHome) :global(.howStep):not(:last-child)::after{content:"\2192" / "";position:absolute;z-index:2;top:calc(clamp(300px, 24vw, 420px) / 2 - 8px);right:calc(-1 * clamp(16px, 1.6vw, 28px) / 2 - 22px);display:grid;place-items:center;width:44px;height:44px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ip-accent);font-size:1.1rem;box-shadow:0 10px 22px -14px rgba(21,19,18,.5)}
+.landing:global(.ipHome) :global(.howStep):nth-child(n) :global(.howArt){min-height:clamp(300px, 24vw, 420px);padding:18px 14px;border-radius:18px}
+.landing:global(.ipHome) :global(.howStep):nth-child(1) :global(.howArt){background:radial-gradient(120% 90% at 100% 0%, rgba(168,240,228,.22) 0%, rgba(168,240,228,0) 60%), #151312}
+.landing:global(.ipHome) :global(.howStep):nth-child(2) :global(.howArt){background:linear-gradient(155deg, #fff 0%, #f8e7ae 140%)}
+.landing:global(.ipHome) :global(.howStep):nth-child(3) :global(.howArt){background:linear-gradient(155deg, var(--ip-mint-soft) 0%, var(--ip-mint) 120%)}
+.landing:global(.ipHome) :global(.howHead){display:flex;align-items:center;gap:14px;margin-top:8px}
+.landing:global(.ipHome) :global(.howNum){font:500 clamp(2.6rem, 2.4vw + 1.4rem, 4rem)/1 var(--ip-head);letter-spacing:-.03em;color:var(--ip-accent)}
+.landing:global(.ipHome) :global(.howStep) h3{font-size:clamp(1.375rem, .6vw + 1.1rem, 1.75rem)}
+.landing:global(.ipHome) :global(.howStep) p{font-size:1.05rem;max-width:36ch}
+@media (max-width:719px){
+  .landing:global(.ipHome) :global(.howStep):not(:last-child)::after{content:"\2193" / "";top:auto;right:auto;left:50%;bottom:-32px;translate:-50% 0}
+  .landing:global(.ipHome) :global(.howGrid){gap:20px}
+}
+
+/* Three jobs: the text half carries its weight. Wider measure, display-scale title, larger lede, check lines
+   as small cards with icon tiles, then a row of real extras for that job, then the link. */
+.landing:global(.ipHome) :global(.ipJob),.landing:global(.ipHome) :global(.ipJob):nth-child(even){grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);gap:clamp(40px, 5vw, 96px)}
+.landing:global(.ipHome) :global(.ipJobCopy){max-width:36rem;gap:18px}
+.landing:global(.ipHome) :global(.ipJob):nth-child(odd) :global(.ipJobCopy){padding-left:0;justify-self:start}
+.landing:global(.ipHome) :global(.ipJob):nth-child(even) :global(.ipJobCopy){justify-self:end}
+.landing:global(.ipHome) :global(.ipJobCopy) h3{font-size:clamp(2rem, 2.3vw + .9rem, 3.5rem);line-height:1.04;max-width:12ch}
+.landing:global(.ipHome) :global(.ipJobCopy) p{font-size:clamp(1.1rem, .4vw + 1rem, 1.25rem);max-width:30em}
+.landing:global(.ipHome) :global(.ipChecks){display:grid;grid-template-columns:repeat(auto-fit, minmax(230px, 1fr));gap:10px;max-width:none;padding:0;border:0;font-size:.98rem}
+.landing:global(.ipHome) :global(.ipChecks) li{align-items:center;gap:12px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:#fff;box-shadow:var(--ip-card-shadow);line-height:1.35}
+.landing:global(.ipHome) :global(.ipChecks) svg{box-sizing:content-box;margin:0;padding:8px;border-radius:11px;background:#fde3e1;color:var(--ip-accent-text)}
+.landing:global(.ipHome) :global(.ipJobExtra){margin:0;gap:8px}
+.landing:global(.ipHome) :global(.ipChips):global(.ipJobExtra){margin-bottom:0}
+.landing:global(.ipHome) :global(.ipKeys) li{font-weight:500;letter-spacing:.04em;background:var(--ip-sand);border-color:transparent}
+.landing:global(.ipHome) :global(.ipKeys) :global(.ipKeyFact){font-weight:400;letter-spacing:0;background:var(--ip-mint-soft);color:#0b5c4f}
+.landing:global(.ipHome) :global(.ipJobCopy) :global(.chLinks):global(.ipJobExtra) :global(.go){display:inline-flex;min-height:40px;margin:0;padding:0 1rem;background:#fff;color:var(--ink);font-size:var(--ip-fs-small);font-weight:400}
+.landing:global(.ipHome) :global(.ipJobCopy) :global(.chLinks):global(.ipJobExtra) :global(.go) span{color:var(--ip-accent)}
+.landing:global(.ipHome) :global(.ipJobCopy) :global(.chLinks):global(.ipJobExtra) :global(.go):hover{background:#fff}
+.landing:global(.ipHome) :global(.ipJobCopy) :global(.ipJobCta){margin-top:6px}
+@media (max-width:860px){
+  .landing:global(.ipHome) :global(.ipJob),.landing:global(.ipHome) :global(.ipJob):nth-child(even){grid-template-columns:1fr}
+  .landing:global(.ipHome) :global(.ipJob) :global(.ipJobCopy){justify-self:stretch;max-width:none}
+}
+
+/* Problem photo: sharp and bright, inside the container like every other row. */
+.landing:global(.ipHome) :global(.ipPhoto) img{aspect-ratio:5 / 4;object-position:35% 50%}
+
+/* Demo card: the segmented control leads, the stage takes about 60%, a short timeline sits with the lede,
+   and the button and links share one footer row. */
+.landing:global(.ipHome) :global(.band){display:grid;grid-template-columns:minmax(0, .66fr) minmax(0, 1fr);grid-template-areas:"tabs tabs" "copy stage" "foot foot";gap:22px clamp(22px, 3vw, 44px);align-items:stretch}
+.landing:global(.ipHome) :global(.band) :global(.copy){display:contents}
+.landing:global(.ipHome) :global(.band) :global(.demoTabs){grid-area:tabs;width:min(100%, 620px);justify-self:center}
+.landing:global(.ipHome) :global(.band) :global(.copy) > p{grid-area:copy;align-self:start;font-size:1.08rem}
+.landing:global(.ipHome) :global(.demoSteps){grid-area:copy;align-self:end;display:flex;flex-direction:column;gap:0;margin:0;padding:0;list-style:none;animation:ipSwap .4s cubic-bezier(.2,.7,.2,1) backwards}
+.landing:global(.ipHome) :global(.demoSteps) li{position:relative;display:flex;align-items:center;gap:12px;padding:9px 0;font-size:1rem}
+.landing:global(.ipHome) :global(.demoSteps) li i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:999px;background:var(--ink);color:#fff;font:500 .85rem/1 var(--ip-head);font-style:normal}
+.landing:global(.ipHome) :global(.demoSteps) li:not(:last-child)::after{content:"";position:absolute;left:14.5px;top:39px;width:1px;height:calc(100% - 30px);background:#cfc9c0}
+.landing:global(.ipHome) :global(.demoSteps) li:last-child i{background:var(--ip-accent)}
+.landing:global(.ipHome) :global(.band) :global(.demoStage){grid-area:stage;display:grid;grid-template-columns:minmax(0, 1fr);align-content:center;min-height:300px}
+.landing:global(.ipHome) :global(.band) :global(.demoActions){grid-area:foot;justify-self:start;align-self:center;padding-top:18px}
+.landing:global(.ipHome) :global(.band) :global(.demoLinks){grid-area:foot;justify-self:end;align-self:center;padding-top:18px}
+.landing:global(.ipHome) :global(.band)::after{content:"";grid-area:foot;align-self:start;height:1px;background:var(--line)}
+.landing:global(.ipHome) :global(.ipShowCard){max-width:1160px}
+@media (max-width:860px){
+  .landing:global(.ipHome) :global(.band){grid-template-columns:minmax(0, 1fr);grid-template-areas:"tabs" "copy" "steps" "stage" "foot" "links"}
+  .landing:global(.ipHome) :global(.band) :global(.demoStage){min-width:0;min-height:0}
+  .landing:global(.ipHome) :global(.band) > *,.landing:global(.ipHome) :global(.band) :global(.copy) > *{min-width:0}
+  .landing:global(.ipHome) :global(.demoSteps){grid-area:steps}
+  .landing:global(.ipHome) :global(.band) :global(.demoLinks){grid-area:links;justify-self:start;padding-top:0}
+  .landing:global(.ipHome) :global(.band)::after{display:none}
+  .landing:global(.ipHome) :global(.band) :global(.demoActions){padding-top:0}
+}
+
+/* One subscription: headline centred above, the stack-to-Poskoo visual centred beneath. */
+.landing:global(.ipHome) :global(.ipSub) :global(.split):global(.ipRow){grid-template-columns:1fr;justify-items:center;gap:clamp(28px, 3vw, 44px);max-width:1080px;margin-inline:auto}
+.landing:global(.ipHome) :global(.ipSub) :global(.split):global(.ipRow) > :global(.copy){align-items:center;text-align:center;max-width:44rem}
+.landing:global(.ipHome) :global(.ipSub) :global(.copy) h2{font-size:clamp(2rem, 2.2vw + 1rem, 3.25rem);max-width:none}
+.landing:global(.ipHome) :global(.ipSub) :global(.copy) > p:not(:global(.eyebrow)){font-size:1.15rem;max-width:34em}
+.landing:global(.ipHome) :global(.ipSub) :global(.replace){width:100%;gap:clamp(20px, 4vw, 64px)}
+@media (min-width:900px){
+  .landing:global(.ipHome) :global(.ipSub) :global(.old){width:min(400px, 100%)}
+  .landing:global(.ipHome) :global(.ipSub) :global(.old) span{padding:16px 20px;font-size:1.15rem}
+  .landing:global(.ipHome) :global(.ipSub) :global(.new){width:min(420px, 100%);padding:38px}
+  .landing:global(.ipHome) :global(.ipSub) :global(.to){font-size:2.6rem}
+}
+@media (max-width:960px){
+  .landing:global(.ipHome) :global(.subSplit) :global(.copy){text-align:center;align-items:center}
+}
+
+/* FAQ: about 36 / 64, a fuller left column, answers at a readable measure. */
+.landing:global(.ipHome) :global(.faqV2){grid-template-columns:minmax(0, .36fr) minmax(0, .64fr);gap:clamp(28px, 4vw, 72px)}
+.landing:global(.ipHome) :global(.faqIntro) :global(.head) h2{font-size:clamp(2.2rem, 2.4vw + 1rem, 3.5rem);line-height:1.04}
+.landing:global(.ipHome) :global(.faqLede){font-size:1.15rem;max-width:26em}
+.landing:global(.ipHome) :global(.faqHelp){padding:26px}
+.landing:global(.ipHome) :global(.faqHelp) b{font-size:1.3rem}
+.landing:global(.ipHome) :global(.faqHelpLinks) a{min-height:44px;padding:0 18px}
+.landing:global(.ipHome) :global(.faqLinks){display:flex;flex-direction:column;margin:18px 0 0;padding:0;list-style:none}
+.landing:global(.ipHome) :global(.faqLinks) a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;border-bottom:1px solid var(--line);text-decoration:none;font-size:1rem}
+.landing:global(.ipHome) :global(.faqLinks) a span{color:var(--ip-accent);transition:transform .2s}
+.landing:global(.ipHome) :global(.faqLinks) a:hover span{transform:translateX(4px)}
+.landing:global(.ipHome) :global(.faqV2) details p{max-width:68ch}
+.landing:global(.ipHome) :global(.faqV2) summary{font-size:1.2rem}
+@media (max-width:900px){
+  .landing:global(.ipHome) :global(.faqV2){grid-template-columns:1fr}
+  .landing:global(.ipHome) :global(.faqLinks){order:4}
+}
+
+/* Footer: a near-black panel in the new system (homepage only). A band of white separates it from the
+   call-to-action above. */
+.landing:global(.ipHome) footer:global(.rich){margin:28px 0 16px;padding:clamp(28px, 4vw, 64px);border-radius:28px;border-top:0;background:#1d1a18;color:rgba(255,255,255,.7);gap:clamp(20px, 2.4vw, 40px)}
+.landing:global(.ipHome) footer:global(.rich) :global(.logo){color:#fff}
+.landing:global(.ipHome) footer:global(.rich) :global(.fbrand) > p{color:rgba(255,255,255,.7)}
+.landing:global(.ipHome) footer:global(.rich) :global(.fh){color:#fff;font-size:var(--ip-fs-eyebrow);font-weight:500;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.landing:global(.ipHome) footer:global(.rich) a{color:rgba(255,255,255,.7);transition:color .2s}
+.landing:global(.ipHome) footer:global(.rich) a:hover{color:#fff;text-decoration:underline;text-decoration-color:var(--ip-accent-on-dark);text-underline-offset:4px}
+.landing:global(.ipHome) footer:global(.rich) a:focus-visible{outline-color:#fff}
+.landing:global(.ipHome) footer:global(.rich) :global(.fchannels) li{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.08);color:#fff}
+.landing:global(.ipHome) footer:global(.rich) :global(.fchannels) li i[style*="--ink"]{background:#fff !important}
+.landing:global(.ipHome) footer:global(.rich) :global(.fctas) :global(.btn-dark){background:var(--ip-accent);color:#fff}
+.landing:global(.ipHome) footer:global(.rich) :global(.fctas) :global(.btn-dark):hover{background:var(--ip-accent-hover);text-decoration:none}
+.landing:global(.ipHome) footer:global(.rich) :global(.fctas) :global(.btn-line){border-color:rgba(255,255,255,.6);background:transparent;color:#fff}
+.landing:global(.ipHome) footer:global(.rich) :global(.fctas) :global(.btn-line):hover{background:rgba(255,255,255,.1);text-decoration:none}
+.landing:global(.ipHome) footer:global(.rich) :global(.fhelp){color:rgba(255,255,255,.7)}
+.landing:global(.ipHome) footer:global(.rich) :global(.fhelp) a{color:#fff}
+.landing:global(.ipHome) footer:global(.rich) :global(.legal){border-top-color:rgba(255,255,255,.12);color:rgba(255,255,255,.55)}
+.landing:global(.ipHome) footer:global(.rich) :global(.legalLinks) a{color:rgba(255,255,255,.6)}
+@media (max-width:760px){
+  .landing:global(.ipHome) footer:global(.rich){border-radius:22px;padding:26px 20px}
+}
+@media (min-width:861px){
+  .landing:global(.ipHome) :global(.copy) :global(.chLinks){flex-wrap:wrap;overflow:visible}
+}
+@media (min-width:1100px){
+  .landing:global(.ipHome) :global(.band) :global(.demoStage) :global(.demoScene){zoom:1.22}
+}
