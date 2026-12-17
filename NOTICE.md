@@ -17,17 +17,17 @@ Poskoo includes or adapts work from these AGPL-3.0 projects. Thank you to their 
 
 - Homepage hero video: Pexels video 8126231 (Pexels licence). Files: `public/landing/hero-people.mp4`,
   `public/landing/hero-people-poster.webp`.
-- Homepage "Who it's for" pictures: Pexels photos (Pexels licence), cropped. Files in `public/landing/photos/`:
+- Homepage photos: Pexels photos (Pexels licence), cropped. Files in `public/landing/photos/`:
   `photo-creator.webp` (Pexels photo 13929353), `photo-coach.webp` (6551439), `photo-shop-owner.webp` (5410096),
-  `photo-agency.webp` (7212926). The people shown are stock models, not Poskoo customers.
-- Homepage "Sound familiar?" picture: generated image (no third-party rights; not a real person).
-  File: `public/landing/photos/replying-by-hand.webp`.
-- Homepage background clips (Pexels licence; trimmed, resized and looped; posters are their first frames).
-  Files in `public/landing/video/`:
+  `photo-agency.webp` (7212926), `photo-restaurant.webp` (4353623), `photo-online-shop.webp` (7857530),
+  `photo-real-estate.webp` (7641856), `evening-desk-phone.webp` (5685956), `baker-boxing-order.webp` (8902305)
+  (each at https://www.pexels.com/photo/<id>/). The people shown are stock models, not Poskoo customers.
+- Homepage background clips (Pexels licence; trimmed, resized and looped forwards then backwards; posters are
+  their first frames). Files in `public/landing/video/`:
   `creator-filming-at-home` = Pexels video 7514448, `hands-replying-on-phone` = 7278611,
-  `friends-on-phones` = 7128627, `barista-at-work` = 13736688, `planning-in-notebook` = 8136030,
+  `friends-on-phones` = 7128627, `barista-at-work` = 13736688, `planning-at-desk` = 8512948,
   `smiling-at-phone` = 7426672, `shop-owner-pleased-phone` = 4391503, `packing-orders-laptop` = 7855150,
-  `creator-ring-light` = 6332572, `creator-filming-kitchen` = 12691879
+  `posting-from-sofa` = 7570665, `creator-filming-kitchen` = 12691879
   (each at https://www.pexels.com/video/<id>/).
 - Homepage fonts: Outfit and Lexend (SIL Open Font Licence 1.1), loaded through `next/font/google`.
 
