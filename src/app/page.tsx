@@ -6,19 +6,21 @@ import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
 import { HOME_CANONICAL } from "@/lib/canonical";
 import { isPathIndexable } from "@/lib/indexability";
-import { PLATFORMS_ANSWER, getPlatformCopy, listText } from "@/lib/platform-support";
+import { PLATFORMS_ANSWER, getPlatformCopy } from "@/lib/platform-support";
 import { HOME_DESCRIPTION_WITH_AI, PAGE_DESCRIPTIONS } from "@/lib/public-pages";
 import { cancelAnswer, plansFor, plansNote } from "@/lib/plans";
 import { isFeatureReadyNow, planReadinessNow } from "@/lib/featureReadinessNow";
 import { PlanCards } from "@/components/PlanCta";
-import { instrumentSerif, outfit } from "@/lib/fonts";
+import { lexend, outfit } from "@/lib/fonts";
 import styles from "./landing.module.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { LandingDemo } from "./LandingDemo";
 import { HeroVideo } from "@/components/HeroVideo";
 import { GoogleButton } from "@/components/GoogleButton";
-import { AnimArt, ANIM_LABELS } from "@/components/AnimArt";
+import { AnimArt } from "@/components/AnimArt";
+import { HomeCarousel } from "@/components/home/HomeCarousel";
+import { MockBio, MockCaption, MockChart, MockCommentToDm, MockConnect, MockEmailAsk, MockKeyword, MockLeads, MockPickTime, MockQueue, MockThread, MockWeek } from "@/components/home/HomeMocks";
 import { ArrowRight, AtSign, Facebook, Instagram, Youtube, Send, MessageCircle } from "lucide-react";
 import { BlueskyIcon, LinkedInIcon, MastodonIcon, PinterestIcon, TikTokIcon, XIcon } from "@/components/brandIcons";
 import { BrandLogo, hasBrandLogo } from "@/components/BrandLogo";
@@ -66,6 +68,14 @@ const HERO_TILES = [
   { id: "discord", Icon: MessageCircle, color: "#5865F2" },
 ];
 const NETWORK_NAME: Record<string, string> = { instagram: "Instagram", facebook: "Facebook", linkedin: "LinkedIn", x: "X", youtube: "YouTube", tiktok: "TikTok", pinterest: "Pinterest", threads: "Threads", bluesky: "Bluesky", mastodon: "Mastodon", telegram: "Telegram", discord: "Discord" };
+// "Who it's for" photo row. The portraits are generated images (not real people, see NOTICE.md): cards are
+// labelled by use case only and link to the matching page. No names, handles, quotes or results.
+const USE_CASES = [
+  { href: "/social-media-scheduler-for-creators", tag: "For creators", title: "Social media scheduler for creators", img: "portrait-creator-v2", alt: "A content creator laughing at home while adjusting a phone on a small tripod" },
+  { href: "/social-media-scheduler-for-coaches", tag: "For coaches", title: "Social media scheduler for coaches", img: "portrait-coach-v2", alt: "A trainer in a gym checking his phone, a towel over his shoulder" },
+  { href: "/social-media-scheduler-for-small-business", tag: "For local shops", title: "Social media scheduler for small business", img: "portrait-shop-owner-v2", alt: "A bakery owner in an apron typing on her phone behind the counter" },
+  { href: "/social-media-scheduler-for-agencies", tag: "For agencies", title: "Social media scheduler for agencies", img: "portrait-agency-v2", alt: "A social media manager at a shared office desk with a laptop" },
+];
 const faqs = [{"q": "What is Poskoo?", "a": "Poskoo is a web app that schedules and auto-publishes your social media posts, and automatically sends an Instagram DM with your link to everyone who comments a keyword. It also captures emails in the DM, gives you a link-in-bio page and shows which posts bring in clicks and leads. It uses each platform's official API, and the Free plan costs $0."}, {"q": "Is it safe for my Instagram account?", "a": "Yes. Poskoo uses Meta's official Instagram API. You log in on Instagram's own screen, we never see your password, and you can disconnect any time."}, {"q": "Which platforms are supported?", "a": PLATFORMS_ANSWER}, {"q": "Do I need a business account?", "a": "For auto-DMs and insights your Instagram needs to be a professional account (Business or Creator). Switching is free in the Instagram app."}, {"q": "Can I cancel any time?", "a": "Yes. Pro and Agency are month to month (or yearly) with no contract. Cancel from Settings > Plan & billing and you keep your plan until the end of the period you paid for."}, {"q": "Is Poskoo free?", "a": "Yes. The Free plan costs $0 and includes 2 social accounts, 10 scheduled posts a month and 500 auto-DMs a month. No card is needed to sign up."}, {"q": "How does comment-to-DM work?", "a": "You pick a post and a keyword. When someone comments that keyword, Poskoo sends them a private Instagram DM with your link, and can ask for their email first so you collect a lead."}, {"q": "Can I schedule Reels and carousels?", "a": "Yes. Paste a public .mp4 link to schedule a Reel, or 2 to 10 image links to schedule a carousel. Poskoo publishes it at the time you pick and shows clear success or failure status."}];
 export default async function Home() {
 // Paid plans / AI items: "Launching soon" until featureReadiness says they're switched on.
@@ -83,9 +93,14 @@ const worksWith = [
   ...WORKS_LEAD.map((id) => platforms.catalog.find((e) => e.id === id)).filter((e) => e !== undefined),
   ...liveSocial.filter((e) => !WORKS_LEAD.includes(e.id)),
 ];
+// One network as a chip: its real logo when we have one, otherwise a neutral dot.
+const netChip = (label: string) => {
+  const id = platforms.catalog.find((e) => e.label === label)?.id ?? "";
+  return <li key={label}>{hasBrandLogo(id) ? <BrandLogo id={id} size={15} /> : <i aria-hidden="true" />}{label}</li>;
+};
 const faqList = faqs.map((f) => (f.q === "Can I cancel any time?" ? { ...f, a: cancelAnswer(r) } : f));
 const jsonLd = homePageJsonLd(faqList, r, title);
-return <main className={`${styles.landing} ipHome ${outfit.variable} ${instrumentSerif.variable}`}>
+return <main className={`${styles.landing} ipHome ${outfit.variable} ${lexend.variable}`}>
 <HomeSchema data={jsonLd} />
 <svg width="0" height="0" style={{"position": "absolute"}} aria-hidden="true"><defs>
   <symbol id="ok" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="var(--green)"/><path d="M5 9.3l2.6 2.5L13 6.4" stroke="#fff" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round"/></symbol>
@@ -98,14 +113,14 @@ return <main className={`${styles.landing} ipHome ${outfit.variable} ${instrumen
     hero) — do not change without Raman. The white pill header sits on the page above the panel. The panel
     is one rounded block filled edge to edge with a licensed stock clip (Pexels video 8126231, see NOTICE.md)
     under a dark overlay: white centred copy with one accent line, the signup, and the network strip along
-    the bottom. A framed screenshot of the Poskoo dashboard follows below the panel. */}
+    the bottom. (The dashboard picture that used to follow the panel was removed at Raman's request.) */}
 <div className="wrap ipNav"><SiteHeader onHome /></div>
 <div className="tpHero ipHero">
   <HeroVideo src="/landing/hero-people.mp4" poster="/landing/hero-people-poster.webp" />
   <div className="wrap">
     <header className="hero heroCenter tpCopy" id="top">
       <Link className="pill glass heroPill" href="#channels"><span>NEW</span><b>Now publishing to {platforms.liveCountText}</b> <i aria-hidden="true">→</i></Link>
-      <h1><span className="h1Line">Schedule posts.</span> <span className="h1Line ipAccent">Auto&#8209;DM every comment.</span> <em className="s mark">Grow on Poskoo.</em></h1>
+      <h1><span className="h1Line">Schedule posts.</span> <span className="h1Line ipAccent">Auto&#8209;DM every comment.</span> <span className="h1Line">Grow on Poskoo.</span></h1>
       <p className="lede">Plan every post on one calendar. Anyone who comments your keyword gets your link by DM, usually within a minute.</p>
       <div className="heroSignup">
         <form className="glassBar glass" action="/signup" method="get">
@@ -134,46 +149,8 @@ return <main className={`${styles.landing} ipHome ${outfit.variable} ${instrumen
     </ul>
   </div>
 </div>
-<div className="wrap tpShotWrap">
-  {/* Story cards that float over the dashboard (CSS only, staggered): AI plans the week, a comment
-      becomes a DM, the post goes out everywhere, reach goes up. */}
-  <div className="tpStage">
-  <div className="tpFloat tpFloatAi" aria-hidden="true">
-    <div className="tpFloatHead"><span className="tpDot tpDotAi"><AtSign width={12} height={12} /></span>Your AI assistant<em>MCP</em></div>
-    <p className="tpAsk">Plan next week for the studio: 3 reels and 2 carousels.</p>
-    <p className="tpTyping"><i></i><i></i><i></i></p>
-    <p className="tpOk"><b>✓</b> 12 posts scheduled on 5 channels</p>
-  </div>
-  <div className="tpFloat tpFloatDm" aria-hidden="true">
-    <div className="tpFloatHead"><span className="tpDot tpDotIg"><Instagram width={12} height={12} /></span>@maya.k commented <q>GUIDE</q></div>
-    <p className="tpDm"><span className="tpLive"></span>Auto-DM sent with your link · 4s</p>
-  </div>
-  <div className="tpFloat tpFloatPub" aria-hidden="true">
-    <div className="tpFloatHead"><span className="tpDot tpDotOk">✓</span>Published everywhere</div>
-    <div className="tpNets">
-      <span style={{ color: "#E1306C" }}><Instagram width={14} height={14} /></span>
-      <span><TikTokIcon width={14} height={14} /></span>
-      <span style={{ color: "#0A66C2" }}><LinkedInIcon width={14} height={14} /></span>
-      <span style={{ color: "#1877F2" }}><Facebook width={14} height={14} /></span>
-      <span style={{ color: "#FF0033" }}><Youtube width={14} height={14} /></span>
-    </div>
-  </div>
-  <div className="tpFloat tpFloatStat" aria-hidden="true">
-    <div className="tpFloatHead">Reach this week</div>
-    <div className="tpStatRow"><b>+38%</b>
-      <svg viewBox="0 0 90 30" width="90" height="30"><path className="tpSpark" d="M2 26 L18 22 L32 24 L46 15 L60 17 L74 8 L88 4" fill="none" stroke="#ff6a3d" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-    </div>
-  </div>
-  <figure className="tpShot">
-    <div className="tpBar" aria-hidden="true"><i></i><i></i><i></i><span>poskoo.com/app/publish</span></div>
-    <div className="tpShotImg">
-    <Image src="/landing/hero-dashboard-week.webp" width={2080} height={1387} sizes="(max-width: 1120px) 94vw, 1040px" unoptimized priority alt="The Poskoo Publish calendar: a week of scheduled Instagram, TikTok, LinkedIn, Facebook, Pinterest, YouTube, X and Threads posts with photo previews, and an Auto-DM switched on for one post." />
-    </div>
-  </figure>
-  </div>
-</div>
 <div className="wrap">
-  <div className="works"><span>Works with</span>{worksWith.map((e) => <b key={e.id}>{hasBrandLogo(e.id) ? <BrandLogo id={e.id} size={18} /> : <i style={{ background: WORKS_COLOR[e.id] ?? "var(--ink)" }}></i>}{e.label}</b>)}{moreLive > 0 && <span>+ {moreLive} more</span>}<span>· Official APIs only</span></div>
+  <div className="works ipWorks"><span>Works with</span>{worksWith.map((e) => <b key={e.id}>{hasBrandLogo(e.id) ? <BrandLogo id={e.id} size={18} /> : <i style={{ background: WORKS_COLOR[e.id] ?? "var(--ink)" }}></i>}{e.label}</b>)}{moreLive > 0 && <span>+ {moreLive} more</span>}<span>· Official APIs only</span></div>
 </div>
 
 <section className="howSection ipPanel ipGrad">
@@ -181,19 +158,19 @@ return <main className={`${styles.landing} ipHome ${outfit.variable} ${instrumen
     <div className="head"><p className="eyebrow">Three steps</p><h2>How Poskoo works in 3 steps</h2></div>
     <div className="howGrid">
       <article className="howStep">
-        <div className="howArt"><Image src="/landing/step-connect.webp" width={640} height={627} sizes="(max-width: 600px) 80vw, (max-width: 960px) 460px, 340px" loading="lazy" alt="Illustration of connecting a social account on a phone, linking Instagram, Facebook and Threads" /></div>
+        <div className="howArt"><MockConnect /></div>
         <span className="howNo">Step 1</span>
         <h3>Connect your social media</h3>
         <p>Link Instagram, Facebook and Threads with each app&apos;s own official login. We never see your passwords.</p>
       </article>
       <article className="howStep">
-        <div className="howArt"><Image src="/landing/step-schedule.webp" width={640} height={597} sizes="(max-width: 600px) 80vw, (max-width: 960px) 460px, 340px" loading="lazy" alt="Illustration of placing photo posts on a wall calendar beside an alarm clock" /></div>
+        <div className="howArt"><MockPickTime /></div>
         <span className="howNo">Step 2</span>
         <h3>Plan and schedule posts</h3>
         <p>Schedule Reels, carousels and single posts for the time you pick, in your time zone.</p>
       </article>
       <article className="howStep">
-        <div className="howArt"><Image src="/landing/step-dm.webp" width={640} height={568} sizes="(max-width: 600px) 80vw, (max-width: 960px) 460px, 340px" loading="lazy" alt="Illustration of catching an envelope flying from a phone, showing an automatic DM after a keyword comment" /></div>
+        <div className="howArt"><MockCommentToDm /></div>
         <span className="howNo">Step 3</span>
         <h3>Auto-DM every keyword comment</h3>
         <p>When someone comments your keyword, Poskoo sends them your link by DM.</p>
@@ -205,15 +182,30 @@ return <main className={`${styles.landing} ipHome ${outfit.variable} ${instrumen
 <section id="how" className="ipPanel ipBeige"><div className="wrap">
   <div className="head"><p className="eyebrow">Three jobs, one app</p><h2>Everything between <em className="s">posting</em> and <em className="s">getting paid</em></h2></div>
   <div className="cards">
-    <article className="pcard"><AnimArt name="card-schedule" label="A creator pins post cards onto a weekly calendar next to a smiling alarm clock" /><span className="no">01 / Schedule</span><h3>Plan a month in one sitting.</h3><p>Drag posts onto the calendar and they go live at the time you choose.</p><Link className="go" href="/instagram-scheduler">See the calendar <span aria-hidden="true">→</span></Link></article>
-    <article className="pcard"><AnimArt name="card-dm" label="A relaxed creator on a beanbag while DMs fly out of his phone to followers" /><span className="no">02 / Auto-DM</span><h3>Every comment gets your link.</h3><p>Pick a word like LINK or PRICE. Anyone who comments it gets a DM, usually within a minute, day or night.</p><Link className="go" href="/instagram-auto-dm">Watch it work <span aria-hidden="true">→</span></Link></article>
-    <article className="pcard"><AnimArt name="card-leads" label="Two friends high-five next to a board of contacts with check marks and a rising chart" /><span className="no">03 / Grow</span><h3>Turn followers into leads.</h3><p>Collect emails right in the DM, then see which posts bring them in.</p><Link className="go" href="/instagram-auto-dm/templates">Start collecting <span aria-hidden="true">→</span></Link></article>
+    <article className="pcard"><div className="pcardArt"><MockWeek /></div><span className="no">01 / Schedule</span><h3>Plan a month in one sitting.</h3><p>Drag posts onto the calendar and they go live at the time you choose.</p><Link className="go" href="/instagram-scheduler">See the calendar <span aria-hidden="true">→</span></Link></article>
+    <article className="pcard"><div className="pcardArt"><MockKeyword /></div><span className="no">02 / Auto-DM</span><h3>Every comment gets your link.</h3><p>Pick a word like LINK or PRICE. Anyone who comments it gets a DM, usually within a minute, day or night.</p><Link className="go" href="/instagram-auto-dm">Watch it work <span aria-hidden="true">→</span></Link></article>
+    <article className="pcard"><div className="pcardArt"><MockLeads /></div><span className="no">03 / Grow</span><h3>Turn followers into leads.</h3><p>Collect emails right in the DM, then see which posts bring them in.</p><Link className="go" href="/instagram-auto-dm/templates">Start collecting <span aria-hidden="true">→</span></Link></article>
   </div>
 </div></section>
 
+<section className="ipWho" aria-labelledby="who-title"><div className="wrap">
+  <div className="head ipHeadLeft"><p className="eyebrow">Who it&apos;s for</p><h2 id="who-title">Built for the way <em className="s">you post</em></h2></div>
+  <HomeCarousel label="Who Poskoo is for">
+    {USE_CASES.map((u) => (
+      <li key={u.href} className="ipPhotoCard">
+        <Link href={u.href}>
+          <Image src={`/landing/photos/${u.img}.webp`} width={1120} height={1400} sizes="(max-width: 640px) 84vw, (max-width: 1100px) 46vw, 440px" loading="lazy" alt={u.alt} />
+          <span className="ipPhotoTag">{u.tag}</span>
+          <span className="ipPhotoFoot"><b>{u.title}</b><i aria-hidden="true"><ArrowRight width={16} height={16} /></i></span>
+        </Link>
+      </li>
+    ))}
+  </HomeCarousel>
+</div></section>
+
 <section className="ipProblem"><div className="wrap">
-  <div className="split">
-    <div className="art"><AnimArt name="problem" label="A tired creator at night buried under phones and chat-bubble notifications" /></div>
+  <div className="split ipRow">
+    <div className="art ipPhoto"><Image src="/landing/photos/replying-by-hand.webp" width={1448} height={1086} sizes="(max-width: 960px) 94vw, 560px" loading="lazy" alt="A small-business owner at her desk in the evening, replying to messages on her phone" /></div>
     <div className="copy">
       <p className="eyebrow">Sound familiar?</p>
       <h2>Replying by hand doesn&apos;t scale</h2>
@@ -241,12 +233,12 @@ return <main className={`${styles.landing} ipHome ${outfit.variable} ${instrumen
   </div>
 </div></section>
 
-<section id="demo"><div className="wrap">
-  <LandingDemo />
+<section id="demo" className="ipPanel ipGradSide"><div className="wrap">
+  <LandingDemo art={{ schedule: <MockWeek wide />, dm: <MockEmailAsk wide /> }} />
 </div></section>
 
 <section id="channels"><div className="wrap">
-  <div className="split rev">
+  <div className="split rev ipRow">
     <div className="copy">
       <p className="eyebrow">Multi-channel scheduling</p>
       <h2>Write once. <em className="s">Post everywhere</em></h2>
@@ -257,12 +249,18 @@ return <main className={`${styles.landing} ipHome ${outfit.variable} ${instrumen
         {isLive("threads") && <li><span className="chIcon" style={{ background: "var(--ink)" }}><AtSign size={20} aria-hidden="true" /></span><span className="chText"><b>Threads</b><span>Posts to your Threads profile</span></span><span className="chLive">Live</span></li>}
         {isLive("youtube") && <li><span className="chIcon" style={{ background: "#FF0000" }}><Youtube size={20} aria-hidden="true" /></span><span className="chText"><b>YouTube</b><span>Videos and Shorts to your channel</span></span><span className="chLive">Live</span></li>}
       </ul>
-      {platforms.live.chat.length > 0 && <p>Chat: {listText(platforms.live.chat)}.</p>}
-      {platforms.live.blogs.length > 0 && <p>Blogs, newsletters and self-hosted: {listText(platforms.live.blogs)}.</p>}
-      {platforms.awaiting.length + platforms.soon.length > 0 && <p>Coming soon: {listText([...platforms.awaiting, ...platforms.soon])}.</p>}
       <p className="chLinks"><Link className="go" href="/threads-scheduler">See the Threads scheduler <span aria-hidden="true">→</span></Link><Link className="go" href="/linkedin-scheduler">Schedule LinkedIn posts <span aria-hidden="true">→</span></Link><Link className="go" href="/social-media-scheduler-comparison">Compare social media schedulers <span aria-hidden="true">→</span></Link></p>
     </div>
-    <div className="art"><AnimArt name="multichannel" label="A creator at a laptop sends one post that splits to several phones and screens" /></div>
+    <div className="ipNet">
+      <p className="ipNetTitle">Live now</p>
+      <ul className="ipChips">{liveSocial.map((e) => netChip(e.label))}</ul>
+      <details className="ipMore">
+        <summary><span>Show all networks</span></summary>
+        {platforms.live.chat.length > 0 && <><p className="ipNetTitle">Chat</p><ul className="ipChips">{platforms.live.chat.map((l) => netChip(l))}</ul></>}
+        {platforms.live.blogs.length > 0 && <><p className="ipNetTitle">Blogs, newsletters and self-hosted</p><ul className="ipChips">{platforms.live.blogs.map((l) => netChip(l))}</ul></>}
+        {platforms.awaiting.length + platforms.soon.length > 0 && <><p className="ipNetTitle">Coming soon</p><ul className="ipChips ipChipsSoon">{[...platforms.awaiting, ...platforms.soon].map((l) => netChip(l))}</ul></>}
+      </details>
+    </div>
   </div>
 </div></section>
 
@@ -270,52 +268,51 @@ return <main className={`${styles.landing} ipHome ${outfit.variable} ${instrumen
   <div className="head"><p className="eyebrow">What you get</p><h2>One app for the whole <em className="s">post-to-lead</em> loop</h2></div>
   <div className="bento">
     <article className="bentoCard">
-      <div className="bentoArt"><AnimArt name="feat-calendar" label={ANIM_LABELS["feat-calendar"]} /></div>
+      <div className="bentoArt"><MockQueue /></div>
       <h3>Calendar</h3>
       <p>Plan a week of Instagram, Facebook and Threads posts on one calendar.</p>
     </article>
     <article className="bentoCard">
-      <div className="bentoArt"><AnimArt name="feat-dm" label={ANIM_LABELS["feat-dm"]} /></div>
+      <div className="bentoArt"><MockThread /></div>
       <h3>Comment to DM</h3>
       <p>When someone comments your keyword, Poskoo sends them your link by Instagram DM.</p>
     </article>
     <article className="bentoCard">
-      <div className="bentoArt"><AnimArt name="feat-ai" label={ANIM_LABELS["feat-ai"]} /></div>
+      <div className="bentoArt"><MockCaption /></div>
       <h3>AI captions</h3>
       <p>{r.ai ? "Draft captions in your brand voice with AI, then edit and schedule." : "AI caption drafts in your brand voice are coming soon. Until then, write captions yourself and schedule them."}</p>
     </article>
     <article className="bentoCard">
-      <div className="bentoArt"><AnimArt name="feat-leads" label={ANIM_LABELS["feat-leads"]} /></div>
+      <div className="bentoArt"><MockEmailAsk /></div>
       <h3>Lead capture</h3>
       <p>Ask for an email in the DM and save every new lead in one place.</p>
     </article>
     <article className="bentoCard">
-      <div className="bentoArt"><AnimArt name="feat-linkbio" label={ANIM_LABELS["feat-linkbio"]} /></div>
+      <div className="bentoArt"><MockBio /></div>
       <h3>Link in bio</h3>
       <p>One page for every link in your Instagram bio, with click tracking and four themes.</p>
       <Link className="bentoLink" href="/instagram-link-in-bio">Build your Instagram link-in-bio page <span aria-hidden="true">→</span></Link>
     </article>
     <article className="bentoCard">
-      <div className="bentoArt"><AnimArt name="analytics" label={ANIM_LABELS["analytics"]} /></div>
+      <div className="bentoArt"><MockChart /></div>
       <h3>Analytics</h3>
       <p>See reach, comments, DMs, link clicks and leads for every post, so you know what works.</p>
     </article>
   </div>
-  <p className="chLinks" style={{"marginTop": "28px"}}><Link className="go" href="/features">Explore every Poskoo feature <span aria-hidden="true">→</span></Link><Link className="go" href="/social-media-inbox">See the social media inbox <span aria-hidden="true">→</span></Link><Link className="go" href="/pricing">Compare plans and pricing <span aria-hidden="true">→</span></Link><Link className="go" href="/metricool-alternative">Metricool alternative with Instagram auto-DM <span aria-hidden="true">→</span></Link><Link className="go" href="/tools/youtube-title-counter">YouTube title and description counter <span aria-hidden="true">→</span></Link></p>
+  <p className="chLinks ipLinksRow"><Link className="go" href="/features">Explore every Poskoo feature <span aria-hidden="true">→</span></Link><Link className="go" href="/social-media-inbox">See the social media inbox <span aria-hidden="true">→</span></Link><Link className="go" href="/pricing">Compare plans and pricing <span aria-hidden="true">→</span></Link><Link className="go" href="/metricool-alternative">Metricool alternative with Instagram auto-DM <span aria-hidden="true">→</span></Link><Link className="go" href="/tools/youtube-title-counter">YouTube title and description counter <span aria-hidden="true">→</span></Link></p>
 </div></section>
 
 <section className="ipSub"><div className="wrap">
-  <div className="split subSplit">
-    <div className="art"><Image sizes="(max-width: 960px) 100vw, (min-width: 1800px) 43vw, 570px" src="/landing/onesub.webp" width={1400} height={933} loading="lazy" decoding="async" alt="A happy creator in an armchair holds one membership card while app cards and bills fly away" /></div>
+  <div className="split subSplit ipRow">
     <div className="copy">
       <p className="eyebrow">One subscription</p>
       <h2>Stop paying <em className="s">here and there</em></h2>
       <p>Most <Link href="/social-media-scheduler-for-creators">creators</Link> pay for a stack of apps. Poskoo puts it all in one plan, with one login and one bill.</p>
-      <div className="replace">
-        <div className="old"><span>Content scheduler</span><span>Comment-to-DM tool</span><span>Link in bio app</span><span>AI caption writer</span><span>Analytics tool</span></div>
-        <span className="to" aria-hidden="true">→</span>
-        <div className="new"><b>Poskoo</b><small>Everything included, from $0</small></div>
-      </div>
+    </div>
+    <div className="replace">
+      <div className="old"><span>Content scheduler</span><span>Comment-to-DM tool</span><span>Link in bio app</span><span>AI caption writer</span><span>Analytics tool</span></div>
+      <span className="to" aria-hidden="true">→</span>
+      <div className="new"><b>Poskoo</b><small>Everything included, from $0</small></div>
     </div>
   </div>
 </div></section>
