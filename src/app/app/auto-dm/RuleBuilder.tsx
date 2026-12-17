@@ -628,7 +628,7 @@ export default function RuleBuilder({
           <StepCard number={4} title="They will optionally get" valid>
             <div className="space-y-2">
               <div className="flex min-h-14 items-center gap-3 rounded-xl bg-[var(--poskoo-paper)] px-3 py-2">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--poskoo-lime)]"><Send className="h-4 w-4" aria-hidden="true" /></span>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--accent-tint)] text-[var(--poskoo-violet)]"><Send className="h-4 w-4" aria-hidden="true" /></span>
                 <div><p className="m-0 text-sm font-semibold text-[var(--poskoo-ink)]">Opening DM</p><p className="m-0 text-xs text-[var(--poskoo-muted)]">The message in step 5 starts the conversation.</p></div>
               </div>
               <label className="flex min-h-14 cursor-pointer items-start gap-3 rounded-xl border border-[var(--poskoo-line)] px-3 py-3">
