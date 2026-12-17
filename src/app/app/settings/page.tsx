@@ -34,6 +34,8 @@ import styles from "../app-page.module.css";
 import local from "./settings.module.css";
 import SettingsNav from "./SettingsNav";
 import WebhooksSection from "./WebhooksSection";
+import SignaturesSection from "./SignaturesSection";
+import SetsSection from "./SetsSection";
 import { EXTRA_NETWORK_LABEL } from "@/lib/networks/tokenNetworks";
 
 const SECTIONS = [
@@ -41,6 +43,8 @@ const SECTIONS = [
   { id: "team", label: "Team" },
   { id: "channels", label: "Channels" },
   { id: "schedule", label: "Posting schedule" },
+  { id: "signatures", label: "Signatures" },
+  { id: "sets", label: "Sets" },
   { id: "payments", label: "Payments" },
   { id: "plan", label: "Plan & billing" },
   { id: "api-keys", label: "API keys" },
@@ -578,6 +582,14 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           {scheduleSaved && <p role="status" className={ui.notice}>Posting schedule saved.</p>}
           {scheduleFailed && <p role="alert" className={`${ui.notice} ${ui.noticeWarn}`}>We couldn&apos;t save your posting schedule. Please try again.</p>}
         </section>
+      </div>
+
+      {/* Workspace composer presets (migration 058), managed by owners and admins like the rest of this page. */}
+      <div id="signatures" className={local.group}>
+        <SignaturesSection ownerId={user.id} />
+      </div>
+      <div id="sets" className={local.group}>
+        <SetsSection ownerId={user.id} />
       </div>
 
       {ctx.role === "owner" && <div id="payments" className={local.group}>

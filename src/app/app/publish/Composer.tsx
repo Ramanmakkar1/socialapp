@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useId, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, ArrowRight, AtSign, Bell, CalendarClock, ChevronDown, Clock, Facebook, Hash, Images, Instagram, Link2, Loader2, Plus, Smile, Sparkles, UploadCloud, X, Youtube as YouTube } from "lucide-react";
+import { ArrowLeft, ArrowRight, AtSign, Bell, CalendarClock, ChevronDown, Clock, Facebook, Hash, Images, Instagram, Layers, Link2, Loader2, Plus, Signature as SignatureIcon, Smile, Sparkles, UploadCloud, X, Youtube as YouTube } from "lucide-react";
 import { deleteHashtagGroup, deleteTemplate, listHashtagGroups, listTemplates, nextAvailableSlot, nextAvailableSlots, saveHashtagGroup, savePost, saveTemplate } from "./actions";
+import { loadComposerExtras, saveComposerSet } from "./setActions";
 import PublishingChecklist, { type ChecklistFixTarget } from "./PublishingChecklist";
 import PostPreview from "./PostPreview";
 import LibraryPicker from "./LibraryPicker";
@@ -18,6 +19,8 @@ import AiOffNote from "@/components/AiOffNote";
 import { countChars, PLATFORM_LIMITS } from "@/lib/captionLimits";
 import { insertHashtags, parseHashtagGroup, type SavedHashtagGroup } from "@/lib/hashtagSets";
 import { parseTags } from "@/lib/tagFilter";
+import { appendSignature, autoSignature, signaturePreview, type Signature } from "@/lib/signatures";
+import { SET_NAME_MAX, applySet, cleanSetName, setContentFromComposer, type PostSet } from "@/lib/postSets";
 import { readSignupDraft } from "@/lib/captionHandoff";
 import type { PostTemplate } from "@/lib/templates";
 import { PLATFORMS, checkCaption, type PlatformId } from "@/lib/platforms";
@@ -123,6 +126,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
   const templateNameId = useId();
   const hashtagGroupNameId = useId();
   const hashtagTextId = useId();
+  const setNameId = useId();
 
   const [enabled, setEnabled] = useState<Record<PlatformId, boolean>>(() =>
     preselect ? (Object.fromEntries(PLATFORM_ORDER.map((p) => [p, p === preselect])) as Record<PlatformId, boolean>) : init.enabled,
@@ -198,7 +202,21 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
   const captionRef = useRef<HTMLTextAreaElement>(null);
   const scheduleInputRef = useRef<HTMLInputElement>(null);
   // Which small popover is open: emoji grid, hashtag sets, or the "Next available ▾" slot menu.
-  const [openTool, setOpenTool] = useState<"emoji" | "hashtag" | "slots" | null>(null);
+  const [openTool, setOpenTool] = useState<"emoji" | "hashtag" | "signature" | "slots" | null>(null);
+  // Signatures + Sets (src/lib/signatures.ts, src/lib/postSets.ts). The auto-add signature is kept in
+  // a ref too, so "Create another" and applying a set can read it without re-creating callbacks.
+  const [signatures, setSignatures] = useState<Signature[]>([]);
+  const [sets, setSets] = useState<PostSet[]>([]);
+  const [canManageExtras, setCanManageExtras] = useState(false);
+  const autoSignatureRef = useRef("");
+  const newPostExtrasAppliedRef = useRef(false);
+  // `caption` = the caption the set produced, to tell whether the user has written anything since.
+  const [loadedSet, setLoadedSet] = useState<{ id: string; name: string; caption: string } | null>(null);
+  const [setNote, setSetNote] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  const [setFormOpen, setSetFormOpen] = useState(false);
+  const [setName, setSetName] = useState("");
+  const [setFormError, setSetFormError] = useState("");
+  const [setSavePending, startSetSaveTransition] = useTransition();
   const [slotOptions, setSlotOptions] = useState<{ iso: string; timeZone: string }[] | null>(null);
   const [slotsError, setSlotsError] = useState("");
   const [createAnother, setCreateAnother] = useState(false);
@@ -216,7 +234,13 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
 
   const resetComposerForNewPost = useCallback(() => {
     const blank = blankComposerState();
-    setMainCaption(blank.mainCaption);
+    // A fresh post starts with the workspace's auto-add signature, like the first one did.
+    setMainCaption(appendSignature(blank.mainCaption, autoSignatureRef.current));
+    setLoadedSet(null);
+    setSetNote(null);
+    setSetFormOpen(false);
+    setSetName("");
+    setSetFormError("");
     setFirstComment(blank.firstComment);
     setPostTags(blank.tags.join(", "));
     setTemplateName("");
@@ -309,6 +333,109 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
       active = false;
     };
   }, []);
+
+  // Fills the composer from a set. Media, the date and the Auto-DM rule are never part of a set and
+  // stay as they are; every field a set does hold is replaced, so nothing of the old post lingers.
+  function applySetToComposer(set: PostSet) {
+    const applied = applySet(set.content, { livePlatforms, accountChoices });
+    const caption = appendSignature(applied.state.mainCaption, autoSignatureRef.current);
+    setMainCaption(caption);
+    setFirstComment(applied.state.firstComment);
+    setPostTags(applied.state.tags.join(", "));
+    setEnabled(applied.state.enabled);
+    setCustomize(applied.state.customize);
+    setCustomCaption(applied.state.customCaption);
+    setIgFormat(applied.state.igFormat);
+    setPicked(applied.picked);
+    setNetOptions(applied.netOptions);
+    setActiveTab(applied.activeTab);
+    setYtTitle(applied.youtube?.title ?? "");
+    setYtTags(applied.youtube?.tags ?? "");
+    setYtPrivacy(applied.youtube?.privacy ?? "public");
+    setYtShorts(applied.youtube?.shorts ?? false);
+    setLoadedSet({ id: set.id, name: set.name, caption });
+    setSetName(set.name);
+    setSetFormOpen(false);
+    setSetFormError("");
+    const skipped = applied.skipped.map((p) => PLATFORMS[p].label);
+    setSetNote({
+      kind: skipped.length ? "err" : "ok",
+      text: skipped.length
+        ? `Started from “${set.name}”. Skipped ${skipped.join(", ")}: ${skipped.length === 1 ? "it is" : "they are"} not connected in this workspace any more.`
+        : `Started from “${set.name}”. Add media and a time, then schedule.`,
+    });
+  }
+
+  // Signatures and sets load once per composer. On a NEW post only (never when editing a draft or a
+  // scheduled post): ?set=<id> applies that set, and the auto-add signature goes at the end of the
+  // caption. The ref makes this happen once; appendSignature() also refuses to add it twice.
+  const setParam = searchParams.get("set");
+  const isNewPost = !initialDraft;
+  useEffect(() => {
+    let active = true;
+    loadComposerExtras()
+      .then((extras) => {
+        if (!active) return;
+        setSignatures(extras.signatures);
+        setSets(extras.sets);
+        setCanManageExtras(extras.canManage);
+        autoSignatureRef.current = autoSignature(extras.signatures)?.content ?? "";
+        if (!isNewPost || newPostExtrasAppliedRef.current) return;
+        newPostExtrasAppliedRef.current = true;
+        const fromUrl = setParam ? extras.sets.find((set) => set.id === setParam) : undefined;
+        if (fromUrl) applySetToComposer(fromUrl);
+        else if (setParam) setSetNote({ kind: "err", text: "That set no longer exists. Pick another one or start from scratch." });
+        if (!fromUrl && autoSignatureRef.current) setMainCaption((caption) => appendSignature(caption, autoSignatureRef.current));
+      })
+      .catch(() => {
+        // Optional extras: an unavailable table never blocks composing.
+      });
+    return () => {
+      active = false;
+    };
+    // Runs once per mount: the page keys the composer by draft, so these values do not change under it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function handleSetSave() {
+    const check = cleanSetName(setName);
+    if (!check.ok) {
+      setSetFormError(check.error);
+      return;
+    }
+    const sameName = sets.find((set) => set.name.toLowerCase() === check.name.toLowerCase());
+    if (sameName && sameName.id !== loadedSet?.id && !window.confirm(`A set named “${sameName.name}” already exists. Replace it with this post’s setup?`)) return;
+    setSetFormError("");
+    const content = setContentFromComposer({
+      mainCaption,
+      firstComment,
+      tags: parseTags(postTags),
+      enabled,
+      customize,
+      customCaption,
+      igFormat,
+      picked,
+      accountChoices,
+      netOptions,
+      youtube: { title: ytTitle, tags: ytTags, privacy: ytPrivacy, shorts: ytShorts },
+    });
+    startSetSaveTransition(async () => {
+      try {
+        const result = await saveComposerSet({ name: check.name, content });
+        if (!result.ok) {
+          setSetFormError(result.error);
+          return;
+        }
+        setSets(result.sets);
+        setLoadedSet({ id: result.id, name: check.name, caption: mainCaption });
+        setSetName(check.name);
+        setSetFormOpen(false);
+        setSetNote({ kind: "ok", text: result.updated ? `Set “${check.name}” updated.` : `Saved as set “${check.name}”. Media and the date are not part of a set.` });
+      } catch {
+        setSetFormError("Could not save the set. Please try again.");
+      }
+    });
+  }
 
   useEffect(() => {
     if (!openTool) return;
@@ -855,6 +982,109 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
       )}
       <div className="composerPanes grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
         <div className="composerEditor min-w-0 space-y-5">
+          <div className="rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+              <span id={`${setNameId}-label`} className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--poskoo-ink)]">
+                <Layers className="h-4 w-4 text-[var(--poskoo-violet)]" aria-hidden />
+                {isNewPost && !draftId && sets.length > 0 ? "Start from a set" : "Sets"}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setSetFormError("");
+                  setSetFormOpen((open) => !open);
+                }}
+                aria-expanded={setFormOpen}
+                aria-controls={`${setNameId}-form`}
+                className="rounded-full border border-[var(--poskoo-line)] px-3 py-1.5 text-xs font-medium text-[var(--poskoo-ink)] hover:border-[var(--poskoo-violet)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--poskoo-violet)]"
+              >
+                Save as set
+              </button>
+            </div>
+            {isNewPost && !draftId && sets.length > 0 ? (
+              <>
+                <div role="group" aria-labelledby={`${setNameId}-label`} className="mt-2 flex max-h-28 flex-wrap gap-2 overflow-y-auto py-0.5">
+                  {sets.map((set) => {
+                    const on = loadedSet?.id === set.id;
+                    return (
+                      <button
+                        key={set.id}
+                        type="button"
+                        aria-pressed={on}
+                        title={set.content.platforms.map((p) => PLATFORMS[p].label).join(", ") || undefined}
+                        onClick={() => {
+                          // Ask first when the caption holds something the user wrote (not just the signature or the last set's text).
+                          const written = mainCaption.trim();
+                          const untouched = ["", autoSignatureRef.current.trim(), (loadedSet?.caption ?? "").trim()].includes(written);
+                          if (!untouched && !window.confirm(`Start from “${set.name}”? It replaces the caption and channels you have now. Media and the date stay.`)) return;
+                          applySetToComposer(set);
+                        }}
+                        className={`inline-flex max-w-full items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--poskoo-violet)] ${
+                          on
+                            ? "border-[var(--poskoo-violet)] bg-[var(--poskoo-band)] text-[var(--poskoo-ink)]"
+                            : "border-[var(--poskoo-line)] text-[var(--poskoo-ink)] hover:border-[var(--poskoo-violet)]"
+                        }`}
+                      >
+                        <span className="truncate">{set.name}</span>
+                        <span className="flex-none text-[var(--poskoo-muted)]">{set.content.platforms.length} {set.content.platforms.length === 1 ? "channel" : "channels"}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {!loadedSet && !setNote && <p className="mt-2 text-xs text-[var(--poskoo-muted)]">Pick a set to fill in the channels, captions, tags and options, or just start writing below.</p>}
+              </>
+            ) : (
+              !setFormOpen && !setNote && <p className="mt-1 text-xs text-[var(--poskoo-muted)]">Reuse this post&apos;s channels, captions, tags and options later. Media and the date are not saved.</p>
+            )}
+            {setNote && (
+              <p role={setNote.kind === "err" ? "alert" : "status"} className={`mt-2 rounded-lg px-3 py-2 text-xs text-[var(--poskoo-ink)] ${setNote.kind === "err" ? "bg-[var(--poskoo-peach)]" : "bg-[var(--poskoo-band)]"}`}>
+                {setNote.text}
+              </p>
+            )}
+            {setFormOpen && (
+              <div id={`${setNameId}-form`} className="mt-3">
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <div className="min-w-0 flex-1">
+                    <label htmlFor={setNameId} className="sr-only">Set name</label>
+                    <input
+                      id={setNameId}
+                      value={setName}
+                      maxLength={SET_NAME_MAX}
+                      autoComplete="off"
+                      onChange={(event) => setSetName(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") {
+                          event.preventDefault();
+                          if (!setSavePending) handleSetSave();
+                        }
+                      }}
+                      placeholder="Set name, for example: Weekly tips"
+                      aria-invalid={setFormError ? true : undefined}
+                      aria-describedby={setFormError ? `${setNameId}-error` : `${setNameId}-hint`}
+                      className="w-full rounded-lg border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] px-3 py-2 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)] focus:border-[var(--poskoo-violet)] focus:outline-none focus:ring-2 focus:ring-[var(--poskoo-pill-border)]"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    disabled={setSavePending || !setName.trim()}
+                    aria-busy={setSavePending || undefined}
+                    onClick={handleSetSave}
+                    className="rounded-full bg-[var(--poskoo-violet)] px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+                  >
+                    {setSavePending ? "Saving…" : loadedSet && loadedSet.name.toLowerCase() === setName.trim().toLowerCase() ? "Update set" : "Save set"}
+                  </button>
+                </div>
+                {setFormError ? (
+                  <p id={`${setNameId}-error`} role="alert" className="mt-1.5 text-xs text-[var(--poskoo-red)]">{setFormError}</p>
+                ) : (
+                  <p id={`${setNameId}-hint`} className="mt-1.5 text-xs text-[var(--poskoo-muted)]">
+                    Saves the channels, accounts, captions, tags, first comment and network options. Using the name of an existing set updates it.
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+
           <div>
             <span className="text-sm font-medium text-[var(--poskoo-ink)]">Channels</span>
             <div
@@ -1076,6 +1306,66 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
                       >
                         Type a new # hashtag
                       </button>
+                    </div>
+                  )}
+                </div>
+                <div className="relative" data-composer-pop>
+                  <button
+                    type="button"
+                    onClick={() => setOpenTool((tool) => (tool === "signature" ? null : "signature"))}
+                    aria-expanded={openTool === "signature"}
+                    aria-haspopup="true"
+                    aria-label="Add a signature"
+                    title="Signature"
+                    className="grid h-8 w-8 place-items-center rounded-lg text-[var(--poskoo-muted)] hover:bg-[var(--poskoo-band)] hover:text-[var(--poskoo-ink)]"
+                  >
+                    <SignatureIcon className="h-4 w-4" aria-hidden />
+                  </button>
+                  {openTool === "signature" && (
+                    <div role="group" aria-label="Saved signatures" className="absolute bottom-full left-0 z-30 mb-2 max-h-72 w-[min(260px,70vw)] overflow-y-auto rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-1.5 shadow-[0_8px_24px_rgba(30,22,49,.12)]">
+                      {signatures.length === 0 ? (
+                        <p className="px-2.5 py-2 text-sm text-[var(--poskoo-ink)]">
+                          No signatures yet.{" "}
+                          <span className="text-[var(--poskoo-muted)]">A signature is a saved ending for your captions.</span>
+                        </p>
+                      ) : (
+                        signatures.map((signature) => (
+                          <button
+                            key={signature.id}
+                            type="button"
+                            onClick={() => {
+                              setOpenTool(null);
+                              const next = appendSignature(mainCaption, signature.content);
+                              setMainCaption(next);
+                              requestAnimationFrame(() => {
+                                const el = captionRef.current;
+                                if (!el) return;
+                                el.focus();
+                                el.setSelectionRange(next.length, next.length);
+                              });
+                            }}
+                            className="block w-full rounded-lg px-2.5 py-2 text-left hover:bg-[var(--poskoo-band)]"
+                          >
+                            <span className="block text-sm font-medium text-[var(--poskoo-ink)]">
+                              {signature.name}
+                              {signature.auto_add && <span className="ml-1.5 text-xs font-normal text-[var(--poskoo-muted)]">· auto</span>}
+                            </span>
+                            <span className="block truncate text-xs text-[var(--poskoo-muted)]">{signaturePreview(signature.content, 60)}</span>
+                          </button>
+                        ))
+                      )}
+                      {canManageExtras ? (
+                        <Link
+                          href="/app/settings#signatures"
+                          target="_blank"
+                          rel="noopener"
+                          className="mt-1 block w-full rounded-lg border-t border-[var(--poskoo-line)] px-2.5 py-2 text-left text-sm text-[var(--poskoo-violet)] hover:bg-[var(--poskoo-band)]"
+                        >
+                          Manage signatures (opens in a new tab)
+                        </Link>
+                      ) : (
+                        signatures.length === 0 && <p className="px-2.5 pb-2 text-xs text-[var(--poskoo-muted)]">Ask a workspace owner or admin to add one in Settings.</p>
+                      )}
                     </div>
                   )}
                 </div>

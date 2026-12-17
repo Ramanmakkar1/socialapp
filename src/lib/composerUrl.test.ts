@@ -11,6 +11,7 @@ test("composerOpenFromParams: compose or draft opens it", () => {
 test("hrefWithoutComposer: keeps the view, drops compose/draft/day", () => {
   assert.equal(hrefWithoutComposer("/app/publish", new URLSearchParams("view=week&week=2026-11-09&compose=1&day=2026-11-10")), "/app/publish?view=week&week=2026-11-09");
   assert.equal(hrefWithoutComposer("/app/publish", new URLSearchParams("draft=x")), "/app/publish");
+  assert.equal(hrefWithoutComposer("/app/publish", new URLSearchParams("view=list&compose=1&set=abc")), "/app/publish?view=list");
 });
 
 test("dayPrefill: 9:00 on a future day, next full hour when past, null when bad", () => {

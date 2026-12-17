@@ -1,0 +1,96 @@
+/* Settings > Signatures and Settings > Sets. Only shared --poskoo-* tokens, so the app shell's dark
+   theme (prefers-color-scheme and [data-theme="dark"]) recolours everything here. */
+
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--poskoo-line);
+  border-radius: 14px;
+  background: var(--poskoo-card);
+  overflow: hidden;
+}
+
+.item { display: grid; gap: 10px; min-width: 0; padding: 14px 16px; }
+.item + .item { border-top: 1px solid var(--poskoo-line); }
+
+.itemTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.itemName {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 200px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--poskoo-ink);
+  font-size: 1rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.itemActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.itemMeta { margin: 0; color: var(--poskoo-muted); font-size: .86rem; overflow-wrap: anywhere; }
+
+.signatureText {
+  margin: 0;
+  max-height: 9.5em;
+  overflow: auto;
+  border-left: 3px solid var(--poskoo-pill-border, var(--poskoo-line));
+  padding: 2px 0 2px 12px;
+  color: var(--poskoo-ink);
+  font: inherit;
+  font-size: .92rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.form {
+  display: grid;
+  gap: 12px;
+  max-width: 640px;
+  border: 1px solid var(--poskoo-line);
+  border-radius: 14px;
+  background: var(--poskoo-card);
+  padding: 16px;
+}
+.item .form { max-width: none; border: 0; border-radius: 0; padding: 0; }
+
+.textarea { min-height: 7.5em; resize: vertical; line-height: 1.5; }
+
+.formFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.formButtons { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.counter { color: var(--poskoo-muted); font-size: .82rem; font-variant-numeric: tabular-nums; }
+.counterOver { color: var(--poskoo-red); font-weight: 600; }
+
+.renameRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.renameRow input { flex: 1 1 200px; min-width: 0; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+
+.iconBtn { display: inline-flex; align-items: center; gap: 6px; }
+.iconBtn svg { width: 15px; height: 15px; flex: none; }
+
+.emptyTight { margin-top: 0; }
+
+@media (max-width: 640px) {
+  .itemActions { width: 100%; }
+  .formFoot { align-items: flex-start; flex-direction: column; }
+}
