@@ -1191,3 +1191,12 @@
 .calendarPage :global(.composerGroupTitle) { margin: 0 0 12px; color: var(--poskoo-ink); font-size: 1rem; font-weight: 700; letter-spacing: -.015em; }
 /* The first control of a section sits right under its title (its own label is screen-reader only). */
 .calendarPage :global(.composerGroup > div > .sr-only + .mt-2) { margin-top: 0; }
+
+/* Phones: the view switch takes the first row; "Campaign from brief" and "New post" share the second,
+   so the primary action is never pushed off screen. */
+@media (max-width: 639px) {
+  .pubActions { flex-wrap: wrap; }
+  .pubActions .viewSwitch { flex: 1 1 100%; }
+  .pubActions .campaignBtn, .pubActions .newPostBtn { flex: 1 1 0; width: auto; justify-content: center; padding: 0 .9rem; white-space: nowrap; }
+  .pubActions .newPostText { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+}
