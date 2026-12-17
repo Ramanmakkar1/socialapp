@@ -16,9 +16,10 @@ import styles from "./landing.module.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { LandingDemo } from "./LandingDemo";
+import { HeroVideo } from "@/components/HeroVideo";
 import { GoogleButton } from "@/components/GoogleButton";
 import { AnimArt, ANIM_LABELS } from "@/components/AnimArt";
-import { ArrowRight, AtSign, Facebook, Instagram, Youtube, Send, MessageCircle, Check, Zap } from "lucide-react";
+import { ArrowRight, AtSign, Facebook, Instagram, Youtube, Send, MessageCircle } from "lucide-react";
 import { BlueskyIcon, LinkedInIcon, MastodonIcon, PinterestIcon, TikTokIcon, XIcon } from "@/components/brandIcons";
 import { BrandLogo, hasBrandLogo } from "@/components/BrandLogo";
 import { homePageJsonLd } from "./homeJsonLd";
@@ -64,6 +65,7 @@ const HERO_TILES = [
   { id: "telegram", Icon: Send, color: "#229ED9" },
   { id: "discord", Icon: MessageCircle, color: "#5865F2" },
 ];
+const NETWORK_NAME: Record<string, string> = { instagram: "Instagram", facebook: "Facebook", linkedin: "LinkedIn", x: "X", youtube: "YouTube", tiktok: "TikTok", pinterest: "Pinterest", threads: "Threads", bluesky: "Bluesky", mastodon: "Mastodon", telegram: "Telegram", discord: "Discord" };
 const faqs = [{"q": "What is Poskoo?", "a": "Poskoo is a web app that schedules and auto-publishes your social media posts, and automatically sends an Instagram DM with your link to everyone who comments a keyword. It also captures emails in the DM, gives you a link-in-bio page and shows which posts bring in clicks and leads. It uses each platform's official API, and the Free plan costs $0."}, {"q": "Is it safe for my Instagram account?", "a": "Yes. Poskoo uses Meta's official Instagram API. You log in on Instagram's own screen, we never see your password, and you can disconnect any time."}, {"q": "Which platforms are supported?", "a": PLATFORMS_ANSWER}, {"q": "Do I need a business account?", "a": "For auto-DMs and insights your Instagram needs to be a professional account (Business or Creator). Switching is free in the Instagram app."}, {"q": "Can I cancel any time?", "a": "Yes. Pro and Agency are month to month (or yearly) with no contract. Cancel from Settings > Plan & billing and you keep your plan until the end of the period you paid for."}, {"q": "Is Poskoo free?", "a": "Yes. The Free plan costs $0 and includes 2 social accounts, 10 scheduled posts a month and 500 auto-DMs a month. No card is needed to sign up."}, {"q": "How does comment-to-DM work?", "a": "You pick a post and a keyword. When someone comments that keyword, Poskoo sends them a private Instagram DM with your link, and can ask for their email first so you collect a lead."}, {"q": "Can I schedule Reels and carousels?", "a": "Yes. Paste a public .mp4 link to schedule a Reel, or 2 to 10 image links to schedule a carousel. Poskoo publishes it at the time you pick and shows clear success or failure status."}];
 export default async function Home() {
 // Paid plans / AI items: "Launching soon" until featureReadiness says they're switched on.
@@ -90,22 +92,18 @@ return <main className={`${styles.landing} ${instrumentSans.variable} ${instrume
   <symbol id="no" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="var(--red)"/><path d="M6 6l6 6M12 6l-6 6" stroke="#fff" strokeWidth="2.2" strokeLinecap="round"/></symbol>
 </defs></svg>
 
-{/* OWNER-APPROVED 2026-11-24, updated 2026-12-17 at Raman's request (split layout: copy, signup and one row of
-    network logos on the left, one illustrated scene with two UI cards on the right) — do not change without Raman.
+{/* OWNER-APPROVED 2026-11-24, updated 2026-12-17 at Raman's request (full-bleed video panel like impact.com's
+    hero, using Poskoo's own hero-loop.mp4: centred copy, accent-colour line, network strip along the bottom) — do not change without Raman.
     Lavender panel, floating network tiles, centred copy + signup, our doodle characters on the ground,
     then a framed screenshot of the Poskoo dashboard overlapping the panel's bottom edge. */}
-<div className="tpHero">
-  <div className="tpSky" aria-hidden="true">
-    <Image className="tpCloud tpCloudL" src="/landing/hero-cloud-left.webp" width={188} height={102} sizes="130px" alt="" />
-    <Image className="tpCloud tpCloudR" src="/landing/hero-cloud-right.webp" width={182} height={94} sizes="124px" alt="" />
-  </div>
+<div className="tpHero ipHero">
+  {/* Poskoo's own looping hero video (hero-loop.mp4), full-bleed inside the rounded panel. */}
+  <HeroVideo src="/landing/hero-loop.mp4?v=2" poster="/landing/hero-poster.webp?v=2" />
   <div className="wrap">
     <SiteHeader onHome />
-    {/* 2026-12-17: split layout (owner picked concept A): copy and signup on the left, one big scene on the right. */}
-    <div className="tpSplit">
     <header className="hero heroCenter tpCopy" id="top">
       <Link className="pill glass heroPill" href="#channels"><span>NEW</span><b>Now publishing to {platforms.liveCountText}</b> <i aria-hidden="true">→</i></Link>
-      <h1><span className="h1Line">Schedule posts.</span> <span className="h1Line">Auto&#8209;DM every comment.</span> <em className="s mark">Grow on Poskoo.</em></h1>
+      <h1><span className="h1Line">Schedule posts.</span> <span className="h1Line ipAccent">Auto&#8209;DM every comment.</span> <em className="s mark">Grow on Poskoo.</em></h1>
       <p className="lede">Plan every post on one calendar. Anyone who comments your keyword gets your link by DM, usually within a minute.</p>
       <div className="heroSignup">
         <form className="glassBar glass" action="/signup" method="get">
@@ -119,32 +117,19 @@ return <main className={`${styles.landing} ${instrumentSans.variable} ${instrume
           <span className="heroLogin">Have an account? <Link href="/login">Log in</Link></span>
         </div>
       </div>
-      {/* One tidy row of network logos (2026-12-17, owner picked the "product first" hero): they used to float around the headline. */}
-      <ul className="tpLogos" aria-label="Networks Poskoo publishes to">
-        {HERO_TILES.map(({ id, Icon, color }) => (
-          <li key={id} style={{ color }}>{hasBrandLogo(id) ? <BrandLogo id={id} size={20} /> : <Icon width={19} height={19} strokeWidth={2} />}</li>
-        ))}
-      </ul>
     </header>
-    <div className="tpScene" aria-hidden="true">
-      <Image className="tpSceneArt" src="/landing/hero-scene.webp" width={1402} height={1090} priority sizes="(max-width: 999px) 1px, 600px" alt="" />
-      <div className="tpCard tpCardPost">
-        <span className="tpCardThumb" />
-        <span className="tpCardOk"><Check width={12} height={12} strokeWidth={3} /></span>
-        <b>Scheduled</b><span className="tpCardDim">· Tue 9:00 AM</span>
-      </div>
-      <div className="tpCard tpCardDm">
-        <p className="tpCardRow"><span className="tpCardAva">M</span><span className="tpCardKw">GUIDE</span></p>
-        <p className="tpCardAuto"><Zap width={14} height={14} /> Auto-DM</p>
-        <p className="tpCardBubble">Here&apos;s your guide!<br /><u>poskoo.com/guide</u></p>
-      </div>
-    </div>
-    </div>
   </div>
-  <div className="tpGround" aria-hidden="true">
-    <Image className="tpArtL" src="/landing/hero-art-left.webp" width={725} height={381} sizes="(max-width: 860px) 44vw, 25vw" alt="" />
-    <Image className="tpArtPlane" src="/landing/hero-art-plane.webp" width={520} height={312} sizes="190px" alt="" />
-    <Image className="tpArtR" src="/landing/hero-art-right.webp" width={615} height={344} sizes="(max-width: 860px) 38vw, 22vw" alt="" />
+  {/* Networks Poskoo publishes to, as one slow moving strip along the bottom of the panel. */}
+  <div className="ipMarquee" aria-label="Networks Poskoo publishes to">
+    <ul className="ipTrack">
+      {[...HERO_TILES, ...HERO_TILES].map(({ id, Icon, color }, i) => (
+        <li key={`${id}-${i}`} aria-hidden={i >= HERO_TILES.length ? true : undefined}>
+          <span style={{ color }}>{hasBrandLogo(id) ? <BrandLogo id={id} size={22} /> : <Icon width={21} height={21} strokeWidth={2} />}</span>
+          <b>{NETWORK_NAME[id] ?? id}</b>
+          <i aria-hidden="true" />
+        </li>
+      ))}
+    </ul>
   </div>
 </div>
 <div className="wrap tpShotWrap">

@@ -1688,8 +1688,11 @@
   .landing :global(.tpSplit .heroAlt){justify-content:flex-start}
   .landing :global(.tpSplit .tpLogos){justify-content:flex-start}
   .landing :global(.tpScene){display:block;padding-right:clamp(8px, 2vw, 28px)}
-  /* Less empty space between the copy and the dashboard picture than the centred hero needed. */
+  /* Less empty space between the copy and the dashboard picture than the centred hero needed. The
+     picture rises into the panel by less than the panel's bottom padding at every width, so it can
+     never cover the copy (it did on very wide screens). */
   .landing :global(.tpHero){padding-bottom:clamp(150px, 14vw, 205px)}
+  .landing :global(.tpShotWrap){margin-top:calc(-1 * clamp(84px, 8vw, 124px))}
   /* The scene carries its own clouds, plane and characters. */
   .landing :global(.tpCloud),.landing :global(.tpGround .tpArtL),.landing :global(.tpGround .tpArtR),.landing :global(.tpGround .tpArtPlane){display:none}
 }
@@ -1699,3 +1702,93 @@
   .landing :global(.tpLogos li){width:36px;height:36px}
 }
 @media (prefers-reduced-motion: reduce){ .landing :global(.tpLogos li){transition:none} .landing :global(.tpLogos li:hover){transform:none} }
+
+
+/* 2026-12-17 (owner: "more engaging hero"): colour, motion and a small looping story.
+   All of it is decoration: reduced-motion shows everything still. */
+.landing :global(.tpHero){
+  background:
+    radial-gradient(55% 70% at 100% 0%, rgba(221,244,107,.50) 0%, transparent 62%),
+    radial-gradient(45% 60% at 0% 100%, rgba(107,78,255,.14) 0%, transparent 62%),
+    linear-gradient(120deg, #f1ebff 0%, #ffe9f1 48%, #ffeadb 100%)}
+.landing :global(.tpPerks){display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0 0;padding:0;list-style:none}
+.landing :global(.tpPerks li){display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:rgba(255,255,255,.72);
+  box-shadow:0 0 0 1px rgba(41,41,40,.06);padding:6px 12px;color:#292928;font:600 .84rem/1.2 var(--sans)}
+.landing :global(.tpPerks li svg){color:#5b3ff0}
+.landing :global(.tpPerks li:nth-child(2) svg){color:#f5a524;fill:#f5a524}
+.landing :global(.tpPerks li:nth-child(3) svg){color:#1fa971}
+/* The highlight under "Grow on Poskoo." draws itself once. */
+.landing :global(.tpHero .hero.heroCenter h1 em.mark){background-repeat:no-repeat;background-size:0% 100%;animation:tpMark .9s .35s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes tpMark{to{background-size:100% 100%}}
+/* A soft light sweeps across the Start free button every few seconds. */
+.landing :global(.tpHero .heroSignup) :global(.glassBar button){position:relative;overflow:hidden}
+.landing :global(.tpHero .heroSignup) :global(.glassBar button)::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.45) 50%, transparent 65%);translate:-120% 0;animation:tpShine 4.5s 1.5s ease-in-out infinite}
+@keyframes tpShine{0%,70%{translate:-120% 0}100%{translate:120% 0}}
+.landing :global(.tpGlow),.landing :global(.tpOrbit){display:none}
+@media (min-width:1000px){
+  .landing :global(.tpSplit){grid-template-columns:minmax(0, 1fr) minmax(0, 1fr)}
+  .landing :global(.tpPerks){justify-content:flex-start}
+  .landing :global(.tpSplit .tpLogos){display:none}
+  .landing :global(.tpScene){padding:clamp(26px, 3.4vw, 52px) clamp(30px, 4vw, 60px)}
+  .landing :global(.tpSceneArt){position:relative;z-index:1;animation:tpSway 7s ease-in-out infinite;transform-origin:50% 100%}
+  @keyframes tpSway{0%,100%{rotate:-.6deg;translate:0 0}50%{rotate:.6deg;translate:0 -6px}}
+  .landing :global(.tpGlow){display:block;position:absolute;inset:6% 4% 2%;border-radius:50%;
+    background:radial-gradient(closest-side, rgba(255,255,255,.95) 0%, rgba(255,255,255,.62) 55%, transparent 100%);
+    box-shadow:0 0 0 1.5px rgba(107,78,255,.10), 0 0 0 46px rgba(255,255,255,.22), 0 0 0 47.5px rgba(107,78,255,.08)}
+  .landing :global(.tpOrbit){display:grid;position:absolute;z-index:2;place-items:center;width:46px;height:46px;border-radius:14px;background:#fff;
+    box-shadow:0 12px 26px -12px rgba(90,60,160,.45),0 0 0 1px rgba(41,41,40,.05);animation:tpBob 6s ease-in-out infinite}
+  .landing :global(.tpOrbit1){top:1%;left:20%;animation-delay:-.4s}
+  .landing :global(.tpOrbit2){top:14%;left:1%;animation-delay:-1.6s;width:42px;height:42px}
+  .landing :global(.tpOrbit3){top:44%;left:-2%;animation-delay:-3s}
+  .landing :global(.tpOrbit4){bottom:12%;left:4%;animation-delay:-2.2s;width:42px;height:42px}
+  .landing :global(.tpOrbit5){top:-2%;right:34%;animation-delay:-4s;width:42px;height:42px}
+  .landing :global(.tpOrbit6){top:42%;right:-1%;animation-delay:-1s}
+  .landing :global(.tpOrbit7){bottom:1%;right:22%;animation-delay:-3.6s;width:42px;height:42px}
+  .landing :global(.tpOrbit8){bottom:0;left:38%;animation-delay:-5s}
+  .landing :global(.tpCardPost){top:12%;right:1%;z-index:3}
+  .landing :global(.tpCardDm){bottom:13%;right:0;z-index:3;animation:none}
+  /* The story loops: a comment arrives, the Auto-DM goes out, the link lands. */
+  .landing :global(.tpCardPost){animation:tpCycle 9s ease-in-out infinite}
+  .landing :global(.tpStep1),.landing :global(.tpStep2),.landing :global(.tpStep3){animation:tpCycle 9s ease-in-out infinite both}
+  .landing :global(.tpStep1){animation-delay:1.1s}
+  .landing :global(.tpStep2){animation-delay:2.2s}
+  .landing :global(.tpStep3){animation-delay:3.1s}
+  @keyframes tpCycle{0%,5%{opacity:0;translate:0 10px;scale:.96}11%,86%{opacity:1;translate:0 0;scale:1}94%,100%{opacity:0;translate:0 -6px;scale:.98}}
+}
+@media (prefers-reduced-motion: reduce){
+  .landing :global(.tpHero .hero.heroCenter h1 em.mark){animation:none;background-size:100% 100%}
+  .landing :global(.tpHero .heroSignup) :global(.glassBar button)::after{animation:none;display:none}
+  .landing :global(.tpSceneArt),.landing :global(.tpOrbit),.landing :global(.tpCardPost),.landing :global(.tpStep1),.landing :global(.tpStep2),.landing :global(.tpStep3){animation:none}
+}
+
+
+/* 2026-12-17 (owner: "make it like impact.com"): the hero is one big rounded panel filled with
+   Poskoo's own looping video, centred copy with one accent-colour line, and a slow strip of the
+   networks along the bottom. These rules come last and win over the earlier hero experiments. */
+.landing :global(.tpHero.ipHero){display:flex;flex-direction:column;min-height:min(94svh, 940px);padding-bottom:0;background:#fffae9;box-shadow:inset 0 0 0 1px #f3ead2}
+.landing :global(.tpHero.ipHero > .wrap){position:relative;z-index:2;width:100%;flex:1}
+.landing :global(.tpHero.ipHero .heroVideoFrame){inset:0 0 64px 0}
+.landing :global(.tpHero.ipHero .hero.heroCenter){align-items:center;text-align:center;max-width:900px;margin-inline:auto;padding-block:clamp(20px, 4.5vh, 56px) 24px;gap:14px}
+.landing :global(.tpHero.ipHero .hero.heroCenter h1){font-size:clamp(2.2rem, 4.6vw, 4rem);line-height:1.02;letter-spacing:-.04em}
+.landing :global(.tpHero.ipHero .ipAccent){color:#ff5a2b}
+.landing :global(.tpHero.ipHero .hero.heroCenter h1 em.mark){margin-inline:auto;background:none;animation:none;color:#292928}
+.landing :global(.tpHero.ipHero .lede){max-width:36em;color:#4a4a48;font-size:clamp(1rem, 1.25vw, 1.15rem)}
+.landing :global(.tpHero.ipHero .heroSignup){align-items:center}
+/* The video's paper plane flies through this band: the helper row sits on its own soft pill so the two never tangle. */
+.landing :global(.tpHero.ipHero .heroAlt){justify-content:center;border-radius:999px;background:#fffdf6;padding:6px 14px 6px 6px;box-shadow:0 0 0 1px #f0e6cc,0 8px 20px -14px rgba(120,90,20,.35)}
+.landing :global(.ipMarquee){position:relative;z-index:2;height:64px;margin-top:auto;overflow:hidden;border-top:1px solid #f0e6cc;background:#fffae9;
+  -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);mask-image:linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%)}
+.landing :global(.ipTrack){display:flex;width:max-content;height:100%;align-items:center;margin:0;padding:0;list-style:none;animation:ipScroll 38s linear infinite}
+.landing :global(.ipMarquee:hover .ipTrack){animation-play-state:paused}
+.landing :global(.ipTrack li){display:flex;align-items:center;gap:10px;padding-left:34px;color:#292928;font:600 1rem/1 var(--sans);white-space:nowrap}
+.landing :global(.ipTrack li span){display:grid;place-items:center}
+.landing :global(.ipTrack li i){width:7px;height:7px;margin-left:24px;border-radius:999px;background:#ff5a2b}
+@keyframes ipScroll{to{transform:translateX(-50%)}}
+.landing :global(.tpHero.ipHero + .tpShotWrap){margin-top:36px}
+@media (max-width:860px){
+  .landing :global(.tpHero.ipHero){min-height:0}
+  .landing :global(.tpHero.ipHero .heroVideoFrame){inset:auto}
+  .landing :global(.ipMarquee){order:3}
+}
+@media (prefers-reduced-motion: reduce){ .landing :global(.ipTrack){animation:none} }
