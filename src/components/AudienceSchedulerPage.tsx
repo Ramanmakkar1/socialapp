@@ -3,6 +3,8 @@ import PublicShell from "@/components/PublicShell";
 import s from "@/components/site.module.css";
 import { AnimArt, type AnimName } from "@/components/AnimArt";
 import { StaySection } from "@/components/CompareSections";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { MEDIA, SITE, type Media } from "@/components/site/media";
 import { BRAND } from "@/lib/brand";
 import { softwareOffers } from "@/lib/plans";
 import { planReadiness } from "@/lib/featureReadiness";
@@ -42,6 +44,12 @@ export type AudiencePageContent = {
   ctaEm: string;
   ctaText: string;
   featureList: string[];
+};
+
+const ROW_MEDIA: Record<string, Media> = {
+  "/social-media-scheduler-for-creators": SITE.youtubeCreatorTalkingToCamera,
+  "/social-media-scheduler-for-coaches": MEDIA.coach,
+  "/social-media-scheduler-for-ecommerce": SITE.ordersPackingBoxes,
 };
 
 export function AudienceSchedulerPage({ c }: { c: AudiencePageContent }) {
@@ -130,7 +138,8 @@ export function AudienceSchedulerPage({ c }: { c: AudiencePageContent }) {
                 ))}
               </ul>
             </div>
-            <div className="art"><AnimArt name={c.featuresArt} label={c.featuresArtLabel} /></div>
+            {/* A real photo with the page's mock-up floating over it, like the homepage rows. */}
+            <div className="art"><MediaBlock media={ROW_MEDIA[c.path] ?? MEDIA.creatorRingLight} mock={<AnimArt name={c.featuresArt} label={c.featuresArtLabel} />} /></div>
           </div>
         </div>
       </section>
