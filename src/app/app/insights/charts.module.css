@@ -60,7 +60,7 @@
 .group:last-child::after, .heatRow .heatCell:last-child::after, .hourCol:nth-last-child(-n+3)::after { left: auto; right: 0; transform: none; }
 
 /* Empty chart state. */
-.chartEmpty { display: grid; justify-items: center; gap: 4px; margin-top: 14px; border: 0; border-radius: 12px; background: var(--poskoo-paper); padding: 22px 16px; text-align: center; }
+.chartEmpty { display: grid; justify-items: center; gap: 4px; margin-top: 14px; border: 1px dashed var(--poskoo-line); border-radius: 12px; background: var(--poskoo-paper); padding: 22px 16px; text-align: center; }
 .chartEmptyIcon { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 10px; background: var(--poskoo-band); color: var(--poskoo-violet); }
 .chartEmptyTitle { margin: 6px 0 0; font-size: .92rem; font-weight: 700; }
 .chartEmptyText { max-width: 46ch; margin: 0; color: var(--poskoo-muted); font-size: .84rem; }

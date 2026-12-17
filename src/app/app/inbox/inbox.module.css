@@ -1,6 +1,6 @@
 /* Inbox — tabs, comment cards, chat bubbles, thread list. */
 
-.tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 20px; border-bottom: 1px solid var(--poskoo-line); }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 18px; border-bottom: 1px solid var(--poskoo-line); }
 .tab {
   display: inline-flex;
   align-items: center;
@@ -171,13 +171,11 @@ details[open] .replyToggle::after { content: "–"; }
   display: grid;
   flex: none;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--poskoo-line);
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
-  background: var(--poskoo-band);
-  color: var(--poskoo-ink);
-  font-size: 1.05rem;
+  background: var(--poskoo-lilac);
+  color: #1e1631;
   font-weight: 700;
 }
 .headBadge {
@@ -193,9 +191,9 @@ details[open] .replyToggle::after { content: "–"; }
   background: #d62976;
   color: #fff;
 }
-.pageTitle { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; font-size: 1.5rem; font-weight: 700; line-height: 1.2; letter-spacing: -.025em; }
-.pageSub { margin: 2px 0 0; color: var(--poskoo-muted); font-size: .9rem; font-weight: 500; }
-.unansweredBadge { border-radius: 999px; background: color-mix(in srgb, #f5a524 16%, var(--poskoo-card)); padding: 2px 10px; color: color-mix(in srgb, #b26b00 85%, var(--poskoo-ink)); font-size: .76rem; font-weight: 700; letter-spacing: 0; }
+.pageTitle { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; font-size: 1.45rem; letter-spacing: -.02em; }
+.pageSub { margin: 2px 0 0; color: var(--poskoo-muted); font-size: .88rem; }
+.unansweredBadge { border-radius: 999px; background: color-mix(in srgb, #f5a524 16%, var(--poskoo-card)); padding: 2px 10px; color: #8a5a00; font-size: .76rem; font-weight: 700; letter-spacing: 0; }
 .viewToggle { display: inline-flex; gap: 2px; border: 1px solid var(--poskoo-line); border-radius: 10px; background: var(--poskoo-paper); padding: 3px; }
 .viewBtn { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; border-radius: 8px; padding: 0 .8rem; color: var(--poskoo-muted); font-size: .86rem; font-weight: 600; text-decoration: none; }
 .viewBtn:hover { color: var(--poskoo-ink); }
