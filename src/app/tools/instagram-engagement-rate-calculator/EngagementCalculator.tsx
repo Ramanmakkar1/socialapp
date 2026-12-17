@@ -24,7 +24,7 @@ type Fields = {
 const empty: Fields = { likes: "", comments: "", saves: "", shares: "", base: "" };
 
 const PARTS: { key: Exclude<keyof Fields, "base">; label: string; color: string }[] = [
-  { key: "likes", label: "Likes", color: "#6b4eff" },
+  { key: "likes", label: "Likes", color: "#151312" },
   { key: "comments", label: "Comments", color: "#ff8a5b" },
   { key: "saves", label: "Saves", color: "#1fa971" },
   { key: "shares", label: "Shares", color: "#c6e04a" },
@@ -147,7 +147,7 @@ export default function EngagementCalculator({
   }
 
   const tabClass = (on: boolean) =>
-    `flex min-h-10 flex-1 items-center justify-center rounded-lg px-3 text-sm font-medium transition ${on ? ui.inkFill : "text-[#3d3450] hover:bg-[var(--poskoo-band)] hover:text-[var(--poskoo-ink)]"}`;
+    `flex min-h-10 flex-1 items-center justify-center rounded-lg px-3 text-sm font-medium transition ${on ? ui.inkFill : "text-[#5c5852] hover:bg-[var(--poskoo-band)] hover:text-[var(--poskoo-ink)]"}`;
 
   return (
     <div className="min-w-0 space-y-5 text-left">
@@ -192,7 +192,7 @@ export default function EngagementCalculator({
         {/* Result */}
         <aside className="min-w-0 space-y-3 rounded-2xl border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] p-4 lg:sticky lg:top-24">
           <div className="rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-5 text-center" aria-live="polite">
-            <p className="text-sm text-[#3d3450]">Engagement rate</p>
+            <p className="text-sm text-[#5c5852]">Engagement rate</p>
             <p className="mt-2 text-4xl font-semibold tabular-nums tracking-tight sm:text-5xl">
               {rate === null ? "—" : `${rate.toFixed(2)}%`}
             </p>
@@ -221,7 +221,7 @@ export default function EngagementCalculator({
 
       {/* Breakdown */}
       {rate === null ? (
-        <div className="grid place-items-center gap-2 rounded-2xl border border-dashed border-[var(--poskoo-line)] px-4 py-8 text-center text-sm text-[#3d3450]">
+        <div className="grid place-items-center gap-2 rounded-2xl border border-dashed border-[var(--poskoo-line)] px-4 py-8 text-center text-sm text-[#5c5852]">
           <Calculator className="h-7 w-7 text-[var(--poskoo-violet)]" aria-hidden="true" />
           <p>Enter {likesWord}, {commentsWord} and {baseWord} to see your rate and interaction breakdown.</p>
         </div>
@@ -230,17 +230,17 @@ export default function EngagementCalculator({
           <div className={kpi}>
             <p className={kpiLabel}>Total interactions</p>
             <p className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{number.format(total)}</p>
-            <p className="mt-1 text-xs text-[#3d3450]">{parts.map((p) => p.word).join(" + ")}.</p>
+            <p className="mt-1 text-xs text-[#5c5852]">{parts.map((p) => p.word).join(" + ")}.</p>
           </div>
           <div className={kpi}>
             <p className={kpiLabel}>{baseLabel}</p>
             <p className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{number.format(Number(values.base))}</p>
-            <p className="mt-1 text-xs text-[#3d3450]">The base you divided by.</p>
+            <p className="mt-1 text-xs text-[#5c5852]">The base you divided by.</p>
           </div>
           <div className={kpi}>
             <p className={kpiLabel}>Biggest driver</p>
             <p className="mt-0.5 text-xl font-bold text-[var(--poskoo-ink)]">{top ? top.label : "—"}</p>
-            <p className="mt-1 text-xs tabular-nums text-[#3d3450]">{top ? `${Math.round((top.n / total) * 100)}% of interactions` : "No interactions yet."}</p>
+            <p className="mt-1 text-xs tabular-nums text-[#5c5852]">{top ? `${Math.round((top.n / total) * 100)}% of interactions` : "No interactions yet."}</p>
           </div>
           <div className={kpi}>
             <p className={kpiLabel}>Mix</p>
@@ -249,7 +249,7 @@ export default function EngagementCalculator({
                 <i key={p.key} className="h-full" style={{ width: `${(p.n / total) * 100}%`, background: p.color }} />
               ))}
             </div>
-            <ul className="mt-2 grid grid-cols-2 gap-x-2 gap-y-0.5 text-xs text-[#3d3450]">
+            <ul className="mt-2 grid grid-cols-2 gap-x-2 gap-y-0.5 text-xs text-[#5c5852]">
               {parts.map((p) => {
                 const Icon = ICONS[p.key];
                 return (

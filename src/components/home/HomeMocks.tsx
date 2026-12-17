@@ -254,3 +254,32 @@ export function MockVersus({ other }: { other: string }) {
     </Mock>
   );
 }
+
+/** Help centre card: a search field and the help page's own category names. */
+export function MockHelp() {
+  const cats = ["Start here", "Troubleshooting", "Auto-DM", "Scheduling", "Link in bio", "Contact"];
+  return (
+    <Mock label="A help card with a search field and the categories Start here, Troubleshooting, Auto-DM, Scheduling, Link in bio and Contact">
+      <div className={m.card}>
+        <p className={m.title}>Help center</p>
+        <div className={m.field}>Search the guides</div>
+        <div className={m.chips}>{cats.map((c, i) => <span key={c} className={`${m.pill} ${i === 0 ? m.darkPill : m.line}`}>{c}</span>)}</div>
+      </div>
+    </Mock>
+  );
+}
+
+/** Contact: the DM thread with the page's own reply-time line. */
+export function MockContact() {
+  return (
+    <Mock label="A message thread with the note: We reply within one business day">
+      <div className={`${m.card} ${m.dmCard}`}>
+        <div className={m.rowTight}><p className={m.title}>Support</p><span className={`${m.pill} ${m.mint}`}><Clock width={11} height={11} />We reply within one business day</span></div>
+        <div className={m.thread}>
+          <span className={m.in}>Need a hand with scheduling or auto-DM?</span>
+          <span className={m.out}>We are on it.</span>
+        </div>
+      </div>
+    </Mock>
+  );
+}

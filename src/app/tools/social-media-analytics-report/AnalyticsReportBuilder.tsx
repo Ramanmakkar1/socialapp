@@ -122,7 +122,7 @@ function PeriodFields({
 }
 
 const A_HEX = "#b5a6f0";
-const B_HEX = "#6b4eff";
+const B_HEX = "#151312";
 
 function ChangeChip({ value }: { value: number | null }) {
   if (value === null) return <span className="text-[#5f5873]">—</span>;
@@ -130,7 +130,7 @@ function ChangeChip({ value }: { value: number | null }) {
   const flat = value === 0;
   const Icon = flat ? Minus : up ? TrendingUp : TrendingDown;
   return (
-    <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums ${flat ? "bg-[var(--poskoo-line)] text-[#3d3450]" : up ? "bg-[#1fa971]/12 text-[#146b43]" : "bg-[#ff6a3d]/12 text-[#a8410f]"}`}>
+    <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums ${flat ? "bg-[var(--poskoo-line)] text-[#5c5852]" : up ? "bg-[#1fa971]/12 text-[#146b43]" : "bg-[#e0241f]/12 text-[#a8410f]"}`}>
       <Icon className="h-3.5 w-3.5" aria-hidden="true" />{chg(value)}
     </span>
   );
@@ -210,7 +210,7 @@ export default function AnalyticsReportBuilder() {
     <div className="min-w-0 space-y-5 text-left">
       <div>
         <p className="text-sm font-semibold text-[var(--poskoo-ink)]">Compare two reporting periods</p>
-        <p className="mt-1 text-sm text-[#3d3450]">
+        <p className="mt-1 text-sm text-[#5c5852]">
           Enter the numbers from each platform&apos;s insights for two periods. Everything is calculated in your browser and
           nothing is uploaded or saved.
         </p>
@@ -254,7 +254,7 @@ export default function AnalyticsReportBuilder() {
           <span className="sr-only" aria-live="polite">{saved ? "CSV downloaded" : ""}</span>
         </div>
         {!anyFilled ? (
-          <div className="grid place-items-center gap-2 px-4 py-10 text-center text-sm text-[#3d3450]">
+          <div className="grid place-items-center gap-2 px-4 py-10 text-center text-sm text-[#5c5852]">
             <BarChart3 className="h-8 w-8 text-[var(--poskoo-violet)]" aria-hidden="true" />
             <p>Your comparison appears here as you type numbers above.</p>
           </div>
@@ -283,7 +283,7 @@ export default function AnalyticsReportBuilder() {
                         </span>
                       )}
                     </th>
-                    <td className="px-3 py-2.5 tabular-nums text-[#3d3450] max-sm:col-start-1 max-sm:p-0 max-sm:text-xs"><span className="sm:hidden">A: </span>{row.a}</td>
+                    <td className="px-3 py-2.5 tabular-nums text-[#5c5852] max-sm:col-start-1 max-sm:p-0 max-sm:text-xs"><span className="sm:hidden">A: </span>{row.a}</td>
                     <td className="px-3 py-2.5 tabular-nums font-semibold text-[var(--poskoo-ink)] max-sm:col-start-1 max-sm:p-0 max-sm:text-xs"><span className="font-normal sm:hidden">B: </span>{row.b}</td>
                     <td className="px-3 py-2.5 max-sm:col-start-2 max-sm:row-span-3 max-sm:row-start-1 max-sm:self-center max-sm:p-0">
                       <span className="sr-only">{row.change}</span>
@@ -295,7 +295,7 @@ export default function AnalyticsReportBuilder() {
             </tbody>
           </table>
         </div>
-        <p className="border-t border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] p-3 text-xs text-[#3d3450]">
+        <p className="border-t border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] p-3 text-xs text-[#5c5852]">
           Engagement rate is engagement ÷ reach × 100. A dash (—) means the base is zero, so the rate or change cannot be
           calculated yet.
         </p>

@@ -115,7 +115,7 @@ export default function UtmBuilder() {
                     type="button"
                     aria-pressed={content === p.content}
                     onClick={() => { setSource("instagram"); setMedium("social"); setContent(p.content); setCopyState("idle"); }}
-                    className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-1 text-center text-[13px] font-medium leading-tight ${content === p.content ? "bg-[var(--poskoo-ink)] text-white" : "text-[#3d3450] hover:bg-[var(--poskoo-band)]"}`}
+                    className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-1 text-center text-[13px] font-medium leading-tight ${content === p.content ? "bg-[var(--poskoo-ink)] text-white" : "text-[#5c5852] hover:bg-[var(--poskoo-band)]"}`}
                   >
                     <Icon className="h-4 w-4 flex-none max-[380px]:hidden" aria-hidden="true" />{p.label}
                   </button>
@@ -158,7 +158,7 @@ export default function UtmBuilder() {
             {copyState === "ok" ? <Check className="h-5 w-5 text-[var(--poskoo-lime)]" aria-hidden="true" /> : <Copy className="h-5 w-5" aria-hidden="true" />}
             {copyState === "ok" ? "Copied" : "Copy link"}
           </button>
-          <p aria-live="polite" className="text-xs text-[#3d3450] empty:hidden">
+          <p aria-live="polite" className="text-xs text-[#5c5852] empty:hidden">
             {copyState === "ok" ? "Link copied to your clipboard." : null}
             {copyState === "fail" ? "Your browser blocked copying. The link is selected above: press Ctrl+C (⌘C on Mac) or long-press and choose Copy." : null}
           </p>

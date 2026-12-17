@@ -289,17 +289,17 @@ export default function BestTimeFinder({ platform = "X", insightsName = "X analy
         <div className={kpi}>
           <p className={kpiLabel}><ListChecks className="h-3.5 w-3.5 text-[var(--poskoo-violet)]" aria-hidden="true" />Slots per week</p>
           <p className="mt-1 text-lg font-bold sm:text-xl tabular-nums text-[var(--poskoo-ink)]">{weekSlots.length}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">Pick one or two a day to test.</p>
+          <p className="mt-1 text-xs text-[#5c5852]">Pick one or two a day to test.</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}><Sunrise className="h-3.5 w-3.5 text-[var(--poskoo-violet)]" aria-hidden="true" />Earliest slot</p>
           <p className="mt-1 text-lg font-bold sm:text-xl tabular-nums text-[var(--poskoo-ink)]">{earliest ? formatTime(earliest) : "—"}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">Audience local time.</p>
+          <p className="mt-1 text-xs text-[#5c5852]">Audience local time.</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}><Moon className="h-3.5 w-3.5 text-[var(--poskoo-violet)]" aria-hidden="true" />Latest slot</p>
           <p className="mt-1 text-lg font-bold sm:text-xl tabular-nums text-[var(--poskoo-ink)]">{latest ? formatTime(latest) : "—"}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">Audience local time.</p>
+          <p className="mt-1 text-xs text-[#5c5852]">Audience local time.</p>
         </div>
       </div>
 
@@ -402,9 +402,9 @@ export default function BestTimeFinder({ platform = "X", insightsName = "X analy
               Plan preview
               <span className="text-xs font-medium tabular-nums text-[#5f5873]">{selectedDays.length} days · {weekSlots.length} slots</span>
             </h4>
-            <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-3 font-sans text-[13px] leading-relaxed text-[#3d3450]">{plan}</pre>
+            <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-3 font-sans text-[13px] leading-relaxed text-[#5c5852]">{plan}</pre>
           </div>
-          <p aria-live="polite" className="text-xs text-[#3d3450] empty:hidden">
+          <p aria-live="polite" className="text-xs text-[#5c5852] empty:hidden">
             {copyState === "ok" ? "Your posting plan was copied to the clipboard." : null}
             {copyState === "fail"
               ? "Your browser blocked copying. Select the plan above and press Ctrl+C (⌘C on Mac)."

@@ -203,7 +203,7 @@ export default function StorySizeChecker({
           </div>
 
           {error ? (
-            <p role="alert" className="flex items-start gap-2 rounded-xl border border-[var(--poskoo-coral)]/60 bg-[var(--poskoo-coral)]/10 px-3 py-2 text-sm text-[#3d3450]">
+            <p role="alert" className="flex items-start gap-2 rounded-xl border border-[var(--poskoo-coral)]/60 bg-[var(--poskoo-coral)]/10 px-3 py-2 text-sm text-[#5c5852]">
               <XCircle className="mt-0.5 h-4 w-4 flex-none text-[#b2401a]" aria-hidden="true" />{error}
             </p>
           ) : null}
@@ -217,7 +217,7 @@ export default function StorySizeChecker({
                   <p className="text-base font-bold text-[var(--poskoo-ink)]">{verdict}</p>
                   <span className="flex-none rounded-full bg-[var(--poskoo-card)] px-2 py-0.5 text-xs font-semibold tabular-nums">{passed}/{checks.length} checks</span>
                 </div>
-                <p className="mt-1 text-sm text-[#3d3450]">{detail}</p>
+                <p className="mt-1 text-sm text-[#5c5852]">{detail}</p>
               </div>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 <div className={kpi}>
@@ -237,7 +237,7 @@ export default function StorySizeChecker({
                 {checks.map((c) => (
                   <li key={c.label} className="flex items-center gap-2">
                     {c.ok ? <CheckCircle2 className="h-4 w-4 flex-none text-[var(--poskoo-green)]" aria-hidden="true" /> : <XCircle className="h-4 w-4 flex-none text-[#b2401a]" aria-hidden="true" />}
-                    <span className={c.ok ? "text-[var(--poskoo-ink)]" : "text-[#3d3450]"}>{c.label}</span>
+                    <span className={c.ok ? "text-[var(--poskoo-ink)]" : "text-[#5c5852]"}>{c.label}</span>
                     <span className="sr-only">{c.ok ? ": pass" : ": fail"}</span>
                   </li>
                 ))}
@@ -268,7 +268,7 @@ export default function StorySizeChecker({
         <div className="flex min-w-0 justify-center md:sticky md:top-24">
           <div className="w-full max-w-[17rem] rounded-[2.25rem] border border-[var(--poskoo-line)] bg-[#0d0d14] p-2.5 shadow-[var(--poskoo-shadow-float)]">
             <div
-              className="relative w-full overflow-hidden rounded-[1.75rem] bg-[repeating-conic-gradient(#f3eeff_0%_25%,#fffcf6_0%_50%)] bg-[length:20px_20px]"
+              className="relative w-full overflow-hidden rounded-[1.75rem] bg-[repeating-conic-gradient(#f4f0e9_0%_25%,#ffffff_0%_50%)] bg-[length:20px_20px]"
               style={{ aspectRatio: `${ratioW} / ${ratioH}` }}
               role="img"
               aria-label={image ? `${ratioW}:${ratioH} ${formatName} preview of ${image.name}` : `Empty ${ratioW}:${ratioH} ${platform} ${formatName} frame`}

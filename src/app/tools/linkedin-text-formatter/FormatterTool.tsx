@@ -99,7 +99,7 @@ export default function FormatterTool() {
                         {copied === output.id ? "Copied" : "Copy"}
                       </button>
                     </div>
-                    <p className="mt-2 line-clamp-4 whitespace-pre-wrap break-words text-[#3d3450]">{output.value}</p>
+                    <p className="mt-2 line-clamp-4 whitespace-pre-wrap break-words text-[#5c5852]">{output.value}</p>
                     <button type="button" aria-pressed={on} onClick={() => setActive(output.id)}
                       className={`mt-auto pt-2 text-left text-xs font-semibold ${on ? "text-[var(--poskoo-violet)]" : "text-[#5f5873] hover:text-[var(--poskoo-ink)]"}`}>
                       {on ? "Showing in preview" : "Preview this style"}

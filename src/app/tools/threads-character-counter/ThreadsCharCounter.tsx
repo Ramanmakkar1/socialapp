@@ -61,7 +61,7 @@ export default function ThreadsCharCounter() {
                 type="button"
                 aria-pressed={field === option.value}
                 onClick={() => setField(option.value)}
-                className={`min-h-10 rounded-lg px-2 text-sm font-medium motion-safe:transition ${field === option.value ? "bg-[var(--poskoo-ink)] text-white" : "text-[#3d3450] hover:bg-[var(--poskoo-band)]"}`}
+                className={`min-h-10 rounded-lg px-2 text-sm font-medium motion-safe:transition ${field === option.value ? "bg-[var(--poskoo-ink)] text-white" : "text-[#5c5852] hover:bg-[var(--poskoo-band)]"}`}
               >
                 {option.label} ({THREADS_LIMITS[option.value]})
               </button>
@@ -129,7 +129,7 @@ export default function ThreadsCharCounter() {
             <div className="min-w-0">
               <p className={kpiLabel}>Status</p>
               <p className="text-2xl font-bold text-[var(--poskoo-ink)]">{verdict}</p>
-              <p className="text-xs text-[#3d3450] tabular-nums">{Math.round((count.chars / limit) * 100)}% of the {fieldLabel} limit</p>
+              <p className="text-xs text-[#5c5852] tabular-nums">{Math.round((count.chars / limit) * 100)}% of the {fieldLabel} limit</p>
             </div>
           </div>
           <button
@@ -145,7 +145,7 @@ export default function ThreadsCharCounter() {
 
           <div className="rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-3 text-sm">
             <p className="font-semibold text-[var(--poskoo-ink)]">Post checks</p>
-            <ul className="mt-2 space-y-2 text-[#3d3450]">
+            <ul className="mt-2 space-y-2 text-[#5c5852]">
               <li className="flex items-center justify-between gap-3"><span>Hashtags</span><b className="tabular-nums">{count.hashtags}</b></li>
               <li className="flex items-center justify-between gap-3"><span>Links</span><b className={`tabular-nums ${count.tooManyLinks ? "text-[var(--poskoo-red)]" : ""}`}>{count.links} / {THREADS_LINK_LIMIT}</b></li>
             </ul>

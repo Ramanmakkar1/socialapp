@@ -1808,6 +1808,13 @@
 .landing:global(.ipSite) :global(.plan):global(.pop) li svg path{stroke:var(--ip-mint)}
 .landing:global(.ipSite) :global(.plan):global(.pop) :global(.soonPill),.landing:global(.ipSite) :global(.plan):global(.pop) :global(.soonBadge){background:rgba(255,255,255,.12);color:rgba(255,255,255,.85)}
 
+/* Round eleven. */
+.landing:global(.ipSite) :global(.hero-art) :global(.ipArtWide){aspect-ratio:4 / 3}
+.landing:global(.ipSite) :global(.ipArtQuad){display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.landing:global(.ipSite) :global(.ipArtQuad) > *{zoom:.62;align-self:center}
+.landing:global(.ipSite) :global(.hero-art) :global(.ipArt):has(:global(.ipArtQuad)){aspect-ratio:auto;padding:16px}
+.landing:global(.ipSite) :global(.logo) b{color:var(--poskoo-logo)}
+
 
 /* ---------- Homepage-only layout and sections ---------- */
 /* Tokens: palette, the two type families and one type scale. The accent is defined once (--ip-accent on .landing). */

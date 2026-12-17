@@ -189,7 +189,7 @@ export default function HighlightCoverMaker() {
           <p className="mt-1 whitespace-nowrap text-lg font-bold sm:text-xl tabular-nums text-[var(--poskoo-ink)]">
             {layout.width}×{layout.height}
           </p>
-          <p className="mt-1 text-xs text-[#3d3450]">{format === "square" ? "Square" : "Story"} PNG, in px.</p>
+          <p className="mt-1 text-xs text-[#5c5852]">{format === "square" ? "Square" : "Story"} PNG, in px.</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}>
@@ -202,7 +202,7 @@ export default function HighlightCoverMaker() {
             </svg>
             <span className="truncate">{icon.name}</span>
           </p>
-          <p className="mt-1 text-xs text-[#3d3450]">
+          <p className="mt-1 text-xs text-[#5c5852]">
             {ICONS.indexOf(icon) + 1} of {ICONS.length} · {bgStyle} background
           </p>
         </div>
@@ -228,7 +228,7 @@ export default function HighlightCoverMaker() {
             <span className="grid h-8 w-8 flex-none place-items-center rounded-full border border-[var(--poskoo-line)]" style={{ background: bg }} aria-hidden="true">
               <i className="block h-3.5 w-3.5 rounded-full border border-black/10" style={{ background: fg }} />
             </span>
-            <span className="min-w-0 text-xs leading-tight text-[#3d3450]">
+            <span className="min-w-0 text-xs leading-tight text-[#5c5852]">
               <b className="block truncate text-[var(--poskoo-ink)]">{activePalette ? activePalette.name : "Custom"}</b>
               <span className="block font-mono uppercase">{bg}</span>
               <span className="block font-mono uppercase opacity-70">{fg}</span>
@@ -464,4 +464,4 @@ const segWrap = "mt-2 grid rounded-xl border border-[var(--poskoo-line)] bg-[var
 const segItem =
   "flex min-h-10 cursor-pointer items-center justify-center rounded-lg px-1 text-center text-[13px] font-medium leading-tight has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--poskoo-violet)]";
 const segOn = "bg-[var(--poskoo-ink)] text-white";
-const segOff = "text-[#3d3450] hover:bg-[var(--poskoo-band)]";
+const segOff = "text-[#5c5852] hover:bg-[var(--poskoo-band)]";

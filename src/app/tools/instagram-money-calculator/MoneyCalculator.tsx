@@ -170,7 +170,7 @@ export default function MoneyCalculator({ platform = "instagram" }: MoneyCalcula
             </p>
             <div className="mt-2 grid grid-cols-2 gap-3">
               <div className="min-w-0">
-                <label htmlFor={`${uid}-low`} className="text-xs font-semibold text-[#3d3450]">
+                <label htmlFor={`${uid}-low`} className="text-xs font-semibold text-[#5c5852]">
                   Low
                 </label>
                 <input
@@ -183,7 +183,7 @@ export default function MoneyCalculator({ platform = "instagram" }: MoneyCalcula
                 />
               </div>
               <div className="min-w-0">
-                <label htmlFor={`${uid}-high`} className="text-xs font-semibold text-[#3d3450]">
+                <label htmlFor={`${uid}-high`} className="text-xs font-semibold text-[#5c5852]">
                   High
                 </label>
                 <input
@@ -225,7 +225,7 @@ export default function MoneyCalculator({ platform = "instagram" }: MoneyCalcula
               </p>
               <div className="mt-2 grid grid-cols-2 gap-3">
                 <div className="min-w-0">
-                  <label htmlFor={`${uid}-rpm-low`} className="text-xs font-semibold text-[#3d3450]">
+                  <label htmlFor={`${uid}-rpm-low`} className="text-xs font-semibold text-[#5c5852]">
                     RPM low (USD)
                   </label>
                   <input
@@ -238,7 +238,7 @@ export default function MoneyCalculator({ platform = "instagram" }: MoneyCalcula
                   />
                 </div>
                 <div className="min-w-0">
-                  <label htmlFor={`${uid}-rpm-high`} className="text-xs font-semibold text-[#3d3450]">
+                  <label htmlFor={`${uid}-rpm-high`} className="text-xs font-semibold text-[#5c5852]">
                     RPM high (USD)
                   </label>
                   <input
@@ -258,7 +258,7 @@ export default function MoneyCalculator({ platform = "instagram" }: MoneyCalcula
         {/* Result */}
         <aside className="min-w-0 space-y-3 rounded-2xl border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] p-4 lg:sticky lg:top-24">
           <div className="rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-5 text-center" aria-live="polite">
-            <p className="text-sm text-[#3d3450]">Estimated price per {isTikTok ? "sponsored video" : "sponsored post"}</p>
+            <p className="text-sm text-[#5c5852]">Estimated price per {isTikTok ? "sponsored video" : "sponsored post"}</p>
             <p className="mt-2 text-3xl font-semibold tabular-nums tracking-tight sm:text-4xl">
               {result === null ? "—" : `${money.format(result.postLow)}–${money.format(result.postHigh)}`}
             </p>
@@ -280,7 +280,7 @@ export default function MoneyCalculator({ platform = "instagram" }: MoneyCalcula
 
       {/* Breakdown */}
       {result === null ? (
-        <div className="grid place-items-center gap-2 rounded-2xl border border-dashed border-[var(--poskoo-line)] px-4 py-8 text-center text-sm text-[#3d3450]">
+        <div className="grid place-items-center gap-2 rounded-2xl border border-dashed border-[var(--poskoo-line)] px-4 py-8 text-center text-sm text-[#5c5852]">
           <Calculator className="h-7 w-7 text-[var(--poskoo-violet)]" aria-hidden="true" />
           <p>Enter your followers and rate per 1,000 to see an estimated {isTikTok ? "sponsored-video" : "sponsored-post"} range.</p>
         </div>
@@ -294,7 +294,7 @@ export default function MoneyCalculator({ platform = "instagram" }: MoneyCalcula
               <p className="mt-1 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">
                 {money.format(result.postLow)}–{money.format(result.postHigh)}
               </p>
-              <p className="mt-1 text-xs text-[#3d3450]">Estimate per {isTikTok ? "video" : "post"}.</p>
+              <p className="mt-1 text-xs text-[#5c5852]">Estimate per {isTikTok ? "video" : "post"}.</p>
             </div>
             {!isTikTok && (
               <>
@@ -303,14 +303,14 @@ export default function MoneyCalculator({ platform = "instagram" }: MoneyCalcula
                   <p className="mt-1 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">
                     {money.format(result.reelLow)}–{money.format(result.reelHigh)}
                   </p>
-                  <p className="mt-1 text-xs text-[#3d3450]">Estimate per Reel.</p>
+                  <p className="mt-1 text-xs text-[#5c5852]">Estimate per Reel.</p>
                 </div>
                 <div className={kpi}>
                   <p className="text-[11px] font-semibold uppercase tracking-wide text-[#5f5873]">Story (x0.4)</p>
                   <p className="mt-1 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">
                     {money.format(result.storyLow)}–{money.format(result.storyHigh)}
                   </p>
-                  <p className="mt-1 text-xs text-[#3d3450]">Estimate per Story.</p>
+                  <p className="mt-1 text-xs text-[#5c5852]">Estimate per Story.</p>
                 </div>
               </>
             )}
@@ -321,7 +321,7 @@ export default function MoneyCalculator({ platform = "instagram" }: MoneyCalcula
               <p className="mt-1 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">
                 {money.format(result.monthLow)}–{money.format(result.monthHigh)}
               </p>
-              <p className="mt-1 text-xs text-[#3d3450]">Estimate per month.</p>
+              <p className="mt-1 text-xs text-[#5c5852]">Estimate per month.</p>
             </div>
           </div>
 
@@ -333,7 +333,7 @@ export default function MoneyCalculator({ platform = "instagram" }: MoneyCalcula
               <p className="mt-1 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">
                 {money.format(result.rewards.low)}–{money.format(result.rewards.high)}
               </p>
-              <p className="mt-1 text-xs text-[#3d3450]">
+              <p className="mt-1 text-xs text-[#5c5852]">
                 Qualifying views ÷ 1,000 × ${rpmLow}–${rpmHigh} RPM. An estimate only, not from TikTok.
               </p>
             </div>

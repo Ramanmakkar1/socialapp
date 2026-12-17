@@ -62,7 +62,7 @@
     var(--poskoo-lilac);
 }
 .placeholder span {
-  font: italic 400 clamp(1.6rem, 4vw, 2.4rem)/1.1 var(--font-instrument-serif), Georgia, serif;
+  font: 500 clamp(1.6rem, 4vw, 2.4rem)/1.1 var(--ip-head);
   max-width: 16ch;
   overflow-wrap: anywhere;
 }
@@ -188,3 +188,12 @@
 .statusRows > div + div { border-top: 1px solid var(--poskoo-line); }
 .statusRows dt { color: var(--poskoo-muted); font-size: .88rem; }
 .statusRows dd { margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+
+/* 2026-12-17 rebrand: a clean buy card on the white page. */
+.page :is(h1, h2, h3), .title { font-family: var(--ip-head); font-weight: 500; letter-spacing: -.015em; }
+.card { border: 1px solid var(--poskoo-line); border-radius: 28px; box-shadow: var(--ip-card-shadow); background: #fff; }
+.price { font-family: var(--ip-head); font-weight: 500; letter-spacing: -.02em; }
+.buy { background: var(--ip-accent); border-color: var(--ip-accent); color: #fff; border-radius: 999px; font-weight: 500; box-shadow: none; }
+.buy:hover { background: var(--ip-accent-hover); }
+.placeholder { background: linear-gradient(155deg, var(--ip-beige) 0%, var(--ip-mint-soft) 130%); }
+.unavailable { background: var(--ip-fill); border: 1px solid var(--poskoo-line); border-radius: 16px; }

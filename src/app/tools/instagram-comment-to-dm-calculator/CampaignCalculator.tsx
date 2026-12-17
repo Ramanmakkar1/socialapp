@@ -91,7 +91,7 @@ function Field({
           className="mt-1 min-h-8 w-full accent-[var(--poskoo-violet)]"
         />
       ) : null}
-      <p id={hintId} className="mt-1 text-xs text-[#3d3450]">
+      <p id={hintId} className="mt-1 text-xs text-[#5c5852]">
         {hint}
       </p>
       {error ? (
@@ -296,21 +296,21 @@ export default function CampaignCalculator() {
               </ol>
               </div>
             ) : (
-              <div className="grid place-items-center gap-2 border border-dashed border-[var(--poskoo-line)] px-4 py-10 text-center text-sm text-[#3d3450]">
+              <div className="grid place-items-center gap-2 border border-dashed border-[var(--poskoo-line)] px-4 py-10 text-center text-sm text-[#5c5852]">
                 <Calculator className="h-8 w-8 text-[var(--poskoo-violet)]" aria-hidden="true" />
                 <p className="font-medium text-red-600">Fix the highlighted inputs to see your estimate.</p>
               </div>
             )}
             <div className="border-t border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] p-4">
               <p className="text-xs font-semibold uppercase tracking-wide text-[#5f5873]">Formulas used</p>
-              <ul className="mt-2 space-y-1 text-sm text-[#3d3450]">
+              <ul className="mt-2 space-y-1 text-sm text-[#5c5852]">
                 {formulas.map((formula) => (
                   <li key={formula} className="sm:font-mono sm:text-[13px]">{formula}</li>
                 ))}
               </ul>
             </div>
           </div>
-          <p className="flex items-start gap-1.5 text-sm text-[#3d3450]">
+          <p className="flex items-start gap-1.5 text-sm text-[#5c5852]">
             <Info className="mt-0.5 h-4 w-4 flex-none" aria-hidden="true" />
             <span>
               These are estimates, not guarantees. Real comments, DM delivery and clicks depend on your audience, offer,
@@ -325,7 +325,7 @@ export default function CampaignCalculator() {
             <p className="!mt-1 text-3xl font-bold tabular-nums text-[var(--poskoo-ink)]">
               {overall === null ? "—" : `${pctFormat.format(overall)}%`}
             </p>
-            <p className="!mt-1 text-xs text-[#3d3450]">
+            <p className="!mt-1 text-xs text-[#5c5852]">
               {viewsPerClick ? `About 1 click per ${numberFormat.format(viewsPerClick)} views.` : "Fewer than one click at these inputs."}
             </p>
           </div>

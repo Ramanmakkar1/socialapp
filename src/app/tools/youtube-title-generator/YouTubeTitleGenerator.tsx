@@ -17,7 +17,7 @@ const kpiLabel = "flex items-center gap-1 text-[11px] font-semibold uppercase tr
 const ghostBtn = "inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 text-sm font-medium hover:border-[var(--poskoo-ink)] disabled:opacity-40";
 
 const CHIP_CLASS =
-  "inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-4 text-sm font-medium text-[#3d3450] transition-colors hover:border-[var(--poskoo-violet)] hover:text-[var(--poskoo-violet)]";
+  "inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-4 text-sm font-medium text-[#5c5852] transition-colors hover:border-[var(--poskoo-violet)] hover:text-[var(--poskoo-violet)]";
 
 export default function YouTubeTitleGenerator() {
   const [topic, setTopic] = useState("");
@@ -69,7 +69,7 @@ export default function YouTubeTitleGenerator() {
             className="mt-2 min-h-11 w-full rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2 text-base outline-none focus:border-[var(--poskoo-violet)]"
           />
           {usingSample ? (
-            <p className="mt-1.5 flex items-center gap-1 text-xs text-[#3d3450]">
+            <p className="mt-1.5 flex items-center gap-1 text-xs text-[#5c5852]">
               <Lightbulb className="h-3.5 w-3.5 flex-none text-[var(--poskoo-violet)]" aria-hidden="true" />
               Showing examples for &ldquo;{normalizeTitleTopic("")}&rdquo;. Add your topic.
             </p>
@@ -106,7 +106,7 @@ export default function YouTubeTitleGenerator() {
         <div className={kpi}>
           <p className={kpiLabel}>Titles</p>
           <p aria-live="polite" className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{all.length}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">Ready to copy.</p>
+          <p className="mt-1 text-xs text-[#5c5852]">Ready to copy.</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}>Styles</p>
@@ -114,17 +114,17 @@ export default function YouTubeTitleGenerator() {
             {groups.length}
             <span className="text-base font-medium text-[#5f5873]"> / {TITLE_STYLES.length}</span>
           </p>
-          <p className="mt-1 truncate text-xs text-[#3d3450]">{style === "all" ? "All angles" : groups[0]?.label}</p>
+          <p className="mt-1 truncate text-xs text-[#5c5852]">{style === "all" ? "All angles" : groups[0]?.label}</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}>Over 70</p>
           <p className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{overSearch}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">May be cut off in search.</p>
+          <p className="mt-1 text-xs text-[#5c5852]">May be cut off in search.</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}>Over 100</p>
           <p className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{overMax}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">Too long for YouTube.</p>
+          <p className="mt-1 text-xs text-[#5c5852]">Too long for YouTube.</p>
         </div>
       </div>
 
@@ -150,7 +150,7 @@ export default function YouTubeTitleGenerator() {
                       className="flex flex-col gap-3 rounded-2xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-4 transition-colors hover:border-[var(--poskoo-ink)]/40 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="min-w-0">
-                        <p className="text-base font-medium leading-snug text-[#3d3450]">{title}</p>
+                        <p className="text-base font-medium leading-snug text-[#5c5852]">{title}</p>
                         <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
                           <span className="tabular-nums text-[#5f5873]">{title.length} characters</span>
                           {tooLong ? (

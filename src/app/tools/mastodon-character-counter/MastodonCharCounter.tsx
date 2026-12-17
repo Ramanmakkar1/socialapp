@@ -116,7 +116,7 @@ export default function MastodonCharCounter() {
             <div className="min-w-0">
               <p className={kpiLabel}>Status</p>
               <p className="text-2xl font-bold text-[var(--poskoo-ink)]">{verdict}</p>
-              <p className="text-xs text-[#3d3450] tabular-nums">{Math.round((count / max) * 100)}% of the post limit</p>
+              <p className="text-xs text-[#5c5852] tabular-nums">{Math.round((count / max) * 100)}% of the post limit</p>
             </div>
           </div>
           <button

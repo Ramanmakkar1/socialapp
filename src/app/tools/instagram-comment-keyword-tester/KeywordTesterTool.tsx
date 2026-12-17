@@ -75,7 +75,7 @@ export default function KeywordTesterTool() {
               ))}
             </div>
           )}
-          <p className="!mt-1.5 text-xs text-[#3d3450]">Comma-separated, same parsing as auto-DM rules in the app.</p>
+          <p className="!mt-1.5 text-xs text-[#5c5852]">Comma-separated, same parsing as auto-DM rules in the app.</p>
         </div>
         <div className="min-w-0">
           <label htmlFor={matchId} className="flex items-center gap-1.5 text-sm font-semibold text-[var(--poskoo-ink)]">
@@ -94,7 +94,7 @@ export default function KeywordTesterTool() {
               </option>
             ))}
           </select>
-          <p className="!mt-1.5 text-xs text-[#3d3450]">
+          <p className="!mt-1.5 text-xs text-[#5c5852]">
             {matchType === "contains" ? "Whole word or phrase anywhere in the comment." : "The whole comment must equal a keyword."}
           </p>
         </div>

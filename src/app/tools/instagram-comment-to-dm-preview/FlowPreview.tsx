@@ -9,8 +9,8 @@ type MatchType = MatchableRule["match_type"];
 
 const INPUT =
   "mt-1.5 min-h-11 w-full min-w-0 rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2.5 text-base text-[var(--poskoo-ink)] sm:text-sm placeholder:text-[var(--poskoo-muted)] focus:border-[var(--poskoo-violet)] focus:outline-none focus:ring-2 focus:ring-[var(--poskoo-violet)]/30";
-const LABEL = "block text-sm font-medium text-[#3d3450]";
-const HINT = "!mt-1.5 text-xs leading-relaxed text-[#3d3450]";
+const LABEL = "block text-sm font-medium text-[#5c5852]";
+const HINT = "!mt-1.5 text-xs leading-relaxed text-[#5c5852]";
 const STEP_LABEL = "text-[11px] font-semibold uppercase tracking-wide text-[var(--poskoo-muted)]";
 const kpi = "grid min-w-0 content-start gap-1 rounded-2xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2.5";
 const kpiLabel = "flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-[#5f5873]";
@@ -126,11 +126,11 @@ export default function FlowPreview() {
             See a comment become a DM
           </h2>
         </div>
-        <span className="rounded-full border border-[var(--poskoo-line)] bg-[var(--poskoo-band)] px-3 py-1 text-xs font-medium text-[#3d3450]">
+        <span className="rounded-full border border-[var(--poskoo-line)] bg-[var(--poskoo-band)] px-3 py-1 text-xs font-medium text-[#5c5852]">
           Preview only · not a live Meta connection
         </span>
       </div>
-      <p className="!mt-3 max-w-2xl text-sm leading-relaxed text-[#3d3450]">
+      <p className="!mt-3 max-w-2xl text-sm leading-relaxed text-[#5c5852]">
         Change the keyword, sample comment, match type or DM text, then switch on the optional email-capture step to
         preview a prompt, a submitted sample email and a follow-up DM. The preview updates in this browser; it does not
         contact Instagram, send a message or save your entries.
@@ -141,12 +141,12 @@ export default function FlowPreview() {
         <div className={`${kpi} ${match ? "border-[var(--poskoo-green)]/40 bg-[var(--poskoo-mint)]/35" : ""}`}>
           <p className={kpiLabel}><Zap className="h-3.5 w-3.5" aria-hidden="true" />Keyword check</p>
           <p className={`mt-0.5 text-xl font-bold ${match ? "text-[#146b43]" : "text-[var(--poskoo-ink)]"}`}>{match ? "Matched" : "No match"}</p>
-          <p className="mt-1 truncate text-xs text-[#3d3450]">{match ? `On “${matchedKeyword}”` : hasKeyword && hasComment ? "No DM would be sent." : "Add a keyword and comment."}</p>
+          <p className="mt-1 truncate text-xs text-[#5c5852]">{match ? `On “${matchedKeyword}”` : hasKeyword && hasComment ? "No DM would be sent." : "Add a keyword and comment."}</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}><SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />Match type</p>
           <p className="mt-0.5 text-xl font-bold capitalize text-[var(--poskoo-ink)]">{matchType}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">{matchType === "contains" ? "Keyword anywhere." : "Whole comment only."}</p>
+          <p className="mt-1 text-xs text-[#5c5852]">{matchType === "contains" ? "Keyword anywhere." : "Whole comment only."}</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}><MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />DM length</p>
@@ -158,7 +158,7 @@ export default function FlowPreview() {
         <div className={kpi}>
           <p className={kpiLabel}><ListOrdered className="h-3.5 w-3.5" aria-hidden="true" />Flow steps</p>
           <p className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{captureEmail ? 5 : 3}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">{captureEmail ? "With email capture." : "Comment, check, DM."}</p>
+          <p className="mt-1 text-xs text-[#5c5852]">{captureEmail ? "With email capture." : "Comment, check, DM."}</p>
         </div>
       </div>
 
@@ -404,7 +404,7 @@ export default function FlowPreview() {
                   className={`mt-1 ml-auto w-fit max-w-[95%] rounded-2xl rounded-br-md px-3 py-2.5 text-sm ${
                     match && hasDm
                       ? "bg-[var(--poskoo-violet)] text-white"
-                      : "border border-dashed border-[var(--poskoo-line)] bg-[var(--poskoo-band)] text-[#3d3450]"
+                      : "border border-dashed border-[var(--poskoo-line)] bg-[var(--poskoo-band)] text-[#5c5852]"
                   }`}
                 >
                   <span className="mb-1 block text-xs font-semibold opacity-80">yourbrand → sample.follower · preview only</span>
@@ -430,7 +430,7 @@ export default function FlowPreview() {
                       <span className="block whitespace-pre-wrap [overflow-wrap:anywhere]">
                         {hasEmailPrompt ? emailPrompt : "Add an email prompt to complete this preview."}
                       </span>
-                      <span className="mt-2 block rounded-lg border border-dashed border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-2.5 py-1.5 text-xs text-[#3d3450] [overflow-wrap:anywhere]">
+                      <span className="mt-2 block rounded-lg border border-dashed border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-2.5 py-1.5 text-xs text-[#5c5852] [overflow-wrap:anywhere]">
                         {hasSampleEmail ? `Sample email: ${sampleEmail}` : "Sample email will appear here."}
                       </span>
                     </div>
@@ -443,7 +443,7 @@ export default function FlowPreview() {
                       className={`mt-1 ml-auto w-fit max-w-[95%] rounded-2xl rounded-br-md px-3 py-2.5 text-sm ${
                         hasFollowUp
                           ? "bg-[var(--poskoo-violet)] text-white"
-                          : "border border-dashed border-[var(--poskoo-line)] bg-[var(--poskoo-band)] text-[#3d3450]"
+                          : "border border-dashed border-[var(--poskoo-line)] bg-[var(--poskoo-band)] text-[#5c5852]"
                       }`}
                     >
                       <span className="mb-1 block text-xs font-semibold opacity-80">
@@ -473,7 +473,7 @@ export default function FlowPreview() {
             role="status"
             aria-live="polite"
             aria-atomic="true"
-            className="rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2 text-xs leading-relaxed text-[#3d3450]"
+            className="rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2 text-xs leading-relaxed text-[#5c5852]"
           >
             {status}
           </p>
@@ -486,7 +486,7 @@ export default function FlowPreview() {
 
       <div className="!mt-8 border-t border-[var(--poskoo-line)] pt-6">
         <h3 className="text-xl font-semibold tracking-tight">Contains match versus exact match</h3>
-        <p className="!mt-2 max-w-3xl text-sm leading-relaxed text-[#3d3450]">
+        <p className="!mt-2 max-w-3xl text-sm leading-relaxed text-[#5c5852]">
           These results use the same matching function as the preview and Poskoo&apos;s auto-DM rules. Load an example
           to edit it yourself.
         </p>
@@ -499,7 +499,7 @@ export default function FlowPreview() {
                   <span className="rounded-full bg-[var(--poskoo-band)] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--poskoo-violet)]">
                     {example.matchType}
                   </span>
-                  <span className={`text-xs font-semibold ${exampleMatch ? "text-[var(--poskoo-green)]" : "text-[#3d3450]"}`}>
+                  <span className={`text-xs font-semibold ${exampleMatch ? "text-[var(--poskoo-green)]" : "text-[#5c5852]"}`}>
                     {exampleMatch ? "Keyword matched" : "No match"}
                   </span>
                 </div>
@@ -507,7 +507,7 @@ export default function FlowPreview() {
                 <p className="mt-2 text-sm leading-relaxed [overflow-wrap:anywhere]">
                   <strong>{example.keyword}</strong> · “{example.comment}”
                 </p>
-                <p className="mt-2 text-xs leading-relaxed text-[#3d3450]">{example.explanation}</p>
+                <p className="mt-2 text-xs leading-relaxed text-[#5c5852]">{example.explanation}</p>
                 <button
                   type="button"
                   onClick={() => tryExample(example)}

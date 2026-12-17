@@ -1955,12 +1955,12 @@ export default function CaptionGeneratorTool({ platform = "instagram" }: { platf
           <div className={kpi}>
             <p className={kpiLabel}>Drafts</p>
             <p className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{captions.length}</p>
-            <p className="mt-1 text-xs text-[#3d3450]">Regenerate to reshuffle the order.</p>
+            <p className="mt-1 text-xs text-[#5c5852]">Regenerate to reshuffle the order.</p>
           </div>
           <div className={kpi}>
             <p className={kpiLabel}>Avg. length</p>
             <p className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{avgLength}<span className="text-base font-medium text-[#5f5873]"> chars</span></p>
-            <p className="mt-1 text-xs tabular-nums text-[#3d3450]">Range {shortest}–{longest} of {captionLimit.toLocaleString("en-US")}.</p>
+            <p className="mt-1 text-xs tabular-nums text-[#5c5852]">Range {shortest}–{longest} of {captionLimit.toLocaleString("en-US")}.</p>
           </div>
           <div className={kpi}>
             <p className={kpiLabel}>Hook before “more”</p>
@@ -1974,11 +1974,11 @@ export default function CaptionGeneratorTool({ platform = "instagram" }: { platf
           <div className={kpi}>
             <p className={kpiLabel}>Call to action</p>
             <p className="mt-0.5 text-xl font-bold text-[var(--poskoo-ink)]">{useCommentCta ? "Keyword" : "Standard"}</p>
-            <p className="mt-1 text-xs text-[#3d3450]">{useCommentCta ? "Comment a word, get a DM." : isPinterest ? "Save, click or visit the link." : isLinkedIn ? "Comment, tag or link in the comments." : isX ? "Reply, repost or follow the link." : isThreads ? "Reply, repost or follow the link." : "Comment, tag or link in bio."}</p>
+            <p className="mt-1 text-xs text-[#5c5852]">{useCommentCta ? "Comment a word, get a DM." : isPinterest ? "Save, click or visit the link." : isLinkedIn ? "Comment, tag or link in the comments." : isX ? "Reply, repost or follow the link." : isThreads ? "Reply, repost or follow the link." : "Comment, tag or link in bio."}</p>
           </div>
         </div>
         {usingDefaultTopic && (
-          <p className="mt-3 flex items-start gap-2 rounded-xl border border-dashed border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-3 text-sm text-[#3d3450]">
+          <p className="mt-3 flex items-start gap-2 rounded-xl border border-dashed border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-3 text-sm text-[#5c5852]">
             <PenLine className="mt-0.5 h-4 w-4 flex-none text-[var(--poskoo-violet)]" aria-hidden="true" />
             <span>Add your topic or product above. Until then, the drafts use “my newest project” as a placeholder.</span>
           </p>
@@ -2013,7 +2013,7 @@ export default function CaptionGeneratorTool({ platform = "instagram" }: { platf
                       <span className={`grid h-6 w-6 place-items-center rounded-full text-xs tabular-nums ${isSelected ? "bg-[var(--poskoo-ink)] text-white" : "bg-[var(--poskoo-band)] text-[var(--poskoo-violet)]"}`}>{index + 1}</span>
                       {isSelected ? "In preview" : "Draft"}
                     </span>
-                    <span className="block whitespace-pre-line break-words text-sm leading-relaxed text-[#3d3450]">
+                    <span className="block whitespace-pre-line break-words text-sm leading-relaxed text-[#5c5852]">
                       <b className="font-semibold text-[var(--poskoo-ink)]">{hook}</b>
                       {rest.length > 0 && `\n\n${rest.join("\n\n")}`}
                     </span>
@@ -2023,7 +2023,7 @@ export default function CaptionGeneratorTool({ platform = "instagram" }: { platf
                     <span className="min-w-0 flex-1">
                       <span
                         className={`text-xs font-medium tabular-nums ${
-                          isOver ? "text-[var(--poskoo-coral)]" : "text-[#3d3450]"
+                          isOver ? "text-[var(--poskoo-coral)]" : "text-[#5c5852]"
                         }`}
                       >
                         {charCount}/{captionLimit} chars

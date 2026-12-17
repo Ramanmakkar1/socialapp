@@ -178,7 +178,7 @@ export default function CropPreview() {
           <p className="mt-1 whitespace-nowrap text-lg font-bold sm:text-xl tabular-nums text-[var(--poskoo-ink)]">
             {format.width}×{format.height}
           </p>
-          <p className="mt-1 truncate text-xs text-[#3d3450]">{format.label}</p>
+          <p className="mt-1 truncate text-xs text-[#5c5852]">{format.label}</p>
         </div>
         <div className={`${kpi} flex items-center gap-3`}>
           <span className="grid h-12 w-12 flex-none place-items-center" aria-hidden="true">
@@ -203,7 +203,7 @@ export default function CropPreview() {
           <p className="mt-1 truncate whitespace-nowrap text-lg font-bold sm:text-xl tabular-nums text-[var(--poskoo-ink)]">
             {srcSize ? `${srcSize.w}×${srcSize.h}` : "—"}
           </p>
-          <p className={`mt-1 text-xs ${upscaled ? "font-semibold text-[#a8410f]" : "text-[#3d3450]"}`}>
+          <p className={`mt-1 text-xs ${upscaled ? "font-semibold text-[#a8410f]" : "text-[#5c5852]"}`}>
             {crop ? (upscaled ? `Crop is ${Math.round(crop.w)}px wide, so it will be upscaled.` : `Crop is ${Math.round(crop.w)}×${Math.round(crop.h)} px.`) : "Upload a photo to compare."}
           </p>
         </div>
@@ -247,7 +247,7 @@ export default function CropPreview() {
                   <label
                     key={f.id}
                     className={`flex min-h-14 cursor-pointer items-center gap-2.5 rounded-xl border px-2.5 py-2 transition has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--poskoo-violet)] ${
-                      on ? "border-[var(--poskoo-ink)] bg-[var(--poskoo-ink)] text-white" : "border-[var(--poskoo-line)] bg-[var(--poskoo-card)] text-[#3d3450] hover:border-[var(--poskoo-violet)]"
+                      on ? "border-[var(--poskoo-ink)] bg-[var(--poskoo-ink)] text-white" : "border-[var(--poskoo-line)] bg-[var(--poskoo-card)] text-[#5c5852] hover:border-[var(--poskoo-violet)]"
                     }`}
                   >
                     <input
@@ -315,7 +315,7 @@ export default function CropPreview() {
             </div>
 
             <div className="mt-3 grid gap-x-4 gap-y-2 sm:grid-cols-2">
-              <label className="text-xs font-medium text-[#3d3450]">
+              <label className="text-xs font-medium text-[#5c5852]">
                 <span className="flex justify-between">
                   Horizontal <span className="tabular-nums text-[var(--poskoo-violet)]">{Math.round(focusX * 100)}%</span>
                 </span>
@@ -331,7 +331,7 @@ export default function CropPreview() {
                   aria-label="Horizontal crop position"
                 />
               </label>
-              <label className="text-xs font-medium text-[#3d3450]">
+              <label className="text-xs font-medium text-[#5c5852]">
                 <span className="flex justify-between">
                   Vertical <span className="tabular-nums text-[var(--poskoo-violet)]">{Math.round(focusY * 100)}%</span>
                 </span>
@@ -402,7 +402,7 @@ export default function CropPreview() {
             {downloaded ? "Downloaded" : `Download ${format.width}px JPG`}
           </button>
           <span className="sr-only" aria-live="polite">{downloaded ? "JPG downloaded" : ""}</span>
-          <div className="text-sm text-[#3d3450]">
+          <div className="text-sm text-[#5c5852]">
             <p>
               <span className="font-medium text-[var(--poskoo-ink)]">Output size:</span> {format.width}×{format.height} px
             </p>

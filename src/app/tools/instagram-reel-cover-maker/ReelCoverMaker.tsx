@@ -221,7 +221,7 @@ export default function ReelCoverMaker() {
           <p className="mt-1 truncate whitespace-nowrap text-lg font-bold sm:text-xl tabular-nums text-[var(--poskoo-ink)]">
             {img ? `${img.naturalWidth}×${img.naturalHeight}` : "—"}
           </p>
-          <p className="mt-1 truncate text-xs text-[#3d3450]">{img && fileName ? fileName : "No photo chosen yet."}</p>
+          <p className="mt-1 truncate text-xs text-[#5c5852]">{img && fileName ? fileName : "No photo chosen yet."}</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}>
@@ -231,7 +231,7 @@ export default function ReelCoverMaker() {
           <p className="mt-1 whitespace-nowrap text-lg font-bold sm:text-xl tabular-nums text-[var(--poskoo-ink)]">
             {REEL_W}×{REEL_H}
           </p>
-          <p className="mt-1 text-xs text-[#3d3450]">9:16 PNG, crop guides left out.</p>
+          <p className="mt-1 text-xs text-[#5c5852]">9:16 PNG, crop guides left out.</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}>
@@ -252,7 +252,7 @@ export default function ReelCoverMaker() {
             {titleLines}
             <span className="text-base font-medium text-[#5f5873]"> / 3 lines</span>
           </p>
-          <p className="mt-1 text-xs tabular-nums text-[#3d3450]">
+          <p className="mt-1 text-xs tabular-nums text-[#5c5852]">
             {title.length}/60 chars · {fontSize}px
           </p>
         </div>
@@ -343,7 +343,7 @@ export default function ReelCoverMaker() {
                     className={`relative min-h-11 rounded-xl px-2 py-2 text-xs font-semibold ring-offset-2 ring-offset-[var(--poskoo-paper)] transition ${
                       styleId === t.id ? "ring-2 ring-[var(--poskoo-violet)]" : "ring-1 ring-[var(--poskoo-line)] hover:ring-[var(--poskoo-ink)]"
                     }`}
-                    style={{ backgroundColor: t.bg ?? "#3d3450", color: t.fg }}
+                    style={{ backgroundColor: t.bg ?? "#5c5852", color: t.fg }}
                   >
                     {t.name}
                     {styleId === t.id && (

@@ -18,7 +18,7 @@ export default function PoskooMark({ size = 30, animated = true }: { size?: numb
       <g className={animated ? "pkm-bubble" : undefined}>
         <path
           d="M20 3c9.4 0 17 6.7 17 15.4S29.4 34 20 34c-1.6 0-3.1-.2-4.6-.5L8 37.5l1.7-6.6C5.6 28.1 3 23.6 3 18.4 3 9.7 10.6 3 20 3z"
-          fill="var(--poskoo-coral)"
+          fill="var(--poskoo-logo, var(--poskoo-coral))"
           stroke="var(--poskoo-ink)"
           strokeWidth="2.4"
         />

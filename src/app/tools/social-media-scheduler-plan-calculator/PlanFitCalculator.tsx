@@ -77,7 +77,7 @@ export default function PlanFitCalculator({ paidPlans }: { paidPlans: boolean })
         <div className={`${kpi} col-span-2 lg:col-span-1`}>
           <p className={kpiLabel}><Sparkles className="h-3 w-3" aria-hidden="true" />Your plan</p>
           <p className="mt-0.5 text-xl font-bold text-[var(--poskoo-ink)]">{plan ? plan.name : "Custom"}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">
+          <p className="mt-1 text-xs text-[#5c5852]">
             {plan ? "Smallest plan that fits all three inputs." : "Above the Agency limits."}
           </p>
         </div>
@@ -85,7 +85,7 @@ export default function PlanFitCalculator({ paidPlans }: { paidPlans: boolean })
           <div key={key} className={kpi}>
             <p className={kpiLabel}>{label}</p>
             <p className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{input[key].toLocaleString("en-US")}</p>
-            <p className="mt-1 truncate text-xs text-[#3d3450]">
+            <p className="mt-1 truncate text-xs text-[#5c5852]">
               {!plan
                 ? "Above Agency limits"
                 : plan[key] === null
@@ -164,7 +164,7 @@ export default function PlanFitCalculator({ paidPlans }: { paidPlans: boolean })
         {/* Result */}
         <aside className="min-w-0 space-y-3 rounded-2xl border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] p-4 lg:sticky lg:top-24" aria-live="polite">
           <div className="rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-4 text-center">
-            <p className="text-sm text-[#3d3450]">Recommended plan</p>
+            <p className="text-sm text-[#5c5852]">Recommended plan</p>
             <p className="mt-1 text-4xl font-bold tracking-tight text-[var(--poskoo-ink)]">{recommended}</p>
 
             {plan && plan.name === "Free" ? (

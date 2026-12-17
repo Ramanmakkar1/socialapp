@@ -138,14 +138,14 @@ export default function CommentPicker() {
           placeholder={"@username: comment text\nusername comment text"}
           className={`${field} resize-y font-mono text-sm sm:text-[15px]`}
         />
-        <p className="!mt-2 inline-flex items-center gap-1.5 text-xs text-[#3d3450]">
+        <p className="!mt-2 inline-flex items-center gap-1.5 text-xs text-[#5c5852]">
           <ShieldCheck className="h-3.5 w-3.5 text-[var(--poskoo-violet)]" aria-hidden="true" /> Comments stay in your browser. Nothing is uploaded.
         </p>
 
         <div className="mt-4 grid grid-cols-1 gap-4 border-t border-[var(--poskoo-line)] pt-4 sm:grid-cols-2 xl:grid-cols-4">
           <div className="min-w-0">
             <label htmlFor={`${uid}-keyword`} className="text-sm font-semibold">
-              Keyword <span className="font-normal text-[#3d3450]">(optional)</span>
+              Keyword <span className="font-normal text-[#5c5852]">(optional)</span>
             </label>
             <input
               id={`${uid}-keyword`}
@@ -218,7 +218,7 @@ export default function CommentPicker() {
         <div className={kpi}>
           <p className={kpiLabel}><Inbox className="h-3.5 w-3.5" aria-hidden="true" />Pasted</p>
           <p className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{parsed.length}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">Comments read from your list.</p>
+          <p className="mt-1 text-xs text-[#5c5852]">Comments read from your list.</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}><ListChecks className="h-3.5 w-3.5" aria-hidden="true" />Valid</p>
@@ -226,19 +226,19 @@ export default function CommentPicker() {
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--poskoo-band)]" aria-hidden="true">
             <div className="h-full rounded-full bg-[var(--poskoo-green)] transition-all" style={{ width: `${validPct}%` }} />
           </div>
-          <p className="text-xs text-[#3d3450]">{parsed.length ? `${Math.round(validPct)}% of pasted comments.` : "Nothing pasted yet."}</p>
+          <p className="text-xs text-[#5c5852]">{parsed.length ? `${Math.round(validPct)}% of pasted comments.` : "Nothing pasted yet."}</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}><Filter className="h-3.5 w-3.5" aria-hidden="true" />Filtered out</p>
           <p className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{filteredOut}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">By keyword, tags or duplicates.</p>
+          <p className="mt-1 text-xs text-[#5c5852]">By keyword, tags or duplicates.</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}><Percent className="h-3.5 w-3.5" aria-hidden="true" />Win chance</p>
           <p className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">
             {valid.length ? `${odds >= 1 ? 100 : (odds * 100).toFixed(odds < 0.1 ? 1 : 0)}%` : "—"}
           </p>
-          <p className="mt-1 text-xs text-[#3d3450]">
+          <p className="mt-1 text-xs text-[#5c5852]">
             {valid.length ? `${Math.min(winnerCount, valid.length)} of ${valid.length}, equal odds.` : "Add valid entries first."}
           </p>
         </div>
@@ -254,7 +254,7 @@ export default function CommentPicker() {
           {shuffling !== null ? (
             <div className="rounded-2xl border border-[var(--poskoo-line)] bg-[var(--poskoo-band)] p-8 text-center">
               <Shuffle className="mx-auto h-6 w-6 text-[var(--poskoo-violet)] motion-safe:animate-pulse" aria-hidden="true" />
-              <p className="!mt-2 text-sm text-[#3d3450]">Shuffling…</p>
+              <p className="!mt-2 text-sm text-[#5c5852]">Shuffling…</p>
               <p className="!mt-2 truncate text-3xl font-bold tracking-tight">{shuffling}</p>
             </div>
           ) : winners.length > 0 ? (
@@ -274,16 +274,16 @@ export default function CommentPicker() {
                         <p className={`truncate font-bold ${i === 0 ? "text-xl" : ""}`}>{label(w)}</p>
                       </div>
                     </div>
-                    {w.text ? <p className="!mt-3 break-words text-sm text-[#3d3450]">{w.text}</p> : null}
+                    {w.text ? <p className="!mt-3 break-words text-sm text-[#5c5852]">{w.text}</p> : null}
                   </li>
                 ))}
               </ol>
-              <p className="!mt-4 text-xs text-[#3d3450]">
+              <p className="!mt-4 text-xs text-[#5c5852]">
                 Picked {winners.length} of {valid.length} valid {valid.length === 1 ? "entry" : "entries"} at random.
               </p>
             </div>
           ) : (
-            <div className="grid place-items-center gap-2 rounded-2xl border border-dashed border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] px-4 py-10 text-center text-sm text-[#3d3450]">
+            <div className="grid place-items-center gap-2 rounded-2xl border border-dashed border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] px-4 py-10 text-center text-sm text-[#5c5852]">
               <Users className="h-8 w-8 text-[var(--poskoo-violet)]" aria-hidden="true" />
               <p>
                 {parsed.length === 0
@@ -298,7 +298,7 @@ export default function CommentPicker() {
 
         {/* Actions */}
         <aside className="flex min-w-0 flex-col gap-3 rounded-2xl border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] p-4 max-lg:order-first lg:sticky lg:top-24">
-          <p className="text-sm text-[#3d3450]" aria-live="polite">
+          <p className="text-sm text-[#5c5852]" aria-live="polite">
             <strong className="text-2xl font-bold tabular-nums text-[var(--poskoo-ink)]">{valid.length}</strong> valid{" "}
             {valid.length === 1 ? "entry" : "entries"}
             {parsed.length !== valid.length ? <span className="text-[#5f5873]"> of {parsed.length} pasted</span> : null}

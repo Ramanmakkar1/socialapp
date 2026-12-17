@@ -78,7 +78,7 @@ function readDimensions(file: File): Promise<Loaded> {
 const ghostBtn = "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 text-sm font-medium hover:border-[var(--poskoo-ink)] disabled:opacity-40";
 const kpi = "min-w-0 rounded-2xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2.5";
 const kpiLabel = "flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#5f5873]";
-const checker = "bg-[repeating-conic-gradient(#f3eeff_0%_25%,#ffffff_0%_50%)] [background-size:16px_16px]";
+const checker = "bg-[repeating-conic-gradient(#f4f0e9_0%_25%,#ffffff_0%_50%)] [background-size:16px_16px]";
 
 export default function CarouselSizeChecker() {
   const [slides, setSlides] = useState<Slide[]>([]);
@@ -180,7 +180,7 @@ export default function CarouselSizeChecker() {
           </span>
           <span className="min-w-0">
             <span className="block text-base font-semibold text-[var(--poskoo-ink)]">{slides.length ? "Replace with other images" : "Drop images here or browse"}</span>
-            <span className="block text-sm text-[#3d3450]">JPG, PNG, WebP or any image your browser can open. Pick all slides at once.</span>
+            <span className="block text-sm text-[#5c5852]">JPG, PNG, WebP or any image your browser can open. Pick all slides at once.</span>
           </span>
           <span className="inline-flex min-h-11 flex-none items-center gap-2 rounded-xl bg-[var(--poskoo-ink)] px-4 text-sm font-semibold text-white shadow-[0_3px_0_var(--poskoo-violet)] sm:ml-auto">
             <Upload className="h-4 w-4" aria-hidden="true" />Browse files
@@ -192,7 +192,7 @@ export default function CarouselSizeChecker() {
       </div>
 
       {error ? (
-        <p role="alert" className="flex items-start gap-2 rounded-xl border border-[var(--poskoo-coral)] bg-[var(--poskoo-coral)]/10 px-3 py-2 text-sm text-[#3d3450]">
+        <p role="alert" className="flex items-start gap-2 rounded-xl border border-[var(--poskoo-coral)] bg-[var(--poskoo-coral)]/10 px-3 py-2 text-sm text-[#5c5852]">
           <AlertTriangle className="mt-0.5 h-4 w-4 flex-none text-[var(--poskoo-coral)]" aria-hidden="true" />
           {error}
         </p>
@@ -208,19 +208,19 @@ export default function CarouselSizeChecker() {
             <div className={kpi}>
               <p className={kpiLabel}><Images className="h-3.5 w-3.5 text-[var(--poskoo-violet)]" aria-hidden="true" />Slides</p>
               <p className="mt-1 text-lg font-bold sm:text-xl tabular-nums text-[var(--poskoo-ink)]">{slides.length}</p>
-              <p className="mt-1 text-xs text-[#3d3450]">In the order you picked them.</p>
+              <p className="mt-1 text-xs text-[#5c5852]">In the order you picked them.</p>
             </div>
             <div className={kpi}>
               <p className={kpiLabel}><HardDrive className="h-3.5 w-3.5 text-[var(--poskoo-violet)]" aria-hidden="true" />Total file size</p>
               <p className="mt-1 text-lg font-bold sm:text-xl tabular-nums text-[var(--poskoo-ink)]">{formatBytes(totalBytes)}</p>
-              <p className="mt-1 text-xs text-[#3d3450]">{largest && slides.length > 1 ? `Largest: slide ${slides.indexOf(largest) + 1}, ${formatBytes(largest.bytes)}` : "Read from the file itself."}</p>
+              <p className="mt-1 text-xs text-[#5c5852]">{largest && slides.length > 1 ? `Largest: slide ${slides.indexOf(largest) + 1}, ${formatBytes(largest.bytes)}` : "Read from the file itself."}</p>
             </div>
             <div className={kpi}>
               <p className={kpiLabel}><Ratio className="h-3.5 w-3.5 text-[var(--poskoo-violet)]" aria-hidden="true" />Aspect ratio</p>
               <p className="mt-1 text-lg font-bold sm:text-xl text-[var(--poskoo-ink)]">
                 {sameRatio === null ? first.ratioLabel : sameRatio ? `Same · ${first.ratioLabel}` : "Mixed"}
               </p>
-              <p className="mt-1 text-xs text-[#3d3450]">First slide: {first.width}×{first.height} px</p>
+              <p className="mt-1 text-xs text-[#5c5852]">First slide: {first.width}×{first.height} px</p>
             </div>
             <div className={kpi}>
               <p className={kpiLabel}>{matchCount === slides.length ? <Check className="h-3.5 w-3.5 text-[var(--poskoo-green)]" aria-hidden="true" /> : <AlertTriangle className="h-3.5 w-3.5 text-[var(--poskoo-coral)]" aria-hidden="true" />}Match first slide</p>
@@ -233,7 +233,7 @@ export default function CarouselSizeChecker() {
             </div>
           </div>
 
-          <p className={`flex items-start gap-2 rounded-xl px-3 py-2.5 text-sm ${sameRatio === false ? "bg-[var(--poskoo-coral)]/10 text-[#3d3450]" : "bg-[var(--poskoo-band)] text-[#3d3450]"}`} aria-live="polite">
+          <p className={`flex items-start gap-2 rounded-xl px-3 py-2.5 text-sm ${sameRatio === false ? "bg-[var(--poskoo-coral)]/10 text-[#5c5852]" : "bg-[var(--poskoo-band)] text-[#5c5852]"}`} aria-live="polite">
             {sameRatio === false
               ? <AlertTriangle className="mt-0.5 h-4 w-4 flex-none text-[var(--poskoo-coral)]" aria-hidden="true" />
               : <Check className="mt-0.5 h-4 w-4 flex-none text-[var(--poskoo-violet)]" aria-hidden="true" />}
@@ -263,7 +263,7 @@ export default function CarouselSizeChecker() {
                           className="max-h-full max-w-full object-contain"
                         />
                       </div>
-                      <div className="min-w-0 flex-1 text-sm text-[#3d3450]">
+                      <div className="min-w-0 flex-1 text-sm text-[#5c5852]">
                         <p className="truncate font-medium text-[var(--poskoo-ink)]" title={slide.name}>
                           Slide {i + 1} · {slide.name}
                         </p>
@@ -328,7 +328,7 @@ export default function CarouselSizeChecker() {
                       {slides.map((s, i) => <i key={s.id} className={`h-1.5 rounded-full transition-all ${i === shownIndex ? "w-4 bg-[var(--poskoo-violet)]" : "w-1.5 bg-[var(--poskoo-line)]"}`} />)}
                     </div>
                   </div>
-                  <p className="mt-2 text-xs text-[#3d3450]">
+                  <p className="mt-2 text-xs text-[#5c5852]">
                     Every slide is framed to the first slide&apos;s {first.ratioLabel} shape here, so you can spot anything that would be cropped.
                   </p>
                 </div>

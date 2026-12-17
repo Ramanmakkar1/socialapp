@@ -129,7 +129,7 @@ export default function PinterestCharCounter() {
             <div className="h-full rounded-full motion-safe:transition-all" style={{ width: `${used}%`, background: hex }} />
           </div>
           {field.id === "description" && text ? (
-            <p className="mt-2 rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-3 text-sm text-[#3d3450]">
+            <p className="mt-2 rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-3 text-sm text-[#5c5852]">
               <span className="font-semibold text-[var(--poskoo-ink)]">Feed preview:</span>{" "}
               {preview}{text.length > 50 && "…"}
               <span className="block text-xs text-[#5f5873]">Feeds often show only the opening line, so put your best words first.</span>
@@ -153,7 +153,7 @@ export default function PinterestCharCounter() {
             <div className="min-w-0">
               <p className={kpiLabel}>Status</p>
               <p className="text-2xl font-bold text-[var(--poskoo-ink)]">{verdict}</p>
-              <p className="text-xs text-[#3d3450] tabular-nums">{Math.round((count / field.limit) * 100)}% of the {field.label.toLowerCase()} limit</p>
+              <p className="text-xs text-[#5c5852] tabular-nums">{Math.round((count / field.limit) * 100)}% of the {field.label.toLowerCase()} limit</p>
             </div>
           </div>
           <button

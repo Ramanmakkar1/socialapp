@@ -65,7 +65,7 @@ export default function ThreadsPostPreview() {
           />
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
-            <span className="tabular-nums text-[#3d3450]">
+            <span className="tabular-nums text-[#5c5852]">
               <strong className="font-semibold text-[var(--poskoo-ink)]">{count.toLocaleString("en-US")}</strong> /{" "}
               {MAX.toLocaleString("en-US")} characters
             </span>

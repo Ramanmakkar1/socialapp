@@ -122,7 +122,7 @@ export default function SchedulingChecklist() {
                   </span>
                 </label>
                 <div className="px-4 pb-3 pl-14">
-                  <p className="text-sm leading-relaxed text-[#3d3450]">{item.detail}</p>
+                  <p className="text-sm leading-relaxed text-[#5c5852]">{item.detail}</p>
                   {item.links && (
                     <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-sm">
                       {item.links.map((l) => (
@@ -147,7 +147,7 @@ export default function SchedulingChecklist() {
               <p className="text-base font-bold text-[var(--poskoo-ink)]" aria-live="polite">
                 {doneCount} of {ITEMS.length} confirmed
               </p>
-              <p className="mt-0.5 text-xs text-[#3d3450]">{nextItem ? <>Next: <b className="text-[var(--poskoo-ink)]">{nextItem.title}</b></> : "Every check is done."}</p>
+              <p className="mt-0.5 text-xs text-[#5c5852]">{nextItem ? <>Next: <b className="text-[var(--poskoo-ink)]">{nextItem.title}</b></> : "Every check is done."}</p>
             </div>
           </div>
           <div

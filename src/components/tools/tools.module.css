@@ -441,3 +441,12 @@
 .prose a { color: var(--poskoo-ink); text-decoration-color: var(--ip-accent); }
 .prose li::marker, .toc a::before { color: var(--ip-accent-text); }
 .table thead th { background: var(--ip-fill); }
+
+/* Round eleven: weights and copy buttons inside tool UIs. Lexend is loaded up to 500, so heavier utility
+   weights map to 500. Any button whose icon is the copy (or the confirming check) glyph is a near-black pill. */
+.toolBody :global(:is(.font-semibold, .font-bold, .font-extrabold)) { font-weight: 500; }
+.toolBody :global(button:has(> svg:is(.lucide-copy, .lucide-clipboard, .lucide-clipboard-copy, .lucide-copy-check, .lucide-clipboard-check))),
+.toolBody :global(button:has(> svg.lucide-check):not([role="checkbox"]):not([role="switch"]):not([role="tab"])) {
+  background: var(--poskoo-ink); color: #fff; border-color: var(--poskoo-ink); border-radius: 999px; box-shadow: none; font-weight: 500;
+}
+.toolBody :global(button:has(> svg:is(.lucide-copy, .lucide-clipboard, .lucide-clipboard-copy)):hover) { background: #000; }

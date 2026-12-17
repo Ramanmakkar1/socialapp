@@ -370,7 +370,7 @@ export default function TimeZoneConverter() {
           {result.status === "empty" ? (
             <div className="grid place-items-center gap-2 py-8 text-center">
               <Globe2 className="h-9 w-9 text-[var(--poskoo-violet)]" aria-hidden="true" />
-              <p className="text-sm text-[#3d3450]">Pick a date and time to see the converted local time.</p>
+              <p className="text-sm text-[#5c5852]">Pick a date and time to see the converted local time.</p>
             </div>
           ) : result.status === "invalid" ? (
             <p className="rounded-xl border border-[var(--poskoo-coral)]/50 bg-[var(--poskoo-coral)]/10 px-3 py-2 text-sm text-[#8a2f12]" role="alert">
@@ -387,7 +387,7 @@ export default function TimeZoneConverter() {
               </div>
               {glance && (
                 <>
-                  <p className="flex min-w-0 items-center gap-1.5 text-xs text-[#3d3450]">
+                  <p className="flex min-w-0 items-center gap-1.5 text-xs text-[#5c5852]">
                     <MoveRight className="h-3.5 w-3.5 flex-none text-[var(--poskoo-violet)]" aria-hidden="true" />
                     <span className="min-w-0">From <b className="text-[var(--poskoo-ink)]">{glance.sourceTime}</b> in {zoneLabel(sourceZone)}</span>
                   </p>
@@ -398,7 +398,7 @@ export default function TimeZoneConverter() {
                 </>
               )}
               {result.status === "gap" ? (
-                <p className="rounded-xl bg-[var(--poskoo-band)] px-3 py-2 text-sm text-[#3d3450]" role="status">
+                <p className="rounded-xl bg-[var(--poskoo-band)] px-3 py-2 text-sm text-[#5c5852]" role="status">
                   The result uses the offset from before the jump, so it shows one hour earlier (for example 1:30 AM for 2:30 AM); pick a time after the jump for an exact answer.
                 </p>
               ) : null}
@@ -410,7 +410,7 @@ export default function TimeZoneConverter() {
                 {copyState === "ok" ? <Check className="h-5 w-5 text-[var(--poskoo-lime)]" aria-hidden="true" /> : <Copy className="h-5 w-5" aria-hidden="true" />}
                 {copyState === "ok" ? "Copied" : "Copy result"}
               </button>
-              <p aria-live="polite" className="text-xs text-[#3d3450] empty:hidden">
+              <p aria-live="polite" className="text-xs text-[#5c5852] empty:hidden">
                 {copyState === "ok" ? "Converted time copied to your clipboard." : null}
                 {copyState === "fail"
                   ? "Your browser blocked copying. Select the result above and press Ctrl+C (⌘C on Mac)."

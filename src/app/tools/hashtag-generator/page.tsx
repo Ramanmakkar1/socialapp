@@ -101,7 +101,7 @@ const config: ToolPageConfig = {
                         <Link href={row.href} className="text-[var(--poskoo-violet)] underline underline-offset-2">{row.label}</Link>
                       </th>
                       <td className="whitespace-nowrap py-3 pr-3 font-medium tabular-nums">{row.recommended}</td>
-                      <td className="py-3 text-[#3d3450]">{PLATFORM[row.key].note}</td>
+                      <td className="py-3 text-[#5c5852]">{PLATFORM[row.key].note}</td>
                     </tr>
                   ))}
                 </tbody>

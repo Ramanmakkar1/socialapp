@@ -59,7 +59,7 @@ export default function XCharCounter() {
                 type="button"
                 aria-pressed={premium === option.value}
                 onClick={() => setPremium(option.value)}
-                className={`min-h-10 rounded-lg px-2 text-sm font-medium motion-safe:transition ${premium === option.value ? "bg-[var(--poskoo-ink)] text-white" : "text-[#3d3450] hover:bg-[var(--poskoo-band)]"}`}
+                className={`min-h-10 rounded-lg px-2 text-sm font-medium motion-safe:transition ${premium === option.value ? "bg-[var(--poskoo-ink)] text-white" : "text-[#5c5852] hover:bg-[var(--poskoo-band)]"}`}
               >
                 {option.label}
               </button>
@@ -123,7 +123,7 @@ export default function XCharCounter() {
             <div className="min-w-0">
               <p className={kpiLabel}>Status</p>
               <p className="text-2xl font-bold text-[var(--poskoo-ink)]">{verdict}</p>
-              <p className="text-xs text-[#3d3450] tabular-nums">{Math.round((count.weighted / limit) * 100)}% of the {premium ? "Premium" : "standard"} limit</p>
+              <p className="text-xs text-[#5c5852] tabular-nums">{Math.round((count.weighted / limit) * 100)}% of the {premium ? "Premium" : "standard"} limit</p>
             </div>
           </div>
           <button

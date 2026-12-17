@@ -186,7 +186,7 @@ export default function GridMaker() {
             </span>
             <span className="min-w-0">
               <span className="block break-all text-base font-semibold text-[var(--poskoo-ink)]">{image ? image.name : "Drop a photo or browse"}</span>
-              <span className="block text-sm text-[#3d3450]">{image ? "Click or drop to use a different image." : "One photo becomes your whole profile grid."}</span>
+              <span className="block text-sm text-[#5c5852]">{image ? "Click or drop to use a different image." : "One photo becomes your whole profile grid."}</span>
             </span>
             <span className="inline-flex min-h-11 flex-none items-center gap-2 rounded-xl border border-[var(--poskoo-ink)] bg-[var(--poskoo-card)] px-4 text-sm font-semibold sm:ml-auto">
               <Upload className="h-4 w-4" aria-hidden="true" />{image ? "Replace" : "Browse"}
@@ -221,7 +221,7 @@ export default function GridMaker() {
                 type="button"
                 aria-pressed={tile === "portrait"}
                 onClick={() => setTile("portrait")}
-                className={`inline-flex min-h-11 items-center justify-center rounded-lg px-2 text-xs font-semibold transition ${tile === "portrait" ? "bg-[var(--poskoo-ink)] text-white" : "text-[#3d3450] hover:bg-[var(--poskoo-band)]"}`}
+                className={`inline-flex min-h-11 items-center justify-center rounded-lg px-2 text-xs font-semibold transition ${tile === "portrait" ? "bg-[var(--poskoo-ink)] text-white" : "text-[#5c5852] hover:bg-[var(--poskoo-band)]"}`}
               >
                 3:4 profile grid
               </button>
@@ -229,7 +229,7 @@ export default function GridMaker() {
                 type="button"
                 aria-pressed={tile === "square"}
                 onClick={() => setTile("square")}
-                className={`inline-flex min-h-11 items-center justify-center rounded-lg px-2 text-xs font-semibold transition ${tile === "square" ? "bg-[var(--poskoo-ink)] text-white" : "text-[#3d3450] hover:bg-[var(--poskoo-band)]"}`}
+                className={`inline-flex min-h-11 items-center justify-center rounded-lg px-2 text-xs font-semibold transition ${tile === "square" ? "bg-[var(--poskoo-ink)] text-white" : "text-[#5c5852] hover:bg-[var(--poskoo-band)]"}`}
               >
                 1:1 square
               </button>
@@ -239,7 +239,7 @@ export default function GridMaker() {
       </div>
 
       {error ? (
-        <p role="alert" className="flex items-start gap-2 rounded-xl border border-[var(--poskoo-coral)] bg-[var(--poskoo-coral)]/10 px-3 py-2 text-sm text-[#3d3450]">
+        <p role="alert" className="flex items-start gap-2 rounded-xl border border-[var(--poskoo-coral)] bg-[var(--poskoo-coral)]/10 px-3 py-2 text-sm text-[#5c5852]">
           <AlertTriangle className="mt-0.5 h-4 w-4 flex-none text-[var(--poskoo-coral)]" aria-hidden="true" />{error}
         </p>
       ) : null}
@@ -259,22 +259,22 @@ export default function GridMaker() {
             <div className={kpi}>
               <p className={kpiLabel}><Maximize2 className="h-3.5 w-3.5 text-[var(--poskoo-violet)]" aria-hidden="true" />Source image</p>
               <p className="mt-1 text-lg font-bold sm:text-xl tabular-nums text-[var(--poskoo-ink)]">{image.width}×{image.height}</p>
-              <p className="mt-1 text-xs text-[#3d3450]">Pixels, read from your file.</p>
+              <p className="mt-1 text-xs text-[#5c5852]">Pixels, read from your file.</p>
             </div>
             <div className={kpi}>
               <p className={kpiLabel}><LayoutGrid className="h-3.5 w-3.5 text-[var(--poskoo-violet)]" aria-hidden="true" />Tiles</p>
               <p className="mt-1 text-lg font-bold sm:text-xl tabular-nums text-[var(--poskoo-ink)]">{total}</p>
-              <p className="mt-1 text-xs text-[#3d3450]">{rows} rows of 3.</p>
+              <p className="mt-1 text-xs text-[#5c5852]">{rows} rows of 3.</p>
             </div>
             <div className={kpi}>
               <p className={kpiLabel}><Ratio className="h-3.5 w-3.5 text-[var(--poskoo-violet)]" aria-hidden="true" />Each tile</p>
               <p className="mt-1 text-lg font-bold sm:text-xl tabular-nums text-[var(--poskoo-ink)]">{TILE_W}×{tileH}</p>
-              <p className="mt-1 text-xs text-[#3d3450]">PNG, {tile === "portrait" ? "3:4" : "1:1"}.</p>
+              <p className="mt-1 text-xs text-[#5c5852]">PNG, {tile === "portrait" ? "3:4" : "1:1"}.</p>
             </div>
             <div className={kpi}>
               <p className={kpiLabel}><Maximize2 className="h-3.5 w-3.5 text-[var(--poskoo-violet)]" aria-hidden="true" />Cropped area</p>
               <p className="mt-1 text-lg font-bold sm:text-xl tabular-nums text-[var(--poskoo-ink)]">{Math.round(cropW)}×{Math.round(cropH)}</p>
-              <p className="mt-1 text-xs text-[#3d3450]">Centre crop of your photo.</p>
+              <p className="mt-1 text-xs text-[#5c5852]">Centre crop of your photo.</p>
             </div>
           </div>
 
@@ -287,7 +287,7 @@ export default function GridMaker() {
 
           <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start 2xl:grid-cols-[minmax(0,1fr)_380px]">
             <div className="min-w-0 space-y-4 rounded-2xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-3 sm:p-4">
-              <p className="text-sm text-[#3d3450]">
+              <p className="text-sm text-[#5c5852]">
                 {image.name} · {image.width}×{image.height} px · {total} tiles, numbered in posting order
               </p>
 
@@ -305,7 +305,7 @@ export default function GridMaker() {
                         type="button"
                         onClick={() => download(i)}
                         aria-label={`Download post ${post} of ${total}`}
-                        className="mt-1 inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-lg border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-1 text-[11px] font-medium text-[#3d3450] hover:border-[var(--poskoo-ink)]"
+                        className="mt-1 inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-lg border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-1 text-[11px] font-medium text-[#5c5852] hover:border-[var(--poskoo-ink)]"
                       >
                         <Download className="h-3.5 w-3.5" aria-hidden="true" /> Download
                       </button>

@@ -110,7 +110,7 @@ function SlidePreview({ slide, index, total, onDownload, onSelect, isSelected }:
       </button>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
         <span className="whitespace-nowrap text-sm font-medium text-[var(--poskoo-ink)]">Slide {index + 1} of {total}</span>
-        <button type="button" onClick={onDownload} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 text-xs font-medium text-[#3d3450] max-sm:w-full hover:border-[var(--poskoo-ink)]">
+        <button type="button" onClick={onDownload} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 text-xs font-medium text-[#5c5852] max-sm:w-full hover:border-[var(--poskoo-ink)]">
           <Download className="h-3.5 w-3.5" aria-hidden="true" /> Download
         </button>
       </div>
@@ -120,7 +120,7 @@ function SlidePreview({ slide, index, total, onDownload, onSelect, isSelected }:
 
 const labelClass = "block text-sm font-semibold text-[var(--poskoo-ink)]";
 const inputClass = "mt-1.5 block w-full min-h-[44px] rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2.5 text-base text-[var(--poskoo-ink)] focus:border-[var(--poskoo-violet)] focus:outline-none focus:ring-2 focus:ring-[var(--poskoo-violet)]/30";
-const iconBtn = "inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] text-[#3d3450] hover:border-[var(--poskoo-ink)] disabled:opacity-40 disabled:hover:border-[var(--poskoo-line)]";
+const iconBtn = "inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] text-[#5c5852] hover:border-[var(--poskoo-ink)] disabled:opacity-40 disabled:hover:border-[var(--poskoo-line)]";
 const ghostBtn = "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 text-sm font-medium hover:border-[var(--poskoo-ink)] disabled:opacity-40";
 const kpi = "min-w-0 rounded-2xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2.5";
 const kpiLabel = "flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#5f5873]";
@@ -207,17 +207,17 @@ export default function CarouselMaker() {
         <div className={kpi}>
           <p className={kpiLabel}><Layers className="h-3.5 w-3.5 text-[var(--poskoo-violet)]" aria-hidden="true" />Slides</p>
           <p aria-live="polite" className="mt-1 text-lg font-bold sm:text-xl tabular-nums text-[var(--poskoo-ink)]">{slides.length}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">Exported in this order.</p>
+          <p className="mt-1 text-xs text-[#5c5852]">Exported in this order.</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}><Ruler className="h-3.5 w-3.5 text-[var(--poskoo-violet)]" aria-hidden="true" />Export size</p>
           <p className="mt-1 text-lg font-bold sm:text-xl tabular-nums text-[var(--poskoo-ink)]">{W}×{H}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">4:5 portrait PNG per slide.</p>
+          <p className="mt-1 text-xs text-[#5c5852]">4:5 portrait PNG per slide.</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}><Type className="h-3.5 w-3.5 text-[var(--poskoo-violet)]" aria-hidden="true" />Words</p>
           <p className="mt-1 text-lg font-bold sm:text-xl tabular-nums text-[var(--poskoo-ink)]">{totalWords}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">Across all headlines and body text.</p>
+          <p className="mt-1 text-xs text-[#5c5852]">Across all headlines and body text.</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}><Palette className="h-3.5 w-3.5 text-[var(--poskoo-violet)]" aria-hidden="true" />Colours</p>
@@ -254,7 +254,7 @@ export default function CarouselMaker() {
               <div className="min-w-0">
                 <label htmlFor={titleId} className={`${labelClass} flex justify-between`}>Headline <span className="text-xs font-medium tabular-nums text-[#5f5873]">{current.title.length} chars</span></label>
                 <input id={titleId} type="text" value={current.title} onChange={(e) => update({ title: e.target.value })} placeholder="e.g. 5 caption hooks that stop the scroll" className={inputClass} />
-                <p className="mt-1.5 text-xs text-[#3d3450]">Up to 4 lines fit on the slide.</p>
+                <p className="mt-1.5 text-xs text-[#5c5852]">Up to 4 lines fit on the slide.</p>
               </div>
               <div className="min-w-0">
                 <label htmlFor={bodyId} className={`${labelClass} flex justify-between`}>Body text <span className="text-xs font-medium tabular-nums text-[#5f5873]">{current.body.length} chars</span></label>

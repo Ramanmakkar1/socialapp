@@ -183,7 +183,7 @@ export default function CoverPhotoChecker() {
           </div>
 
           {error ? (
-            <p role="alert" className="flex items-start gap-2 rounded-xl border border-[var(--poskoo-coral)]/60 bg-[var(--poskoo-coral)]/10 px-3 py-2 text-sm text-[#3d3450]">
+            <p role="alert" className="flex items-start gap-2 rounded-xl border border-[var(--poskoo-coral)]/60 bg-[var(--poskoo-coral)]/10 px-3 py-2 text-sm text-[#5c5852]">
               <XCircle className="mt-0.5 h-4 w-4 flex-none text-[#b2401a]" aria-hidden="true" />{error}
             </p>
           ) : null}
@@ -197,11 +197,11 @@ export default function CoverPhotoChecker() {
                   <p className="text-base font-bold text-[var(--poskoo-ink)]">{verdict}</p>
                   <span className="flex-none rounded-full bg-[var(--poskoo-card)] px-2 py-0.5 text-xs font-semibold tabular-nums">{passed}/{checks.length} checks</span>
                 </div>
-                <p className="mt-1 text-sm text-[#3d3450]">{detail}</p>
+                <p className="mt-1 text-sm text-[#5c5852]">{detail}</p>
               </div>
 
               {overFast ? (
-                <p className="flex items-start gap-2 rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-band)] px-3 py-2 text-sm text-[#3d3450]">
+                <p className="flex items-start gap-2 rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-band)] px-3 py-2 text-sm text-[#5c5852]">
                   <Info className="mt-0.5 h-4 w-4 flex-none text-[var(--poskoo-violet)]" aria-hidden="true" />
                   <span>
                     This file is {formatBytes(image.bytes)}. Facebook still accepts it, but an sRGB JPG under 100 KB loads
@@ -228,7 +228,7 @@ export default function CoverPhotoChecker() {
                 {checks.map((c) => (
                   <li key={c.label} className="flex items-center gap-2">
                     {c.ok ? <CheckCircle2 className="h-4 w-4 flex-none text-[var(--poskoo-green)]" aria-hidden="true" /> : <XCircle className="h-4 w-4 flex-none text-[#b2401a]" aria-hidden="true" />}
-                    <span className={c.ok ? "text-[var(--poskoo-ink)]" : "text-[#3d3450]"}>{c.label}</span>
+                    <span className={c.ok ? "text-[var(--poskoo-ink)]" : "text-[#5c5852]"}>{c.label}</span>
                     <span className="sr-only">{c.ok ? ": pass" : ": fail"}</span>
                   </li>
                 ))}
@@ -260,7 +260,7 @@ export default function CoverPhotoChecker() {
           <div className="flex flex-col gap-3 rounded-2xl border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] p-3 shadow-[var(--poskoo-shadow-float)] min-[480px]:flex-row">
             <figure className="min-w-0 flex-1">
               <div
-                className="relative aspect-[820/312] w-full overflow-hidden rounded-xl bg-[repeating-conic-gradient(#f3eeff_0%_25%,#fffcf6_0%_50%)] bg-[length:20px_20px]"
+                className="relative aspect-[820/312] w-full overflow-hidden rounded-xl bg-[repeating-conic-gradient(#f4f0e9_0%_25%,#ffffff_0%_50%)] bg-[length:20px_20px]"
                 role="img"
                 aria-label={image ? `Desktop Facebook cover crop of ${image.name} at 820 by 312` : "Empty desktop Facebook cover frame, 820 by 312"}
               >
@@ -278,7 +278,7 @@ export default function CoverPhotoChecker() {
             </figure>
             <figure className="min-w-0 flex-1">
               <div
-                className="relative aspect-[640/360] w-full overflow-hidden rounded-xl bg-[repeating-conic-gradient(#f3eeff_0%_25%,#fffcf6_0%_50%)] bg-[length:20px_20px]"
+                className="relative aspect-[640/360] w-full overflow-hidden rounded-xl bg-[repeating-conic-gradient(#f4f0e9_0%_25%,#ffffff_0%_50%)] bg-[length:20px_20px]"
                 role="img"
                 aria-label={image ? `Mobile Facebook cover crop of ${image.name} at 640 by 360` : "Empty mobile Facebook cover frame, 640 by 360"}
               >

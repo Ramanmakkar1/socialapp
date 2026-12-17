@@ -16,7 +16,7 @@ const kpiLabel = "flex items-center gap-1 text-[11px] font-semibold uppercase tr
 const ghostBtn = "inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 text-sm font-medium hover:border-[var(--poskoo-ink)] disabled:opacity-40";
 
 const CHIP_CLASS =
-  "inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-4 text-sm font-medium text-[#3d3450] transition-colors hover:border-[var(--poskoo-violet)] hover:text-[var(--poskoo-violet)]";
+  "inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-4 text-sm font-medium text-[#5c5852] transition-colors hover:border-[var(--poskoo-violet)] hover:text-[var(--poskoo-violet)]";
 
 export default function HookGenerator({ platform = "instagram", tiktokLive = true }: { platform?: "instagram" | "tiktok" | "linkedin"; tiktokLive?: boolean }) {
   const isTikTok = platform === "tiktok";
@@ -73,7 +73,7 @@ export default function HookGenerator({ platform = "instagram", tiktokLive = tru
             className="mt-2 min-h-11 w-full rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2 text-base outline-none focus:border-[var(--poskoo-violet)]"
           />
           {usingSample ? (
-            <p className="mt-1.5 flex items-center gap-1 text-xs text-[#3d3450]">
+            <p className="mt-1.5 flex items-center gap-1 text-xs text-[#5c5852]">
               <Lightbulb className="h-3.5 w-3.5 flex-none text-[var(--poskoo-violet)]" aria-hidden="true" />
               Showing examples for &ldquo;{normalizeTopic("")}&rdquo;. Add your topic.
             </p>
@@ -110,7 +110,7 @@ export default function HookGenerator({ platform = "instagram", tiktokLive = tru
         <div className={kpi}>
           <p className={kpiLabel}>Hooks</p>
           <p aria-live="polite" className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{all.length}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">Ready to copy.</p>
+          <p className="mt-1 text-xs text-[#5c5852]">Ready to copy.</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}>Styles</p>
@@ -118,19 +118,19 @@ export default function HookGenerator({ platform = "instagram", tiktokLive = tru
             {groups.length}
             <span className="text-base font-medium text-[#5f5873]"> / {HOOK_STYLES.length}</span>
           </p>
-          <p className="mt-1 truncate text-xs text-[#3d3450]">{style === "all" ? "All angles" : groups[0]?.label}</p>
+          <p className="mt-1 truncate text-xs text-[#5c5852]">{style === "all" ? "All angles" : groups[0]?.label}</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}>Avg. length</p>
           <p className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{avgWords}<span className="text-base font-medium text-[#5f5873]"> words</span></p>
-          <p className="mt-1 text-xs text-[#3d3450]">
+          <p className="mt-1 text-xs text-[#5c5852]">
             {isLinkedIn ? "Short hooks fit the first line before see more." : "Short hooks read in the first second."}
           </p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}>Shortest</p>
           <p className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{shortest}<span className="text-base font-medium text-[#5f5873]"> chars</span></p>
-          <p className="mt-1 text-xs text-[#3d3450]">
+          <p className="mt-1 text-xs text-[#5c5852]">
             {isLinkedIn ? "Best fit for the line before see more." : "Best fit for on-screen text."}
           </p>
         </div>
@@ -156,7 +156,7 @@ export default function HookGenerator({ platform = "instagram", tiktokLive = tru
                       key={hook}
                       className={`flex flex-col gap-3 rounded-2xl border p-4 transition-colors sm:flex-row sm:items-center sm:justify-between ${on ? "border-[var(--poskoo-violet)] bg-[var(--poskoo-band)]/60" : "border-[var(--poskoo-line)] bg-[var(--poskoo-card)] hover:border-[var(--poskoo-ink)]/40"}`}
                     >
-                      <p className="text-base font-medium leading-snug text-[#3d3450]">{hook}</p>
+                      <p className="text-base font-medium leading-snug text-[#5c5852]">{hook}</p>
                       <div className="flex shrink-0 items-center gap-2 self-start sm:self-auto">
                         <button
                           type="button"
@@ -213,7 +213,7 @@ export default function HookGenerator({ platform = "instagram", tiktokLive = tru
             {isLinkedIn ? (
               <div className="rounded-2xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-3" aria-hidden="true">
                 <div className="flex items-center gap-2">
-                  <span className="h-7 w-7 rounded-full bg-[linear-gradient(160deg,#6b4eff,#ff8a5b)]" />
+                  <span className="h-7 w-7 rounded-full bg-[linear-gradient(160deg,#151312,#ff8a5b)]" />
                   <span className="h-2 w-20 rounded-full bg-[var(--poskoo-line)]" />
                 </div>
                 <p className="mt-2.5 whitespace-pre-line text-[13px] font-semibold leading-snug text-[var(--poskoo-ink)]">
@@ -222,7 +222,7 @@ export default function HookGenerator({ platform = "instagram", tiktokLive = tru
                 <p className="mt-2 text-[11px] font-medium text-[#5f5873]">…see more</p>
               </div>
             ) : (
-              <div className="relative mx-auto aspect-[9/16] w-full max-w-[190px] overflow-hidden rounded-2xl bg-[linear-gradient(160deg,#2a1f4a,#6b4eff_55%,#ff8a5b)] p-4" aria-hidden="true">
+              <div className="relative mx-auto aspect-[9/16] w-full max-w-[190px] overflow-hidden rounded-2xl bg-[linear-gradient(160deg,#2a262a,#151312_55%,#ff8a5b)] p-4" aria-hidden="true">
                 <Sparkles className="absolute right-3 top-3 h-4 w-4 text-white/70" />
                 <p className="absolute inset-x-3 top-[22%] rounded-lg bg-white px-2.5 py-2 text-center text-[13px] font-bold leading-snug text-[var(--poskoo-ink)] shadow">
                   {previewHook}

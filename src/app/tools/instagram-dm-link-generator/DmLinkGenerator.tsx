@@ -152,7 +152,7 @@ export default function DmLinkGenerator() {
         <div className={kpi}>
           <p className={kpiLabel}>Status</p>
           <p className={`mt-0.5 text-xl font-bold ${valid ? "text-[var(--poskoo-green)]" : error ? "text-[var(--poskoo-coral)]" : "text-[var(--poskoo-ink)]"}`}>{status}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">{cleaned && valid ? "Cleaned from your paste." : "Format check only."}</p>
+          <p className="mt-1 text-xs text-[#5c5852]">{cleaned && valid ? "Cleaned from your paste." : "Format check only."}</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}>Username length</p>
@@ -170,7 +170,7 @@ export default function DmLinkGenerator() {
         <div className={kpi}>
           <p className={kpiLabel}>Link length</p>
           <p className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{valid ? dmUrl.length : "—"}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">Characters in the ig.me link.</p>
+          <p className="mt-1 text-xs text-[#5c5852]">Characters in the ig.me link.</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}>Snippets ready</p>
@@ -178,7 +178,7 @@ export default function DmLinkGenerator() {
             {snippetsReady}
             <span className="text-base font-medium text-[#5f5873]"> / 3</span>
           </p>
-          <p className="mt-1 text-xs text-[#3d3450]">Bio, HTML and Story sticker.</p>
+          <p className="mt-1 text-xs text-[#5c5852]">Bio, HTML and Story sticker.</p>
         </div>
       </div>
 
@@ -259,7 +259,7 @@ function SnippetBlock({
       </div>
       {/* Monospace only for the generated code itself, not for the hint. */}
       {text ? (
-        <p className={`mt-3 rounded-xl bg-[var(--poskoo-paper)] p-3 text-sm text-[#3d3450] ${mono ? "font-mono text-xs break-all" : "break-words"}`}>{text}</p>
+        <p className={`mt-3 rounded-xl bg-[var(--poskoo-paper)] p-3 text-sm text-[#5c5852] ${mono ? "font-mono text-xs break-all" : "break-words"}`}>{text}</p>
       ) : (
         <p className="mt-3 rounded-xl border border-dashed border-[var(--poskoo-line)] p-3 text-sm text-[#5f5873]">Enter a valid username above to generate this snippet.</p>
       )}

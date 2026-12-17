@@ -77,7 +77,7 @@ export default function ImageSizeFinder() {
             type="button"
             aria-pressed={i === pi}
             onClick={() => { setPi(i); setFi(0); }}
-            className={`inline-flex min-h-10 flex-none items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold transition ${i === pi ? "border-[var(--poskoo-ink)] bg-[var(--poskoo-ink)] text-white" : "border-[var(--poskoo-line)] bg-[var(--poskoo-card)] text-[#3d3450] hover:border-[var(--poskoo-ink)]"}`}
+            className={`inline-flex min-h-10 flex-none items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold transition ${i === pi ? "border-[var(--poskoo-ink)] bg-[var(--poskoo-ink)] text-white" : "border-[var(--poskoo-line)] bg-[var(--poskoo-card)] text-[#5c5852] hover:border-[var(--poskoo-ink)]"}`}
           >
             {p.name}
             <span className={`rounded-md px-1.5 text-xs tabular-nums ${i === pi ? "bg-white/15" : "bg-[var(--poskoo-paper)]"}`}>{p.rows.length}</span>
@@ -87,7 +87,7 @@ export default function ImageSizeFinder() {
 
       <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
         <div className="min-w-0 rounded-2xl border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] p-3">
-          <p className="px-1 text-sm text-[#3d3450]">{platform.note}</p>
+          <p className="px-1 text-sm text-[#5c5852]">{platform.note}</p>
           <ul className="mt-3 grid gap-2 sm:grid-cols-2" aria-label={`${platform.name} formats`}>
             {platform.rows.map((x, i) => {
               const on = x === row;

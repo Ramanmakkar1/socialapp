@@ -18,7 +18,7 @@ const inputClass =
   "mt-2 min-h-11 w-full rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2 text-base outline-none focus:border-[var(--poskoo-violet)]";
 
 const CHIP_CLASS =
-  "inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-4 text-sm font-medium text-[#3d3450] transition-colors hover:border-[var(--poskoo-violet)] hover:text-[var(--poskoo-violet)]";
+  "inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-4 text-sm font-medium text-[#5c5852] transition-colors hover:border-[var(--poskoo-violet)] hover:text-[var(--poskoo-violet)]";
 
 export default function HeadlineTool() {
   const [role, setRole] = useState("");
@@ -123,7 +123,7 @@ export default function HeadlineTool() {
             />
           </div>
           {usingSample ? (
-            <p className="flex items-center gap-1 text-xs text-[#3d3450] sm:col-span-2">
+            <p className="flex items-center gap-1 text-xs text-[#5c5852] sm:col-span-2">
               <Lightbulb className="h-3.5 w-3.5 flex-none text-[var(--poskoo-violet)]" aria-hidden="true" />
               Showing examples for a Marketing Manager helping B2B SaaS teams. Add your details.
             </p>
@@ -160,7 +160,7 @@ export default function HeadlineTool() {
         <div className={kpi}>
           <p className={kpiLabel}>Headlines</p>
           <p aria-live="polite" className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{all.length}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">Ready to copy.</p>
+          <p className="mt-1 text-xs text-[#5c5852]">Ready to copy.</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}>Formulas</p>
@@ -168,17 +168,17 @@ export default function HeadlineTool() {
             {groups.length}
             <span className="text-base font-medium text-[#5f5873]"> / {HEADLINE_FORMULAS.length}</span>
           </p>
-          <p className="mt-1 truncate text-xs text-[#3d3450]">{formula === "all" ? "All angles" : groups[0]?.label}</p>
+          <p className="mt-1 truncate text-xs text-[#5c5852]">{formula === "all" ? "All angles" : groups[0]?.label}</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}>Over {LINKEDIN_HEADLINE_MOBILE_VISIBLE}</p>
           <p className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{overMobile}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">May be cut off in mobile feeds.</p>
+          <p className="mt-1 text-xs text-[#5c5852]">May be cut off in mobile feeds.</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}>Over {LINKEDIN_HEADLINE_MAX}</p>
           <p className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{overMax}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">Too long for LinkedIn.</p>
+          <p className="mt-1 text-xs text-[#5c5852]">Too long for LinkedIn.</p>
         </div>
       </div>
 
@@ -204,7 +204,7 @@ export default function HeadlineTool() {
                       className="flex flex-col gap-3 rounded-2xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-4 transition-colors hover:border-[var(--poskoo-ink)]/40 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="min-w-0">
-                        <p className="text-base font-medium leading-snug text-[#3d3450]">{headline}</p>
+                        <p className="text-base font-medium leading-snug text-[#5c5852]">{headline}</p>
                         <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
                           <span className="tabular-nums text-[#5f5873]">
                             {headline.length} / {LINKEDIN_HEADLINE_MAX} characters

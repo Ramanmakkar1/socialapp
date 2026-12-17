@@ -28,15 +28,15 @@ const mixes: { value: HashtagMix; label: string }[] = [
 ];
 type Sort = "order" | "popularity" | "tier" | "az";
 const TIER_ORDER: HashtagTier[] = ["broad", "mid", "niche", "custom"];
-const TIER_HEX: Record<HashtagTier, string> = { broad: "#6b4eff", mid: "#ff8a5b", niche: "#1fa971", custom: "#c6e04a" };
+const TIER_HEX: Record<HashtagTier, string> = { broad: "#151312", mid: "#ff8a5b", niche: "#1fa971", custom: "#c6e04a" };
 const TIER_CHIP: Record<HashtagTier, string> = {
-  broad: "bg-[#6b4eff]/10 text-[#5236e0]", mid: "bg-[#ff8a5b]/15 text-[#a8410f]",
-  niche: "bg-[#1fa971]/12 text-[#146b43]", custom: "bg-[#ddf46b]/60 text-[#1e1631]",
+  broad: "bg-[#151312]/10 text-[#151312]", mid: "bg-[#ff8a5b]/15 text-[#a8410f]",
+  niche: "bg-[#1fa971]/12 text-[#146b43]", custom: "bg-[#a8f0e4]/60 text-[#151312]",
 };
 // Rated competition: 1 Low, 2 Medium, 3 High. Unrated (your keyword) is left out of averages.
 const COMP_SCORE: Record<Competition, number> = { Low: 1, Medium: 2, High: 3, Unrated: 0 };
 const COMP_STYLE: Record<Competition, string> = {
-  High: "bg-[#ff6a3d]/12 text-[#a8410f]", Medium: "bg-[#f5b700]/18 text-[#7a5c00]",
+  High: "bg-[#e0241f]/12 text-[#a8410f]", Medium: "bg-[#f5b700]/18 text-[#7a5c00]",
   Low: "bg-[#1fa971]/12 text-[#146b43]", Unrated: "bg-[var(--poskoo-line)] text-[#5f5873]",
 };
 // Opportunity is only the tier restated: smaller, less crowded tags are easier to surface in.
@@ -151,22 +151,22 @@ export default function HashtagGenerator({ platform = "instagram" }: { platform?
         <div className="min-w-0">
           <label htmlFor={`${id}-count`} className="flex justify-between text-sm font-semibold">Hashtag count <span className="rounded-md bg-[var(--poskoo-band)] px-1.5 text-[var(--poskoo-violet)] tabular-nums">{count}</span></label>
           <input id={`${id}-count`} type="range" min={cfg.min} max={cfg.max} value={count} onChange={(e) => setCount(Number(e.target.value))} className="mt-2 min-h-11 w-full accent-[var(--poskoo-violet)]" />
-          <div className="flex justify-between text-xs text-[#3d3450]"><span>{cfg.min}</span><span>{cfg.max}</span></div>
+          <div className="flex justify-between text-xs text-[#5c5852]"><span>{cfg.min}</span><span>{cfg.max}</span></div>
         </div>
         <fieldset className="min-w-0">
           <legend className="text-sm font-semibold">Mix</legend>
           <div className="mt-2 grid grid-cols-3 rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-1">
             {mixes.map((item) => (
-              <label key={item.value} className={`flex min-h-10 cursor-pointer items-center justify-center rounded-lg px-1 text-center text-[13px] font-medium leading-tight has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--poskoo-violet)] ${mix === item.value ? "bg-[var(--poskoo-ink)] text-white" : "text-[#3d3450] hover:bg-[var(--poskoo-band)]"}`}>
+              <label key={item.value} className={`flex min-h-10 cursor-pointer items-center justify-center rounded-lg px-1 text-center text-[13px] font-medium leading-tight has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--poskoo-violet)] ${mix === item.value ? "bg-[var(--poskoo-ink)] text-white" : "text-[#5c5852] hover:bg-[var(--poskoo-band)]"}`}>
                 <input type="radio" name={`${id}-mix`} value={item.value} checked={mix === item.value} onChange={() => setMix(item.value)} className="sr-only" />{item.label}
               </label>
             ))}
           </div>
         </fieldset>
         <div className="min-w-0">
-          <label htmlFor={`${id}-extra`} className="block text-sm font-semibold">Your keyword <span className="font-normal text-[#3d3450]">(optional)</span></label>
+          <label htmlFor={`${id}-extra`} className="block text-sm font-semibold">Your keyword <span className="font-normal text-[#5c5852]">(optional)</span></label>
           <input id={`${id}-extra`} value={extra} onChange={(e) => setExtra(e.target.value)} maxLength={80} placeholder="e.g. Denver fitness" aria-describedby={`${id}-hint`} className={`${field} mt-2`} />
-          <p id={`${id}-hint`} className="mt-1.5 text-xs text-[#3d3450]">Adds a combined tag and, for a phrase, its first word.</p>
+          <p id={`${id}-hint`} className="mt-1.5 text-xs text-[#5c5852]">Adds a combined tag and, for a phrase, its first word.</p>
         </div>
       </div>
 
@@ -177,17 +177,17 @@ export default function HashtagGenerator({ platform = "instagram" }: { platform?
           <div className={kpi}>
             <p className={kpiLabel}>Selected</p>
             <p aria-live="polite" className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{selectedTags.length}<span className="text-base font-medium text-[#5f5873]"> / {rows.length}</span></p>
-            <p className="mt-1 text-xs text-[#3d3450]">{cfg.note}</p>
+            <p className="mt-1 text-xs text-[#5c5852]">{cfg.note}</p>
           </div>
           <div className={kpi}>
             <p className={kpiLabel} title={POPULARITY_NOTE}>Combined tag size<Info className="h-3 w-3" aria-hidden="true" /><span className="sr-only"> (estimate)</span></p>
             <p className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{sizeFloor ? `${compact.format(sizeFloor)}+` : "—"}</p>
-            <p className="mt-1 text-xs text-[#3d3450]">Est. posts, sum of each tag&apos;s lowest band{unrated ? `; ${unrated} unrated` : ""}.</p>
+            <p className="mt-1 text-xs text-[#5c5852]">Est. posts, sum of each tag&apos;s lowest band{unrated ? `; ${unrated} unrated` : ""}.</p>
           </div>
           <div className={kpi}>
             <p className={kpiLabel}>Avg. competition</p>
             <p className="mt-0.5 text-xl font-bold text-[var(--poskoo-ink)]">{compLabel}</p>
-            <div className="relative mt-2 h-1.5 rounded-full bg-[linear-gradient(90deg,#1fa971,#f5b700,#ff6a3d)]" aria-hidden="true">
+            <div className="relative mt-2 h-1.5 rounded-full bg-[linear-gradient(90deg,#1fa971,#f5b700,#e0241f)]" aria-hidden="true">
               {rated.length > 0 && <i className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[var(--poskoo-ink)] shadow" style={{ left: `${((compAvg - 1) / 2) * 100}%` }} />}
             </div>
           </div>
@@ -197,7 +197,7 @@ export default function HashtagGenerator({ platform = "instagram" }: { platform?
             </div>
             <div className="min-w-0">
               <p className={kpiLabel}>Mix</p>
-              <ul className="mt-1 space-y-0.5 text-xs text-[#3d3450]">
+              <ul className="mt-1 space-y-0.5 text-xs text-[#5c5852]">
                 {mixCounts.filter((m) => m.tier !== "custom" || m.n > 0).map((m) => (
                   <li key={m.tier} className="flex items-center gap-1.5"><i className="h-2 w-2 flex-none rounded-full" style={{ background: TIER_HEX[m.tier] }} /><b className="tabular-nums text-[var(--poskoo-ink)]">{m.n}</b> {TIER_LABEL[m.tier].toLowerCase()}</li>
                 ))}
@@ -227,7 +227,7 @@ export default function HashtagGenerator({ platform = "instagram" }: { platform?
               <button type="button" className="min-h-10 rounded-lg px-2 text-sm font-medium text-[var(--poskoo-violet)] hover:bg-[var(--poskoo-band)]" onClick={() => setSelected(allSelected ? new Set() : new Set(rows.map((r) => r.tag)))}>
                 {allSelected ? "Select none" : "Select all"}
               </button>
-              <label className="inline-flex items-center gap-1.5 text-sm text-[#3d3450]">
+              <label className="inline-flex items-center gap-1.5 text-sm text-[#5c5852]">
                 <ArrowDownUp className="h-4 w-4" aria-hidden="true" /><span className="sr-only sm:not-sr-only">Sort</span>
                 <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort" className="min-h-10 rounded-lg border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-2 text-sm text-[var(--poskoo-ink)]">
                   <option value="order">Suggested</option>
@@ -240,7 +240,7 @@ export default function HashtagGenerator({ platform = "instagram" }: { platform?
           </div>
 
           {visible.length === 0 ? (
-            <div className="grid place-items-center gap-2 px-4 py-12 text-center text-sm text-[#3d3450]">
+            <div className="grid place-items-center gap-2 px-4 py-12 text-center text-sm text-[#5c5852]">
               <SearchX className="h-8 w-8 text-[var(--poskoo-violet)]" aria-hidden="true" />
               <p>No hashtags in this view.</p>
               <button type="button" className={ghostBtn} onClick={() => setTierFilter("all")}>Show all</button>
@@ -279,7 +279,7 @@ export default function HashtagGenerator({ platform = "instagram" }: { platform?
                             <span className={`ml-1.5 inline-block rounded-md px-1.5 py-px text-[11px] font-semibold ${TIER_CHIP[r.tier]}`}>{TIER_LABEL[r.tier]}</span>
                           </label>
                           {/* Phone: the hidden columns, as one meta line */}
-                          <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#3d3450] sm:hidden">
+                          <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#5c5852] sm:hidden">
                             <span className="inline-flex items-center gap-1.5"><Segments level={r.popularity.level} max={4} color={TIER_HEX[r.tier]} label={`Popularity ${r.popularity.level} of 4`} /><b className="whitespace-nowrap tabular-nums text-[var(--poskoo-ink)]">{r.popularity.label}</b></span>
                             <span className={`rounded-md px-1.5 py-px font-semibold ${COMP_STYLE[r.competition]}`}>{r.competition} comp.</span>
                             <span>Opportunity: <b className="text-[var(--poskoo-ink)]">{opp}</b></span>
@@ -318,7 +318,7 @@ export default function HashtagGenerator({ platform = "instagram" }: { platform?
             </div>
           )}
 
-          <p className="flex items-start gap-1.5 border-t border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] p-3 text-xs text-[#3d3450]">
+          <p className="flex items-start gap-1.5 border-t border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] p-3 text-xs text-[#5c5852]">
             <Info className="mt-px h-3.5 w-3.5 flex-none" aria-hidden="true" />
             <span>{POPULARITY_NOTE} Competition follows the tier: broad tags are crowded, specific tags less so. {OPPORTUNITY_NOTE}</span>
           </p>

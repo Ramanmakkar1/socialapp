@@ -180,7 +180,7 @@ export default function ImageResizer() {
             </span>
             <span className="min-w-0">
               <span className="block break-all text-base font-semibold text-[var(--poskoo-ink)]">{image ? image.name : "Drop a photo or browse"}</span>
-              <span className="block text-sm text-[#3d3450]">{image ? "Click to use a different photo." : "JPG, PNG or WebP. Nothing is uploaded."}</span>
+              <span className="block text-sm text-[#5c5852]">{image ? "Click to use a different photo." : "JPG, PNG or WebP. Nothing is uploaded."}</span>
             </span>
             <span className="inline-flex min-h-11 flex-none items-center gap-2 rounded-xl border border-[var(--poskoo-ink)] bg-[var(--poskoo-card)] px-4 text-sm font-semibold sm:ml-auto">
               <Upload className="h-4 w-4" aria-hidden="true" />{image ? "Replace" : "Browse"}
@@ -201,7 +201,7 @@ export default function ImageResizer() {
                   type="button"
                   aria-pressed={preset === p.id}
                   onClick={() => setPreset(p.id)}
-                  className={`inline-flex min-h-11 flex-col items-center justify-center rounded-lg px-2 text-xs font-semibold transition ${preset === p.id ? "bg-[var(--poskoo-ink)] text-white" : "text-[#3d3450] hover:bg-[var(--poskoo-band)]"}`}
+                  className={`inline-flex min-h-11 flex-col items-center justify-center rounded-lg px-2 text-xs font-semibold transition ${preset === p.id ? "bg-[var(--poskoo-ink)] text-white" : "text-[#5c5852] hover:bg-[var(--poskoo-band)]"}`}
                 >
                   <span>{p.label}</span>
                   <span className="text-[10px] font-normal tabular-nums opacity-80">{p.width}x{p.height}</span>
@@ -216,7 +216,7 @@ export default function ImageResizer() {
                 type="button"
                 aria-pressed={mode === "crop"}
                 onClick={() => setMode("crop")}
-                className={`inline-flex min-h-11 items-center justify-center rounded-lg px-2 text-xs font-semibold transition ${mode === "crop" ? "bg-[var(--poskoo-ink)] text-white" : "text-[#3d3450] hover:bg-[var(--poskoo-band)]"}`}
+                className={`inline-flex min-h-11 items-center justify-center rounded-lg px-2 text-xs font-semibold transition ${mode === "crop" ? "bg-[var(--poskoo-ink)] text-white" : "text-[#5c5852] hover:bg-[var(--poskoo-band)]"}`}
               >
                 Crop to fill
               </button>
@@ -224,7 +224,7 @@ export default function ImageResizer() {
                 type="button"
                 aria-pressed={mode === "fit"}
                 onClick={() => setMode("fit")}
-                className={`inline-flex min-h-11 items-center justify-center rounded-lg px-2 text-xs font-semibold transition ${mode === "fit" ? "bg-[var(--poskoo-ink)] text-white" : "text-[#3d3450] hover:bg-[var(--poskoo-band)]"}`}
+                className={`inline-flex min-h-11 items-center justify-center rounded-lg px-2 text-xs font-semibold transition ${mode === "fit" ? "bg-[var(--poskoo-ink)] text-white" : "text-[#5c5852] hover:bg-[var(--poskoo-band)]"}`}
               >
                 Fit with background
               </button>
@@ -246,7 +246,7 @@ export default function ImageResizer() {
       </div>
 
       {error ? (
-        <p role="alert" className="flex items-start gap-2 rounded-xl border border-[var(--poskoo-coral)] bg-[var(--poskoo-coral)]/10 px-3 py-2 text-sm text-[#3d3450]">
+        <p role="alert" className="flex items-start gap-2 rounded-xl border border-[var(--poskoo-coral)] bg-[var(--poskoo-coral)]/10 px-3 py-2 text-sm text-[#5c5852]">
           <AlertTriangle className="mt-0.5 h-4 w-4 flex-none text-[var(--poskoo-coral)]" aria-hidden="true" />{error}
         </p>
       ) : null}
@@ -279,7 +279,7 @@ export default function ImageResizer() {
                   className="block h-auto max-h-[520px] w-auto max-w-full rounded-lg border border-[var(--poskoo-line)]"
                 />
               </div>
-              <p className="text-sm text-[#3d3450]">
+              <p className="text-sm text-[#5c5852]">
                 {image.name} · output {active.width}x{active.height} px · {mode === "crop" ? "centre crop to fill" : "fit with background"}
               </p>
             </div>

@@ -128,12 +128,12 @@ export default function CaptionFormatter() {
               <div className={kpi}>
                 <p className={kpiLabel}><AlignLeft className="h-3 w-3" aria-hidden="true" />Paragraphs</p>
                 <p className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{paragraphs}</p>
-                <p className="mt-1 text-xs text-[#3d3450]">{blankLines} blank {blankLines === 1 ? "line" : "lines"} kept.</p>
+                <p className="mt-1 text-xs text-[#5c5852]">{blankLines} blank {blankLines === 1 ? "line" : "lines"} kept.</p>
               </div>
               <div className={kpi}>
                 <p className={kpiLabel}>Before “more”</p>
                 <p className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{countChars(fold.preview)}<span className="text-base font-medium text-[#5f5873]"> chars</span></p>
-                <p className="mt-1 text-xs text-[#3d3450]">{text ? (fold.folded ? "The rest sits behind “… more”." : "Whole caption shows in feed.") : "Type a caption to check."}</p>
+                <p className="mt-1 text-xs text-[#5c5852]">{text ? (fold.folded ? "The rest sits behind “… more”." : "Whole caption shows in feed.") : "Type a caption to check."}</p>
               </div>
             </div>
             {overBy > 0 && (

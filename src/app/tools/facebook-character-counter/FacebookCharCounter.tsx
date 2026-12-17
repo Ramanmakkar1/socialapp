@@ -136,7 +136,7 @@ export default function FacebookCharCounter() {
             <div className="min-w-0">
               <p className={kpiLabel}>Status</p>
               <p className="text-2xl font-bold text-[var(--poskoo-ink)]">{verdict}</p>
-              <p className="text-xs text-[#3d3450] tabular-nums">{Math.round((count.chars / limit) * 100)}% of the {isAd ? "visible opening" : `${fieldLabel} limit`}</p>
+              <p className="text-xs text-[#5c5852] tabular-nums">{Math.round((count.chars / limit) * 100)}% of the {isAd ? "visible opening" : `${fieldLabel} limit`}</p>
             </div>
           </div>
           <button

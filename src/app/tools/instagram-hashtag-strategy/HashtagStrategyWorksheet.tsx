@@ -34,7 +34,7 @@ const emptyDraft = { broad: "", niche: "", branded: "" };
 
 type Tier = keyof typeof emptyDraft;
 const TIERS: { key: Tier; label: string; color: string; chip: string }[] = [
-  { key: "broad", label: "Broad", color: "#6b4eff", chip: "bg-[#6b4eff]/10 text-[#5236e0]" },
+  { key: "broad", label: "Broad", color: "#151312", chip: "bg-[#151312]/10 text-[#151312]" },
   { key: "niche", label: "Niche", color: "#1fa971", chip: "bg-[#1fa971]/12 text-[#146b43]" },
   { key: "branded", label: "Branded", color: "#ff8a5b", chip: "bg-[#ff8a5b]/15 text-[#a8410f]" },
 ];
@@ -169,7 +169,7 @@ export default function HashtagStrategyWorksheet() {
               <i key={t.key} className="h-full" style={{ width: `${(t.n / Math.max(1, draftCount)) * 100}%`, background: t.color }} />
             ))}
           </div>
-          <ul className="mt-2 space-y-0.5 text-xs text-[#3d3450]">
+          <ul className="mt-2 space-y-0.5 text-xs text-[#5c5852]">
             {tierCounts.map((t) => (
               <li key={t.key} className="flex items-center gap-1.5">
                 <i className="h-2 w-2 flex-none rounded-full" style={{ background: t.color }} aria-hidden="true" />
@@ -181,12 +181,12 @@ export default function HashtagStrategyWorksheet() {
         <div className={kpi}>
           <p className={kpiLabel}>Duplicates</p>
           <p className={`mt-0.5 text-xl font-bold tabular-nums ${duplicates ? "text-[var(--poskoo-coral)]" : "text-[var(--poskoo-ink)]"}`}>{duplicates}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">{duplicates ? "Same tag used twice in this draft." : "No repeated tags."}</p>
+          <p className="mt-1 text-xs text-[#5c5852]">{duplicates ? "Same tag used twice in this draft." : "No repeated tags."}</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}>Saved sets</p>
           <p className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{sets.length}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">Stored in this browser.</p>
+          <p className="mt-1 text-xs text-[#5c5852]">Stored in this browser.</p>
         </div>
       </div>
 

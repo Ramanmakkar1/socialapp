@@ -254,14 +254,14 @@ export default function StoryMaker() {
               onChange={(e) => setFontSize(Number(e.target.value))}
               className={sliderClass}
             />
-            <div className="flex justify-between text-xs text-[#3d3450]" aria-hidden="true"><span>32</span><span>120</span></div>
+            <div className="flex justify-between text-xs text-[#5c5852]" aria-hidden="true"><span>32</span><span>120</span></div>
 
             <div className="mt-3 grid grid-cols-3 gap-2">
               <div className={kpi}><p className={kpiLabel}>Lines</p><p className="text-base font-bold tabular-nums">{lines.length}<span className="text-xs font-medium text-[#5f5873]"> / 4</span></p></div>
               <div className={kpi}><p className={kpiLabel}>Chars / line</p><p className="text-base font-bold tabular-nums">{maxCharsFor(fontSize)}</p></div>
               <div className={kpi}><p className={kpiLabel}>Fits</p><p className={`text-base font-bold ${cut ? "text-[#b2401a]" : "text-[var(--poskoo-green)]"}`}>{!text ? "—" : cut ? "Cut off" : "Yes"}</p></div>
             </div>
-            {cut && <p className="mt-2 text-xs text-[#3d3450]">Your text is longer than four lines at this size, so the end is cut. Shorten it or lower the text size.</p>}
+            {cut && <p className="mt-2 text-xs text-[#5c5852]">Your text is longer than four lines at this size, so the end is cut. Shorten it or lower the text size.</p>}
           </div>
 
           <fieldset className="border-0 border-t border-[var(--poskoo-line)] p-0 pt-5">
@@ -276,7 +276,7 @@ export default function StoryMaker() {
                   onClick={() => setPresetId(p.id)}
                   aria-pressed={presetId === p.id}
                   className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-2 px-2 py-2 text-xs font-semibold transition ${presetId === p.id ? "border-[var(--poskoo-violet)] shadow-[0_0_0_3px_var(--poskoo-band)]" : "border-[var(--poskoo-line)] hover:border-[var(--poskoo-violet)]"}`}
-                  style={{ backgroundColor: p.bg ?? "#3d3450", color: p.fg }}
+                  style={{ backgroundColor: p.bg ?? "#5c5852", color: p.fg }}
                 >
                   <Type className="h-3.5 w-3.5 flex-none" aria-hidden="true" />{p.name}
                 </button>

@@ -17,7 +17,7 @@ const FORMATS: Format[] = [
 ];
 
 const ICON: Record<FormatKey, LucideIcon> = { reels: Video, carousel: Images, feed: Square, story: MessageSquareQuote };
-const HEX: Record<FormatKey, string> = { reels: "#6b4eff", carousel: "#ff8a5b", feed: "#1fa971", story: "#c6a700" };
+const HEX: Record<FormatKey, string> = { reels: "#151312", carousel: "#ff8a5b", feed: "#1fa971", story: "#c6a700" };
 const kpi = "min-w-0 rounded-2xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2.5";
 const kpiLabel = "flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-[#5f5873]";
 
@@ -81,12 +81,12 @@ export default function FrequencyCalculator() {
         <div className={kpi}>
           <p className={kpiLabel}><CalendarDays className="h-3 w-3" aria-hidden="true" />Posts / week</p>
           <p className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{rangeText}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">Slowest to fastest format.</p>
+          <p className="mt-1 text-xs text-[#5c5852]">Slowest to fastest format.</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}>Sample week</p>
           <p className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{result ? result.sampleTotal : "—"}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">Budget split evenly across formats.</p>
+          <p className="mt-1 text-xs text-[#5c5852]">Budget split evenly across formats.</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}><Clock className="h-3 w-3" aria-hidden="true" />Time used</p>
@@ -98,7 +98,7 @@ export default function FrequencyCalculator() {
         <div className={kpi}>
           <p className={kpiLabel}>Formats</p>
           <p className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{active.length}<span className="text-base font-medium text-[#5f5873]"> / {FORMATS.length}</span></p>
-          <p className="mt-1 truncate text-xs text-[#3d3450]">{active.length ? active.map((f) => f.label).join(", ") : "None selected"}</p>
+          <p className="mt-1 truncate text-xs text-[#5c5852]">{active.length ? active.map((f) => f.label).join(", ") : "None selected"}</p>
         </div>
       </div>
       <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
@@ -166,7 +166,7 @@ export default function FrequencyCalculator() {
             {result === null ? (
               <div className="grid place-items-center gap-2 rounded-lg border border-dashed border-[var(--poskoo-line)] p-4">
                 <Layers className="h-7 w-7 text-[var(--poskoo-violet)]" aria-hidden="true" />
-                <p className="text-sm text-[#3d3450]">Your weekly posting range</p>
+                <p className="text-sm text-[#5c5852]">Your weekly posting range</p>
                 <p className="text-lg font-semibold tracking-tight">
                   Pick at least one content format
                 </p>
@@ -176,7 +176,7 @@ export default function FrequencyCalculator() {
               </div>
             ) : (
               <>
-                <p className="text-sm text-[#3d3450]">A realistic weekly posting range for {hours} h</p>
+                <p className="text-sm text-[#5c5852]">A realistic weekly posting range for {hours} h</p>
                 <p className="mt-1 text-4xl font-bold tabular-nums tracking-tight text-[var(--poskoo-ink)]">
                   {result.minPosts === result.maxPosts
                     ? `${result.minPosts} posts`

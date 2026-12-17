@@ -161,7 +161,7 @@ export default function CalendarTemplate() {
               {rows.length} {rows.length === 1 ? "post" : "posts"} planned
             </p>
             {platformCounts.length > 0 && (
-              <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-[#3d3450]">
+              <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-[#5c5852]">
                 {platformCounts.map((x) => (
                   <li key={x.p} className="inline-flex items-center gap-1"><i className="h-2 w-2 rounded-full" style={{ background: PLATFORM_HEX[x.p] }} aria-hidden="true" />{x.p} <b className="tabular-nums text-[var(--poskoo-ink)]">{x.n}</b></li>
                 ))}
@@ -178,7 +178,7 @@ export default function CalendarTemplate() {
             <span className="sr-only" aria-live="polite">{saved ? "CSV downloaded" : ""}</span>
           </div>
         </div>
-        <p className="border-b border-[var(--poskoo-line)] px-3 py-2 text-xs text-[#3d3450]">
+        <p className="border-b border-[var(--poskoo-line)] px-3 py-2 text-xs text-[#5c5852]">
           The sample week is already filled in — edit any cell to make it yours, add rows, then download the CSV to open in
           Google Sheets or Excel. Nothing is uploaded.
         </p>
@@ -225,7 +225,7 @@ export default function CalendarTemplate() {
         )}
 
         {rows.length === 0 && (
-          <div className="grid place-items-center gap-2 px-4 py-10 text-center text-sm text-[#3d3450]">
+          <div className="grid place-items-center gap-2 px-4 py-10 text-center text-sm text-[#5c5852]">
             <CalendarDays className="h-8 w-8 text-[var(--poskoo-violet)]" aria-hidden="true" />
             <p>Your calendar is empty. Choose <strong>Add row</strong> to plan your first post.</p>
           </div>
@@ -236,7 +236,7 @@ export default function CalendarTemplate() {
         <h2 id="approval-heading" className="text-lg font-semibold text-[var(--poskoo-ink)]">
           Post approval checklist
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-[#3d3450]">
+        <p className="mt-2 text-sm leading-relaxed text-[#5c5852]">
           A post is ready to publish when copy, media, links, platform formatting, an approver and the publish time are
           all confirmed. Add a post label, tick each step, then copy or print the plain-text approval summary. Everything
           stays in your browser — nothing is uploaded. When it is approved, schedule it with the{" "}
@@ -291,7 +291,7 @@ export default function CalendarTemplate() {
                       </span>
                       {checked && <Check className="ml-auto h-4 w-4 shrink-0 text-[var(--poskoo-green)]" aria-hidden />}
                     </label>
-                    <p className="px-4 pb-3 pl-12 text-sm leading-relaxed text-[#3d3450]">{item.detail}</p>
+                    <p className="px-4 pb-3 pl-12 text-sm leading-relaxed text-[#5c5852]">{item.detail}</p>
                   </li>
                 );
               })}

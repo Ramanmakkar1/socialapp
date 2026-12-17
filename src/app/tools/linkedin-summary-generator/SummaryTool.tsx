@@ -122,7 +122,7 @@ export default function SummaryTool() {
                   {copied === draft.id ? "Copied" : "Copy"}
                 </button>
               </div>
-              <p className="mt-3 min-h-[80px] whitespace-pre-line text-base leading-relaxed text-[#3d3450]">{draft.text}</p>
+              <p className="mt-3 min-h-[80px] whitespace-pre-line text-base leading-relaxed text-[#5c5852]">{draft.text}</p>
               <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
                 <span className={`font-semibold tabular-nums ${over ? "text-[#e25c4a]" : "text-[var(--poskoo-green)]"}`}>
                   {draft.text.length} / {ABOUT_MAX} characters

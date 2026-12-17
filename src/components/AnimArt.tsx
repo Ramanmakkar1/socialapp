@@ -4,7 +4,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
-import { MockBio, MockChart, MockComposer, MockConnect, MockEmailAsk, MockKeyword, MockLeads, MockNetworkPost, MockPickTime, MockQueue, MockThread, MockVersus, MockWeek } from "@/components/home/HomeMocks";
+import { MockBio, MockChart, MockComposer, MockConnect, MockContact, MockEmailAsk, MockHelp, MockKeyword, MockLeads, MockNetworkPost, MockPickTime, MockQueue, MockThread, MockVersus, MockWeek } from "@/components/home/HomeMocks";
 
 // Animated doodle illustration with a transparent background (Grok video, see public/landing/anim/).
 // Safari plays HEVC-with-alpha (.mov); every other browser plays VP9-with-alpha (.webm).
@@ -124,6 +124,10 @@ function heroVisual(path: string, name: AnimName): ReactNode | null | undefined 
   const alt = path.match(/^\/([a-z-]+)-alternative(?:\/|$)/);
   if (alt) return <MockVersus other={titleCase(alt[1])} />;
   if (/^\/(ai-|chatgpt|claude|gemini)/.test(path)) return <MockComposer />;
+  if (path === "/about") return <Image className="ipArtImg" src="/landing/photos/team-at-laptop.webp" width={1600} height={1053} sizes="(max-width: 960px) 94vw, 560px" priority alt="A small team working around a laptop at a meeting table" />;
+  if (path === "/contact") return <MockContact />;
+  if (path === "/help") return <MockHelp />;
+  if (path === "/features") return <div className="ipArtQuad"><MockComposer /><MockEmailAsk /><MockBio /><MockChart /></div>;
   if (name === "legal") return null; // legal pages: no visual
   return undefined;
 }
@@ -134,7 +138,7 @@ export function AnimArt(props: { name: AnimName; label?: string; className?: str
   if (props.hero && !props.keep) {
     const v = heroVisual(path, props.name);
     if (v === null) return null;
-    if (v !== undefined) return <div className={cls(/^\/social-media-scheduler-for-/.test(path) ? "ipArtPhoto " : "")}>{v}</div>;
+    if (v !== undefined) return <div className={cls(/^\/(social-media-scheduler-for-|about$)/.test(path) ? (path === "/about" ? "ipArtPhoto ipArtWide " : "ipArtPhoto ") : "")}>{v}</div>;
   }
   if (!props.keep && props.name === "problem") {
     return (

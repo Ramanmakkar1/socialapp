@@ -71,12 +71,12 @@ export default function FontTool({
         <div className={kpi}>
           <p className={kpiLabel}>Font styles</p>
           <p className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{FONT_STYLES.length}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">Unicode styles, copy and paste.</p>
+          <p className="mt-1 text-xs text-[#5c5852]">Unicode styles, copy and paste.</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}>Characters</p>
           <p aria-live="polite" className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{chars}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">{lines} {lines === 1 ? "line" : "lines"} of plain text.</p>
+          <p className="mt-1 text-xs text-[#5c5852]">{lines} {lines === 1 ? "line" : "lines"} of plain text.</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}>{preview.label} length</p>
@@ -91,14 +91,14 @@ export default function FontTool({
         <div className={kpi}>
           <p className={kpiLabel}>{label} fit</p>
           <p className={`mt-0.5 text-xl font-bold ${over ? "text-[var(--poskoo-red)]" : "text-[var(--poskoo-green)]"}`}>{!text ? "—" : over ? "Too long" : "Fits"}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">Styled letters can count as 2 characters.</p>
+          <p className="mt-1 text-xs text-[#5c5852]">Styled letters can count as 2 characters.</p>
         </div>
       </div>
 
       <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
         {/* Styles */}
         {!text ? (
-          <div className="grid place-items-center gap-2 rounded-2xl border border-dashed border-[var(--poskoo-line)] px-4 py-12 text-center text-sm text-[#3d3450]">
+          <div className="grid place-items-center gap-2 rounded-2xl border border-dashed border-[var(--poskoo-line)] px-4 py-12 text-center text-sm text-[#5c5852]">
             <Type className="h-8 w-8 text-[var(--poskoo-violet)]" aria-hidden="true" />
             <p>Type something above to see it in every font.</p>
           </div>

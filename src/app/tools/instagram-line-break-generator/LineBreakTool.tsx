@@ -67,17 +67,17 @@ export default function LineBreakTool() {
         <div className={kpi}>
           <p className={kpiLabel}>Lines</p>
           <p className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{lines}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">In the formatted caption.</p>
+          <p className="mt-1 text-xs text-[#5c5852]">In the formatted caption.</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}>Blank lines kept</p>
           <p className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{blanks}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">Filled with {blankLine === "dot" ? "a dot" : "an invisible blank"}.</p>
+          <p className="mt-1 text-xs text-[#5c5852]">Filled with {blankLine === "dot" ? "a dot" : "an invisible blank"}.</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}>Spacing</p>
           <p className={`mt-0.5 text-xl font-bold ${needsFix ? "text-[#a8410f]" : "text-[var(--poskoo-ink)]"}`}>{!text.trim() ? "—" : needsFix ? "Fixed" : "Clean"}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">{needsFix ? "Draft would collapse; output won't." : "Nothing would collapse."}</p>
+          <p className="mt-1 text-xs text-[#5c5852]">{needsFix ? "Draft would collapse; output won't." : "Nothing would collapse."}</p>
         </div>
       </div>
       <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
@@ -89,7 +89,7 @@ export default function LineBreakTool() {
             </legend>
             <div className="mt-2 grid grid-cols-2 rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-1" role="radiogroup" aria-labelledby={styleId}>
               {STYLES.map((s) => (
-                <label key={s.value} className={`flex min-h-10 cursor-pointer items-center justify-center rounded-lg px-2 text-center text-[13px] font-medium leading-tight has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--poskoo-violet)] ${blankLine === s.value ? "bg-[var(--poskoo-ink)] text-white" : "text-[#3d3450] hover:bg-[var(--poskoo-band)]"}`}>
+                <label key={s.value} className={`flex min-h-10 cursor-pointer items-center justify-center rounded-lg px-2 text-center text-[13px] font-medium leading-tight has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--poskoo-violet)] ${blankLine === s.value ? "bg-[var(--poskoo-ink)] text-white" : "text-[#5c5852] hover:bg-[var(--poskoo-band)]"}`}>
                   <input
                     type="radio"
                     name="blankLine"

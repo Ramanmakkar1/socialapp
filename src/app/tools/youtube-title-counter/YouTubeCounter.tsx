@@ -77,7 +77,7 @@ export default function YouTubeCounter() {
                 type="button"
                 aria-pressed={tab === option.value}
                 onClick={() => { setTab(option.value); setCopied(false); }}
-                className={`min-h-10 rounded-lg px-2 text-sm font-medium motion-safe:transition ${tab === option.value ? "bg-[var(--poskoo-ink)] text-white" : "text-[#3d3450] hover:bg-[var(--poskoo-band)]"}`}
+                className={`min-h-10 rounded-lg px-2 text-sm font-medium motion-safe:transition ${tab === option.value ? "bg-[var(--poskoo-ink)] text-white" : "text-[#5c5852] hover:bg-[var(--poskoo-band)]"}`}
               >
                 {option.label}
               </button>
@@ -162,7 +162,7 @@ export default function YouTubeCounter() {
               ) : (
                 <p className="mt-2 text-xs text-[#5f5873]">Start typing to preview your title.</p>
               )}
-              <p className="mt-2 text-xs text-[#3d3450]">Approximately the first 70 characters · yourchannel</p>
+              <p className="mt-2 text-xs text-[#5c5852]">Approximately the first 70 characters · yourchannel</p>
             </div>
           )}
 
@@ -170,14 +170,14 @@ export default function YouTubeCounter() {
             <div className={`${t.example} overflow-hidden`}>
               <p className={kpiLabel}>Above the fold</p>
               {text ? (
-                <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-5 text-[#3d3450]">
+                <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-5 text-[#5c5852]">
                   {textCount?.visiblePreview}
                   {chars > YT_LIMITS.descriptionVisible && <span className="font-semibold text-[var(--poskoo-ink)]"> Show more</span>}
                 </p>
               ) : (
                 <p className="mt-2 text-xs text-[#5f5873]">Start typing to preview your description.</p>
               )}
-              <p className="mt-2 text-xs text-[#3d3450]">Approximately 157 characters show before Show more.</p>
+              <p className="mt-2 text-xs text-[#5c5852]">Approximately 157 characters show before Show more.</p>
             </div>
           )}
 

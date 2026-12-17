@@ -195,7 +195,7 @@ export default function BioTool({ platform = "instagram" }: { platform?: BioPlat
           <div className={kpi}>
             <p className={kpiLabel}>Options</p>
             <p className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{bios.length}</p>
-            <p className="mt-1 text-xs text-[#3d3450]">Templates for this niche.</p>
+            <p className="mt-1 text-xs text-[#5c5852]">Templates for this niche.</p>
           </div>
           <div className={kpi}>
             <p className={kpiLabel}>Fit in {limit}</p>
@@ -209,12 +209,12 @@ export default function BioTool({ platform = "instagram" }: { platform?: BioPlat
           <div className={kpi}>
             <p className={kpiLabel}>Shortest</p>
             <p className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{shortest}<span className="text-base font-medium text-[#5f5873]"> chars</span></p>
-            <p className="mt-1 text-xs tabular-nums text-[#3d3450]">{Math.max(0, limit - shortest)} left of {limit}.</p>
+            <p className="mt-1 text-xs tabular-nums text-[#5c5852]">{Math.max(0, limit - shortest)} left of {limit}.</p>
           </div>
           <div className={kpi}>
             <p className={kpiLabel}>Name style</p>
             <p className="mt-0.5 truncate text-xl font-bold text-[var(--poskoo-ink)]">{nameStyle && name ? displayName : styleLabel}</p>
-            <p className="mt-1 truncate text-xs text-[#3d3450]">{nameStyle ? styleLabel : "Optional fancy font."}</p>
+            <p className="mt-1 truncate text-xs text-[#5c5852]">{nameStyle ? styleLabel : "Optional fancy font."}</p>
           </div>
         </div>
       </div>
@@ -223,7 +223,7 @@ export default function BioTool({ platform = "instagram" }: { platform?: BioPlat
         {/* Results */}
         <div className="min-w-0 rounded-2xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-3 sm:p-4">
           {isBlank && (
-            <p className="mb-3 flex items-start gap-2 rounded-xl border border-dashed border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] p-3 text-sm text-[#3d3450]">
+            <p className="mb-3 flex items-start gap-2 rounded-xl border border-dashed border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] p-3 text-sm text-[#5c5852]">
               <PenLine className="mt-0.5 h-4 w-4 flex-none text-[var(--poskoo-violet)]" aria-hidden="true" />
               <span>Add your name and what you do above. The bios fill in as you type.</span>
             </p>
@@ -249,7 +249,7 @@ export default function BioTool({ platform = "instagram" }: { platform?: BioPlat
                       <span className={`grid h-6 w-6 place-items-center rounded-full text-xs tabular-nums ${isSelected ? "bg-[var(--poskoo-ink)] text-white" : "bg-[var(--poskoo-band)] text-[var(--poskoo-violet)]"}`}>{index + 1}</span>
                       {isSelected ? "In preview" : "Option"}
                     </span>
-                    <span className="block min-h-[4.5rem] whitespace-pre-line break-words text-[#3d3450]">
+                    <span className="block min-h-[4.5rem] whitespace-pre-line break-words text-[#5c5852]">
                       {filled || (
                         <span className="text-[var(--poskoo-muted)]">Fill in the fields above</span>
                       )}
@@ -258,7 +258,7 @@ export default function BioTool({ platform = "instagram" }: { platform?: BioPlat
                   <div className="mx-4 flex items-center justify-between gap-3 border-t border-[var(--poskoo-line)] py-3">
                     <span className="min-w-0 flex-1">
                       <span
-                        className={`text-xs font-medium tabular-nums ${over ? "text-[var(--poskoo-coral)]" : "text-[#3d3450]"}`}
+                        className={`text-xs font-medium tabular-nums ${over ? "text-[var(--poskoo-coral)]" : "text-[#5c5852]"}`}
                       >
                         {len}/{limit}
                       </span>

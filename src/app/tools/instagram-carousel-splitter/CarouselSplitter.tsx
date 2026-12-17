@@ -174,7 +174,7 @@ export default function CarouselSplitter() {
             </span>
             <span className="min-w-0">
               <span className="block break-all text-base font-semibold text-[var(--poskoo-ink)]">{image ? image.name : "Drop a wide photo or browse"}</span>
-              <span className="block text-sm text-[#3d3450]">{image ? "Click or drop to use a different image." : "A panorama or wide shot works best."}</span>
+              <span className="block text-sm text-[#5c5852]">{image ? "Click or drop to use a different image." : "A panorama or wide shot works best."}</span>
             </span>
             <span className="inline-flex min-h-11 flex-none items-center gap-2 rounded-xl border border-[var(--poskoo-ink)] bg-[var(--poskoo-card)] px-4 text-sm font-semibold sm:ml-auto">
               <Upload className="h-4 w-4" aria-hidden="true" />{image ? "Replace" : "Browse"}
@@ -208,7 +208,7 @@ export default function CarouselSplitter() {
       </div>
 
       {error ? (
-        <p role="alert" className="flex items-start gap-2 rounded-xl border border-[var(--poskoo-coral)] bg-[var(--poskoo-coral)]/10 px-3 py-2 text-sm text-[#3d3450]">
+        <p role="alert" className="flex items-start gap-2 rounded-xl border border-[var(--poskoo-coral)] bg-[var(--poskoo-coral)]/10 px-3 py-2 text-sm text-[#5c5852]">
           <AlertTriangle className="mt-0.5 h-4 w-4 flex-none text-[var(--poskoo-coral)]" aria-hidden="true" />{error}
         </p>
       ) : null}
@@ -228,17 +228,17 @@ export default function CarouselSplitter() {
             <div className={kpi}>
               <p className={kpiLabel}><Maximize2 className="h-3.5 w-3.5 text-[var(--poskoo-violet)]" aria-hidden="true" />Source image</p>
               <p className="mt-1 text-lg font-bold sm:text-xl tabular-nums text-[var(--poskoo-ink)]">{image.width}×{image.height}</p>
-              <p className="mt-1 text-xs text-[#3d3450]">Pixels, read from your file.</p>
+              <p className="mt-1 text-xs text-[#5c5852]">Pixels, read from your file.</p>
             </div>
             <div className={kpi}>
               <p className={kpiLabel}><Columns3 className="h-3.5 w-3.5 text-[var(--poskoo-violet)]" aria-hidden="true" />Slides</p>
               <p className="mt-1 text-lg font-bold sm:text-xl tabular-nums text-[var(--poskoo-ink)]">{previews.length}</p>
-              <p className="mt-1 text-xs text-[#3d3450]">Equal-width cuts, left to right.</p>
+              <p className="mt-1 text-xs text-[#5c5852]">Equal-width cuts, left to right.</p>
             </div>
             <div className={kpi}>
               <p className={kpiLabel}><Scissors className="h-3.5 w-3.5 text-[var(--poskoo-violet)]" aria-hidden="true" />Each slide</p>
               <p className="mt-1 text-lg font-bold sm:text-xl tabular-nums text-[var(--poskoo-ink)]">{sliceW}×{image.height}</p>
-              <p className="mt-1 text-xs text-[#3d3450]">PNG, no resizing.</p>
+              <p className="mt-1 text-xs text-[#5c5852]">PNG, no resizing.</p>
             </div>
             <div className={kpi}>
               <p className={kpiLabel}><Ratio className="h-3.5 w-3.5 text-[var(--poskoo-violet)]" aria-hidden="true" />Slide shape</p>
@@ -253,7 +253,7 @@ export default function CarouselSplitter() {
           <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start 2xl:grid-cols-[minmax(0,1fr)_380px]">
             <div className="min-w-0 space-y-4 rounded-2xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-3 sm:p-4">
               <div className="flex flex-wrap items-center justify-between gap-3" aria-live="polite">
-                <p className="text-sm text-[#3d3450]">
+                <p className="text-sm text-[#5c5852]">
                   {image.name} · {image.width}×{image.height} px · {previews.length} slides, left to right
                 </p>
               </div>
@@ -287,7 +287,7 @@ export default function CarouselSplitter() {
                       <button
                         type="button"
                         onClick={() => download(i)}
-                        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 text-xs font-medium text-[#3d3450] max-sm:w-full hover:border-[var(--poskoo-ink)]"
+                        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 text-xs font-medium text-[#5c5852] max-sm:w-full hover:border-[var(--poskoo-ink)]"
                       >
                         <Download className="h-3.5 w-3.5" aria-hidden="true" /> Download
                       </button>

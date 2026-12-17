@@ -46,7 +46,7 @@ const forPlatform = (text: string, platform: "instagram" | "tiktok" | "youtube")
   return text;
 };
 const FORMAT_ICON: Record<string, LucideIcon> = { reel: Video, carousel: Images, story: MessageSquareQuote, post: Square };
-const FORMAT_HEX: Record<string, string> = { reel: "#6b4eff", carousel: "#ff8a5b", story: "#1fa971", post: "#c6a700" };
+const FORMAT_HEX: Record<string, string> = { reel: "#151312", carousel: "#ff8a5b", story: "#1fa971", post: "#c6a700" };
 
 const field = "min-h-11 w-full rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 text-base outline-none focus:border-[var(--poskoo-violet)]";
 const ghostBtn = "inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 text-sm font-medium hover:border-[var(--poskoo-ink)] disabled:opacity-40";
@@ -131,7 +131,7 @@ export default function PostIdeasGenerator({ platform = "instagram" }: { platfor
                 type="button"
                 onClick={() => setFormat(f)}
                 aria-pressed={format === f}
-                className={`flex min-h-10 min-w-0 items-center justify-center rounded-lg px-1 text-center text-[13px] font-medium leading-tight ${format === f ? "bg-[var(--poskoo-ink)] text-white" : "text-[#3d3450] hover:bg-[var(--poskoo-band)]"}`}
+                className={`flex min-h-10 min-w-0 items-center justify-center rounded-lg px-1 text-center text-[13px] font-medium leading-tight ${format === f ? "bg-[var(--poskoo-ink)] text-white" : "text-[#5c5852] hover:bg-[var(--poskoo-band)]"}`}
               >
                 {f === "all" ? "All" : formatLabels[f]}
               </button>
@@ -145,17 +145,17 @@ export default function PostIdeasGenerator({ platform = "instagram" }: { platfor
         <div className={kpi}>
           <p className={kpiLabel}>Ideas</p>
           <p aria-live="polite" className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">{ideas.length}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">Ready to film or design.</p>
+          <p className="mt-1 text-xs text-[#5c5852]">Ready to film or design.</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}>Niche</p>
           <p className="mt-0.5 truncate text-xl font-bold text-[var(--poskoo-ink)]">{nicheLabel}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">{format === "all" ? "All formats" : `${formatLabels[format]}s only`}</p>
+          <p className="mt-1 text-xs text-[#5c5852]">{format === "all" ? "All formats" : `${formatLabels[format]}s only`}</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}>Batch</p>
           <p className="mt-0.5 text-xl font-bold tabular-nums text-[var(--poskoo-ink)]">#{seed}</p>
-          <p className="mt-1 text-xs text-[#3d3450]">Shuffle for a fresh set.</p>
+          <p className="mt-1 text-xs text-[#5c5852]">Shuffle for a fresh set.</p>
         </div>
         <div className={`${kpi} flex items-center gap-2.5 max-sm:p-3`}>
           <div className="relative h-11 w-11 flex-none rounded-full sm:h-14 sm:w-14" style={{ background: donut ? `conic-gradient(${donut})` : "var(--poskoo-line)" }} aria-hidden="true">
@@ -163,7 +163,7 @@ export default function PostIdeasGenerator({ platform = "instagram" }: { platfor
           </div>
           <div className="min-w-0">
             <p className={kpiLabel}>Format mix</p>
-            <ul className="mt-1 space-y-0.5 text-xs text-[#3d3450]">
+            <ul className="mt-1 space-y-0.5 text-xs text-[#5c5852]">
               {mix.filter((m) => m.n > 0).map((m) => (
                 <li key={m.f} className="flex items-center gap-1.5"><i className="h-2 w-2 flex-none rounded-full" style={{ background: FORMAT_HEX[m.f] }} /><b className="tabular-nums text-[var(--poskoo-ink)]">{m.n}</b> {formatLabels[m.f].toLowerCase()}</li>
               ))}
@@ -176,7 +176,7 @@ export default function PostIdeasGenerator({ platform = "instagram" }: { platfor
       <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
         {/* Ideas */}
         {ideas.length === 0 ? (
-          <div className="grid place-items-center gap-2 rounded-2xl border border-dashed border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-4 py-12 text-center text-sm text-[#3d3450]">
+          <div className="grid place-items-center gap-2 rounded-2xl border border-dashed border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-4 py-12 text-center text-sm text-[#5c5852]">
             <SearchX className="h-8 w-8 text-[var(--poskoo-violet)]" aria-hidden="true" />
             <p>No ideas for this format in this niche yet.</p>
             <button type="button" className={ghostBtn} onClick={() => setFormat("all")}>Show all formats</button>
@@ -194,7 +194,7 @@ export default function PostIdeasGenerator({ platform = "instagram" }: { platfor
                 >
                   <div className="flex items-start justify-between gap-2">
                     <span className="text-xs font-semibold tabular-nums text-[#5f5873]">{String(index + 1).padStart(2, "0")}</span>
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[var(--poskoo-band)] px-2 py-0.5 text-xs font-semibold text-[#3d3450]">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[var(--poskoo-band)] px-2 py-0.5 text-xs font-semibold text-[#5c5852]">
                       <Icon className="h-3.5 w-3.5" style={{ color: FORMAT_HEX[idea.format] }} aria-hidden="true" />
                       {formatLabels[idea.format] ?? idea.format}
                     </span>
@@ -202,11 +202,11 @@ export default function PostIdeasGenerator({ platform = "instagram" }: { platfor
                   <h3 className="mt-1.5 text-base font-semibold leading-snug tracking-normal text-[var(--poskoo-ink)]">
                     {idea.title}
                   </h3>
-                  <p className="mt-2 rounded-xl bg-[var(--poskoo-paper)] p-2.5 text-sm text-[#3d3450]">
+                  <p className="mt-2 rounded-xl bg-[var(--poskoo-paper)] p-2.5 text-sm text-[#5c5852]">
                     <span className="font-semibold">Hook:</span> {idea.hook}
                   </p>
                   <p className="mt-2 text-sm text-[var(--poskoo-muted)]">
-                    <span className="font-semibold text-[#3d3450]">Caption starter:</span>{" "}
+                    <span className="font-semibold text-[#5c5852]">Caption starter:</span>{" "}
                     {idea.captionStarter}
                   </p>
                   <div className="mt-auto flex items-center justify-end pt-3">
@@ -260,7 +260,7 @@ export default function PostIdeasGenerator({ platform = "instagram" }: { platfor
             </Link>
           </div>
           <span className="sr-only" aria-live="polite">{copied ? "Copied to clipboard" : ""}</span>
-          <p className="flex items-start gap-1.5 text-xs text-[#3d3450]">
+          <p className="flex items-start gap-1.5 text-xs text-[#5c5852]">
             <Lightbulb className="mt-px h-3.5 w-3.5 flex-none text-[var(--poskoo-violet)]" aria-hidden="true" />
             <span>Each idea comes with a hook and a caption starter. Copy one, then adapt it to your voice.</span>
           </p>

@@ -192,6 +192,8 @@ body {
   --poskoo-mint: #d3f7f0;
   --poskoo-lime: #a8f0e4;
   --poskoo-coral: #e0241f;
+  /* The logo mark keeps its own orange (it must not follow the red accent). */
+  --poskoo-logo: #ff6a3d;
   --poskoo-violet: #151312;
   --poskoo-green: #0e8f7a;
   --poskoo-red: #e0241f;

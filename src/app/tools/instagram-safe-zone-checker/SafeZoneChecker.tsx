@@ -227,7 +227,7 @@ export default function SafeZoneChecker({ modes = SAFE_ZONE_MODES }: { modes?: {
           <p className="mt-1 whitespace-nowrap text-lg font-bold sm:text-xl tabular-nums text-[var(--poskoo-ink)]">
             {FRAME_W}×{FRAME_H}
           </p>
-          <p className="mt-1 text-xs text-[#3d3450]">9:16 {MODE_META[mode].noun}, in px.</p>
+          <p className="mt-1 text-xs text-[#5c5852]">9:16 {MODE_META[mode].noun}, in px.</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}>
@@ -246,7 +246,7 @@ export default function SafeZoneChecker({ modes = SAFE_ZONE_MODES }: { modes?: {
             Covered by UI
           </p>
           <p className="mt-1 whitespace-nowrap text-lg font-bold sm:text-xl tabular-nums text-[var(--poskoo-ink)]">{covered}%</p>
-          <p className="mt-1 text-xs text-[#3d3450]">Approximate; varies by device.</p>
+          <p className="mt-1 text-xs text-[#5c5852]">Approximate; varies by device.</p>
         </div>
         <div className={kpi}>
           <p className={kpiLabel}>
@@ -254,7 +254,7 @@ export default function SafeZoneChecker({ modes = SAFE_ZONE_MODES }: { modes?: {
             Overlay zones
           </p>
           <p className="mt-1 whitespace-nowrap text-lg font-bold sm:text-xl tabular-nums text-[var(--poskoo-ink)]">{zones.length}</p>
-          <p className="mt-1 truncate text-xs text-[#3d3450]">{zones.map((z) => z.id).join(" · ")}</p>
+          <p className="mt-1 truncate text-xs text-[#5c5852]">{zones.map((z) => z.id).join(" · ")}</p>
         </div>
       </div>
 
@@ -288,7 +288,7 @@ export default function SafeZoneChecker({ modes = SAFE_ZONE_MODES }: { modes?: {
                     <label
                       key={m.id}
                       className={`flex min-h-10 cursor-pointer items-center justify-center rounded-lg px-2 text-sm font-medium transition has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--poskoo-violet)] ${
-                        mode === m.id ? "bg-[var(--poskoo-ink)] text-white" : "text-[#3d3450] hover:bg-[var(--poskoo-band)]"
+                        mode === m.id ? "bg-[var(--poskoo-ink)] text-white" : "text-[#5c5852] hover:bg-[var(--poskoo-band)]"
                       }`}
                     >
                       <input
@@ -348,7 +348,7 @@ export default function SafeZoneChecker({ modes = SAFE_ZONE_MODES }: { modes?: {
             <p className="border-b border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-[#5f5873]">
               Keep text and logos out of
             </p>
-            <ul className="divide-y divide-[var(--poskoo-line)] text-xs text-[#3d3450]">
+            <ul className="divide-y divide-[var(--poskoo-line)] text-xs text-[#5c5852]">
               {zones.map((z) => {
                 const px = toPixels(z);
                 return (

@@ -71,7 +71,7 @@ export default function UsernameTool({ platform = "instagram" }: { platform?: Us
             ))}
           </select>
         </div>
-        <p className="flex items-start gap-1.5 text-sm text-[#3d3450] sm:col-span-3">
+        <p className="flex items-start gap-1.5 text-sm text-[#5c5852] sm:col-span-3">
           <Info className="mt-0.5 h-4 w-4 flex-none text-[var(--poskoo-violet)]" aria-hidden="true" />
           <span>{availabilityNote}</span>
         </p>
@@ -80,7 +80,7 @@ export default function UsernameTool({ platform = "instagram" }: { platform?: Us
       {results.length === 0 ? (
         <div className="grid place-items-center gap-2 rounded-2xl border border-dashed border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] px-4 py-12 text-center">
           <Sparkles className="h-8 w-8 text-[var(--poskoo-violet)]" aria-hidden="true" />
-          <p className="text-[#3d3450]">Enter a name or a niche to see username ideas.</p>
+          <p className="text-[#5c5852]">Enter a name or a niche to see username ideas.</p>
         </div>
       ) : (
         <>
@@ -121,7 +121,7 @@ export default function UsernameTool({ platform = "instagram" }: { platform?: Us
                 </span>
                 <p className="mt-2 break-all text-lg font-bold">{current}</p>
                 <p className="text-xs text-[#5f5873]">{name.trim() || "Your name"}{niche.trim() ? ` · ${niche.trim()}` : ""}</p>
-                <p className="mt-2 text-xs tabular-nums text-[#3d3450]">{current?.length ?? 0} of {max} characters</p>
+                <p className="mt-2 text-xs tabular-nums text-[#5c5852]">{current?.length ?? 0} of {max} characters</p>
               </div>
               <button type="button" onClick={() => current && copy(current, "picked")}
                 className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--poskoo-ink)] px-5 text-base font-semibold text-white transition hover:-translate-y-px hover:bg-[var(--poskoo-violet)]">

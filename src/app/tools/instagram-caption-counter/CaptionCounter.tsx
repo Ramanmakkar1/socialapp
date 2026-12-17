@@ -48,7 +48,7 @@ function Meter({ label, value, max, icon: Icon }: { label: string; value: number
           >
             <div className={`h-full rounded-full transition-all ${BAR[lv]}`} style={{ width: `${pct}%` }} />
           </div>
-          <p className="!mt-1.5 text-xs text-[#3d3450]">
+          <p className="!mt-1.5 text-xs text-[#5c5852]">
             {value > max ? `${(value - max).toLocaleString("en-US")} over` : `${(max - value).toLocaleString("en-US")} left`}
           </p>
         </>
@@ -69,7 +69,7 @@ function Chips({ items, empty, icon: Icon }: { items: string[]; empty: string; i
   return (
     <ul className="flex flex-wrap gap-1.5">
       {items.map((t, i) => (
-        <li key={`${t}-${i}`} className="max-w-full truncate rounded-lg bg-[var(--poskoo-band)] px-2 py-0.5 text-xs font-semibold text-[#5236e0]">
+        <li key={`${t}-${i}`} className="max-w-full truncate rounded-lg bg-[var(--poskoo-band)] px-2 py-0.5 text-xs font-semibold text-[#151312]">
           {t}
         </li>
       ))}
@@ -131,7 +131,7 @@ export default function CaptionCounter() {
               role="tab"
               aria-selected={platform === p}
               onClick={() => setPlatform(p)}
-              className={`min-h-10 rounded-lg px-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--poskoo-violet)] ${platform === p ? "bg-[var(--poskoo-ink)] text-white" : "text-[#3d3450] hover:bg-[var(--poskoo-band)]"}`}
+              className={`min-h-10 rounded-lg px-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--poskoo-violet)] ${platform === p ? "bg-[var(--poskoo-ink)] text-white" : "text-[#5c5852] hover:bg-[var(--poskoo-band)]"}`}
             >
               {PLATFORM_LIMITS[p].label}
             </button>
@@ -167,7 +167,7 @@ export default function CaptionCounter() {
             <p className={`mt-0.5 text-xl font-bold ${a.folded ? "text-[#c4410f]" : "text-[var(--poskoo-ink)]"}`}>
               {limit.foldAt === null ? "—" : a.folded ? "Cut" : "Fits"}
             </p>
-            <p className="mt-1 text-xs text-[#3d3450]">
+            <p className="mt-1 text-xs text-[#5c5852]">
               {limit.foldAt === null ? "No fold estimate for this platform." : `About ${limit.foldAt} characters show before "more".`}
             </p>
           </div>
@@ -207,7 +207,7 @@ export default function CaptionCounter() {
               <Chips items={a.mentions} empty="No mentions yet" icon={AtSign} />
             </div>
           </div>
-          <div className="flex items-start gap-2 border-t border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] p-3 text-xs text-[#3d3450]">
+          <div className="flex items-start gap-2 border-t border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] p-3 text-xs text-[#5c5852]">
             <Scissors className="mt-px h-3.5 w-3.5 flex-none" aria-hidden="true" />
             <span>
               {limit.foldAt !== null
@@ -239,7 +239,7 @@ export default function CaptionCounter() {
           {storageFailed && (
             <div className="rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-violet)]/10 p-3 text-sm">
               <p className="font-medium text-[var(--poskoo-ink)]">Storage is unavailable in this tab.</p>
-              <p className="!mt-1 text-xs text-[#3d3450]">
+              <p className="!mt-1 text-xs text-[#5c5852]">
                 Copy your caption below, then open the feed preview and paste it in.
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
