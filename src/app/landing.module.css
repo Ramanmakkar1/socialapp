@@ -1687,9 +1687,12 @@
 }
 
 /* "Works with": one quiet line of text under the hero (the logos are already in the hero strip). */
-.landing:global(.ipHome) :global(.ipWorks){border-bottom:0;padding:18px 0 0;gap:.2rem .9rem;font-size:.8rem;color:#7a756d}
-.landing:global(.ipHome) :global(.ipWorks) b{font-weight:400;color:#7a756d}
-.landing:global(.ipHome) :global(.ipWorks) b svg,.landing:global(.ipHome) :global(.ipWorks) b > i{display:none}
+.landing:global(.ipHome) :global(.ipWorks){display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 28px;border-bottom:0;padding:18px 0 0;font-size:.82rem;color:#6f6a62}
+.landing:global(.ipHome) :global(.ipWorks) p{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.2rem .8rem;margin:0}
+.landing:global(.ipHome) :global(.ipWorks) b{font-weight:400;color:#6f6a62}
+.landing:global(.ipHome) :global(.ipWorks) a{color:var(--ink);text-underline-offset:3px}
+.landing:global(.ipHome) :global(.ipWorksFacts) span{display:inline-flex;align-items:center;gap:.35rem;color:var(--ink)}
+.landing:global(.ipHome) :global(.ipWorksFacts) svg{color:#0e8f7a}
 
 /* Section heads: accent eyebrow, a medium-weight title, an optional short sub-line. Centred by default;
    rows with a visual beside the copy and the photo row are left-aligned. Key words take the accent. */
@@ -1770,7 +1773,8 @@
 .landing:global(.ipHome):global(.ipRevealOn) [data-reveal]:not(:global(.ipIn)){opacity:0}
 .landing:global(.ipHome):global(.ipRevealOn) [data-reveal]:global(.ipIn){animation:ipRise .5s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--ri, 0) * 60ms)}
 @keyframes ipRise{from{opacity:0;transform:translateY(16px)}}
-@keyframes ipLineIn{from{opacity:0;top:16px}}
+/* The headline is never invisible: the lines only rise into place (no opacity change). */
+@keyframes ipLineIn{from{top:16px}}
 .landing:global(.ipHome) :global(.tpHero):global(.ipHero) :global(.hero):global(.heroCenter) h1 :global(.h1Line){position:relative;top:0;animation:ipLineIn .6s cubic-bezier(.2,.7,.2,1) backwards}
 .landing:global(.ipHome) :global(.tpHero):global(.ipHero) :global(.hero):global(.heroCenter) h1 :global(.h1Line):nth-child(2){animation-delay:80ms}
 .landing:global(.ipHome) :global(.tpHero):global(.ipHero) :global(.hero):global(.heroCenter) h1 :global(.h1Line):nth-child(3){animation-delay:160ms}
@@ -2165,3 +2169,21 @@
 @media (max-width:760px){
   .landing:global(.ipHome) :global(.subSplit) :global(.old){width:min(300px, 88%);align-self:center}
 }
+
+/* Feature tiles that are links: the whole tile is the target (one link, stretched), with a clear hover. */
+.landing:global(.ipHome) :global(.ipTile):has(:global(.ipStretch)){cursor:pointer}
+.landing:global(.ipHome) :global(.ipTile):has(:global(.ipStretch)):hover{border-color:var(--ink)}
+.landing:global(.ipHome) :global(.ipTileDark):has(:global(.ipStretch)):hover,.landing:global(.ipHome) :global(.ipTileMint):has(:global(.ipStretch)):hover{border-color:transparent}
+.landing:global(.ipHome) :global(.ipTile) :global(.ipStretch):focus-visible{outline:none}
+.landing:global(.ipHome) :global(.ipTile):has(:global(.ipStretch):focus-visible){outline:3px solid var(--ink);outline-offset:3px}
+.landing:global(.ipHome) :global(.ipTileDark) :global(.bentoLink){color:#fff}
+.landing:global(.ipHome) :global(.ipTileDark) :global(.bentoLink) span{color:var(--ip-accent-on-dark)}
+.landing:global(.ipHome) :global(.ipTileMint) :global(.bentoLink) span{color:var(--ip-accent-text)}
+
+/* Phones: the hero helper is two tidy lines without a box. */
+@media (max-width:760px){
+  .landing:global(.ipHome) :global(.tpHero):global(.ipHero) :global(.heroAlt){gap:8px 14px;padding:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .landing:global(.ipHome) :global(.tpHero):global(.ipHero) :global(.heroAlt) :global(.heroLogin){flex-basis:100%;padding:0;border:0;text-align:center}
+  .landing:global(.ipHome) :global(.ipWorks){gap:8px 18px;padding-top:14px}
+}
+.landing:global(.ipHome) :global(.demoScene) :global(.demoChip):global(.chipA){order:-1}
