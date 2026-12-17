@@ -296,7 +296,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <section id="team" className={styles.section} aria-labelledby="team-heading">
           <div className={styles.sectionHeader}>
             <h2 id="team-heading" className={styles.sectionTitle}>Team</h2>
-            <BtnA href="/app/settings/team" size="sm">Manage team</BtnA>
+            <BtnA href="/app/settings/team" size="sm" variant="line">Manage team</BtnA>
           </div>
           <p className={ui.hint}>Invite teammates or clients, choose who publishes directly and who needs approval.</p>
         </section>
@@ -333,7 +333,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <section className={styles.section} aria-labelledby="accounts-heading">
           <div className={styles.sectionHeader}>
             <h2 id="accounts-heading" className={styles.sectionTitle}>Channels</h2>
-            <BtnA href="#connect" size="sm"><Plus width={16} height={16} aria-hidden="true" /> Connect a channel</BtnA>
+            <BtnA href="#connect" size="sm" variant="line"><Plus width={16} height={16} aria-hidden="true" /> Connect a channel</BtnA>
           </div>
           <p className={ui.hint}>
             Instagram needs a professional account linked to a Facebook Page.{" "}
@@ -369,7 +369,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                       </div>
                       <div className={styles.accountActions}>
                         <span className={fbOk ? `${ui.pill} ${ui.pillMint}` : `${ui.pill} ${ui.pillPeach}`}>{fbOk ? "Connected" : fbCan ? "Reconnect needed" : "Not posting"}</span>
-                        {!fbOk && fbCan && <BtnA href="/api/instagram/connect" size="sm">Reconnect</BtnA>}
+                        {!fbOk && fbCan && <BtnA href="/api/instagram/connect" size="sm" variant="line">Reconnect</BtnA>}
                         {a.status !== "disconnected" && (
                           <form action={disconnectAccountAction}>
                             <input type="hidden" name="account_id" value={a.id} />
@@ -403,7 +403,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                     <div className={styles.accountActions}>
                       <span className={pill.className}>{pill.label}</span>
                       {(state === "expiring" || state === "expired") && can && (
-                        <BtnA href={connectHref(a.platform)} size="sm">Reconnect</BtnA>
+                        <BtnA href={connectHref(a.platform)} size="sm" variant="line">Reconnect</BtnA>
                       )}
                       {a.status !== "disconnected" && (
                         <form action={disconnectAccountAction}>
@@ -463,7 +463,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                   ) : youtubeReady ? (
                     <>
                       <span className={`${ui.pill} ${ui.pillPeach}`}>Reconnect needed</span>
-                      <BtnA href="/api/youtube/connect" size="sm">Reconnect</BtnA>
+                      <BtnA href="/api/youtube/connect" size="sm" variant="line">Reconnect</BtnA>
                     </>
                   ) : (
                     <span className={`${ui.pill} ${ui.pillPeach}`}>Expired</span>
@@ -485,7 +485,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                 </div>
                 <div className={styles.accountActions}>
                   {youtubeReady ? (
-                    <BtnA href="/api/youtube/connect" size="sm"><Youtube width={16} height={16} aria-hidden="true" /> Connect YouTube</BtnA>
+                    <BtnA href="/api/youtube/connect" size="sm" variant="line"><Youtube width={16} height={16} aria-hidden="true" /> Connect YouTube</BtnA>
                   ) : (
                     <span className={local.disabledBtn} aria-disabled="true">Connect YouTube</span>
                   )}
@@ -602,7 +602,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <section className={styles.section} aria-labelledby="plan-heading">
           <div className={styles.sectionHeader}>
             <h2 id="plan-heading" className={styles.sectionTitle}>Plan &amp; billing</h2>
-            <BtnA href="/app/settings/billing" size="sm">{plan === "Free" ? "Upgrade" : "Manage plan"}</BtnA>
+            <BtnA href="/app/settings/billing" size="sm" variant="line">{plan === "Free" ? "Upgrade" : "Manage plan"}</BtnA>
           </div>
           <p className={ui.hint}>You are on the {plan} plan.</p>
         </section>
