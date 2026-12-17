@@ -2340,3 +2340,55 @@
 @media (min-width:1100px){
   .landing:global(.ipHome) :global(.band) :global(.demoStage) :global(.demoScene){zoom:1.22}
 }
+
+/* ================= Round eight: one spacing system =================
+   --sp-section  the white space between any two sections (open or panel), everywhere
+   --sp-head     heading block to its content
+   --sp-card     inner padding of cards and panels' cards
+   --sp-gap      gaps inside grids and rows
+   Rule: every break between sections is --sp-section (margins collapse, so it is never doubled). The first
+   section after the hero's trust row uses half of it, and the footer follows the call-to-action by --sp-gap
+   plus a little, because those pairs belong together. Panels pad their own inside by --sp-panel.
+   Headings: centred over panels and card grids; left-aligned where the copy sits beside media or controls. */
+.landing:global(.ipHome){--sp-section:clamp(56px, 6vw, 112px);--sp-panel:clamp(44px, 4.4vw, 80px);--sp-head:clamp(28px, 2.8vw, 52px);--sp-card:clamp(22px, 1.9vw, 32px);--sp-gap:clamp(14px, 1.3vw, 24px)}
+.landing:global(.ipHome) section{padding-block:0;margin-block:var(--sp-section)}
+.landing:global(.ipHome) section:global(.ipPanel){padding-block:var(--sp-panel);margin-block:var(--sp-section)}
+.landing:global(.ipHome) section:global(.howSection):global(.ipPanel){margin-top:calc(var(--sp-section) / 2)}
+.landing:global(.ipHome) :global(.ipBreather){padding-top:0}
+.landing:global(.ipHome) :global(.cta){margin-top:var(--sp-section)}
+.landing:global(.ipHome) footer:global(.rich){margin:calc(var(--sp-gap) + 8px) 0 16px}
+.landing:global(.ipHome) :global(.head){margin-bottom:var(--sp-head)}
+.landing:global(.ipHome) :global(.ipWho) :global(.head){margin-bottom:var(--sp-head)}
+.landing:global(.ipHome) :global(.howGrid),.landing:global(.ipHome) :global(.ipBento),.landing:global(.ipHome) :global(.ipTall),.landing:global(.ipHome) :global(.ipFacts),.landing:global(.ipHome) :global(.plans),.landing:global(.ipHome) :global(.vs){gap:var(--sp-gap)}
+.landing:global(.ipHome) :global(.ipFacts){margin-top:var(--sp-gap)}
+.landing:global(.ipHome) :global(.vs){margin-top:var(--sp-head)}
+.landing:global(.ipHome) :global(.chLinks):global(.ipLinksRow){margin-top:var(--sp-head)}
+.landing:global(.ipHome) :global(.ipJobs){gap:var(--sp-section)}
+.landing:global(.ipHome) :global(.plans) > :global(.plan),.landing:global(.ipHome) :global(.vs) > div,.landing:global(.ipHome) :global(.ipNet),.landing:global(.ipHome) :global(.faqHelp),.landing:global(.ipHome) :global(.ipShowCard){padding:var(--sp-card)}
+.landing:global(.ipHome) :global(.howStep):not(:last-child)::after{right:calc(-1 * var(--sp-gap) / 2 - 22px)}
+@media (max-width:719px){ .landing:global(.ipHome) :global(.howStep):not(:last-child)::after{right:auto} .landing:global(.ipHome) :global(.howGrid){gap:44px} }
+@media (max-width:640px){
+  .landing:global(.ipHome) section{padding-block:0}
+  .landing:global(.ipHome) section:global(.ipPanel){padding-block:var(--sp-panel);margin-block:var(--sp-section)}
+  .landing:global(.ipHome) :global(.ipWho) :global(.head){margin-bottom:calc(var(--sp-head) + 44px)}
+}
+
+/* Rows: copy columns start on the container edge (left rows) or right beside the media (right rows). */
+.landing:global(.ipHome) :global(.split):global(.ipRow) > :global(.copy){justify-self:start}
+.landing:global(.ipHome) :global(.ipSub) :global(.split):global(.ipRow) > :global(.copy){justify-self:center}
+.landing:global(.ipHome) :global(.ipJobMock){right:-30px}
+.landing:global(.ipHome) :global(.ipJob):nth-child(even) :global(.ipJobMock){right:auto;left:-30px}
+@media (max-width:860px){ .landing:global(.ipHome) :global(.ipJobMock),.landing:global(.ipHome) :global(.ipJob):nth-child(even) :global(.ipJobMock){right:12px;left:auto} }
+
+/* Demo card: lede and timeline sit together, centred against the stage; the mock-up fills the stage. */
+.landing:global(.ipHome) :global(.band){grid-template-areas:"tabs tabs" "copy stage" "steps stage" "foot foot";grid-template-rows:auto 1fr 1fr auto;gap:var(--sp-gap) clamp(22px, 3vw, 44px)}
+.landing:global(.ipHome) :global(.band) :global(.copy) > p{align-self:end}
+.landing:global(.ipHome) :global(.demoSteps){grid-area:steps;align-self:start}
+.landing:global(.ipHome) :global(.demoSteps) li{padding:12px 0;font-size:1.08rem}
+.landing:global(.ipHome) :global(.demoSteps) li i{width:34px;height:34px}
+.landing:global(.ipHome) :global(.demoSteps) li:not(:last-child)::after{left:16.5px;top:46px;height:calc(100% - 34px)}
+@media (min-width:1500px){ .landing:global(.ipHome) :global(.band) :global(.demoStage) :global(.demoScene){zoom:1.45} }
+@media (max-width:860px){
+  .landing:global(.ipHome) :global(.band){grid-template-areas:"tabs" "copy" "steps" "stage" "foot" "links";grid-template-rows:none}
+}
+@media (max-width:640px){ .landing:global(.ipHome) section:global(.howSection):global(.ipPanel){margin-top:calc(var(--sp-section) / 2)} }
