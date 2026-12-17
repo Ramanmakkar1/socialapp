@@ -5,7 +5,7 @@ import a from "@/app/login/auth.module.css";
 // with a short title and three points over a dark gradient. The people are anonymous stock models.
 // /forgot-password keeps the login wording over a photo of its own.
 const PHOTOS = {
-  login: "/landing/photos/site/bluesky-laptop-at-outdoor-cafe.webp",
+  login: "/landing/photos/site/pinterest-photographing-breakfast.webp",
   signup: "/landing/photos/site/tiktok-creator-neon-tripod.webp",
   forgot: "/landing/photos/site/threads-phone-and-coffee-card.webp",
 } as const;

@@ -2950,8 +2950,8 @@
 }
 @media (max-width:640px){
   /* Hero badges stay one pill: smaller type, and the label never wraps inside the shape. */
-  .landing:global(.ipSite) :global(.hero) :global(.pill){max-width:100%;font-size:.7rem;white-space:nowrap;flex-wrap:nowrap;gap:6px;padding-inline:4px 10px;letter-spacing:-.01em}
-  .landing:global(.ipSite) :global(.hero) :global(.pill) > span{font-size:.62rem;padding-inline:7px}
+  .landing:global(.ipSite):not(:global(.ipHome)) :global(.hero) :global(.pill){max-width:100%;font-size:.7rem;white-space:nowrap;flex-wrap:nowrap;gap:6px;padding-inline:4px 10px;letter-spacing:-.01em}
+  .landing:global(.ipSite):not(:global(.ipHome)) :global(.hero) :global(.pill) > span{font-size:.62rem;padding-inline:7px}
 }
 /* Instagram scheduler: the two runs of tool links under the format cards read as a paragraph, not a centred block. */
 .landing:global(.ipSite) :global(#capabilities) :global(.wrap) > p:global(.small){max-width:980px;margin-inline:auto;text-align:left !important}
