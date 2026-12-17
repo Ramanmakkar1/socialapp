@@ -10,7 +10,6 @@ import { isDbConfigured, query } from "@/lib/db";
 import { automationSummary, getAutomationRows, getSnapshot, EMPTY_SNAPSHOT, pctChange } from "@/lib/homeStats";
 import { filterComments, loadInbox } from "@/lib/inbox";
 import { homeStatusParts } from "@/lib/homeGreeting";
-import { AnimArt } from "@/components/AnimArt";
 import { InitialAvatar, LiveFollowers, ProfileAvatar, TodaysActionsFeed, type HomeIgAccount } from "./HomeInstagram";
 import Greeting from "./Greeting";
 import RefreshInstagramButton from "./RefreshInstagramButton";
@@ -20,7 +19,6 @@ import FirstSessionChecklist from "./FirstSessionChecklist";
 import SignupDraftBanner from "./SignupDraftBanner";
 import home from "./home.module.css";
 import { BtnLink } from "@/components/ui/kit";
-import EmptyState from "./EmptyState";
 import UpcomingPosts from "./UpcomingPosts";
 import AiTools from "./AiTools";
 import { isAdmin } from "@/lib/admin";
@@ -226,29 +224,28 @@ export default async function AppHome() {
         </Suspense>
         <div className={home.bandText}>
           <h1 className={home.welcome}>
-            <Greeting />{handle ? <>, <span>@{handle}</span></> : null} <span className={home.wave} aria-hidden="true">👋</span>
+            <Greeting />{handle ? <>, <span>@{handle}</span></> : null}
           </h1>
           <p className={home.welcomeSub}>
             {status.map((part, i) => (
               <span key={part}>{i > 0 && <span className={home.dot} aria-hidden="true"> · </span>}{part}</span>
             ))}
           </p>
-          <div className={home.actions}>
-            <BtnLink href="/app/publish?compose=1" size="sm">
-              <Plus width={16} height={16} aria-hidden="true" /> New post
-            </BtnLink>
-            <BtnLink href="/app/auto-dm" variant="lime" size="sm">
-              <Plus width={16} height={16} aria-hidden="true" /> New Auto-DM
-            </BtnLink>
-            <BtnLink href="/app/inbox" variant="ghost" size="sm">
-              <Inbox width={16} height={16} aria-hidden="true" /> Open inbox
-              {unanswered > 0 && (
-                <span className={home.countBadge} aria-label={`${unanswered} unanswered`}>{unanswered > 99 ? "99+" : unanswered}</span>
-              )}
-            </BtnLink>
-          </div>
         </div>
-        <AnimArt name="feat-dm" className={home.bandArt} />
+        <div className={home.actions}>
+          <BtnLink href="/app/inbox" variant="ghost" size="sm">
+            <Inbox width={16} height={16} aria-hidden="true" /> Inbox
+            {unanswered > 0 && (
+              <span className={home.countBadge} aria-label={`${unanswered} unanswered`}>{unanswered > 99 ? "99+" : unanswered}</span>
+            )}
+          </BtnLink>
+          <BtnLink href="/app/auto-dm" variant="line" size="sm">
+            <Plus width={16} height={16} aria-hidden="true" /> New Auto-DM
+          </BtnLink>
+          <BtnLink href="/app/publish?compose=1" size="sm">
+            <Plus width={16} height={16} aria-hidden="true" /> New post
+          </BtnLink>
+        </div>
       </header>
 
       {stats.failed > 0 && (
@@ -260,31 +257,6 @@ export default async function AppHome() {
       )}
 
       <SignupDraftBanner />
-
-      {!checklistDone && (
-        <FirstSessionChecklist connected={channelConnected} postCreated={postCreated} postScheduled={stats.hasPost} automationCreated={automationCreated} />
-      )}
-
-      <section className={home.section} aria-labelledby="todays-actions">
-        <div className={home.sectionHead}>
-          <div>
-            <h2 id="todays-actions" className={home.sectionTitle}>Today&apos;s actions</h2>
-            <p className={home.sectionSub}>Your latest posts and reels, and whether an Auto-DM answers their comments.</p>
-          </div>
-          <div className={home.headLinks}>
-            <Link href="/app/inbox?filter=unanswered" className={home.pillLink}>
-              <Inbox width={14} height={14} aria-hidden="true" />
-              {unanswered.toLocaleString("en-US")} unanswered {unanswered === 1 ? "comment" : "comments"}
-            </Link>
-            {account && <RefreshInstagramButton className={home.textLink} />}
-          </div>
-        </div>
-        <Suspense fallback={<CardRowSkeleton count={4} h={360} />}>
-          <TodaysActionsFeed account={account} scopes={scopes} hasAnyAccount={stats.hasAccount || dbHandle !== null} fallbackHandle={handle} />
-        </Suspense>
-      </section>
-
-      <AiTools ready={aiReady} repliesReady={aiRepliesReady} isAdmin={isAdmin(user)} />
 
       <section className={home.section} aria-labelledby="snapshot">
         <div className={home.sectionHead}>
@@ -321,18 +293,29 @@ export default async function AppHome() {
         </div>
       </section>
 
+      {!checklistDone && (
+        <FirstSessionChecklist connected={channelConnected} postCreated={postCreated} postScheduled={stats.hasPost} automationCreated={automationCreated} />
+      )}
+
       <div className={home.split}>
-        <section className={home.section} aria-labelledby="active-automations">
+        <section className={home.section} aria-labelledby="up-next">
           <div className={home.sectionHead}>
-            <div>
-              <h2 id="active-automations" className={home.sectionTitle}>Active Auto-DMs <span className={home.countBadge} aria-label={`${activeCount} active`}>{activeCount}</span></h2>
-              <p className={home.sectionSub}>Running 24/7 to turn comments into DMs and contacts</p>
-            </div>
-            <Link href="/app/auto-dm" className={home.textLink}>View all <ArrowRight width={14} height={14} aria-hidden="true" /></Link>
+            <h2 id="up-next" className={home.sectionTitle}>Up next</h2>
+            <Link href="/app/publish" className={home.textLink}>View calendar <ArrowRight width={14} height={14} aria-hidden="true" /></Link>
           </div>
-          <ActiveAutomations
-            rows={automations.map((a) => ({ id: a.id, name: a.name, status: a.status, summary: automationSummary(a), dmsSent: a.dmsSent, clicks: a.clicks, uniqueClicks: a.uniqueClicks, triggers: a.triggers ?? [] }))}
-          />
+          <div className={home.card}>
+            {upcoming.length === 0 ? (
+              <div className={home.emptyBlock}>
+                <p className={home.emptyTitle}>Nothing scheduled yet</p>
+                <p className={home.emptyText}>Your next queued posts show here with their local date and time.</p>
+                <BtnLink href="/app/publish?compose=1" size="sm">
+                  <Plus width={16} height={16} aria-hidden="true" /> Schedule a post
+                </BtnLink>
+              </div>
+            ) : (
+              <UpcomingPosts posts={upcoming} />
+            )}
+          </div>
         </section>
 
         <section className={home.section} aria-labelledby="top-performers">
@@ -372,28 +355,43 @@ export default async function AppHome() {
         </section>
       </div>
 
-      <section className={home.section} aria-labelledby="up-next">
+      <section className={home.section} aria-labelledby="todays-actions">
         <div className={home.sectionHead}>
-          <h2 id="up-next" className={home.sectionTitle}>Up next</h2>
-          <Link href="/app/publish" className={home.textLink}>View calendar <ArrowRight width={14} height={14} aria-hidden="true" /></Link>
+          <div>
+            <h2 id="todays-actions" className={home.sectionTitle}>Today&apos;s actions</h2>
+            <p className={home.sectionSub}>Your latest posts and reels, and whether an Auto-DM answers their comments.</p>
+          </div>
+          <div className={home.headLinks}>
+            <Link href="/app/inbox?filter=unanswered" className={home.pillLink}>
+              <Inbox width={14} height={14} aria-hidden="true" />
+              {unanswered.toLocaleString("en-US")} unanswered {unanswered === 1 ? "comment" : "comments"}
+            </Link>
+            {account && <RefreshInstagramButton className={home.textLink} />}
+          </div>
         </div>
-        <div className={upcoming.length === 0 ? undefined : home.card}>
-          {upcoming.length === 0 ? (
-            <EmptyState
-              icon={Plus}
-              title="Nothing scheduled yet"
-              text="Your next queued posts will show here with local date and time."
-              art="/illustrations/empty-calendar.webp"
-              artWidth={1536}
-              artHeight={1024}
-            >
-              <BtnLink href="/app/publish?compose=1" size="sm">Schedule your first post</BtnLink>
-            </EmptyState>
-          ) : (
-            <UpcomingPosts posts={upcoming} />
-          )}
-        </div>
+        <Suspense fallback={<CardRowSkeleton count={4} h={360} />}>
+          <TodaysActionsFeed account={account} scopes={scopes} hasAnyAccount={stats.hasAccount || dbHandle !== null} fallbackHandle={handle} />
+        </Suspense>
       </section>
+
+      <section className={home.section} aria-labelledby="active-automations">
+        <div className={home.sectionHead}>
+          <div>
+            <h2 id="active-automations" className={home.sectionTitle}>Active Auto-DMs <span className={home.countBadge} aria-label={`${activeCount} active`}>{activeCount}</span></h2>
+            <p className={home.sectionSub}>Running 24/7 to turn comments into DMs and contacts</p>
+          </div>
+          <Link href="/app/auto-dm" className={home.textLink}>View all <ArrowRight width={14} height={14} aria-hidden="true" /></Link>
+        </div>
+        <ActiveAutomations
+          rows={automations.map((a) => ({ id: a.id, name: a.name, status: a.status, summary: automationSummary(a), dmsSent: a.dmsSent, clicks: a.clicks, uniqueClicks: a.uniqueClicks, triggers: a.triggers ?? [] }))}
+        />
+      </section>
+
+      <AiTools ready={aiReady} repliesReady={aiRepliesReady} isAdmin={isAdmin(user)} />
+
+
+
+
     </div>
   );
 }
