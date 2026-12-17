@@ -26,6 +26,9 @@ export function createFakePool(handlers: FakeHandler[]) {
     // Outgoing-webhook lookups (src/lib/webhookDelivery.ts) run inside many flows; tests that don't
     // set them up see "no endpoint listening".
     if (/socialapp\.webhook_(endpoints|deliveries)/.test(text)) return { rows: [], rowCount: 0 };
+    // In-app notifications (src/lib/notifications.ts) are written from the same flows: tests that
+    // don't set them up see "nothing stored".
+    if (/socialapp\.notification(s|_seen)\b/.test(text) || /as target_id, t\.post_id, t\.platform, t\.error, coalesce/.test(text)) return { rows: [], rowCount: 0 };
     throw new Error(`fakePool: unexpected SQL: ${text.slice(0, 160)}`);
   }
 

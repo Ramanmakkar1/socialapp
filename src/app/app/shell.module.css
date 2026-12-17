@@ -57,7 +57,7 @@
 
 /* Light is the default. Dark mode for the dashboard only (original dark palette). */
 @media (prefers-color-scheme: dark) {
-  .shell {
+  .shell:not([data-theme="light"]) {
     color-scheme: dark;
     --side-bg: #16141d;
     --poskoo-paper: #121019;
@@ -81,6 +81,31 @@
     --fill-strong: #6d55f5;
     --app-sidebar-hover: rgb(255 255 255 / .06);
   }
+}
+/* The same palette when the person picked Dark in the top bar (ShellTools sets data-theme). */
+.shell[data-theme="dark"] {
+  color-scheme: dark;
+  --side-bg: #16141d;
+  --poskoo-paper: #121019;
+  --poskoo-card: #1b1824;
+  --poskoo-ink: #f2eff8;
+  --poskoo-muted: #a9a3b8;
+  --poskoo-line: #2e2a3a;
+  --poskoo-band: #262036;
+  --poskoo-pill-border: #3d3456;
+  --poskoo-lilac: #6c5aa8;
+  --poskoo-peach: #5a3d22;
+  --poskoo-pink: #5c2f48;
+  --poskoo-mint: #1f4a37;
+  --poskoo-violet: #a08cff;
+  --poskoo-coral: #ff7a52;
+  --poskoo-red: #ff6b70;
+  --poskoo-green: #3fcf8e;
+  --poskoo-shadow-card: 0 1px 0 rgba(0, 0, 0, .4), 0 18px 30px -22px rgba(0, 0, 0, .7);
+  --poskoo-shadow-float: 0 22px 40px -18px rgba(0, 0, 0, .8);
+  --ink-2: #cfc9dc;
+  --fill-strong: #6d55f5;
+  --app-sidebar-hover: rgb(255 255 255 / .06);
 }
 
 .logo {
@@ -452,6 +477,31 @@
 @media (min-width: 900px) {
   .topbar { display: none; }
 }
+/* Desktop top bar (900px and up): where you are on the left, theme + notifications on the right. */
+.deskbar { display: none; }
+@media (min-width: 900px) {
+  .deskbar {
+    position: sticky;
+    z-index: 40;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 52px;
+    border-bottom: 1px solid var(--poskoo-line);
+    border-radius: inherit;
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+    background: color-mix(in srgb, var(--app-bg) 88%, transparent);
+    padding: 6px 16px 6px 24px;
+    backdrop-filter: saturate(1.4) blur(10px);
+  }
+}
+.crumb { display: flex; min-width: 0; align-items: center; gap: 8px; margin: 0; color: var(--poskoo-muted); font-size: .875rem; }
+.crumb span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crumb b { color: var(--poskoo-ink); font-weight: 600; }
+.crumbSep { flex: none; opacity: .5; }
 .iconBtn {
   display: grid;
   flex: none;

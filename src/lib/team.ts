@@ -8,6 +8,7 @@ import { getPool, isDbConfigured, query } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
 import { inBackground } from "@/lib/emailNotify";
 import { absoluteUrl, approvalDecidedEmail, approvalRequestedEmail, teamInviteEmail } from "@/lib/emailTemplates";
+import { addNotification } from "@/lib/notifications";
 import { hashToken, normalizeEmail } from "@/lib/password";
 import { planFeatureGatingEnabled } from "@/lib/planFeatures";
 import { planForUser, type PlanName } from "@/lib/planLimits";
@@ -276,12 +277,21 @@ export async function countPendingApprovals(ownerId: string): Promise<number> {
 }
 
 async function notifyDecision(ctx: WorkspaceContext, postId: string, approved: boolean, note: string | null): Promise<void> {
-  const rows = await query<{ email: string; name: string | null; caption: string }>(
-    `select u.email, u.name, p.caption from socialapp.scheduled_posts p join socialapp.users u on u.id = p.requested_by_user_id where p.id=$1 and p.user_id=$2`,
+  const rows = await query<{ id: string; email: string; name: string | null; caption: string }>(
+    `select u.id, u.email, u.name, p.caption from socialapp.scheduled_posts p join socialapp.users u on u.id = p.requested_by_user_id where p.id=$1 and p.user_id=$2`,
     [postId, ctx.ownerId],
   );
   const r = rows[0];
   if (!r || r.email === ctx.user.email) return;
+  // Bell entry for the requester only (src/lib/notifications.ts).
+  await addNotification(ctx.ownerId, {
+    kind: "approval_decided",
+    title: approved ? `${inviterName(ctx)} approved your post` : `${inviterName(ctx)} sent your post back`,
+    body: note || r.caption,
+    href: approved ? "/app/publish?view=list&status=scheduled" : `/app/publish?draft=${postId}`,
+    recipientUserId: r.id,
+    dedupeKey: `approval:${postId}:${approved ? "approved" : "rejected"}:${Date.now()}`,
+  });
   const mail = approvalDecidedEmail({ name: r.name, approved, reviewer: inviterName(ctx), workspace: workspaceName(ctx), caption: r.caption, note });
   await sendEmail({ to: r.email, subject: mail.subject, html: mail.html, text: mail.text, tag: approved ? "approval_approved" : "approval_rejected" });
 }
@@ -294,6 +304,14 @@ export function notifyApprovalRequested(ctx: WorkspaceContext, postId: string): 
       [postId, ctx.ownerId],
     );
     if (!post) return;
+    // Bell entry for the workspace (reviewers act on it under Publish > Approvals).
+    await addNotification(ctx.ownerId, {
+      kind: "approval_requested",
+      title: `${inviterName(ctx)} sent a post for approval`,
+      body: post.caption,
+      href: "/app/publish?view=approvals",
+      dedupeKey: `approval:${postId}:requested:${Date.now()}`,
+    });
     const recipients = await query<{ email: string; name: string | null }>(
       `select email, name from socialapp.users where id=$1 and email not like '%@workspaces.poskoo.invalid'
        union select u.email, u.name from socialapp.workspace_members m join socialapp.users u on u.id = m.member_user_id

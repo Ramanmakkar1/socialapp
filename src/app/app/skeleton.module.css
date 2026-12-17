@@ -15,6 +15,9 @@
 @media (prefers-color-scheme: dark) {
   .block { background-color: #24212d; background-image: linear-gradient(90deg, transparent 0, rgba(255, 255, 255, .05) 50%, transparent 100%); }
 }
+/* Theme picked in the top bar (data-theme on the shell) wins over the system setting. */
+:global([data-theme="dark"]) .block { background-color: #24212d; background-image: linear-gradient(90deg, transparent 0, rgba(255, 255, 255, .05) 50%, transparent 100%); }
+:global([data-theme="light"]) .block { background-color: #eeece8; background-image: linear-gradient(90deg, transparent 0, rgba(255, 255, 255, .6) 50%, transparent 100%); }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .between { justify-content: space-between; }
 .card { display: grid; gap: 10px; border: 1px solid var(--poskoo-line); border-radius: 14px; background: var(--poskoo-card); padding: 14px; }

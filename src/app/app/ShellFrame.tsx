@@ -25,8 +25,14 @@ export default function ShellFrame({
   logo,
   initial,
   failedPosts = 0,
+  tools,
+  workspace,
   children,
 }: {
+  /** Theme toggle + notifications (rendered in the mobile top bar and the desktop top bar). */
+  tools?: ReactNode;
+  /** Current workspace name, shown before the page title in the desktop top bar. */
+  workspace?: string;
   sidebar: ReactNode;
   logo: ReactNode;
   initial: string;
@@ -133,6 +139,7 @@ export default function ShellFrame({
           </button>
           {logo}
           <p className={styles.topbarTitle}>{title}</p>
+          {tools}
           <Link href="/app/publish?compose=1" className={styles.topbarNew}>
             <Plus width={16} height={16} aria-hidden="true" /> New
           </Link>
@@ -140,6 +147,13 @@ export default function ShellFrame({
             {initial}
           </Link>
         </header>
+        <div className={styles.deskbar}>
+          <p className={styles.crumb}>
+            {workspace && <><span>{workspace}</span><span className={styles.crumbSep} aria-hidden="true">/</span></>}
+            <b>{title}</b>
+          </p>
+          {tools}
+        </div>
         {children}
       </main>
       <nav className={styles.bottomBar} aria-label="Main" inert={open || undefined}>

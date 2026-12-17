@@ -34,6 +34,9 @@ import SidebarChannels from "./SidebarChannels";
 import SidebarCollapse from "./SidebarCollapse";
 import ConnectChannelDialog, { type ConnectAvailability } from "./ConnectChannelDialog";
 import SidebarNav from "./SidebarNav";
+import ShellTools from "./ShellTools";
+import { parseTheme, THEME_COOKIE } from "@/lib/theme";
+import { unreadNotificationCount } from "@/lib/notifications";
 import ShellFrame from "./ShellFrame";
 import NewAutomationDialog from "./NewAutomationDialog";
 import { ShellSkeleton } from "./Skeleton";
@@ -294,9 +297,14 @@ async function AppShell({ children }: { children: ReactNode }) {
     });
   }
 
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
+  const unreadNotifications = await unreadNotificationCount(user.id, me.id);
+
   return (
-    <div className={`app-theme ${instrumentSans.variable} ${styles.shell}`}>
+    <div data-shell data-theme={theme === "system" ? undefined : theme} className={`app-theme ${instrumentSans.variable} ${styles.shell}`}>
       <ShellFrame
+        tools={<ShellTools theme={theme} unread={unreadNotifications} />}
+        workspace={currentWorkspace.name}
         logo={
           <Link href="/app" className={styles.topbarLogo} aria-label="Poskoo dashboard home">
             <PoskooMark size={26} />

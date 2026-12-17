@@ -47,6 +47,7 @@ import {
   type WebhookEnvelope,
   type WebhookEventType,
 } from "@/lib/webhooks";
+import { notifyPostResult } from "@/lib/notifications";
 
 function pgCode(err: unknown): string | undefined {
   return typeof err === "object" && err !== null ? ((err as { code?: unknown }).code as string | undefined) : undefined;
@@ -104,6 +105,9 @@ const TARGET_FACTS_SQL = `
  */
 export async function notifyPostTarget(targetId: string | null | undefined, type: "post.published" | "post.failed"): Promise<void> {
   if (!targetId) return;
+  // Every "post went live / failed for good" call site reports here, so the in-app bell
+  // (src/lib/notifications.ts) hears about it from the same place. Never throws.
+  await notifyPostResult(targetId, type);
   await safely(type, async () => {
     // One query: no row unless the owner has an endpoint listening for this event.
     const rows = await query<PostTargetFacts & { user_id: string }>(TARGET_FACTS_SQL, [targetId, type]);
