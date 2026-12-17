@@ -16,6 +16,8 @@ export const ALWAYS_NOINDEX_PATHS = new Set([
   // never be listed even if a future public-path list includes them.
   "/p",
   "/l",
+  // Secret-link post previews for reviewers (src/app/share/[token]): private, per-post.
+  "/share",
 ]);
 
 // Snapshot of the module-load value. BRAND.indexable is also the explicit test

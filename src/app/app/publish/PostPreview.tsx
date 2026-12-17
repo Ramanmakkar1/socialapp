@@ -22,6 +22,8 @@ type Props = {
   whenLabel?: string;
   /** Composer options of the networks that have them (Google Business Profile post type / CTA). */
   netOptions?: Record<string, Record<string, unknown>>;
+  /** Only the post mock, without the "Preview" title and network tabs (shared preview page). */
+  bare?: boolean;
 };
 
 function Caption({ text, platform }: { text: string; platform: PlatformId }) {
@@ -230,13 +232,13 @@ function NetworkPost({ platform, text, media, account, when }: { platform: Platf
 }
 
 /** Composer preview: network tabs (when several are selected) over a realistic mock of the post. */
-export default function PostPreview({ selected, captions, mediaUrls, accountNames, whenLabel = "now", netOptions = {} }: Props) {
+export default function PostPreview({ selected, captions, mediaUrls, accountNames, whenLabel = "now", netOptions = {}, bare = false }: Props) {
   const [tab, setTab] = useState<PlatformId | null>(null);
   const active: PlatformId = tab && selected.includes(tab) ? tab : selected[0] ?? "instagram";
   const media = mediaUrls.map((u) => u.trim()).filter(Boolean);
   return (
-    <section className={styles.wrap} aria-label="Post preview">
-      <div className={styles.top}>
+    <section className={styles.wrap} aria-label={bare ? `${PLATFORMS[active].label} preview` : "Post preview"}>
+      {!bare && <div className={styles.top}>
         <h3 className={styles.title}>Preview</h3>
         {selected.length > 1 ? (
           <div className={styles.tabs} role="tablist" aria-label="Preview network">
@@ -258,7 +260,7 @@ export default function PostPreview({ selected, captions, mediaUrls, accountName
         ) : (
           <span className={styles.single}>Pick a channel</span>
         )}
-      </div>
+      </div>}
       <div role={selected.length > 1 ? "tabpanel" : undefined} aria-label={`${PLATFORMS[active].label} preview`} className={selected.length === 0 ? styles.idle : undefined}>
         {active === "gbp" ? (
           <GbpPost text={captions.gbp ?? ""} media={media} account={accountNames.gbp} when={whenLabel} opts={parseGbpOptions(netOptions.gbp)} />
