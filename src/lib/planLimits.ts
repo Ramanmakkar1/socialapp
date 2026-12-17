@@ -17,12 +17,14 @@ export type PlanLimits = {
   bioLinks: number;
   /** Outgoing webhook endpoints (Settings > Webhooks, src/lib/webhookDelivery.ts). */
   webhookEndpoints: number;
+  /** Auto Post feeds (Settings > Auto Post, src/lib/autoPostFeeds.ts). */
+  autoPostFeeds: number;
 };
 
 export const PLAN_LIMITS: Record<PlanName, PlanLimits> = {
-  Free: { socialAccounts: 2, scheduledPostsPerMonth: 10, autoDmsPerMonth: 500, bioLinks: BIO_LINK_LIMITS.Free, webhookEndpoints: 1 },
-  Pro: { socialAccounts: 5, scheduledPostsPerMonth: null, autoDmsPerMonth: 2_500, bioLinks: BIO_LINK_LIMITS.Pro, webhookEndpoints: 5 },
-  Agency: { socialAccounts: 25, scheduledPostsPerMonth: null, autoDmsPerMonth: 10_000, bioLinks: BIO_LINK_LIMITS.Agency, webhookEndpoints: 20 },
+  Free: { socialAccounts: 2, scheduledPostsPerMonth: 10, autoDmsPerMonth: 500, bioLinks: BIO_LINK_LIMITS.Free, webhookEndpoints: 1, autoPostFeeds: 1 },
+  Pro: { socialAccounts: 5, scheduledPostsPerMonth: null, autoDmsPerMonth: 2_500, bioLinks: BIO_LINK_LIMITS.Pro, webhookEndpoints: 5, autoPostFeeds: 5 },
+  Agency: { socialAccounts: 25, scheduledPostsPerMonth: null, autoDmsPerMonth: 10_000, bioLinks: BIO_LINK_LIMITS.Agency, webhookEndpoints: 20, autoPostFeeds: 20 },
 };
 
 /**
@@ -149,6 +151,16 @@ export function webhookLimitMessage(limit: number, plan: PlanName): string {
 /** Pure decision: may another webhook endpoint be added? */
 export function webhookEndpointAllowed(existing: number, plan: PlanName): boolean {
   return existing < PLAN_LIMITS[plan].webhookEndpoints;
+}
+
+/** Shown in Settings when a new Auto Post feed would go over the plan's limit. */
+export function autoPostLimitMessage(limit: number, plan: PlanName): string {
+  return `The ${plan} plan includes ${limit} Auto Post feed${limit === 1 ? "" : "s"} and ${limit === 1 ? "it is" : "they are all"} in use. Delete one first.${upgradeHint(plan)}`;
+}
+
+/** Pure decision: may another Auto Post feed be added? */
+export function autoPostFeedAllowed(existing: number, plan: PlanName): boolean {
+  return existing < PLAN_LIMITS[plan].autoPostFeeds;
 }
 
 /** Shown in Settings when a NEW account would go over the plan's connected-account limit. */
