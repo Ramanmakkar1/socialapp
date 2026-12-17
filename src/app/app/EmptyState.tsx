@@ -16,6 +16,7 @@ export default function EmptyState({
   artAlt = "",
   artWidth = 1024,
   artHeight = 1024,
+  compact = false,
   className,
 }: {
   icon?: LucideIcon;
@@ -26,9 +27,20 @@ export default function EmptyState({
   artAlt?: string;
   artWidth?: number;
   artHeight?: number;
+  /** Inside a working screen (a settings section, a panel): one row of text + action, no art. */
+  compact?: boolean;
   className?: string;
 }) {
   const wide = artWidth > artHeight;
+  if (compact) {
+    return (
+      <div className={[styles.empty, styles.inline, className].filter(Boolean).join(" ")}>
+        <h2 className={styles.title}>{title}</h2>
+        <p className={styles.text}>{text}</p>
+        {children ? <div className={styles.actions}>{children}</div> : null}
+      </div>
+    );
+  }
   return (
     <div className={[styles.empty, className].filter(Boolean).join(" ")}>
       <div className={`${styles.art} ${wide ? styles.artWide : ""}`}>

@@ -212,45 +212,6 @@ a.inkFill.inkFill:hover { color: #fff; }
   .btn, .inkFill { transition: none; }
 }
 
-/* ---------- Dashboard (logged-in app) ----------
-   These primitives are shared with public pages, so the dashboard look is scoped under the shell's
-   global .app-theme class: hairline borders, one violet primary, calm hover, plain page header. */
-:global(.app-theme) .card,
-:global(.app-theme) .tableWrap,
-:global(.app-theme) .input,
-:global(.app-theme) .pill,
-:global(.app-theme) .notice { border-width: 1px; }
-:global(.app-theme) .btn:hover:not(:disabled),
-:global(.app-theme) button.inkFill:hover:not(:disabled),
-:global(.app-theme) a.inkFill:hover { transform: none; }
-:global(.app-theme) .btnDark:hover:not(:disabled),
-:global(.app-theme) button.inkFill:hover:not(:disabled),
-:global(.app-theme) a.inkFill:hover { background: color-mix(in srgb, var(--fill-strong, var(--poskoo-violet)) 88%, black); }
-:global(.app-theme) .btnLime { border-color: var(--poskoo-ink); background: transparent; color: var(--poskoo-ink); }
-:global(.app-theme) .btnLime:hover:not(:disabled) { background: var(--poskoo-card); }
-:global(.app-theme) .btnDanger {
-  border-color: color-mix(in srgb, var(--poskoo-red) 35%, var(--poskoo-line));
-  background: color-mix(in srgb, var(--poskoo-red) 8%, var(--poskoo-card));
-  color: color-mix(in srgb, var(--poskoo-red) 80%, var(--poskoo-ink));
-}
-:global(.app-theme) .pillMint { border-color: transparent; background: color-mix(in srgb, var(--poskoo-green) 14%, transparent); color: color-mix(in srgb, var(--poskoo-green) 70%, var(--poskoo-ink)); }
-:global(.app-theme) .pillPeach { border-color: transparent; background: color-mix(in srgb, #f5a524 16%, transparent); color: color-mix(in srgb, #b26b00 85%, var(--poskoo-ink)); }
-:global(.app-theme) .notice { border-color: color-mix(in srgb, var(--poskoo-green) 30%, var(--poskoo-line)); padding: 10px 14px; font-size: .9rem; }
-:global(.app-theme) .noticeWarn { border-color: color-mix(in srgb, #f5a524 40%, var(--poskoo-line)); }
-:global(.app-theme) .noticeSoon { border-color: var(--poskoo-line); }
-:global(.app-theme) .hero { padding-bottom: 20px; }
-:global(.app-theme) .heroIcon { display: none; }
-:global(.app-theme) .title { font-size: 1.5rem; font-weight: 700; line-height: 1.2; letter-spacing: -.025em; }
-:global(.app-theme) .lede { margin-top: 2px; font-weight: 500; }
-:global(.app-theme) .heroActions { gap: 8px; }
-:global(.app-theme) .th {
-  border-bottom-width: 1px;
-  background: var(--poskoo-paper);
-  padding: 10px 16px;
-  font-size: .76rem;
-  font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
-}
-:global(.app-theme) .td { padding: 12px 16px; }
-:global(.app-theme) .eyebrow { letter-spacing: .06em; }
+/* Dashboard only (the shell's global .app-theme class): lime keeps dark text in dark mode, where
+   --poskoo-ink turns light. */
+:global(.app-theme) .btnLime { color: #1e1631; }
