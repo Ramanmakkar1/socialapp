@@ -83,6 +83,27 @@ function nextSlotLocal(hourUtc: number): Date {
 
 const UNSAVED_CAPTION_KEY = "poskoo.composer.unsavedCaption";
 
+/** A PNG redrawn as a JPG on a white background (JPG has no transparency). Returns the PNG unchanged if the browser cannot do it. */
+async function pngToJpeg(file: File): Promise<File> {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const canvas = document.createElement("canvas");
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0);
+    bitmap.close();
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
+    if (!blob) return file;
+    return new File([blob], file.name.replace(/\.png$/i, "") + ".jpg", { type: "image/jpeg", lastModified: file.lastModified });
+  } catch {
+    return file;
+  }
+}
+
 export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, initialIdea, facebookReady = false, threadsReady = false, schedulePlatforms = [], youtubeReady = false, scheduledUsage = null, accountNames = {}, networkReady = {}, captionMaxOverrides = {}, networkData = {}, mediaPlan = "Free", accountChoices = {}, needsApproval = false }: { needsApproval?: boolean; accountChoices?: AccountChoices; mediaPlan?: PlanName; networkReady?: Partial<Record<string, boolean>>; captionMaxOverrides?: Partial<Record<string, number>>; networkData?: NetworkPanelData; rules?: RuleOption[]; bestHoursUtc?: number[]; initialDraft?: ComposerDraftInitial; initialIdea?: { id: string; caption: string; mediaUrls: string[] }; facebookReady?: boolean; threadsReady?: boolean; schedulePlatforms?: string[]; youtubeReady?: boolean; scheduledUsage?: { used: number; limit: number | null } | null; accountNames?: Record<string, string> }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -686,8 +707,10 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
     const controller = new AbortController();
     uploadAbortRef.current = controller;
     try {
-      for (const file of queue) {
+      for (const picked of queue) {
         if (controller.signal.aborted) break;
+        // Instagram takes JPG only: a PNG is converted here instead of being refused.
+        const file = enabled.instagram && picked.type === "image/png" ? await pngToJpeg(picked) : picked;
         const check = validateMediaFile({ type: file.type, size: file.size, name: file.name }, mediaPlan);
         if (!check.ok) {
           setUploadError(`${file.name}: ${check.error}`);
@@ -1421,7 +1444,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
                   </div>
                 </div>
                 <span className={counterClass(countChars(mainCaption), captionMax ?? 2200)} aria-live="polite">
-                  {countChars(mainCaption)} / {captionMax ?? "∞"}
+                  {countChars(mainCaption).toLocaleString("en-US")} / {captionMax != null ? captionMax.toLocaleString("en-US") : "∞"}
                 </span>
               </div>
             </div>
@@ -1742,7 +1765,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
                 <UploadCloud className="mx-auto h-8 w-8 text-[var(--poskoo-violet)]" aria-hidden />
                 <p className="mt-2 text-sm font-medium text-[var(--poskoo-ink)]">Drag &amp; drop images or videos</p>
                 <p className="mt-1 text-xs text-[var(--poskoo-muted)]">
-                  {enabled.instagram ? "JPG (Instagram does not take PNG)" : "JPG or PNG"} up to {formatBytes(maxBytesForTargets("image", { plan: mediaPlan, platforms: selectedPlatforms, igFormat: enabled.instagram ? igFormat : "feed" }))} · MP4 or MOV up to {formatBytes(maxBytesForTargets("video", { plan: mediaPlan, platforms: selectedPlatforms, igFormat: enabled.instagram ? igFormat : "feed" }))} · up to 10 images
+                  JPG or PNG up to {formatBytes(maxBytesForTargets("image", { plan: mediaPlan, platforms: selectedPlatforms, igFormat: enabled.instagram ? igFormat : "feed" }))} · MP4 or MOV up to {formatBytes(maxBytesForTargets("video", { plan: mediaPlan, platforms: selectedPlatforms, igFormat: enabled.instagram ? igFormat : "feed" }))} · up to 10 images
                 </p>
                 <label
                   htmlFor={mediaInputId}

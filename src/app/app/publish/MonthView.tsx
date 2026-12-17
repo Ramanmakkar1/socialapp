@@ -22,7 +22,7 @@ type MonthViewProps = {
 };
 
 const MAX_CHIPS = 3;
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export default function MonthView({ posts, monthStart, composeBase, accounts = {}, loadError }: MonthViewProps) {
   const { posts: visiblePosts, tz, error, dragOverKey, dropProps, open, openPost, closePost } = useCalendar(posts);
@@ -31,13 +31,13 @@ export default function MonthView({ posts, monthStart, composeBase, accounts = {
   const byDay = groupByDay(visiblePosts, tz);
   const monthKey = monthStart.toISOString().slice(0, 7);
 
-  // Monday on/before the 1st through the Sunday on/after the last day.
+  // Sunday on/before the 1st through the Saturday on/after the last day (same week start as the week view).
   const firstKey = `${monthKey}-01`;
   const startDow = new Date(`${firstKey}T12:00:00Z`).getUTCDay();
-  const gridStart = addDays(firstKey, -(startDow === 0 ? 6 : startDow - 1));
+  const gridStart = addDays(firstKey, -startDow);
   const lastKey = new Date(Date.UTC(monthStart.getUTCFullYear(), monthStart.getUTCMonth() + 1, 0)).toISOString().slice(0, 10);
   const endDow = new Date(`${lastKey}T12:00:00Z`).getUTCDay();
-  const gridEnd = addDays(lastKey, endDow === 0 ? 0 : 7 - endDow);
+  const gridEnd = addDays(lastKey, 6 - endDow);
   const days: string[] = [];
   for (let k = gridStart; k <= gridEnd; k = addDays(k, 1)) days.push(k);
 
