@@ -167,9 +167,7 @@ return <main className={`${styles.landing} ${instrumentSans.variable} ${instrume
   <figure className="tpShot">
     <div className="tpBar" aria-hidden="true"><i></i><i></i><i></i><span>poskoo.com/app/publish</span></div>
     <div className="tpShotImg">
-    {/* The post the AI just scheduled drops into Thursday's empty cell. */}
-    <span className="tpDrop" aria-hidden="true"><Instagram width={11} height={11} />9:00 AM</span>
-    <Image src="/landing/hero-dashboard-hq.webp" width={2080} height={1300} sizes="(max-width: 1120px) 94vw, 1040px" unoptimized priority alt="The Poskoo dashboard: a month calendar of scheduled Instagram, TikTok, LinkedIn, Facebook, Threads, Bluesky, Pinterest and X posts, with the channel list in the sidebar" />
+    <Image src="/landing/hero-dashboard-week.webp" width={2080} height={1387} sizes="(max-width: 1120px) 94vw, 1040px" unoptimized priority alt="The Poskoo Publish calendar: a week of scheduled Instagram, TikTok, LinkedIn, Facebook, Pinterest, YouTube, X and Threads posts with photo previews, and an Auto-DM switched on for one post." />
     </div>
   </figure>
   </div>
