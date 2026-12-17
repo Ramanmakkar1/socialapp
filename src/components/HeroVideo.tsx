@@ -7,7 +7,8 @@ const FADE_MS = 500;
 // Full-bleed looping hero video. The 13 s file itself is a seamless loop (its last
 // second crossfades into its first, see public/landing/hero-loop.mp4), so it
 // loops natively; JS only fades it in once on first play (requestAnimationFrame).
-export function HeroVideo({ src, poster }: { src: string; poster: string }) {
+// `smallSrc` (optional): a lighter file used on phones and small tablets.
+export function HeroVideo({ src, poster, smallSrc }: { src: string; poster: string; smallSrc?: string }) {
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -40,7 +41,7 @@ export function HeroVideo({ src, poster }: { src: string; poster: string }) {
     const load = () => {
       idleHandle = null;
       timeoutHandle = null;
-      if (!video.getAttribute("src")) video.src = src;
+      if (!video.getAttribute("src")) video.src = smallSrc && window.matchMedia("(max-width: 860px)").matches ? smallSrc : src;
       video.play().catch(() => {
         // Autoplay blocked (e.g. low-power mode): show the poster frame instead.
         video.style.opacity = "1";
@@ -59,7 +60,7 @@ export function HeroVideo({ src, poster }: { src: string; poster: string }) {
       if (idleHandle !== null) window.cancelIdleCallback(idleHandle);
       if (timeoutHandle !== null) clearTimeout(timeoutHandle);
     };
-  }, [src]);
+  }, [src, smallSrc]);
 
   // The frame crops the panorama: full-bleed behind the hero on desktop, a
   // full-width bottom strip (the whole comment-to-DM story) under the copy on phones.

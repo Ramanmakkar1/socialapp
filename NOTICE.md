@@ -19,11 +19,11 @@ Poskoo includes or adapts work from these AGPL-3.0 projects. Thank you to their 
   `public/landing/hero-people-poster.webp`.
 - Homepage photos: Pexels photos (Pexels licence), cropped. Files in `public/landing/photos/`:
   `photo-creator.webp` (Pexels photo 13929353), `photo-coach.webp` (6551439), `photo-shop-owner.webp` (5410096),
-  `photo-agency.webp` (7212926), `photo-restaurant.webp` (4353623), `photo-online-shop.webp` (7857530),
+  `photo-agency.webp` (7212926), `photo-restaurant.webp` (6612701), `photo-online-shop.webp` (6995108),
   `photo-real-estate.webp` (7641856), `evening-desk-phone.webp` (5685956), `baker-boxing-order.webp` (8902305)
   (each at https://www.pexels.com/photo/<id>/). The people shown are stock models, not Poskoo customers.
 - Homepage background clips (Pexels licence; trimmed, resized and looped forwards then backwards; posters are
-  their first frames). Files in `public/landing/video/`:
+  their first frames; each has a smaller `-sm` rendition for phones). Files in `public/landing/video/`:
   `creator-filming-at-home` = Pexels video 7514448, `hands-replying-on-phone` = 7278611,
   `friends-on-phones` = 7128627, `barista-at-work` = 13736688, `planning-at-desk` = 8512948,
   `smiling-at-phone` = 7426672, `shop-owner-pleased-phone` = 4391503, `packing-orders-laptop` = 7855150,

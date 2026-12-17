@@ -21,7 +21,8 @@ export function LoopVideo({ name, width, height, className }: { name: string; wi
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          if (!video.getAttribute("src")) video.src = `${base}.mp4`;
+          // Phones and small tablets get the smaller rendition (about a third of the bytes).
+          if (!video.getAttribute("src")) video.src = `${base}${window.matchMedia("(max-width: 860px)").matches ? "-sm" : ""}.mp4`;
           video.play().catch(() => {});
         } else if (video.getAttribute("src")) {
           video.pause();
