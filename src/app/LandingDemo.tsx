@@ -47,8 +47,9 @@ function CommentPreview({ art }: { art?: ReactNode }) {
 
 /** `hideLink`: leave out the feature link that points at the page the demo sits on.
  *  `art`: optional replacement visuals for the two panels (the homepage passes product mock-ups);
- *  without it the doodle animations are shown, as on every other page. */
-export function LandingDemo({ hideLink, art }: { hideLink?: "/instagram-scheduler" | "/instagram-auto-dm" | "/social-media-scheduler"; art?: { schedule: ReactNode; dm: ReactNode } } = {}) {
+ *  without it the doodle animations are shown, as on every other page.
+ *  `hideHead`: the caller renders the eyebrow and the h2 itself (the homepage sets them over a video panel). */
+export function LandingDemo({ hideLink, art, hideHead }: { hideLink?: "/instagram-scheduler" | "/instagram-auto-dm" | "/social-media-scheduler"; art?: { schedule: ReactNode; dm: ReactNode }; hideHead?: boolean } = {}) {
   const [activeTab, setActiveTab] = useState<TabId>("schedule");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -79,8 +80,8 @@ export function LandingDemo({ hideLink, art }: { hideLink?: "/instagram-schedule
   return (
     <div className="band landingDemo">
       <div className="copy">
-        <p className="eyebrow">Two workflows, one app</p>
-        <h2>From scheduled post to <em className="s mark">new lead</em></h2>
+        {hideHead ? null : <><p className="eyebrow">Two workflows, one app</p>
+        <h2>From scheduled post to <em className="s mark">new lead</em></h2></>}
         <p>Switch between two sample workflows: plan a post on your calendar, then turn a keyword comment into a DM conversation.</p>
         <div className="demoTabs" role="tablist" aria-label="Product demo">
           {tabs.map((tab, index) => (

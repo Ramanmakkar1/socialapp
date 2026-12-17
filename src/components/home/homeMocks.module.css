@@ -71,3 +71,6 @@
 /* Narrow cards (three-up on tablets): scale the whole mock-up down rather than clip it. */
 @container (max-width: 252px){ .inner{zoom:.8} }
 @container (max-width: 205px){ .inner{zoom:.68} }
+/* Roomy visual areas: scale the mock-up up so it carries the card. */
+@container (min-width: 336px){ .mock:not(.wide) .inner{zoom:1.12} }
+@container (min-width: 420px){ .mock:not(.wide) .inner{zoom:1.3} }
