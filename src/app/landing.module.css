@@ -2886,3 +2886,40 @@
 }
 @media (max-width:640px){ .landing:global(.ipHome) section:global(.howSection):global(.ipPanel){margin-top:calc(var(--sp-section) / 2)} }
 @media (max-width:860px){ .landing:global(.ipHome) section{overflow-x:clip} }
+
+/* ================= Round fourteen: one FAQ style everywhere (2026-12-17) =================
+   Every `.faq` accordion on the public site gets the homepage's look: numbered chips (CSS counters, so the
+   markup and the FAQPage JSON-LD stay as they are), a round plus/minus toggle and a smooth open/close.
+   A section whose wrap holds a heading followed by the FAQ list uses the homepage's 36 / 64 split. */
+.landing:global(.ipSite) :global(.faq):not(:has(:global(.faqNum))){counter-reset:ipfaq;max-width:none;gap:12px}
+.landing:global(.ipSite) :global(.faq):not(:has(:global(.faqNum))) > details{counter-increment:ipfaq;padding:0;border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:0 1px 2px 0 rgba(21,19,18,.04), 0 14px 34px -26px rgba(21,19,18,.28);transition:border-color .25s, box-shadow .25s;interpolate-size:allow-keywords}
+.landing:global(.ipSite) :global(.faq):not(:has(:global(.faqNum))) > details:hover{border-color:#cfc6b8}
+.landing:global(.ipSite) :global(.faq):not(:has(:global(.faqNum))) > details[open]{background:#fff;border-color:#cfc6b8;box-shadow:0 22px 44px -30px rgba(40,30,20,.38)}
+.landing:global(.ipSite) :global(.faq):not(:has(:global(.faqNum))) > details::details-content{block-size:0;overflow:hidden;transition:block-size .3s ease, content-visibility .3s allow-discrete}
+.landing:global(.ipSite) :global(.faq):not(:has(:global(.faqNum))) > details[open]::details-content{block-size:auto}
+.landing:global(.ipSite) :global(.faq):not(:has(:global(.faqNum))) > details > summary{display:flex;align-items:center;justify-content:flex-start;gap:16px;padding:20px 22px;border-radius:20px;font:500 1.2rem/1.3 var(--ip-head);letter-spacing:-.01em;color:var(--ink)}
+.landing:global(.ipSite) :global(.faq):not(:has(:global(.faqNum))) > details > summary:focus{outline:none}
+.landing:global(.ipSite) :global(.faq):not(:has(:global(.faqNum))) > details > summary:focus-visible{outline:none;box-shadow:0 0 0 3px var(--ink)}
+.landing:global(.ipSite) :global(.faq):not(:has(:global(.faqNum))) > details > summary::before{content:counter(ipfaq, decimal-leading-zero);flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--ip-beige, #f4f0e9);color:#6b665e;font:500 .82rem/1 var(--sans);letter-spacing:.02em;transition:background .25s, color .25s}
+.landing:global(.ipSite) :global(.faq):not(:has(:global(.faqNum))) > details[open] > summary::before{background:var(--ip-accent);color:#fff}
+.landing:global(.ipSite) :global(.faq):not(:has(:global(.faqNum))) > details > summary::after{content:"";flex:none;margin-left:auto;width:32px;height:32px;box-sizing:border-box;border-radius:50%;border:1px solid var(--line);background:linear-gradient(var(--ink), var(--ink)) center / 12px 2px no-repeat, linear-gradient(var(--ink), var(--ink)) center / 2px 12px no-repeat, #fff;transform:none;transition:transform .3s, background-color .25s, border-color .25s}
+.landing:global(.ipSite) :global(.faq):not(:has(:global(.faqNum))) > details[open] > summary::after{border-color:var(--ink);background:linear-gradient(#fff, #fff) center / 12px 2px no-repeat, var(--ink);transform:rotate(180deg)}
+.landing:global(.ipSite) :global(.faq):not(:has(:global(.faqNum))) > details > p,.landing:global(.ipSite) :global(.faq):not(:has(:global(.faqNum))) > details > div{margin:0;padding:0 22px 22px 76px;max-width:none;color:var(--muted);font-size:1rem;line-height:1.65}
+.landing:global(.ipSite) :global(.faq):not(:has(:global(.faqNum))) > details > p + p{padding-top:0;margin-top:-10px}
+@media (max-width:640px){
+  .landing:global(.ipSite) :global(.faq):not(:has(:global(.faqNum))) > details > summary{padding:16px;gap:12px;font-size:1.05rem}
+  .landing:global(.ipSite) :global(.faq):not(:has(:global(.faqNum))) > details > summary::before{width:32px;height:32px}
+  .landing:global(.ipSite) :global(.faq):not(:has(:global(.faqNum))) > details > p,.landing:global(.ipSite) :global(.faq):not(:has(:global(.faqNum))) > details > div{padding:0 16px 18px 16px}
+}
+@media (prefers-reduced-motion:reduce){
+  .landing:global(.ipSite) :global(.faq):not(:has(:global(.faqNum))) > details::details-content{transition:none}
+  .landing:global(.ipSite) :global(.faq):not(:has(:global(.faqNum))) > details > summary::after{transition:none}
+}
+/* Section layout: heading on the left (sticky), questions on the right, anything else full width below. */
+@media (min-width:901px){
+  .landing:global(.ipSite) main :global(.wrap):has(> :global(.head) + :global(.faq)){display:grid;grid-template-columns:minmax(0, .36fr) minmax(0, .64fr);gap:0 clamp(28px, 4vw, 72px);align-items:start}
+  .landing:global(.ipSite) main :global(.wrap):has(> :global(.head) + :global(.faq)) > *{grid-column:1 / -1}
+  .landing:global(.ipSite) main :global(.wrap):has(> :global(.head) + :global(.faq)) > :global(.head){grid-column:1;grid-row:1;position:sticky;top:96px;margin:0;text-align:left;align-items:flex-start}
+  .landing:global(.ipSite) main :global(.wrap):has(> :global(.head) + :global(.faq)) > :global(.head) h2{font-size:clamp(2.2rem, 2.4vw + 1rem, 3.5rem);line-height:1.04}
+  .landing:global(.ipSite) main :global(.wrap):has(> :global(.head) + :global(.faq)) > :global(.faq){grid-column:2;grid-row:1;margin:0}
+}

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { withSocial } from "@/lib/page-metadata";
-import Image from "next/image";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { publisherRef } from "@/lib/tool-schema";
@@ -11,6 +10,7 @@ import { PlanCards, PlanCompareTable } from "@/components/PlanCta";
 import PublicShell from "@/components/PublicShell";
 import { AnimArt } from "@/components/AnimArt";
 import s from "@/components/site.module.css";
+import { FinalCta } from "@/components/site/FinalCta";
 
 const PATH = "/pricing";
 // Plan buttons follow the RUNTIME env (src/lib/featureReadiness.ts; the Docker build has no env):
@@ -152,18 +152,7 @@ export default async function PricingPage() {
         </div>
       </section>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="cta">
-            <div>
-              <h2>Start free, grow when you are ready</h2>
-              <p>Schedule your Instagram posts and turn comments into leads with {BRAND.name}.</p>
-              <Link className="btn" href="/signup">Start free <span aria-hidden="true">→</span></Link>
-            </div>
-            <Image sizes="(max-width: 960px) 100vw, 50vw" src="/landing/card-leads.webp" width={900} height={900} loading="lazy" alt="Two friends high-five next to a board of new leads" />
-          </div>
-        </div>
-      </section>
+      <FinalCta />
     </PublicShell>
   );
 }

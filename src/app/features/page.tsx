@@ -15,6 +15,7 @@ import { softwareOffers } from "@/lib/plans";
 import { SoonBadge } from "@/components/PlanCta";
 import { canonicalUrl } from "@/lib/canonical";
 import { LIVE_PLATFORM_COUNT_TEXT, LIVE_PLATFORMS_TEXT, PLATFORMS_ANSWER } from "@/lib/platform-support";
+import { FinalCta } from "@/components/site/FinalCta";
 
 // Payment copy follows the RUNTIME env (src/lib/featureReadiness.ts; the Docker build has no env):
 // the page stays static and regenerates in the background at most every 10 minutes.
@@ -436,17 +437,7 @@ export default async function FeaturesPage() {
         </div>
       </section>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="cta">
-            <div>
-              <h2>Ready to put your social media <em className="s">on autopilot?</em></h2>
-              <p>Start free, connect Instagram and schedule your first post in minutes.</p>
-              <Link className="btn" href="/signup">Start free <span aria-hidden="true">&rarr;</span></Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      <FinalCta title={<>Ready to put your social media <em className="s">on autopilot?</em></>} text="Start free, connect Instagram and schedule your first post in minutes." />
     </PublicShell>
   );
 }

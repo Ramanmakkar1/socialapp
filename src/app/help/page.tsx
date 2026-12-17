@@ -7,6 +7,7 @@ import PublicShell from "@/components/PublicShell";
 import s from "@/components/site.module.css";
 import { AnimArt } from "@/components/AnimArt";
 import { availabilityPhrase, networkAvailability } from "@/components/ChannelStatusNote";
+import { FinalCta } from "@/components/site/FinalCta";
 
 export const revalidate = 600;
 
@@ -280,6 +281,7 @@ export default function HelpHubPage() {
         </a>
         .
       </p>
+      <FinalCta />
     </PublicShell>
   );
 }

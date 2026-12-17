@@ -6,6 +6,7 @@ import { ldJson } from "@/lib/tool-schema";
 import PublicShell from "@/components/PublicShell";
 import { AnimArt } from "@/components/AnimArt";
 import s from "@/components/site.module.css";
+import { FinalCta } from "@/components/site/FinalCta";
 
 export const metadata: Metadata = withSocial({
   title: { absolute: "About Poskoo: Social Media Scheduler by Town Media Labs" },
@@ -107,6 +108,7 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+      <FinalCta />
     </PublicShell>
   );
 }
