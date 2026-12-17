@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { BarChart3, ExternalLink, Maximize2, MoreVertical, PencilLine, Play, X } from "lucide-react";
 import { deletePost } from "./actions";
@@ -8,6 +8,7 @@ import { duplicatePost } from "./duplicateActions";
 import { retryPost } from "./retryActions";
 import RescheduleControl from "./RescheduleControl";
 import FailureDetails, { hasFailureDetails } from "./FailureDetails";
+import SharePreviewControl from "./SharePreviewControl";
 import { PLATFORM_ICON, PLATFORM_LABEL, STATUS_LABEL, engagementRateOf, formatDateTime, isMovable, type AccountNames, type CalendarPost } from "./calendarUtils";
 import styles from "./calendar.module.css";
 
@@ -35,6 +36,9 @@ export default function PostPopover({ post, anchor, tz, accounts, onClose }: Pro
   const [msg, setMsg] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [busy, setBusy] = useState<string | null>(null);
+  // Bumped when the share-preview row changes height, so the popover re-places itself.
+  const [shareTick, setShareTick] = useState(0);
+  const onShareLayout = useCallback(() => setShareTick((n) => n + 1), []);
   const titleId = `pp-${post.id}`;
 
   useLayoutEffect(() => {
@@ -59,7 +63,7 @@ export default function PostPopover({ post, anchor, tz, accounts, onClose }: Pro
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", place, true);
     };
-  }, [anchor, expanded, menuOpen]);
+  }, [anchor, expanded, menuOpen, shareTick]);
 
   useEffect(() => {
     ref.current?.focus();
@@ -192,6 +196,8 @@ export default function PostPopover({ post, anchor, tz, accounts, onClose }: Pro
       {editable && post.scheduled_at && (
         <RescheduleControl key={tz} id={post.id} scheduledAt={post.scheduled_at} caption={post.caption} tz={tz} onMoved={onClose} />
       )}
+
+      <SharePreviewControl postId={post.id} onLayout={onShareLayout} />
 
       {pending && busy ? (
         <p role="status" className={styles.popMsg}>{BUSY_TEXT[busy] ?? "Working…"}</p>

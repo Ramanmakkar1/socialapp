@@ -139,6 +139,17 @@ const nextConfig: NextConfig = {
         source,
         headers: noFrameHeaders,
       })),
+      // Secret-link post previews (/share/<token>): never indexed, cached or framed, and the token in
+      // the URL is never sent to other sites as a referrer.
+      {
+        source: "/share/:path*",
+        headers: [
+          ...noFrameHeaders,
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Cache-Control", value: "private, no-store" },
+        ],
+      },
       // Staging indexability can flip between deploys. A sitemap or robots
       // response cached from an earlier indexable state must never outlive the
       // change, so fail closed at the browser, origin and CDN layers. The

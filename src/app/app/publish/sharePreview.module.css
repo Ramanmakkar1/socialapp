@@ -1,0 +1,32 @@
+/* "Share preview" row inside the calendar post popover (SharePreviewControl.tsx). */
+.share { display: grid; gap: 8px; margin: 10px 14px 0; border: 1px solid var(--poskoo-line); border-radius: 12px; padding: 8px 10px; }
+.head, .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+.title { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 700; }
+.count {
+  display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 2px 9px;
+  background: color-mix(in srgb, var(--poskoo-coral) 14%, var(--poskoo-card)); color: var(--poskoo-ink);
+  font-size: .74rem; font-weight: 700; text-decoration: none;
+}
+a.count:hover { text-decoration: underline; }
+.linkRow { display: flex; gap: 6px; min-width: 0; }
+.url {
+  min-width: 0; flex: 1; height: 34px; border: 1px solid var(--poskoo-line); border-radius: 9px; background: var(--poskoo-paper);
+  padding: 0 9px; color: var(--poskoo-muted); font: 500 .78rem var(--font-geist-mono), ui-monospace, monospace; text-overflow: ellipsis;
+}
+.btn {
+  display: inline-flex; flex: none; align-items: center; gap: 6px; height: 34px; border: 1px solid var(--poskoo-line); border-radius: 9px;
+  background: var(--poskoo-card); padding: 0 10px; color: var(--poskoo-ink);
+  font: 600 .8rem var(--font-instrument-sans), "Segoe UI", system-ui, sans-serif; cursor: pointer;
+}
+.btn:hover:not(:disabled) { border-color: var(--poskoo-ink); }
+.btn:disabled { opacity: .6; cursor: progress; }
+.text {
+  display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; padding: 0; color: var(--poskoo-violet);
+  font: 600 .78rem var(--font-instrument-sans), "Segoe UI", system-ui, sans-serif; text-decoration: none; cursor: pointer;
+}
+.text:hover:not(:disabled) { text-decoration: underline; }
+.text:disabled { opacity: .6; cursor: progress; }
+.danger { color: var(--poskoo-red); }
+.msg { margin: 0; color: var(--poskoo-muted); font-size: .76rem; }
+.msgError { color: var(--poskoo-red); }
+.url:focus-visible, .btn:focus-visible, .text:focus-visible, a.count:focus-visible { outline: 2px solid var(--poskoo-violet); outline-offset: 2px; }
