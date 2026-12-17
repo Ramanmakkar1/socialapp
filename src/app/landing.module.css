@@ -2955,3 +2955,6 @@
 }
 /* Instagram scheduler: the two runs of tool links under the format cards read as a paragraph, not a centred block. */
 .landing:global(.ipSite) :global(#capabilities) :global(.wrap) > p:global(.small){max-width:980px;margin-inline:auto;text-align:left !important}
+/* Inner-page demo card: the stage's mock-up at the homepage's scale (it sat small in a large stage). */
+@media (min-width:1100px){ .landing:global(.ipSite):not(:global(.ipHome)) :global(.ipShowCard) :global(.band) :global(.demoStage) :global(.demoScene){zoom:1.3} }
+@media (min-width:1500px){ .landing:global(.ipSite):not(:global(.ipHome)) :global(.ipShowCard) :global(.band) :global(.demoStage) :global(.demoScene){zoom:1.5} }

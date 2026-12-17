@@ -100,7 +100,7 @@ export default async function PricingPage() {
         <div className="hero-art"><AnimArt hero name="pricing" label="A happy creator in an armchair holds one membership card while app cards and bills fly away" /></div>
       </header>
 
-      <section style={{ paddingTop: 40 }}>
+      <section className="ipPanel ipGrad">
         <div className="wrap">
           <h2 className="sr-only">{BRAND.name} plans and prices</h2>
           <PlanCards plans={plans} />
