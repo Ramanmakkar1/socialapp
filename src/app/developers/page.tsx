@@ -7,6 +7,7 @@ import PublicShell from "@/components/PublicShell";
 import s from "@/components/site.module.css";
 import { AnimArt } from "@/components/AnimArt";
 import { isFeatureReadyNow } from "@/lib/featureReadinessNow";
+import { IDEMPOTENCY_TTL_MS, JSON_BODY_MAX_BYTES, PAGE_DEFAULT_LIMIT, PAGE_MAX_LIMIT, REST_IP_LIMIT_PER_MINUTE, REST_KEY_LIMIT_PER_MINUTE } from "@/lib/restApi";
 
 const description =
   "Connect Claude, ChatGPT and other AI assistants to Poskoo with the MCP server at /api/mcp. Draft and schedule posts, manage Auto-DMs and read analytics.";
@@ -125,6 +126,188 @@ function verifyPoskoo(rawBody, header, secret) {
 
 // verifyPoskoo(body, req.headers["poskoo-signature"], process.env.POSKOO_WEBHOOK_SECRET)`;
 
+// ---- REST API (src/app/api/v1, described in full by /api/v1/openapi.json) ----
+const REST_URL = `${BRAND.url}/api/v1`;
+const AUTH = `-H "Authorization: Bearer poskoo_YOUR_API_KEY"`;
+const pretty = (value: unknown) => JSON.stringify(value, null, 2);
+
+const examplePost = {
+  id: "0d9c8b7a-6f5e-4d3c-2b1a-0f9e8d7c6b5a",
+  status: "scheduled",
+  caption: "Our winter sale starts today",
+  scheduledAt: "2026-12-20T09:00:00.000Z",
+  createdAt: "2026-12-17T10:12:00.000Z",
+  updatedAt: "2026-12-17T10:12:00.000Z",
+  firstComment: null,
+  tags: ["winter-sale"],
+  instagramFormat: "feed",
+  media: [{ type: "image", url: "https://example.com/sale.jpg", alt: null }],
+};
+const exampleTarget = {
+  id: "1a2b3c4d-5e6f-4a8b-9c0d-1e2f3a4b5c6d",
+  network: "instagram",
+  channelId: null,
+  status: "pending",
+  captionOverride: null,
+  options: null,
+  remotePostId: null,
+  remoteUrl: null,
+  publishedAt: null,
+  error: null,
+  warning: null,
+  attempts: 0,
+  nextRetryAt: null,
+};
+const exampleAsset = {
+  id: "7c6b5a4d-3e2f-4a1b-8c9d-0e1f2a3b4c5d",
+  name: "sale.jpg",
+  kind: "image",
+  mime: "image/jpeg",
+  bytes: 284113,
+  width: 1080,
+  height: 1350,
+  durationSec: null,
+  alt: "",
+  url: `${BRAND.url}/api/media/…/….jpg?exp=…&sig=…`,
+  thumbUrl: null,
+  createdAt: "2026-12-17T10:10:00.000Z",
+};
+const examplePage = { limit: PAGE_DEFAULT_LIMIT, offset: 0, hasMore: false, nextOffset: null };
+
+const restEndpoints: { method: string; path: string; text: string; curl: string; response: string }[] = [
+  {
+    method: "GET",
+    path: "/me",
+    text: "Who the key belongs to, the workspace, the plan and whether the key can publish.",
+    curl: `curl ${REST_URL}/me \\\n  ${AUTH}`,
+    response: pretty({
+      user: { id: "6b1f0c9e-2d4a-4e8b-9c7d-1a2b3c4d5e6f", email: "you@example.com", name: "You" },
+      workspace: { id: "6b1f0c9e-2d4a-4e8b-9c7d-1a2b3c4d5e6f", name: "You" },
+      plan: "Free",
+      key: { canPublish: false, mode: "draft_only" },
+    }),
+  },
+  {
+    method: "GET",
+    path: "/channels",
+    text: "Your connected accounts. needsReconnect is true when a channel has to be connected again in Settings before it can post.",
+    curl: `curl ${REST_URL}/channels \\\n  ${AUTH}`,
+    response: pretty({
+      data: [
+        { id: "9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b", network: "instagram", name: "yourbrand", handle: "yourbrand", status: "active", needsReconnect: false, connectedAt: "2026-11-20T08:00:00.000Z" },
+      ],
+    }),
+  },
+  {
+    method: "GET",
+    path: "/channels/{id}/next-slot",
+    text: "The next slot of the posting schedule for that channel's network. nextSlot is null when the network has no schedule yet.",
+    curl: `curl ${REST_URL}/channels/9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b/next-slot \\\n  ${AUTH}`,
+    response: pretty({ channelId: "9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b", network: "instagram", nextSlot: "2026-12-18T09:00:00.000Z" }),
+  },
+  {
+    method: "GET",
+    path: "/posts",
+    text: "Your posts, newest first. Filters: status, from and to (a date or ISO time), channel (a channel id), network and tag.",
+    curl: `curl "${REST_URL}/posts?status=scheduled&from=2026-12-01&tag=winter-sale&limit=20" \\\n  ${AUTH}`,
+    response: pretty({ data: [{ ...examplePost, networks: ["instagram", "threads"] }], pagination: examplePage }),
+  },
+  {
+    method: "POST",
+    path: "/posts",
+    text: "Create a post. mode is draft, schedule (with scheduledAt), queue (the next free slot of your posting schedule) or now. media takes up to 10 https links or library assets ({ \"assetId\": \"…\" }). Also accepted: accounts (exact channels per network), captions (per-network text), firstComment, tags, networkOptions, youtube and instagramFormat. With a draft-only key the post is saved as a draft and the reply has draftOnly: true.",
+    curl: `curl -X POST ${REST_URL}/posts \\\n  ${AUTH} \\\n  -H "Content-Type: application/json" \\\n  -H "Idempotency-Key: winter-sale-1" \\\n  -d '{\n    "caption": "Our winter sale starts today",\n    "networks": ["instagram", "threads"],\n    "captions": { "threads": "Winter sale: now on" },\n    "media": ["https://example.com/sale.jpg"],\n    "tags": ["winter-sale"],\n    "mode": "schedule",\n    "scheduledAt": "2026-12-20T09:00:00Z"\n  }'`,
+    response: pretty({ ...examplePost, targets: [exampleTarget, { ...exampleTarget, id: "2b3c4d5e-6f7a-4b9c-8d0e-1f2a3b4c5d6e", network: "threads", captionOverride: "Winter sale: now on" }], requestedMode: "schedule", draftOnly: false, needsApproval: false }),
+  },
+  {
+    method: "GET",
+    path: "/posts/{id}",
+    text: "One post with the status of each network it goes to (pending, retrying, publishing, published or failed), the network's post id once published, and the error if one failed.",
+    curl: `curl ${REST_URL}/posts/0d9c8b7a-6f5e-4d3c-2b1a-0f9e8d7c6b5a \\\n  ${AUTH}`,
+    response: pretty({
+      ...examplePost,
+      status: "published",
+      targets: [{ ...exampleTarget, status: "published", remotePostId: "17890000000000000", publishedAt: "2026-12-20T09:00:04.000Z", attempts: 1 }],
+    }),
+  },
+  {
+    method: "PATCH",
+    path: "/posts/{id}",
+    text: "Change a draft or a scheduled post that has not started publishing. Send only the fields to change (the same fields as creating a post). A post that is publishing or published answers 409.",
+    curl: `curl -X PATCH ${REST_URL}/posts/0d9c8b7a-6f5e-4d3c-2b1a-0f9e8d7c6b5a \\\n  ${AUTH} \\\n  -H "Content-Type: application/json" \\\n  -d '{ "caption": "Winter sale: last day", "scheduledAt": "2026-12-21T09:00:00Z" }'`,
+    response: pretty({ ...examplePost, caption: "Winter sale: last day", scheduledAt: "2026-12-21T09:00:00.000Z", targets: [exampleTarget] }),
+  },
+  {
+    method: "DELETE",
+    path: "/posts/{id}",
+    text: "Delete a draft, scheduled or failed post. Published posts are never deleted.",
+    curl: `curl -X DELETE ${REST_URL}/posts/0d9c8b7a-6f5e-4d3c-2b1a-0f9e8d7c6b5a \\\n  ${AUTH}`,
+    response: pretty({ id: "0d9c8b7a-6f5e-4d3c-2b1a-0f9e8d7c6b5a", deleted: true }),
+  },
+  {
+    method: "GET",
+    path: "/media",
+    text: "Your media library, newest first. Filters: query (file name or alt text) and kind (image or video).",
+    curl: `curl "${REST_URL}/media?kind=image&limit=20" \\\n  ${AUTH}`,
+    response: pretty({ data: [exampleAsset], pagination: examplePage }),
+  },
+  {
+    method: "POST",
+    path: "/media",
+    text: "Upload one JPG, PNG, MP4 or MOV file as the request body (or as multipart/form-data with a file field, up to 100 MB). Your plan's file-size and storage limits apply, exactly as in the app.",
+    curl: `curl -X POST ${REST_URL}/media \\\n  ${AUTH} \\\n  -H "Content-Type: image/jpeg" \\\n  -H "X-File-Name: sale.jpg" \\\n  --data-binary @sale.jpg`,
+    response: pretty(exampleAsset),
+  },
+  {
+    method: "POST",
+    path: "/media/from-url",
+    text: "Import a public https image or video into your library. Poskoo downloads it under the same limits as an upload; links to private or internal addresses are refused.",
+    curl: `curl -X POST ${REST_URL}/media/from-url \\\n  ${AUTH} \\\n  -H "Content-Type: application/json" \\\n  -d '{ "url": "https://example.com/sale.jpg" }'`,
+    response: pretty(exampleAsset),
+  },
+  {
+    method: "GET",
+    path: "/analytics/summary",
+    text: "Reach, likes, comments and saves for your published posts over the last 7, 30 (default) or 90 days.",
+    curl: `curl "${REST_URL}/analytics/summary?days=30" \\\n  ${AUTH}`,
+    response: pretty({
+      days: 30,
+      publishedPosts: 12,
+      totalReach: 48210,
+      totalImpressions: 61344,
+      totalLikes: 2310,
+      totalComments: 184,
+      totalSaves: 96,
+      topPosts: [{ caption: "Our winter sale starts today", reach: 9120, likes: 512, comments: 44 }],
+    }),
+  },
+  {
+    method: "GET",
+    path: "/contacts",
+    text: "The people your Auto-DMs captured, most recently active first. Filters: search (username, name, email or phone) and withEmail=true.",
+    curl: `curl "${REST_URL}/contacts?withEmail=true&limit=50" \\\n  ${AUTH}`,
+    response: pretty({
+      data: [
+        { id: "3c4d5e6f-7a8b-4c0d-9e1f-2a3b4c5d6e7f", username: "a_customer", name: "A Customer", email: "customer@example.com", phone: null, tags: [], automation: "Winter sale guide", firstSeen: "2026-12-10T14:03:00.000Z", lastSeen: "2026-12-16T18:40:00.000Z" },
+      ],
+      pagination: { ...examplePage, limit: 50 },
+    }),
+  },
+];
+
+const restErrorExample = pretty({ error: { code: "invalid_request", message: "limit must be a whole number from 1 to 100." } });
+
+const restErrorCodes = [
+  { status: "400", code: "invalid_request, invalid_json", text: "The request is not valid: a missing or wrong field, a bad filter or page size, or a body that is not JSON." },
+  { status: "401", code: "unauthorized", text: "The API key is missing, wrong or revoked." },
+  { status: "403", code: "publish_not_allowed", text: "A draft-only key tried to change a scheduled post or to schedule one." },
+  { status: "404", code: "not_found", text: "No such post or channel in your account." },
+  { status: "409", code: "conflict", text: "The post is publishing or published, so it can't be changed or deleted." },
+  { status: "413", code: "payload_too_large", text: "The body or file is too big, or your media library is full." },
+  { status: "422", code: "unprocessable, idempotency_key_reused", text: "A Poskoo rule refused the post (the message says which, in the same words as the app), or an Idempotency-Key was reused with a different body." },
+  { status: "429", code: "rate_limited", text: "Too many requests. Wait for the seconds in the Retry-After header." },
+];
+
 const collectionJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebPage",
@@ -236,6 +419,73 @@ export default async function DevelopersPage() {
               </article>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section style={{ paddingTop: 24 }} id="rest-api">
+        <div className="wrap">
+          <div className="head">
+            <p className="eyebrow">REST API</p>
+            <h2>Use Poskoo from your own code</h2>
+          </div>
+          <p className="lede" style={{ maxWidth: 720 }}>
+            The same API keys work with a plain JSON API for scripts, back-ends and tools like Zapier, Make and n8n.
+            Every request runs the same checks as the Poskoo app, and a draft-only key only ever saves drafts for you
+            to approve. The base URL is:
+          </p>
+          <pre style={codeStyle} aria-label="REST API base URL">{REST_URL}</pre>
+          <p className="lede" style={{ maxWidth: 720, marginTop: 20 }}>
+            <strong>Authentication.</strong> Send your key as a Bearer token on every request. The API is made for
+            servers: it sends no CORS headers, so browsers can&apos;t call it from another website (which also keeps
+            your key out of web pages).
+          </p>
+          <pre style={codeStyle} aria-label="REST API authentication example">{`curl ${REST_URL}/me \\\n  ${AUTH}`}</pre>
+          <p className="lede" style={{ maxWidth: 720, marginTop: 20 }}>
+            <strong>Rate limits.</strong> {REST_KEY_LIMIT_PER_MINUTE} requests per minute per API key and{" "}
+            {REST_IP_LIMIT_PER_MINUTE} per IP address. Over the limit you get status 429 with a{" "}
+            <code>Retry-After</code> header saying how many seconds to wait.
+          </p>
+          <p className="lede" style={{ maxWidth: 720, marginTop: 20 }}>
+            <strong>Pages.</strong> Lists take <code>limit</code> (1 to {PAGE_MAX_LIMIT}, default {PAGE_DEFAULT_LIMIT})
+            and <code>offset</code>, and answer with <code>data</code> and <code>pagination</code>. Pass{" "}
+            <code>pagination.nextOffset</code> as the next <code>offset</code> until <code>hasMore</code> is false.
+            JSON bodies can be up to {Math.round(JSON_BODY_MAX_BYTES / 1024)} KB.
+          </p>
+          <p className="lede" style={{ maxWidth: 720, marginTop: 20 }}>
+            <strong>Errors.</strong> Every error has the same shape, with a stable <code>code</code> for your program
+            and a <code>message</code> for people:
+          </p>
+          <pre style={codeStyle} aria-label="REST API error example">{restErrorExample}</pre>
+          <div className="cards">
+            {restErrorCodes.map((e) => (
+              <article key={e.status} className="pcard">
+                <h3 style={{ fontFamily: "ui-monospace, monospace", fontSize: "1rem" }}>{e.status} · {e.code}</h3>
+                <p>{e.text}</p>
+              </article>
+            ))}
+          </div>
+          <p className="lede" style={{ maxWidth: 720, marginTop: 20 }}>
+            <strong>Safe retries.</strong> Add an <code>Idempotency-Key</code> header (any unique text, up to 128
+            characters) when you create a post. If your request times out and you send it again with the same key and
+            body, you get the first reply back (with <code>Idempotent-Replayed: true</code>) instead of a second post.
+            Keys are remembered for {Math.round(IDEMPOTENCY_TTL_MS / 60_000)} minutes in the server&apos;s memory and are
+            forgotten if Poskoo restarts, so use them for quick retries, not as a permanent record.
+          </p>
+          <p className="lede" style={{ maxWidth: 720, marginTop: 20 }}>
+            A machine-readable description (OpenAPI 3.1) is at{" "}
+            <a className={s.vlink} href="/api/v1/openapi.json">{REST_URL}/openapi.json</a>.
+          </p>
+
+          {restEndpoints.map((e) => (
+            <article key={`${e.method} ${e.path}`} style={{ marginTop: 36, maxWidth: 820 }}>
+              <h3 style={{ fontFamily: "ui-monospace, monospace", fontSize: "1.05rem", overflowWrap: "anywhere" }}>
+                {e.method} /api/v1{e.path}
+              </h3>
+              <p className="lede" style={{ maxWidth: 720 }}>{e.text}</p>
+              <pre style={codeStyle} aria-label={`Example request: ${e.method} ${e.path}`}>{e.curl}</pre>
+              <pre style={codeStyle} aria-label={`Example response: ${e.method} ${e.path}`}>{e.response}</pre>
+            </article>
+          ))}
         </div>
       </section>
 
