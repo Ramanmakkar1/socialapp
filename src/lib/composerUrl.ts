@@ -1,4 +1,4 @@
-// Pure helpers for opening the post composer from the URL (?compose=1&day=YYYY-MM-DD or ?draft=<id>).
+// Pure helpers for opening the post composer from the URL (?compose=1&day=YYYY-MM-DD, ?compose=1&set=<id> or ?draft=<id>).
 
 export function composerOpenFromParams(params: URLSearchParams): boolean {
   return params.has("compose") || params.has("draft");
@@ -11,6 +11,7 @@ export function hrefWithoutComposer(pathname: string, params: URLSearchParams): 
   next.delete("draft");
   next.delete("day");
   next.delete("at");
+  next.delete("set");
   const q = next.toString();
   return q ? `${pathname}?${q}` : pathname;
 }
