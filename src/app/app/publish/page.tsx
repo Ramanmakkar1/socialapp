@@ -544,7 +544,6 @@ export default async function CalendarPage({
       <ScheduleSeeder needed={seedSchedule} />
       <header className={styles.pubHeader}>
         <div className={styles.pubTitleWrap}>
-          <span className={styles.pubIcon} aria-hidden="true">{isCreate ? <Lightbulb width={20} height={20} /> : <CalendarDays width={20} height={20} />}</span>
           <div>
             <h1 className={styles.pubTitle}>{isCreate ? "Create" : "Publish"}</h1>
             <p className={styles.pubSub}>{isCreate ? "Collect ideas, turn them into posts, and reuse your templates." : pubSub}</p>

@@ -22,7 +22,7 @@ export default function GridView({ posts, composeHref, accounts = {}, loadError 
   const sorted = [...visible].sort((a, b) => order(a) - order(b) || (order(a) === 1 ? time(b) - time(a) : time(a) - time(b)));
 
   return (
-    <section className={styles.viewSection} aria-label="Posts grid">
+    <section className={`${styles.viewSection} ${styles.gridSection}`} aria-label="Posts grid">
       {loadError && <LoadFailed {...loadError} className={styles.mb} />}
       {sorted.length === 0 && !loadError ? (
         <div className={styles.gridEmpty}>

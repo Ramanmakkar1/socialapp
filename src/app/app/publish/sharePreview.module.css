@@ -1,10 +1,11 @@
 /* "Share preview" row inside the calendar post popover (SharePreviewControl.tsx). */
-.share { display: grid; gap: 8px; margin: 10px 14px 0; border: 1px solid var(--poskoo-line); border-radius: 12px; padding: 8px 10px; }
+/* A section of the popover (hairline on top), not a card inside the card. */
+.share { display: grid; gap: 8px; margin: 10px 0 0; border-top: 1px solid var(--poskoo-line); padding: 10px 14px 0; }
 .head, .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
 .title { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 700; }
 .count {
   display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 2px 9px;
-  background: color-mix(in srgb, var(--poskoo-coral) 14%, var(--poskoo-card)); color: var(--poskoo-ink);
+  background: var(--accent-tint, var(--poskoo-band)); color: var(--poskoo-violet);
   font-size: .74rem; font-weight: 700; text-decoration: none;
 }
 a.count:hover { text-decoration: underline; }
