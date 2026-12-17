@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { MockCommentToDm, MockConnect, MockLeads, MockPickTime } from "@/components/home/HomeMocks";
+import { MockCommentToDm, MockConnect, MockEmailAsk, MockLeads, MockPickTime, MockQueue, MockWeek } from "@/components/home/HomeMocks";
 import { withSocial } from "@/lib/page-metadata";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
@@ -15,7 +15,7 @@ import { AnimArt, ANIM_LABELS, type AnimName } from "@/components/AnimArt";
 import { LandingDemo } from "@/app/LandingDemo";
 import { LoopVideo } from "@/components/home/LoopVideo";
 import { MediaBlock } from "@/components/site/MediaBlock";
-import { MEDIA } from "@/components/site/media";
+import { SITE } from "@/components/site/media";
 
 // Readiness / platform copy follows the RUNTIME env (the Docker build has no env): regenerate at most every 10 minutes.
 export const revalidate = 600;
@@ -195,8 +195,8 @@ export default async function InstagramScheduler() {
           <div className="ipBento">
             {shownBenefits.map((b, i) => i < 2 ? (
               <article key={b.title} className="ipTile ipTileBig">
-                <LoopVideo name={i === 0 ? "planning-at-desk" : "packing-orders-laptop"} width={1280} height={i === 0 ? 960 : 720} />
-                <div className="ipTileMock"><AnimArt name={b.art} label={ANIM_LABELS[b.art]} /></div>
+                <LoopVideo name={i === 0 ? "site/planning-notebook-and-laptop" : "site/orders-packing-together"} width={1280} height={720} />
+                <div className="ipTileMock">{i === 0 ? <MockQueue /> : <AnimArt name={b.art} label={ANIM_LABELS[b.art]} />}</div>
                 <div className="ipTileCap"><h3>{b.title}{b.soon ? <> <SoonBadge /></> : null}</h3><p>{b.text}</p></div>
               </article>
             ) : (
@@ -262,13 +262,13 @@ export default async function InstagramScheduler() {
 
       <section id="demo">
         <div className="wrap">
-          <LandingDemo hideLink="/instagram-scheduler" />
+          <div className="ipShowCard"><LandingDemo hideLink="/instagram-scheduler" art={{ schedule: <MockWeek wide />, dm: <MockEmailAsk wide /> }} steps={{ schedule: ["Connect Instagram", "Write the post and pick a time", "Publish and DM commenters"], dm: ["Connect Instagram", "Write the post and pick a time", "Publish and DM commenters"] }} /></div>
         </div>
       </section>
 
       <section>
         <div className="wrap split ipRow">
-          <MediaBlock media={MEDIA.handsReplying} mock={<MockLeads />} />
+          <MediaBlock media={SITE.replyingTypingCloseup} mock={<MockLeads />} />
           <div className="copy">
           <h2>Schedule Instagram posts and auto-DM commenters <em className="s">from one place</em></h2>
           <p className="small">
@@ -280,11 +280,11 @@ export default async function InstagramScheduler() {
 
       <section aria-label="Scheduling at work">
         <div className="wrap">
-          {/* Three tall footage tiles; the captions repeat the first three feature titles above. */}
+          {/* Three tall footage tiles; the captions repeat the facts under the hero's signup field. */}
           <ul className="ipTall">
-            <li><LoopVideo name="creator-filming-kitchen" width={720} height={960} /><p>Week and month calendar</p></li>
-            <li><LoopVideo name="friends-on-phones" width={720} height={960} /><p>Posts, reels, carousels and stories</p></li>
-            <li><LoopVideo name="barista-at-work" width={720} height={960} /><p>Suggested times to post</p></li>
+            <li><LoopVideo name="site/creators-talking-to-camera-tall" width={720} height={960} /><p>Free plan</p></li>
+            <li><LoopVideo name="site/planning-at-desk-tall" width={720} height={960} /><p>10 scheduled posts a month</p></li>
+            <li><LoopVideo name="site/threads-texting-by-window-tall" width={720} height={960} /><p>No credit card</p></li>
           </ul>
         </div>
       </section>

@@ -341,14 +341,10 @@
 
 /* 2026-12-17 rebrand: branded cover cards (GuideCover) replace the illustrated covers. */
 .cover { padding: 0; border: 0; background: none; }
-.coverCard { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; aspect-ratio: 16 / 10; padding: 18px; border-radius: 18px; border: 1px solid var(--poskoo-line); background: linear-gradient(155deg, #fff 0%, var(--ip-mint-soft) 130%); color: var(--poskoo-ink); overflow: hidden; }
-.coverTone1 { background: linear-gradient(155deg, #fff 0%, #f8e7ae 150%); }
-.coverTone2 { background: var(--ip-beige); }
-.coverLarge { aspect-ratio: 4 / 3; padding: clamp(20px, 3vw, 36px); border-radius: 24px; }
-.coverEyebrow { font-size: .72rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--ip-accent-text); }
-.coverTitle { font-family: var(--ip-head); font-weight: 500; font-size: 1.15rem; line-height: 1.15; letter-spacing: -.015em; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-.coverLarge .coverTitle { font-size: clamp(1.5rem, 2.4vw, 2.3rem); }
-.coverMark { display: inline-flex; align-items: center; gap: 8px; font-size: .8rem; color: var(--poskoo-muted); }
+.coverCard { position: relative; aspect-ratio: 16 / 10; border-radius: 18px; overflow: hidden; background: var(--ip-fill); }
+.coverCard img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; display: block; }
+.coverLarge { aspect-ratio: 4 / 3; border-radius: 24px; }
+.coverEyebrow { position: absolute; top: 12px; left: 12px; padding: .36rem .8rem; border-radius: 999px; background: #fff; color: var(--poskoo-ink); font-size: .78rem; font-weight: 500; line-height: 1.2; }
 .featuredArt, .cardArt { padding: 0; background: none; border: 0; }
 
 /* Article typography in the new system. */
@@ -362,3 +358,13 @@
 .prose th { background: var(--ip-fill); font-weight: 500; text-align: left; }
 .prose th, .prose td { padding: 10px 14px; border-bottom: 1px solid var(--poskoo-line); }
 .toc ol a::before { color: var(--ip-accent-text); }
+
+/* Round thirteen: article rhythm (the site-wide "p { margin: 0 }" was winning) and a centred article layout. */
+.prose.prose p { margin: 0 0 16px; }
+.prose.prose h2 { margin-top: 44px; }
+.prose.prose h3 { margin-top: 30px; }
+.layout { max-width: 1180px; margin-inline: auto; grid-template-columns: minmax(0, 260px) minmax(0, 72ch); justify-content: center; }
+.articleHero { max-width: 1180px; margin-inline: auto; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
+.featured { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+.prose .inlineCta a:first-child { background: var(--ip-accent); border-color: var(--ip-accent); color: #fff; }
+@media (max-width: 899px) { .layout, .articleHero, .featured { grid-template-columns: 1fr; } }

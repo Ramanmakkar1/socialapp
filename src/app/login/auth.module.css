@@ -248,9 +248,9 @@
 .panelPeach, .panelLilac { background: #151312; }
 .art { position: absolute; inset: 0; }
 .art img { width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 20%; transform: none; }
-.panel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12,10,9,0) 30%, rgba(12,10,9,.86) 100%); }
+.panel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12,10,9,.15) 20%, rgba(12,10,9,.9) 100%); }
 .panel h2.panelTitle, .points { position: relative; z-index: 1; margin-inline: 28px; color: #fff; }
 .panel h2.panelTitle { font-family: var(--ip-head); font-weight: 500; }
-.panel h2.panelTitle em { color: var(--ip-accent-on-dark); font-style: normal; }
+.panel h2.panelTitle em { color: #fff; font-style: normal; text-decoration: underline; text-decoration-color: var(--ip-accent-on-dark); text-underline-offset: 6px; text-decoration-thickness: 2px; }
 .points { margin-bottom: 28px; }
 .points li { color: rgba(255,255,255,.9); }

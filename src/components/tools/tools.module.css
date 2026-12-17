@@ -450,3 +450,12 @@
   background: var(--poskoo-ink); color: #fff; border-color: var(--poskoo-ink); border-radius: 999px; box-shadow: none; font-weight: 500;
 }
 .toolBody :global(button:has(> svg:is(.lucide-copy, .lucide-clipboard, .lucide-clipboard-copy)):hover) { background: #000; }
+
+/* Round thirteen (QA #61, #62, #58). Mock-ups always fit their tile: the art box grows with its content and
+   clips, icons inside mock-ups keep their own size, and narrow tiles scale the mock-up down. */
+.page.page :global(.bentoArt), .page.page .howArt { height: auto; min-height: 200px; overflow: hidden; display: grid; place-items: center; background: var(--ip-fill); }
+.page.page :global(.bentoArt svg), .page.page .howArt :global(svg) { width: auto; height: auto; max-width: none; display: inline; }
+.page.page :global(.bentoArt .ipArt), .page.page .howArt :global(.ipArt) { width: 100%; min-height: 0; padding: 6px; background: none; }
+.carArt { display: grid; place-items: center; height: 110px; border-radius: 14px; background: linear-gradient(155deg, var(--ip-fill) 0%, var(--ip-mint-soft) 130%); color: var(--poskoo-ink); }
+.card { height: 100%; }
+.acc_create { --accent: var(--poskoo-ink); }

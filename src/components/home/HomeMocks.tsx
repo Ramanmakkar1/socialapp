@@ -2,6 +2,7 @@
 // area at the top of the homepage cards. They use the app's own vocabulary (Publish, Calendar, Scheduled,
 // Auto-DM, Contacts, Link in bio, Insights) and sample content only. Not illustrations: no characters.
 // Each one is exposed to assistive tech as a single image with a text description.
+import Image from "next/image";
 import type { ReactNode } from "react";
 import { ArrowDown, Check, Clock, Link2, Mail, Sparkles, User } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -82,9 +83,9 @@ export function MockCommentToDm() {
 }
 
 /** A working week on the Publish calendar with three scheduled posts. */
-export function MockWeek({ wide }: { wide?: boolean }) {
+export function MockWeek({ wide, lead = "instagram" }: { wide?: boolean; lead?: string }) {
   const cols = ["Mon", "Tue", "Wed", "Thu", "Fri"];
-  const posts: Record<number, [string, string, string]> = { 0: ["instagram", "9:00 AM", m.mintBg], 2: ["facebook", "12:00 PM", m.sandBg], 3: ["youtube", "3:00 PM", m.redBg] };
+  const posts: Record<number, [string, string, string]> = { 0: [lead, "9:00 AM", m.mintBg], 2: [lead === "facebook" ? "instagram" : "facebook", "12:00 PM", m.sandBg], 3: [lead === "youtube" ? "instagram" : "youtube", "3:00 PM", m.redBg] };
   return (
     <Mock wide={wide} label="The Publish calendar for one week with three posts scheduled on different channels">
       <div className={`${m.card} ${m.full}`}>
@@ -226,14 +227,27 @@ export function MockChart() {
   );
 }
 
-/** A scheduled post for one network: its logo, the post type, a time and the status. Used as the hero of each scheduler page. */
+/** A scheduled post for one network, with real content: a photo for image and video posts (video gets a
+ *  play mark), a short example text for text posts. Used as the hero card of each scheduler page. */
 export function MockNetworkPost({ id, network, kind }: { id: string; network: string; kind: string }) {
+  const text = /^(Post|Thread)$/.test(kind);
+  const video = /^(Video|Short|Reel)$/.test(kind);
+  const photo = id === "pinterest" ? "net-pinterest" : id === "youtube" ? "net-youtube" : id === "tiktok" ? "net-tiktok" : "photo-creator";
   return (
-    <Mock label={`The post editor with a ${kind} for ${network} scheduled for Thursday at 9:00 AM`}>
+    <Mock label={`The post editor with an example ${kind.toLowerCase()} for ${network}, scheduled for Thursday at 9:00 AM`}>
       <div className={m.card}>
         <div className={m.rowTight}><span className={m.row}><Logo id={id} /><b>{network}</b></span><span className={`${m.pill} ${m.sand}`}>{kind}</span></div>
-        <div className={m.media}><span className={m.play} /></div>
-        <div className={m.textarea}><span className={m.bar} /><span className={`${m.bar} ${m.short}`} /></div>
+        {text ? (
+          <div className={`${m.textarea} ${m.postText}`}><span>Spring drop lands Friday at 9 AM.</span><span>Three new colours, same soft cotton.</span></div>
+        ) : (
+          <>
+            <div className={m.media}>
+              <Image src={`/landing/photos/${photo}.webp`} width={560} height={420} sizes="320px" alt="" />
+              {video ? <span className={m.play} /> : null}
+            </div>
+            <span className={m.capLine}>Spring drop lands Friday at 9 AM.</span>
+          </>
+        )}
         <div className={m.rowTight}><span className={`${m.pill} ${m.line}`}><Clock width={11} height={11} />Thu 9:00 AM</span><span className={`${m.pill} ${m.mint}`}><Ok />Scheduled</span></div>
       </div>
     </Mock>

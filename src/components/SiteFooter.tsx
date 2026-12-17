@@ -2,6 +2,7 @@
 // they are and roughly equal; do NOT add links, columns or layout changes without the
 // owner's approval. Link new pages from hubs (/tools, /social-media-scheduler-comparison), not here.
 import Image from "next/image";
+import { FooterCollapse } from "./FooterCollapse";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import PoskooMark from "./PoskooMark";
@@ -11,11 +12,13 @@ import PoskooMark from "./PoskooMark";
 // so the landing.module.css global classes (footer.rich, .fh, …) apply.
 type FooterLink = { href: string; label: string };
 
-function FooterColumn({ title, links, extra }: { title: string; links: FooterLink[]; extra?: { title: string; links: FooterLink[] } }) {
+// Each link group is a native <details>, open by default so every link is in the page and visible on
+// desktop. On phones FooterCollapse closes the groups after load, turning them into accordions.
+function Group({ title, links, className }: { title: string; links: FooterLink[]; className?: string }) {
   return (
-    <div className="fcol">
-      <nav aria-label={title}>
-        <p className="fh">{title}</p>
+    <nav aria-label={title} className={className}>
+      <details open className="fdet">
+        <summary className="fh">{title}</summary>
         <ul>
           {links.map((l) => (
             <li key={l.href}>
@@ -23,19 +26,16 @@ function FooterColumn({ title, links, extra }: { title: string; links: FooterLin
             </li>
           ))}
         </ul>
-      </nav>
-      {extra && (
-        <nav aria-label={extra.title} className="fgroup">
-          <p className="fh">{extra.title}</p>
-          <ul>
-            {extra.links.map((l) => (
-              <li key={l.href}>
-                <Link href={l.href}>{l.label}</Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
+      </details>
+    </nav>
+  );
+}
+
+function FooterColumn({ title, links, extra }: { title: string; links: FooterLink[]; extra?: { title: string; links: FooterLink[] } }) {
+  return (
+    <div className="fcol">
+      <Group title={title} links={links} />
+      {extra && <Group title={extra.title} links={extra.links} className="fgroup" />}
     </div>
   );
 }
@@ -69,6 +69,7 @@ const MORE_TOOLS: FooterLink[] = [
 export function SiteFooter() {
   return (
     <footer className="rich">
+      <FooterCollapse />
       <div className="fbrand">
         <Link className="logo" href="/">
           <PoskooMark size={30} />

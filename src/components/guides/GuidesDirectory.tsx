@@ -45,7 +45,7 @@ export function GuidesDirectory() {
       {featured ? (
         <Link className={g.featured} href={guidePath(featured.slug)}>
           <div className={g.featuredArt}>
-            <GuideCover title={featured.h1} category={categoryLabel(featured.category)} large />
+            <GuideCover title={featured.h1} category={categoryLabel(featured.category)} large priority />
           </div>
           <div className={g.featuredCopy}>
             <span className={g.chip}>{categoryLabel(featured.category)}</span>

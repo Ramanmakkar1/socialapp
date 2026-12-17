@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import { MediaBlock } from "@/components/site/MediaBlock";
-import { AUDIENCE_MEDIA, MEDIA, NETWORK_MEDIA } from "@/components/site/media";
+import { ALTERNATIVE_POOL, AUDIENCE_MEDIA, MEDIA, MESSAGING_POOL, NETWORK_MEDIA, SITE, pickFrom } from "@/components/site/media";
 import { MockBio, MockChart, MockComposer, MockConnect, MockContact, MockEmailAsk, MockHelp, MockKeyword, MockLeads, MockNetworkPost, MockPickTime, MockQueue, MockThread, MockVersus, MockWeek } from "@/components/home/HomeMocks";
 
 // Animated doodle illustration with a transparent background (Grok video, see public/landing/anim/).
@@ -74,12 +74,12 @@ function isSafari() {
 // renders a product mock-up (or, for "problem", a real photo) in a soft tinted panel instead. The one
 // exception is "card-leads" (the high-five art in the final call-to-action panel), which the owner asked
 // to keep; pass `keep` to show any other original.
-const SWAP: Partial<Record<AnimName, () => ReactNode>> = {
+const SWAP: Partial<Record<AnimName, (net?: string) => ReactNode>> = {
   "analytics": () => <MockChart />,
   "card-dm": () => <MockThread />,
-  "card-schedule": () => <MockWeek />,
+  "card-schedule": (net) => <MockWeek lead={net} />,
   "demo-dm": () => <MockEmailAsk />,
-  "demo-schedule": () => <MockWeek />,
+  "demo-schedule": (net) => <MockWeek lead={net} />,
   "feat-ai": () => <MockComposer />,
   "feat-calendar": () => <MockPickTime />,
   "feat-dm": () => <MockThread />,
@@ -88,7 +88,7 @@ const SWAP: Partial<Record<AnimName, () => ReactNode>> = {
   "multichannel": () => <MockConnect />,
   "compare": () => <MockQueue />,
   "help": () => <MockEmailAsk />,
-  "features": () => <MockWeek />,
+  "features": (net) => <MockWeek lead={net} />,
   "legal": () => <MockConnect />,
   "developers": () => <MockKeyword />,
   "writing": () => <MockComposer />,
@@ -106,6 +106,11 @@ const NETWORKS: Record<string, [string, string, string]> = {
 const NAME_CASE: Record<string, string> = { manychat: "ManyChat", socialbee: "SocialBee", linktree: "Linktree" };
 const titleCase = (slug: string) => NAME_CASE[slug] ?? slug.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
 
+const pageNetwork = (path: string): string | undefined => {
+  const n = path.match(/^\/([a-z]+)-scheduler(?:\/|$)/)?.[1];
+  return n && n in NETWORKS ? n : undefined;
+};
+
 // Hero visual by page: real footage or a photo with one product mock-up floating over a corner.
 function heroVisual(path: string, name: AnimName): ReactNode | null | undefined {
   const sched = path.match(/^\/([a-z]+)-scheduler(?:\/|$)/);
@@ -113,22 +118,27 @@ function heroVisual(path: string, name: AnimName): ReactNode | null | undefined 
     const [id, network, kind] = NETWORKS[sched[1]];
     return <MediaBlock priority media={NETWORK_MEDIA[sched[1]] ?? MEDIA.planningAtDesk} mock={<MockNetworkPost id={id} network={network} kind={kind} />} />;
   }
-  if (/-scheduler(\/|$)|^\/social-media-scheduler$|posting-schedule|content-calendar/.test(path)) return <MediaBlock priority media={MEDIA.planningAtDesk} mock={<MockWeek />} />;
+  if (/^\/google-business/.test(path)) return <MediaBlock priority media={NETWORK_MEDIA["google-business"]} mock={<MockWeek />} />;
+  if (/-scheduler(\/|$)|^\/social-media-scheduler$|posting-schedule|content-calendar/.test(path)) return <MediaBlock priority media={SITE.planningNotebookAndLaptop} mock={<MockWeek />} />;
   const aud = path.match(/^\/social-media-scheduler-for-([a-z-]+)/);
-  if (aud && AUDIENCE_MEDIA[aud[1]]) return <MediaBlock priority media={AUDIENCE_MEDIA[aud[1]]} mock={<MockQueue />} ratio="4 / 4.4" />;
+  if (aud && AUDIENCE_MEDIA[aud[1]]) return <MediaBlock priority media={AUDIENCE_MEDIA[aud[1]]} mock={<MockQueue />} />;
   const alt = path.match(/^\/(?:alternatives\/)?([a-z-]+?)(?:-alternative)?(?:\/|$)/);
-  if (/-alternative(\/|$)|^\/alternatives\//.test(path) && alt) return <MediaBlock priority media={MEDIA.onlineShop} mock={<MockVersus other={titleCase(alt[1])} />} ratio="4 / 3.6" />;
-  if (/^\/(ai-|chatgpt|claude|gemini)/.test(path)) return <MediaBlock priority media={MEDIA.postingFromSofa} mock={<MockComposer />} />;
-  if (/auto-dm|auto-reply|comment-to-dm|dm-automation|dm-lead|social-media-inbox/.test(path)) return <MediaBlock priority media={MEDIA.handsReplying} mock={<MockThread />} />;
+  if (/-alternative(\/|$)|^\/alternatives\//.test(path) && alt) {
+    const pick = pickFrom(ALTERNATIVE_POOL, alt[1]);
+    return <MediaBlock priority media={pick} mock={<MockVersus other={titleCase(alt[1])} />} />;
+  }
+  if (/^\/(ai-|chatgpt|claude|gemini)/.test(path)) return <MediaBlock priority media={SITE.planningLaptopAndNotepad} mock={<MockComposer />} />;
+  if (/auto-dm|auto-reply|comment-to-dm|dm-automation|dm-lead|social-media-inbox/.test(path)) return <MediaBlock priority media={pickFrom(MESSAGING_POOL, path)} mock={<MockThread />} />;
   if (/link-in-bio|linktree/.test(path)) return <MediaBlock priority media={MEDIA.baker} mock={<MockBio />} />;
-  if (/analytics/.test(path)) return <MediaBlock priority media={MEDIA.shopOwnerPhone} mock={<MockChart />} />;
+  if (/analytics/.test(path)) return <MediaBlock priority media={SITE.teamAroundLaptop} mock={<MockChart />} />;
   if (path === "/about") return <MediaBlock priority media={MEDIA.team} />;
   if (path === "/contact") return <MediaBlock priority media={MEDIA.replyingAtDesk} mock={<MockContact />} />;
-  if (path === "/help" || path.startsWith("/help/")) return <MediaBlock priority media={MEDIA.smilingAtPhone} mock={<MockHelp />} />;
-  if (path === "/features") return <MediaBlock priority media={MEDIA.packingOrders} mock={<MockWeek />} />;
-  if (path === "/pricing" || path.endsWith("/pricing")) return <MediaBlock priority media={MEDIA.florist} mock={<MockQueue />} ratio="4 / 3.6" />;
-  if (path === "/tools" || /^\/tools\/[a-z]+-tools$/.test(path)) return <MediaBlock priority media={MEDIA.tiktokCreator} mock={<MockComposer />} />;
-  if (path === "/guides") return <MediaBlock priority media={MEDIA.youtubeCreator} />;
+  if (path.startsWith("/help/")) return null; // help articles: a centred text hero, like the article below it
+  if (path === "/help") return <MediaBlock priority media={SITE.teamStickyNoteSession} mock={<MockHelp />} />;
+  if (path === "/features") return <MediaBlock priority media={SITE.ordersPackingTogether} mock={<MockWeek />} />;
+  if (path === "/pricing" || path.endsWith("/pricing")) return <MediaBlock priority media={SITE.googleBusinessOwnersOpenSign} mock={<MockQueue />} />;
+  if (path === "/tools" || /^\/tools\/[a-z]+-tools$/.test(path)) return <MediaBlock priority media={SITE.tiktokGroupDanceToPhone} mock={<MockComposer />} />;
+  if (path === "/guides") return <MediaBlock priority media={SITE.youtubeCreatorTalkingToCamera} />;
   if (name === "legal") return null; // legal pages: no visual
   return undefined;
 }
@@ -149,7 +159,7 @@ export function AnimArt(props: { name: AnimName; label?: string; className?: str
     );
   }
   const swap = props.keep ? undefined : SWAP[props.name];
-  if (swap) return <div className={cls("")}>{swap()}</div>;
+  if (swap) return <div className={cls("")}>{swap(pageNetwork(path))}</div>;
   return <AnimVideo {...props} />;
 }
 

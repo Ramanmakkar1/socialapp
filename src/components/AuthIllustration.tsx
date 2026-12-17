@@ -9,10 +9,10 @@ export default function AuthIllustration({ mode }: { mode: "login" | "signup" })
     <aside className={`${a.panel} ${signup ? a.panelLilac : a.panelPeach}`}>
       <div className={a.art}>
         <Image
-          src={signup ? "/landing/photos/photo-creator.webp" : "/landing/photos/photo-agency.webp"}
+          src={signup ? "/landing/photos/site/tiktok-creator-neon-tripod.webp" : "/landing/photos/site/bluesky-laptop-at-outdoor-cafe.webp"}
           alt=""
-          width={1120}
-          height={1400}
+          width={1200}
+          height={1800}
           sizes="(max-width: 1100px) 340px, 400px"
           priority
         />

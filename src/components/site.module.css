@@ -1211,3 +1211,23 @@
 .shell.shell > :global(.wrap),
 .shell.shell.sched > :global(.wrap) { width: var(--ip-page, 100%); max-width: none; margin-inline: auto; }
 .prose { margin-inline: auto; }
+
+/* Round thirteen (QA patterns P5-P9). */
+/* Tables: equal value columns, one alignment, and on phones a horizontal scroll inside the rounded box with
+   the first column pinned so the Poskoo column can always be reached. */
+.tableWrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table { table-layout: fixed; min-width: 560px; }
+.th:first-child, .td:first-child { width: 30%; text-align: left; position: sticky; left: 0; z-index: 1; background: #fff; }
+.tr:nth-child(even) .td:first-child { background: var(--ip-fill); }
+.th:not(:first-child), .td:not(:first-child) { text-align: center; }
+/* The final panel is followed by the footer at the homepage's distance; pages without one keep a calm band. */
+.main { padding-bottom: 0; }
+.shell.shell .main > section:last-child, .shell.shell .main > :last-child > section:last-child { padding-bottom: 0; margin-bottom: 0; }
+.main:not(:has(:global(.cta))) { padding-bottom: 56px; }
+/* Pages without breadcrumbs start where the others do. */
+.main > header:first-child { margin-top: 44px; }
+/* Reading pages: one centred column, hero included when it has no media. */
+.shell :global(.hero:not(.heroCenter):not(:has(.hero-art > *))) { max-width: 760px; margin-inline: auto; }
+.shell.pub :global(section > .wrap > .copy:only-child) { max-width: 760px; margin-inline: auto; }
+.shell.sched :global(.cards > .pcard:nth-child(n)) { background: var(--ip-fill); }
+.shell :global(.split .art) { max-width: none; width: 100%; }

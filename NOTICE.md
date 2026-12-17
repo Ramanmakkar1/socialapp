@@ -30,6 +30,28 @@ Poskoo includes or adapts work from these AGPL-3.0 projects. Thank you to their 
   `smiling-at-phone` = 7426672, `shop-owner-pleased-phone` = 4391503, `packing-orders-laptop` = 7855150,
   `posting-from-sofa` = 7570665, `creator-filming-kitchen` = 12691879
   (each at https://www.pexels.com/video/<id>/).
+- Inner-page clips and photos (Pexels licence; trimmed, resized, looped; each clip has a `-sm` rendition and a
+  `-poster.webp`). Files in `public/landing/video/site/` and `public/landing/photos/site/`, with their Pexels ids
+  (full list with URLs in `public/landing/site-media.json`):
+  `instagram-phone-tripod-shoot` = 7480517, `tiktok-creator-talking-to-phone` = 7677195,
+  `tiktok-group-dance-to-phone` = 8368665, `youtube-creator-mic-ring-light` = 6617464,
+  `linkedin-laptop-bright-office` = 7710924, `facebook-shop-owner-on-phone` = 6023470,
+  `threads-hands-typing-phone` = 8142388, `bluesky-laptop-on-sofa` = 8090898,
+  `google-business-opening-shop` = 8465746, `planning-notebook-and-laptop` = 7393794,
+  `team-sticky-note-session` = 7683084, `replying-typing-closeup` = 6963836,
+  `orders-packing-together` = 7287926, `coaches-home-workout-filming` = 8171421,
+  `agencies-team-meeting` = 6563906, `restaurants-chef-plating` = 19905887,
+  `online-shops-product-photo` = 7308106, `real-estate-house-viewing` = 7348146,
+  `google-business-open-sign-tall` = 6201679, `threads-texting-by-window-tall` = 6000606,
+  `planning-at-desk-tall` = 7596680, `creators-talking-to-camera-tall` = 4994156,
+  `restaurants-manager-on-phone-tall` = 6602230, `pinterest-styling-flat-lay-tall` = 3626537,
+  `instagram-mounting-phone-on-tripod` = 6954104, `instagram-creator-setting-up-tripod` = 7514812,
+  `tiktok-creator-neon-tripod` = 7676488, `youtube-creator-talking-to-camera` = 36730142,
+  `linkedin-presenting-to-team` = 8424484, `pinterest-photographing-breakfast` = 7791104,
+  `facebook-florist-phone-and-tablet` = 3932728, `facebook-florist-on-phone` = 5414327,
+  `threads-phone-and-coffee` = 8217363, `threads-phone-on-balcony` = 27086529,
+  `bluesky-laptop-at-outdoor-cafe` = 6280572, `google-business-owners-open-sign` = 39910843,
+  `planning-laptop-and-notepad` = 4195501, `team-around-laptop` = 3865639, `orders-packing-boxes` = 7674983.
 - Homepage fonts: Outfit and Lexend (SIL Open Font Licence 1.1), loaded through `next/font/google`.
 
 Other dependencies keep their own licences (see `package.json` and `node_modules/*/LICENSE`).

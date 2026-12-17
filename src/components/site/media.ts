@@ -34,15 +34,70 @@ export const MEDIA = {
   tiktokCreator: photo("net-tiktok", 1600, 1067, "A creator gestures while recording himself on a phone held in a gimbal"),
 } satisfies Record<string, Media>;
 
+/** Site media sourced for the inner pages (public/landing/video/site, public/landing/photos/site; generated from
+ *  public/landing/site-media.json, which also records each file's Pexels id and where the faces are). */
+export const SITE = {
+  instagramPhoneTripodShoot: clip("site/instagram-phone-tripod-shoot", 1280, 720),
+  tiktokCreatorTalkingToPhone: clip("site/tiktok-creator-talking-to-phone", 1280, 720),
+  tiktokGroupDanceToPhone: clip("site/tiktok-group-dance-to-phone", 1280, 676),
+  youtubeCreatorMicRingLight: clip("site/youtube-creator-mic-ring-light", 1280, 720),
+  linkedinLaptopBrightOffice: clip("site/linkedin-laptop-bright-office", 1280, 674),
+  facebookShopOwnerOnPhone: clip("site/facebook-shop-owner-on-phone", 1280, 720),
+  threadsHandsTypingPhone: clip("site/threads-hands-typing-phone", 1280, 676),
+  blueskyLaptopOnSofa: clip("site/bluesky-laptop-on-sofa", 1280, 720),
+  googleBusinessOpeningShop: clip("site/google-business-opening-shop", 1280, 720),
+  planningNotebookAndLaptop: clip("site/planning-notebook-and-laptop", 1280, 720),
+  teamStickyNoteSession: clip("site/team-sticky-note-session", 1280, 720),
+  replyingTypingCloseup: clip("site/replying-typing-closeup", 1280, 676),
+  ordersPackingTogether: clip("site/orders-packing-together", 1280, 720),
+  coachesHomeWorkoutFilming: clip("site/coaches-home-workout-filming", 1280, 720),
+  agenciesTeamMeeting: clip("site/agencies-team-meeting", 1280, 720),
+  restaurantsChefPlating: clip("site/restaurants-chef-plating", 1280, 720),
+  onlineShopsProductPhoto: clip("site/online-shops-product-photo", 1280, 720),
+  realEstateHouseViewing: clip("site/real-estate-house-viewing", 1280, 720),
+  googleBusinessOpenSignTall: clip("site/google-business-open-sign-tall", 720, 960),
+  threadsTextingByWindowTall: clip("site/threads-texting-by-window-tall", 720, 960),
+  planningAtDeskTall: clip("site/planning-at-desk-tall", 720, 960),
+  creatorsTalkingToCameraTall: clip("site/creators-talking-to-camera-tall", 720, 960),
+  restaurantsManagerOnPhoneTall: clip("site/restaurants-manager-on-phone-tall", 720, 960),
+  pinterestStylingFlatLayTall: clip("site/pinterest-styling-flat-lay-tall", 720, 960),
+  instagramMountingPhoneOnTripod: photo("site/instagram-mounting-phone-on-tripod", 1800, 1200, "Close-up of hands fixing a phone into a tripod mount."),
+  instagramCreatorSettingUpTripod: photo("site/instagram-creator-setting-up-tripod", 1202, 1800, "A young woman adjusts a red phone on a small tripod at a table."),
+  tiktokCreatorNeonTripod: photo("site/tiktok-creator-neon-tripod", 1200, 1800, "A woman adjusts a phone on a tall tripod in a studio with neon light bars."),
+  youtubeCreatorTalkingToCamera: photo("site/youtube-creator-talking-to-camera", 1800, 1012, "A woman sitting on the floor of a loft talks to a camera on a tripod."),
+  linkedinPresentingToTeam: photo("site/linkedin-presenting-to-team", 1800, 1202, "A woman presents a chart to colleagues around a meeting table."),
+  pinterestPhotographingBreakfast: photo("site/pinterest-photographing-breakfast", 1200, 1800, "A woman photographs a breakfast bowl with her phone at a table by a window."),
+  facebookFloristPhoneAndTablet: photo("site/facebook-florist-phone-and-tablet", 1200, 1800, "A smiling florist talks on her phone while holding a tablet at the shop counter."),
+  facebookFloristOnPhone: photo("site/facebook-florist-on-phone", 1200, 1800, "A florist in an apron leans on the counter taking a phone call and writing notes."),
+  threadsPhoneAndCoffee: photo("site/threads-phone-and-coffee", 1800, 1200, "A man in a hoodie reads his phone while holding a cup of coffee."),
+  threadsPhoneOnBalcony: photo("site/threads-phone-on-balcony", 1800, 1200, "A smiling man in glasses types on his phone on a balcony beside a hammock chair."),
+  blueskyLaptopAtOutdoorCafe: photo("site/bluesky-laptop-at-outdoor-cafe", 1200, 1800, "A smiling woman works on a laptop at an outdoor cafe table."),
+  googleBusinessOwnersOpenSign: photo("site/google-business-owners-open-sign", 1800, 1012, "Two cafe owners smile while holding an open sign inside their cafe."),
+  planningLaptopAndNotepad: photo("site/planning-laptop-and-notepad", 1800, 1200, "Top-down view of a hand on a laptop beside a phone, a pen and a notepad."),
+  teamAroundLaptop: photo("site/team-around-laptop", 1800, 1200, "Four colleagues gather around a laptop in a bright office with tall windows."),
+  ordersPackingBoxes: photo("site/orders-packing-boxes", 1800, 1202, "Two women pack products into cardboard boxes at a table."),
+} satisfies Record<string, Media>;
+
 /** Hero media per scheduler page (network slug from the URL). */
 export const NETWORK_MEDIA: Record<string, Media> = {
-  instagram: MEDIA.creatorAtHome, facebook: MEDIA.shopOwnerPhone, threads: MEDIA.handsReplying, tiktok: MEDIA.tiktokCreator,
-  youtube: MEDIA.youtubeCreator, linkedin: MEDIA.planningAtDesk, pinterest: MEDIA.pinterestStylist, x: MEDIA.smilingAtPhone,
-  bluesky: MEDIA.postingFromSofa, mastodon: MEDIA.replyingAtDesk,
+  instagram: SITE.instagramPhoneTripodShoot, facebook: SITE.facebookShopOwnerOnPhone, threads: SITE.threadsHandsTypingPhone,
+  tiktok: SITE.tiktokCreatorTalkingToPhone, youtube: SITE.youtubeCreatorMicRingLight, linkedin: SITE.linkedinLaptopBrightOffice,
+  pinterest: SITE.pinterestPhotographingBreakfast, x: SITE.threadsPhoneAndCoffee, bluesky: SITE.blueskyLaptopOnSofa,
+  mastodon: SITE.blueskyLaptopAtOutdoorCafe, "google-business": SITE.googleBusinessOpeningShop,
 };
 
 /** Hero media per audience page. */
 export const AUDIENCE_MEDIA: Record<string, Media> = {
-  creators: MEDIA.creatorRingLight, coaches: MEDIA.coach, "small-business": MEDIA.florist, agencies: MEDIA.agency,
-  restaurants: MEDIA.restaurant, ecommerce: MEDIA.onlineShop, "real-estate": MEDIA.realEstate,
+  creators: SITE.instagramCreatorSettingUpTripod, coaches: SITE.coachesHomeWorkoutFilming, "small-business": SITE.facebookFloristPhoneAndTablet,
+  agencies: SITE.agenciesTeamMeeting, restaurants: SITE.restaurantsChefPlating, ecommerce: SITE.onlineShopsProductPhoto,
+  "real-estate": SITE.realEstateHouseViewing,
 };
+
+/** Pools that pages draw from by a hash of their URL, so one family does not share one picture. */
+export const ALTERNATIVE_POOL: Media[] = [
+  SITE.instagramMountingPhoneOnTripod, SITE.tiktokCreatorNeonTripod, SITE.youtubeCreatorTalkingToCamera, SITE.linkedinPresentingToTeam,
+  SITE.facebookFloristOnPhone, SITE.threadsPhoneOnBalcony, SITE.googleBusinessOwnersOpenSign, SITE.planningLaptopAndNotepad,
+  SITE.teamAroundLaptop, SITE.ordersPackingBoxes, SITE.teamStickyNoteSession, SITE.ordersPackingTogether, SITE.planningNotebookAndLaptop,
+];
+export const MESSAGING_POOL: Media[] = [SITE.replyingTypingCloseup, MEDIA.handsReplying, SITE.threadsPhoneAndCoffee, SITE.threadsPhoneOnBalcony, MEDIA.replyingAtDesk];
+export const pickFrom = (pool: Media[], seed: string): Media => pool[[...seed].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7) % pool.length];

@@ -137,7 +137,7 @@ export default async function GuidePage({ params }: Props) {
             </div>
           </div>
           <figure className={g.cover}>
-            <GuideCover title={guide.h1} category={categoryLabel(guide.category)} large />
+            <GuideCover title={guide.h1} category={categoryLabel(guide.category)} large priority />
           </figure>
         </header>
 
