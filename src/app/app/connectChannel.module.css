@@ -79,3 +79,48 @@
   .card { min-height: 0; padding: 14px 8px 12px; }
   .tile { width: 42px; height: 42px; margin-bottom: 6px; }
 }
+
+/* Grouped Connect grid: what works now first; the long tail sits in two closed groups. */
+.groupTitle { margin: 4px 0 10px; color: var(--poskoo-ink); font-size: .95rem; font-weight: 700; letter-spacing: -.01em; }
+.more { margin-top: 14px; border: 1px solid var(--poskoo-line); border-radius: 14px; background: var(--poskoo-card); }
+.more[open] { padding-bottom: 14px; }
+.more > ul { margin-top: 2px; padding-inline: 14px; }
+.moreSummary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 14px;
+  color: var(--poskoo-ink);
+  font-size: .92rem;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.moreSummary::-webkit-details-marker { display: none; }
+.moreSummary:hover { background: color-mix(in srgb, var(--poskoo-ink) 3%, transparent); border-radius: 14px; }
+.moreCount { border-radius: 999px; background: var(--poskoo-band); padding: 1px 8px; color: var(--poskoo-muted); font-size: .75rem; font-weight: 700; }
+.moreHint { min-width: 0; flex: 1; overflow: hidden; color: var(--poskoo-muted); font-size: .82rem; font-weight: 500; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
+.moreChevron { flex: none; color: var(--poskoo-muted); transition: transform .15s ease; }
+.more[open] .moreChevron { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .moreChevron { transition: none; } }
+.rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px 12px; margin: 0; list-style: none; }
+.row {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  padding: 6px 8px;
+  color: var(--poskoo-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.row:hover { background: color-mix(in srgb, var(--poskoo-ink) 4%, transparent); }
+.rowTile { display: grid; width: 30px; height: 30px; flex: none; place-items: center; border-radius: 8px; color: #fff; opacity: .75; }
+.rowTile svg { width: 16px; height: 16px; }
+.rowName { min-width: 0; flex: 1; overflow: hidden; font-size: .9rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }

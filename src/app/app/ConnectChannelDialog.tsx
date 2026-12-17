@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowLeft, AtSign, Bell, Check, Facebook, Instagram, Loader2, PartyPopper, Plus, RotateCcw, Youtube, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft, AtSign, Bell, Check, Facebook, Instagram, Loader2, PartyPopper, Plus, RotateCcw, Youtube, X, ChevronDown } from "lucide-react";
 import { BlueskyIcon, GbpIcon, LinkedInIcon, MastodonIcon, NEW_NETWORK_ICON, PinterestIcon, TikTokIcon, XIcon } from "@/components/brandIcons";
 import { unavailableStatus, type ChannelStatus, type ComingChannel } from "@/lib/channelStatus";
 import type { ReminderNetworkId } from "@/lib/networks/reminder";
@@ -99,10 +99,10 @@ function coming(a: ConnectAvailability, id: ComingChannel, name: string): Channe
 export function networks(a: ConnectAvailability): Network[] {
   const off = (on: boolean | undefined, name: string) => (on === false ? unavailableStatus(name) : undefined);
   return [
-    { id: "instagram", name: "Instagram", sub: "Business, Creator, or Personal", icon: icon(Instagram), step: "instagram" },
+    { id: "instagram", name: "Instagram", sub: "Business, Creator, or Personal", icon: icon(Instagram), step: "instagram", status: a.instagram ? undefined : unavailableStatus("Instagram") },
     { id: "threads", name: "Threads", sub: "Profile", icon: icon(AtSign), href: "/api/threads/connect", status: off(a.threads, "Threads") },
     { id: "linkedin", name: "LinkedIn", sub: "Page or Profile", icon: icon(LinkedInIcon), step: "linkedin", status: a.linkedin ? undefined : unavailableStatus("LinkedIn") },
-    { id: "facebook", name: "Facebook", sub: "Page or Group", icon: icon(Facebook), step: "facebook" },
+    { id: "facebook", name: "Facebook", sub: "Page or Group", icon: icon(Facebook), step: "facebook", status: a.facebook ? undefined : unavailableStatus("Facebook") },
     { id: "bluesky", name: "Bluesky", sub: "Profile", icon: icon(BlueskyIcon), step: "bluesky", status: off(a.bluesky, "Bluesky") },
     { id: "youtube", name: "YouTube", sub: "Channel", icon: icon(Youtube), href: "/api/youtube/connect", status: off(a.youtube, "YouTube") },
     { id: "tiktok", name: "TikTok", sub: "Business or Personal", icon: icon(TikTokIcon), href: "/api/tiktok/connect", status: coming(a, "tiktok", "TikTok") },
@@ -375,14 +375,12 @@ export default function ConnectChannelDialog({
                   {full && slots.limit < 25 ? <> <Link href="/app/settings/billing" className="underline underline-offset-2">Upgrade for more channels</Link></> : null}
                 </p>
               )}
+              {/* Ready first: every card here is one click (the network's own approval screen, or one short form). */}
+              <h3 className={cc.groupTitle}>Ready to connect</h3>
               <ul className={cc.grid}>
-                {list.map((n) => (
+                {list.filter((n) => !n.status).map((n) => (
                   <li key={n.id}>
-                    {n.status ? (
-                      <button type="button" className={`${cc.card} ${cc.cardSoon}`} onClick={() => openStatus(n, n.status!)} aria-label={`${n.name}: ${n.status.pill}. Learn more`}>
-                        <CardBody n={n} />
-                      </button>
-                    ) : n.step ? (
+                    {n.step ? (
                       <button type="button" className={cc.card} onClick={() => go({ kind: n.step! })}><CardBody n={n} /></button>
                     ) : (
                       <a href={n.href} className={cc.card}><CardBody n={n} /></a>
@@ -390,21 +388,49 @@ export default function ConnectChannelDialog({
                   </li>
                 ))}
               </ul>
-              <p className={styles.connectLead}>Chat, blogs and self-hosted</p>
-              <ul className={cc.grid}>
-                {moreList.map((n) => (
-                  <li key={n.id}>
-                    <button type="button" className={cc.card} onClick={() => go({ kind: "token", net: n.token! })}><CardBody n={n} /></button>
+              <details className={cc.more}>
+                <summary className={cc.moreSummary}>
+                  <span>Chat, blogs and self-hosted</span>
+                  <span className={cc.moreCount}>{moreList.length}</span>
+                  <span className={cc.moreHint}>Paste a key or webhook link</span>
+                  <ChevronDown width={16} height={16} aria-hidden="true" className={cc.moreChevron} />
+                </summary>
+                <ul className={cc.grid}>
+                  {moreList.map((n) => (
+                    <li key={n.id}>
+                      <button type="button" className={cc.card} onClick={() => go({ kind: "token", net: n.token! })}><CardBody n={n} /></button>
+                    </li>
+                  ))}
+                  <li>
+                    <button type="button" className={`${cc.card} ${cc.cardRequest}`} onClick={() => go({ kind: "request" })}>
+                      <span className={`${cc.tile} ${cc.tileRequest}`}><Plus width={24} height={24} aria-hidden="true" /></span>
+                      <span className={cc.name}>Can&apos;t find it?</span>
+                      <span className={cc.sub}>Request a channel</span>
+                    </button>
                   </li>
-                ))}
-                <li>
-                  <button type="button" className={`${cc.card} ${cc.cardRequest}`} onClick={() => go({ kind: "request" })}>
-                    <span className={`${cc.tile} ${cc.tileRequest}`}><Plus width={24} height={24} aria-hidden="true" /></span>
-                    <span className={cc.name}>Can&apos;t find it?</span>
-                    <span className={cc.sub}>Request a channel</span>
-                  </button>
-                </li>
-              </ul>
+                </ul>
+              </details>
+              {list.some((n) => n.status) && (
+                <details className={cc.more}>
+                  <summary className={cc.moreSummary}>
+                    <span>Coming soon</span>
+                    <span className={cc.moreCount}>{list.filter((n) => n.status).length}</span>
+                    <span className={cc.moreHint}>Get notified when they open</span>
+                    <ChevronDown width={16} height={16} aria-hidden="true" className={cc.moreChevron} />
+                  </summary>
+                  <ul className={cc.rows}>
+                    {list.filter((n) => n.status).map((n) => (
+                      <li key={n.id}>
+                        <button type="button" className={cc.row} onClick={() => openStatus(n, n.status!)} aria-label={`${n.name}: ${n.status!.pill}. Learn more`}>
+                          <span className={`${cc.rowTile} ${styles[`netBg_${n.id}`] ?? ""}`}>{n.icon}</span>
+                          <span className={cc.rowName}>{n.name}</span>
+                          <span className={`${cc.pill} ${n.status!.state === "awaiting" ? cc.pillAwaiting : ""}`}>{n.status!.pill}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
               <p className={styles.connectFoot}>
                 <Bell width={13} height={13} aria-hidden="true" className={cc.inlineIcon} /> Instagram personal accounts and Facebook Groups have no posting API, so Poskoo reminds you to post them.{" "}
                 <Link href="/help/getting-started">Setup help</Link>
