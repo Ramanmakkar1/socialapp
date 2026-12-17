@@ -97,3 +97,28 @@
 .chart span:nth-child(4) i{animation-delay:.24s}
 .chart span:nth-child(5) i{animation-delay:.32s}
 .chart span:nth-child(6) i{animation-delay:.4s}
+
+/* Round five: fuller product visuals for the feature tiles. */
+.typed{gap:5px;padding:11px 12px;font-size:12.5px;line-height:1.4;color:var(--ink)}
+.typed span{display:block}
+:global(.ipIn) .typed span{animation:mType 1.1s steps(28, end) backwards}
+:global(.ipIn) .typed span:nth-child(2){animation-delay:1.1s}
+:global(.ipIn) .typed span:nth-child(3){animation-delay:2.2s}
+@keyframes mType{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.chips{flex-wrap:wrap}
+.dmCard{gap:12px}
+.dmCard .thread{padding:0;gap:8px}
+.dmCard .in,.dmCard .out{font-size:12.5px;max-width:86%}
+.phone{display:flex;flex-direction:column;gap:7px;width:176px;justify-self:center;padding:14px 12px 16px;border-radius:26px;border:5px solid var(--ink);background:#fff;box-shadow:0 22px 40px -18px rgba(20,15,10,.55)}
+.handle{align-self:center;font:500 13px/1.2 var(--ip-head)}
+.phone .bioLink{position:relative;padding:8px 8px}
+.phone .bioLink em{display:block;margin-top:2px;font-style:normal;font-size:9.5px;opacity:.75}
+.chart{position:relative;height:96px;background:linear-gradient(to bottom, transparent calc(33.33% - 1px), var(--line) calc(33.33% - 1px), var(--line) 33.33%, transparent 33.33%, transparent calc(66.66% - 1px), var(--line) calc(66.66% - 1px), var(--line) 66.66%, transparent 66.66%)}
+.ticks{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:-4px;font-size:9.5px;color:var(--muted);text-align:center}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-top:8px;border-top:1px solid var(--line);font-size:10px;color:var(--muted)}
+.metrics b{display:block;font:500 15px/1.2 var(--ip-head);color:var(--ink)}
+.metaL{align-self:flex-start;font-size:10px;color:var(--muted)}
+.dmCard .thread > :nth-child(5){animation-delay:2.5s}
+/* The phone frame keeps its natural size (it must always fit inside its tile). */
+.mock .inner:has(.phone){zoom:1}
+.phone{width:168px;gap:6px;padding:12px 11px 14px}

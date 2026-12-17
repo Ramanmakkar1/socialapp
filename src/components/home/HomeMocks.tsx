@@ -139,28 +139,34 @@ export function MockQueue() {
   );
 }
 
-/** A DM thread: the keyword in, the link out. */
+/** Comment, then the automatic DM, then the link: the whole flow in one card. */
 export function MockThread() {
   return (
-    <Mock label="An Instagram DM thread: the follower's keyword GUIDE, then the automatic reply with a link button">
-      <div className={m.thread}>
-        <span className={m.in}>GUIDE</span>
-        <span className={m.out}>Here is the guide you asked for</span>
-        <span className={`${m.out} ${m.linkBtn}`}><Link2 width={12} height={12} />Open link</span>
-        <span className={m.meta}>Auto-DM sent</span>
+    <Mock label="A comment with the keyword GUIDE, the automatic Instagram DM it triggers, and the link button inside that DM">
+      <div className={`${m.card} ${m.dmCard}`}>
+        <div className={m.rowTight}><span className={m.row}><Logo id="instagram" /><b>Comment to DM</b></span><span className={`${m.pill} ${m.mint}`}><Ok />Auto-DM sent</span></div>
+        <div className={m.thread}>
+          <span className={m.metaL}>Comment on your post</span>
+          <span className={m.in}>GUIDE</span>
+          <span className={m.meta}>Auto-DM</span>
+          <span className={m.out}>Here is the guide you asked for</span>
+          <span className={`${m.out} ${m.linkBtn}`}><Link2 width={12} height={12} />Open link</span>
+        </div>
       </div>
     </Mock>
   );
 }
 
-/** A caption draft in the post editor. */
-export function MockCaption() {
+/** The caption field of the post editor with an example caption, tone chips and a character counter. */
+export function MockComposer() {
+  const lines = ["Our spring collection drops Friday at 9 AM.", "Three new colours, same soft cotton.", "Comment LINK and we will DM you early access."];
   return (
-    <Mock label="The post editor with a caption draft and a button to rewrite it">
+    <Mock label="The caption field of the post editor with an example caption, tone chips for Friendly, Professional and Playful, a Write with AI button and a character counter">
       <div className={m.card}>
-        <div className={m.rowTight}><p className={m.title}>Caption</p><span className={`${m.pill} ${m.sand}`}>Draft</span></div>
-        <div className={m.textarea}><span className={m.bar} /><span className={m.bar} /><span className={`${m.bar} ${m.short}`} /></div>
-        <span className={`${m.pill} ${m.darkPill} ${m.self}`}><Sparkles width={11} height={11} />Rewrite</span>
+        <div className={m.rowTight}><p className={m.title}>Caption</p><span className={`${m.pill} ${m.sand}`}>Example</span></div>
+        <div className={`${m.textarea} ${m.typed}`}>{lines.map((t) => <span key={t}>{t}</span>)}</div>
+        <div className={m.chips}><span className={`${m.pill} ${m.darkPill}`}>Friendly</span><span className={`${m.pill} ${m.line}`}>Professional</span><span className={`${m.pill} ${m.line}`}>Playful</span></div>
+        <div className={m.rowTight}><span className={`${m.pill} ${m.red}`}><Sparkles width={11} height={11} />Write with AI</span><span className={m.sub}>118 / 2,200</span></div>
       </div>
     </Mock>
   );
@@ -169,36 +175,45 @@ export function MockCaption() {
 /** Asking for an e-mail in the DM and saving it. */
 export function MockEmailAsk({ wide }: { wide?: boolean }) {
   return (
-    <Mock wide={wide} label="A DM asks for an e-mail address, the follower replies, and the address is saved to Contacts">
-      <div className={m.thread}>
-        <span className={m.out}>What is your e-mail? I will send the link there too.</span>
-        <span className={m.in}>riya@example.com</span>
-        <span className={`${m.pill} ${m.mint} ${m.center}`}><Ok />Saved to Contacts</span>
+    <Mock wide={wide} label="An example Instagram DM thread: the automatic message asks for an e-mail address, the follower replies, and the address is saved to Contacts">
+      <div className={`${m.card} ${m.dmCard}`}>
+        <div className={m.rowTight}><span className={m.row}><Logo id="instagram" /><b>Direct message</b></span><span className={`${m.pill} ${m.sand}`}>Example</span></div>
+        <div className={m.thread}>
+          <span className={m.out}>What is your e-mail? I will send the link there too.</span>
+          <span className={m.in}>riya@example.com</span>
+          <span className={`${m.pill} ${m.mint} ${m.center}`}><Ok />Saved to Contacts</span>
+        </div>
       </div>
     </Mock>
   );
 }
 
-/** A link-in-bio page with three links. */
+/** A link-in-bio page inside a phone frame, with three links. Example data. */
 export function MockBio() {
   return (
-    <Mock label="A link-in-bio page with three link buttons">
-      <div className={`${m.card} ${m.bio}`}>
+    <Mock label="An example link-in-bio page in a phone frame: an avatar, a handle and three link buttons, the first one highlighted">
+      <div className={m.phone}>
+        <span className={`${m.pill} ${m.sand} ${m.center}`}>Example</span>
         <span className={m.avatarLg}><User width={16} height={16} /></span>
-        {["Free guide", "Shop", "Book a call"].map((t, i) => <span key={t} className={i === 0 ? `${m.bioLink} ${m.bioOn}` : m.bioLink}>{t}</span>)}
+        <b className={m.handle}>@your.shop</b>
+        {["Free guide", "Shop", "Book a call"].map((t, i) => <span key={t} className={i === 0 ? `${m.bioLink} ${m.bioOn}` : m.bioLink}>{t}{i === 0 ? <em>128 clicks</em> : null}</span>)}
       </div>
     </Mock>
   );
 }
 
-/** Insights: one bar per post, reach against leads. */
+/** Insights: one bar pair per day with grid lines, a legend and three example figures. */
 export function MockChart() {
   const bars = [38, 56, 44, 72, 60, 88];
+  const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   return (
-    <Mock label="The Insights chart with one bar per post for reach and a second for leads">
+    <Mock label="An example Insights chart: reach and leads for six days, with example totals for reach, link clicks and leads">
       <div className={m.card}>
-        <div className={m.rowTight}><p className={m.title}>Insights</p><span className={m.legend}><i className={m.k1} />Reach<i className={m.k2} />Leads</span></div>
+        <div className={m.rowTight}><p className={m.title}>Insights</p><span className={`${m.pill} ${m.sand}`}>Example</span></div>
+        <span className={m.legend}><i className={m.k1} />Reach<i className={m.k2} />Leads</span>
         <div className={m.chart}>{bars.map((h, i) => <span key={i}><i style={{ height: `${h}%` }} /><i className={m.b2} style={{ height: `${Math.round(h * 0.45)}%` }} /></span>)}</div>
+        <div className={m.ticks}>{days.map((d) => <span key={d}>{d}</span>)}</div>
+        <div className={m.metrics}><span><b>2.4k</b>Reach</span><span><b>312</b>Link clicks</span><span><b>48</b>Leads</span></div>
       </div>
     </Mock>
   );
