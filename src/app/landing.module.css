@@ -1954,3 +1954,72 @@
 .landing:global(.ipHome) :global(.to){font:500 1.9rem/1 var(--sans);font-style:normal;color:var(--ip-accent)}
 .landing:global(.ipHome) :global(.new){border-radius:20px}
 
+/* Plans: label pill, title, price, divider, thin checks, one pill button. */
+.landing:global(.ipHome) :global(.plans){gap:20px;padding-top:0}
+.landing:global(.ipHome) :global(.plans) > :global(.plan){border:1px solid var(--line);border-radius:24px;padding:28px;gap:12px;box-shadow:none;margin-right:0;transition:transform .25s, box-shadow .25s}
+.landing:global(.ipHome) :global(.plans) > :global(.plan):hover{transform:translateY(-3px);box-shadow:var(--ip-lift)}
+.landing:global(.ipHome) :global(.plan) :global(.tag){top:26px;left:auto;right:24px;background:var(--ip-sand);color:#151312;border:0;font-weight:600;font-size:.8rem}
+.landing:global(.ipHome) :global(.plan):global(.pop) :global(.tag){background:var(--ip-mint)}
+.landing:global(.ipHome) :global(.plan) h3{font-size:1.5rem;letter-spacing:-.025em}
+.landing:global(.ipHome) :global(.plan) ul{border-top:1px solid var(--line);padding-top:18px;margin-top:6px}
+.landing:global(.ipHome) :global(.plan) li svg circle{fill:none}
+.landing:global(.ipHome) :global(.plan) li svg{width:18px;height:18px;margin-top:calc((1.45em - 18px) / 2)}
+.landing:global(.ipHome) :global(.plan) li svg path{stroke:var(--ink);stroke-width:1.7}
+.landing:global(.ipHome) :global(.plan) :global(.btn){background:var(--ink);color:#fff;border-color:transparent}
+.landing:global(.ipHome) :global(.plan):global(.pop) :global(.btn){background:var(--ip-accent)}
+.landing:global(.ipHome) :global(.plan):global(.pop) :global(.btn):hover{background:var(--ip-accent-hover)}
+.landing:global(.ipHome) :global(.plan) :global(.btn)::after{content:"\2192" / ""}
+.landing:global(.ipHome) :global(.soonPill),.landing:global(.ipHome) :global(.soonBadge){background:var(--ip-beige);color:var(--muted)}
+.landing:global(.ipHome) #pricing :global(.small){color:#3f3b36}
+
+/* FAQ. */
+.landing:global(.ipHome) :global(.faqV2){max-width:none}
+.landing:global(.ipHome) :global(.faqLede){text-align:left}
+.landing:global(.ipHome) :global(.faqHelp){background:var(--ip-beige);border-color:var(--line);border-radius:24px}
+.landing:global(.ipHome) :global(.faqHelpIcon){background:var(--ip-accent);color:#fff}
+.landing:global(.ipHome) :global(.faqHelp) > span:not(:global(.faqHelpIcon)){color:var(--muted)}
+.landing:global(.ipHome) :global(.faqHelpLinks) a:first-child{background:var(--ink)}
+.landing:global(.ipHome) :global(.faqHelpLinks) a:last-child{border-color:var(--line);color:var(--ink)}
+.landing:global(.ipHome) :global(.faqV2) details{border-color:var(--line)}
+.landing:global(.ipHome) :global(.faqV2) details:hover{border-color:#cfc6b8}
+.landing:global(.ipHome) :global(.faqV2) details[open]{background:#fff;border-color:#cfc6b8;box-shadow:var(--ip-lift)}
+.landing:global(.ipHome) :global(.faqV2) summary:focus-visible{box-shadow:0 0 0 3px var(--ink)}
+.landing:global(.ipHome) :global(.faqNum){background:var(--ip-beige);color:#6b665e}
+.landing:global(.ipHome) :global(.faqV2) details[open] :global(.faqNum){background:var(--ip-accent);color:#fff}
+.landing:global(.ipHome) :global(.faqToggle){border-color:var(--line)}
+.landing:global(.ipHome) :global(.faqToggle)::before,.landing:global(.ipHome) :global(.faqToggle)::after{background:var(--ink)}
+.landing:global(.ipHome) :global(.faqV2) details[open] :global(.faqToggle){background:var(--ink);border-color:var(--ink)}
+.landing:global(.ipHome) :global(.faqV2) details[open] :global(.faqToggle)::before,.landing:global(.ipHome) :global(.faqV2) details[open] :global(.faqToggle)::after{background:#fff}
+.landing:global(.ipHome) :global(.faqV2) details p{color:var(--muted)}
+
+/* Final call to action: near-black panel, accent pill. */
+.landing:global(.ipHome) :global(.cta){border-radius:28px;background:#151312}
+.landing:global(.ipHome) :global(.ctaEyebrow){color:#ff8a84 !important;letter-spacing:.1em;font-weight:600}
+.landing:global(.ipHome) :global(.cta) em:global(.s){color:#ff6f69}
+.landing:global(.ipHome) :global(.ctaBar) button{background:var(--ip-accent);border-color:var(--ip-accent);color:#fff}
+.landing:global(.ipHome) :global(.ctaBar) button:hover{background:var(--ip-accent-hover);border-color:var(--ip-accent-hover)}
+.landing:global(.ipHome) :global(.ctaChecks) svg{color:var(--ip-mint)}
+.landing:global(.ipHome) :global(.ctaLogin) a{font-weight:600}
+
+/* Footer on the homepage. */
+.landing:global(.ipHome) footer:global(.rich){border-top:0;padding-top:56px}
+.landing:global(.ipHome) footer:global(.rich) :global(.fchannels) li{border-color:var(--line)}
+
+/* Tablet: the three-up rows stay three-up down to 720px; below that the cards run the full column width. */
+@media (min-width:720px) and (max-width:960px){
+  .landing:global(.ipHome) :global(.howGrid),.landing:global(.ipHome) :global(.cards){grid-template-columns:repeat(3,minmax(0,1fr));max-width:none;gap:14px}
+  .landing:global(.ipHome) :global(.howStep):nth-child(n) :global(.howArt){height:150px}
+  .landing:global(.ipHome) :global(.howStep) h3,.landing:global(.ipHome) :global(.pcard) h3{font-size:1.2rem}
+  .landing:global(.ipHome) :global(.howStep) p,.landing:global(.ipHome) :global(.pcard) p{font-size:.94rem}
+}
+@media (max-width:719px){
+  .landing:global(.ipHome) :global(.howGrid),.landing:global(.ipHome) :global(.cards){max-width:none}
+}
+@media (max-width:760px){
+  .landing:global(.ipHome) :global(.tpHero):global(.ipHero) :global(.heroAlt){border-radius:24px;padding:10px 14px}
+}
+@media (max-width:960px){
+  .landing:global(.ipHome) :global(.subSplit) :global(.copy){text-align:left;align-items:flex-start}
+  .landing:global(.ipHome) :global(.subSplit) :global(.replace){justify-content:flex-start}
+  .landing:global(.ipHome) :global(.subSplit) :global(.old){justify-content:flex-start}
+}
