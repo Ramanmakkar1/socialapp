@@ -1779,6 +1779,15 @@
 .landing:global(.ipSite) :global(.ipNav) nav:global(.top){background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .landing:global(.ipSite) footer:global(.rich){margin:var(--sp-section) 0 16px}
 
+.landing:global(.ipSite) :global(.hero-art) :global(.ipArt){min-height:0;aspect-ratio:5 / 4}
+.landing:global(.ipSite) :global(.hero-art){width:100%}
+.landing:global(.ipSite) :global(.glassBar):not(:global(.ctaBar)){background:#fff;border:1px solid var(--poskoo-line);box-shadow:var(--ip-card-shadow)}
+.landing:global(.ipSite) :global(.glassBar) button{background:var(--ip-accent);border-color:var(--ip-accent);color:#fff;box-shadow:none;font-weight:500}
+.landing:global(.ipSite) :global(.glassBar) button:hover{background:var(--ip-accent-hover);box-shadow:none}
+.landing:global(.ipSite) :global(.howStep),.landing:global(.ipSite) :global(.bentoCard),.landing:global(.ipSite) :global(.pcard):nth-child(n){transform:none;rotate:none}
+.landing:global(.ipSite) :global(.hero-art)::before,.landing:global(.ipSite) :global(.hero-art)::after{display:none}
+.landing:global(.ipSite) :global(.hero-art):has(> svg:only-child){display:none}
+
 
 /* ---------- Homepage-only layout and sections ---------- */
 /* Tokens: palette, the two type families and one type scale. The accent is defined once (--ip-accent on .landing). */
