@@ -1414,63 +1414,35 @@
 .landing :global(.tpHero .heroAlt)::before{display:none}
 .landing :global(.tpHero .heroLogin){border-left-color:rgba(255,106,61,.16)}
 /* Sky: clouds + floating network tiles */
-.landing :global(.tpSky){position:absolute;inset:0;pointer-events:none;z-index:1}
-.landing :global(.tpCloud){position:absolute;height:auto;opacity:.9}
-.landing :global(.tpCloudL){top:118px;left:3.5%;width:clamp(90px, 8vw, 130px)}
-.landing :global(.tpCloudR){top:104px;right:4%;width:clamp(86px, 7.6vw, 124px)}
-.landing :global(.tpTile){
-  position:absolute;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;
-  box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 10px 24px -10px rgba(150,60,20,.35),0 0 0 1px rgba(41,41,40,.05);
-  animation:tpFloat 6s ease-in-out infinite}
-.landing :global(.tpTile-instagram){top:168px;left:15%}
-.landing :global(.tpTile-facebook){top:248px;left:11.5%;animation-delay:-1.2s}
-.landing :global(.tpTile-linkedin){top:312px;left:18.5%;animation-delay:-2.4s;width:42px;height:42px}
-.landing :global(.tpTile-x){top:340px;left:6.5%;animation-delay:-3.1s;width:54px;height:54px}
-.landing :global(.tpTile-youtube){top:410px;left:14%;animation-delay:-.6s;width:42px;height:42px}
-.landing :global(.tpTile-tiktok){top:452px;left:21.5%;animation-delay:-4s;width:42px;height:42px}
-.landing :global(.tpTile-pinterest){top:176px;right:15.5%;animation-delay:-2s;width:42px;height:42px}
-.landing :global(.tpTile-threads){top:256px;right:11%;animation-delay:-3.6s;width:50px;height:50px}
-.landing :global(.tpTile-bluesky){top:330px;right:18.5%;animation-delay:-1.6s;width:42px;height:42px}
-.landing :global(.tpTile-mastodon){top:384px;right:7%;animation-delay:-4.4s;width:42px;height:42px}
-.landing :global(.tpTile-telegram){top:448px;right:13.5%;animation-delay:-.9s}
-.landing :global(.tpTile-discord){top:452px;left:5.5%;animation-delay:-2.8s;width:44px;height:44px}
-@keyframes tpFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+
+
 /* Ground: our doodle characters, in front of the screenshot's lower corners */
-.landing :global(.tpGround){position:absolute;left:0;right:0;bottom:0;height:0;z-index:3;pointer-events:none}
-.landing :global(.tpGround img){position:absolute;bottom:0;height:auto}
-.landing :global(.tpArtL){left:0;width:clamp(230px, 25vw, 420px)}
-.landing :global(.tpArtR){right:0;width:clamp(200px, 21.5vw, 360px)}
-.landing :global(.tpArtPlane){right:2.5%;bottom:calc(clamp(112px, 12vw, 202px) + 26px) !important;width:clamp(120px, 10vw, 170px)}
+
+
 /* Framed dashboard screenshot */
 @media (max-width: 1180px){
-  .landing :global(.tpTile-linkedin),.landing :global(.tpTile-bluesky),.landing :global(.tpTile-tiktok),.landing :global(.tpTile-telegram){display:none}
-  .landing :global(.tpTile-instagram){left:9%}.landing :global(.tpTile-facebook){left:4%}
-  .landing :global(.tpTile-pinterest){right:9%}.landing :global(.tpTile-threads){right:4%}
-  .landing :global(.tpCloud){display:none}
-  .landing :global(.tpArtL){width:19vw}
-  .landing :global(.tpArtR){width:16.5vw}
-  .landing :global(.tpArtPlane){width:96px;bottom:calc(9.5vw + 30px) !important}
+
+
   /* Characters stand above the frame; the screenshot only tucks under their plants. */
   .landing :global(.tpHero){padding-bottom:calc(10vw + 56px)}
-  .landing :global(.tpGround){z-index:1}
+
 }
 @media (max-width: 860px){
-  .landing :global(.tpTile),.landing :global(.tpCloud),.landing :global(.tpArtPlane){display:none}
+
   /* Characters stand fully visible above the screenshot, which only tucks under their plants. */
   .landing :global(.tpHero){padding-bottom:calc(23vw + 44px)}
-  .landing :global(.tpArtL){width:44vw}
-  .landing :global(.tpArtR){width:38vw}
-  .landing :global(.tpGround){z-index:1}
+
+
 }
 @media (max-width: 640px){
   .landing :global(.tpHero){border-radius:22px;margin-top:6px}
   .landing :global(.tpHero nav.top){margin-top:10px;padding-left:16px}
 }
-@media (prefers-reduced-motion: reduce){ .landing :global(.tpTile){animation:none} }
+
 
 /* 2026-11-24 hero story cards over the dashboard (owner: "something engaging here").
    Each card pops in on a stagger, then floats gently. Reduced motion: shown still. */
-@keyframes tpBob{0%,100%{translate:0 0}50%{translate:0 -6px}}
+
 
 /* 2026-11-24 FAQ redesign: sticky intro + help card left, numbered accordion right (logo orange). */
 .landing :global(.faqV2){display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:clamp(28px,5vw,72px);align-items:start;max-width:1100px;margin-inline:auto}
@@ -1545,63 +1517,26 @@
    (100vw - 100%) / 2 is the free gutter; each card may hang out by at most that minus 16px. */
 /* Laptop widths (1181-1600px): the side gutters are too narrow for the doodle characters, so the
    dashboard sits in FRONT of them (they peek from behind its edges) and overlaps the hero less. */
-@media (min-width: 1181px) and (max-width: 1600px){
-  .landing :global(.tpGround){z-index:1}
-  .landing :global(.tpArtL){left:-1.5vw}
-  .landing :global(.tpArtR){right:-1.5vw}
-}
 
 
 /* 2026-12-17 "product first" hero (owner picked concept B): logos in one tidy row under the signup,
    and a character either side of the dashboard on wide screens. Narrower screens keep the ground art. */
-.landing :global(.tpLogos){display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:14px 0 0;padding:0;list-style:none}
-.landing :global(.tpLogos li){display:grid;place-items:center;width:42px;height:42px;border-radius:999px;background:#fff;
-  box-shadow:0 8px 18px -10px rgba(150,60,20,.35),0 0 0 1px rgba(41,41,40,.06);transition:transform .18s ease}
-.landing :global(.tpLogos li:hover){transform:translateY(-3px)}
+
+
 /* Split hero (owner picked concept A, 2026-12-17): from 1000px the copy sits left and the scene right.
    Below that the hero stays centred with the ground art, as before. */
-.landing :global(.tpScene){display:none;position:relative}
-.landing :global(.tpSceneArt){display:block;width:100%;height:auto;user-select:none;pointer-events:none}
-.landing :global(.tpCard){position:absolute;z-index:2;display:flex;align-items:center;gap:8px;border-radius:16px;background:#fff;color:#292928;
-  padding:10px 14px;font:500 .86rem/1.35 var(--sans);white-space:nowrap;
-  box-shadow:0 24px 48px -20px rgba(150,60,20,.38),0 6px 16px -8px rgba(41,41,40,.18),0 0 0 1px rgba(41,41,40,.06);
-  animation:tpBob 6s ease-in-out infinite}
-.landing :global(.tpCardPost){top:17%;right:0}
-.landing :global(.tpCardThumb){width:44px;height:34px;flex:none;border-radius:8px;background:linear-gradient(160deg,#7cc4ff 0%,#9ad7a6 55%,#3f8f6b 100%)}
-.landing :global(.tpCardOk){display:grid;place-items:center;width:18px;height:18px;flex:none;border-radius:999px;background:#1fa971;color:#fff}
-.landing :global(.tpCardDim){color:#6b6b69}
-.landing :global(.tpCardDm){bottom:20%;right:0;flex-direction:column;align-items:flex-start;gap:6px;padding:12px 14px;animation-delay:-3s}
-.landing :global(.tpCardDm p){margin:0}
-.landing :global(.tpCardRow){display:flex;align-items:center;gap:8px}
-.landing :global(.tpCardAva){display:grid;place-items:center;width:28px;height:28px;border-radius:999px;background:#ffe1d4;color:#c2410c;font-weight:700;font-size:.8rem}
-.landing :global(.tpCardKw){border-radius:999px;background:#f1f0ee;padding:3px 10px;font-weight:700;font-size:.78rem;letter-spacing:.02em}
-.landing :global(.tpCardAuto){display:flex;align-items:center;gap:6px;font-weight:700}
-.landing :global(.tpCardAuto svg){color:#f5a524;fill:#f5a524}
-.landing :global(.tpCardBubble){border-radius:12px;background:#ece7ff;padding:8px 12px;line-height:1.4}
-.landing :global(.tpCardBubble u){color:#4f38d6}
+
+
 @media (min-width:1000px){
-  .landing :global(.tpSplit){display:grid;grid-template-columns:minmax(0, 1.08fr) minmax(0, .92fr);align-items:center;gap:clamp(12px, 2.4vw, 40px);padding-top:clamp(18px, 4vh, 44px)}
-  .landing :global(.tpSplit .hero.heroCenter){align-items:flex-start;text-align:left;max-width:none;margin:0;padding-block:6px 10px}
-  .landing :global(.tpSplit .hero.heroCenter h1){font-size:clamp(2rem, 3.25vw, 2.95rem)}
-  .landing :global(.tpSplit .hero.heroCenter h1 em){margin-left:0;margin-right:0}
-  .landing :global(.tpSplit .lede){max-width:31em}
-  .landing :global(.tpSplit .heroSignup){align-items:flex-start}
-  .landing :global(.tpSplit .heroAlt){justify-content:flex-start}
-  .landing :global(.tpSplit .tpLogos){justify-content:flex-start}
-  .landing :global(.tpScene){display:block;padding-right:clamp(8px, 2vw, 28px)}
+
+
   /* Less empty space between the copy and the dashboard picture than the centred hero needed. The
      picture rises into the panel by less than the panel's bottom padding at every width, so it can
      never cover the copy (it did on very wide screens). */
   .landing :global(.tpHero){padding-bottom:clamp(150px, 14vw, 205px)}
   /* The scene carries its own clouds, plane and characters. */
-  .landing :global(.tpCloud),.landing :global(.tpGround .tpArtL),.landing :global(.tpGround .tpArtR),.landing :global(.tpGround .tpArtPlane){display:none}
+
 }
-@media (prefers-reduced-motion: reduce){ .landing :global(.tpCard){animation:none} }
-@media (max-width:640px){
-  .landing :global(.tpLogos){gap:8px}
-  .landing :global(.tpLogos li){width:36px;height:36px}
-}
-@media (prefers-reduced-motion: reduce){ .landing :global(.tpLogos li){transition:none} .landing :global(.tpLogos li:hover){transform:none} }
 
 
 /* 2026-12-17 (owner: "more engaging hero"): colour, motion and a small looping story.
@@ -1611,12 +1546,8 @@
     radial-gradient(55% 70% at 100% 0%, rgba(221,244,107,.50) 0%, transparent 62%),
     radial-gradient(45% 60% at 0% 100%, rgba(107,78,255,.14) 0%, transparent 62%),
     linear-gradient(120deg, #f1ebff 0%, #ffe9f1 48%, #ffeadb 100%)}
-.landing :global(.tpPerks){display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0 0;padding:0;list-style:none}
-.landing :global(.tpPerks li){display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:rgba(255,255,255,.72);
-  box-shadow:0 0 0 1px rgba(41,41,40,.06);padding:6px 12px;color:#292928;font:600 .84rem/1.2 var(--sans)}
-.landing :global(.tpPerks li svg){color:#5b3ff0}
-.landing :global(.tpPerks li:nth-child(2) svg){color:#f5a524;fill:#f5a524}
-.landing :global(.tpPerks li:nth-child(3) svg){color:#1fa971}
+
+
 /* The highlight under "Grow on Poskoo." draws itself once. */
 .landing :global(.tpHero .hero.heroCenter h1 em.mark){background-repeat:no-repeat;background-size:0% 100%;animation:tpMark .9s .35s cubic-bezier(.2,.8,.2,1) forwards}
 @keyframes tpMark{to{background-size:100% 100%}}
@@ -1625,41 +1556,22 @@
 .landing :global(.tpHero .heroSignup) :global(.glassBar button)::after{content:"";position:absolute;inset:0;
   background:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.45) 50%, transparent 65%);translate:-120% 0;animation:tpShine 4.5s 1.5s ease-in-out infinite}
 @keyframes tpShine{0%,70%{translate:-120% 0}100%{translate:120% 0}}
-.landing :global(.tpGlow),.landing :global(.tpOrbit){display:none}
+
 @media (min-width:1000px){
-  .landing :global(.tpSplit){grid-template-columns:minmax(0, 1fr) minmax(0, 1fr)}
-  .landing :global(.tpPerks){justify-content:flex-start}
-  .landing :global(.tpSplit .tpLogos){display:none}
-  .landing :global(.tpScene){padding:clamp(26px, 3.4vw, 52px) clamp(30px, 4vw, 60px)}
-  .landing :global(.tpSceneArt){position:relative;z-index:1;animation:tpSway 7s ease-in-out infinite;transform-origin:50% 100%}
-  @keyframes tpSway{0%,100%{rotate:-.6deg;translate:0 0}50%{rotate:.6deg;translate:0 -6px}}
-  .landing :global(.tpGlow){display:block;position:absolute;inset:6% 4% 2%;border-radius:50%;
-    background:radial-gradient(closest-side, rgba(255,255,255,.95) 0%, rgba(255,255,255,.62) 55%, transparent 100%);
-    box-shadow:0 0 0 1.5px rgba(107,78,255,.10), 0 0 0 46px rgba(255,255,255,.22), 0 0 0 47.5px rgba(107,78,255,.08)}
-  .landing :global(.tpOrbit){display:grid;position:absolute;z-index:2;place-items:center;width:46px;height:46px;border-radius:14px;background:#fff;
-    box-shadow:0 12px 26px -12px rgba(90,60,160,.45),0 0 0 1px rgba(41,41,40,.05);animation:tpBob 6s ease-in-out infinite}
-  .landing :global(.tpOrbit1){top:1%;left:20%;animation-delay:-.4s}
-  .landing :global(.tpOrbit2){top:14%;left:1%;animation-delay:-1.6s;width:42px;height:42px}
-  .landing :global(.tpOrbit3){top:44%;left:-2%;animation-delay:-3s}
-  .landing :global(.tpOrbit4){bottom:12%;left:4%;animation-delay:-2.2s;width:42px;height:42px}
-  .landing :global(.tpOrbit5){top:-2%;right:34%;animation-delay:-4s;width:42px;height:42px}
-  .landing :global(.tpOrbit6){top:42%;right:-1%;animation-delay:-1s}
-  .landing :global(.tpOrbit7){bottom:1%;right:22%;animation-delay:-3.6s;width:42px;height:42px}
-  .landing :global(.tpOrbit8){bottom:0;left:38%;animation-delay:-5s}
-  .landing :global(.tpCardPost){top:12%;right:1%;z-index:3}
-  .landing :global(.tpCardDm){bottom:13%;right:0;z-index:3;animation:none}
+
+
+  
+
+
   /* The story loops: a comment arrives, the Auto-DM goes out, the link lands. */
-  .landing :global(.tpCardPost){animation:tpCycle 9s ease-in-out infinite}
-  .landing :global(.tpStep1),.landing :global(.tpStep2),.landing :global(.tpStep3){animation:tpCycle 9s ease-in-out infinite both}
-  .landing :global(.tpStep1){animation-delay:1.1s}
-  .landing :global(.tpStep2){animation-delay:2.2s}
-  .landing :global(.tpStep3){animation-delay:3.1s}
-  @keyframes tpCycle{0%,5%{opacity:0;translate:0 10px;scale:.96}11%,86%{opacity:1;translate:0 0;scale:1}94%,100%{opacity:0;translate:0 -6px;scale:.98}}
+
+
+  
 }
 @media (prefers-reduced-motion: reduce){
   .landing :global(.tpHero .hero.heroCenter h1 em.mark){animation:none;background-size:100% 100%}
   .landing :global(.tpHero .heroSignup) :global(.glassBar button)::after{animation:none;display:none}
-  .landing :global(.tpSceneArt),.landing :global(.tpOrbit),.landing :global(.tpCardPost),.landing :global(.tpStep1),.landing :global(.tpStep2),.landing :global(.tpStep3){animation:none}
+
 }
 
 
@@ -1718,9 +1630,11 @@
 .landing:global(.ipHome) :global(.small){font-size:var(--ip-fs-small)}
 
 /* Header: a white pill on the page, above the hero panel. */
-.landing:global(.ipHome) :global(.ipNav) nav:global(.top){position:relative;margin-top:14px;padding:10px 12px 10px 22px;border-radius:999px;background:#fff;border:1px solid var(--line);box-shadow:0 10px 30px -22px rgba(40,30,20,.25)}
+.landing:global(.ipHome) :global(.ipNav){position:sticky;top:8px;z-index:40}
+.landing:global(.ipHome) :global(.ipNav) nav:global(.top){position:relative;margin-top:14px;transition:box-shadow .25s, background .25s;padding:10px 12px 10px 22px;border-radius:999px;background:#fff;border:1px solid var(--line);box-shadow:0 10px 30px -22px rgba(40,30,20,.25)}
 .landing:global(.ipHome) nav:global(.top) :global(.navr) :global(.btn-dark){background:var(--ip-accent);color:#fff}
 .landing:global(.ipHome) nav:global(.top) :global(.navr) :global(.btn-dark):hover{background:var(--ip-accent-hover)}
+.landing:global(.ipHome):global(.ipScrolled) :global(.ipNav) nav:global(.top){background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 16px 36px -22px rgba(40,30,20,.45)}
 .landing:global(.ipHome) :global(.menuBtn){border:1px solid var(--line)}
 .landing:global(.ipHome) :global(.menuSheet) li a,.landing:global(.ipHome) :global(.menuTitle){font-weight:500}
 @media (max-width:640px){
@@ -1758,8 +1672,10 @@
 .landing:global(.ipHome) :global(.tpHero) :global(.heroLogin){color:rgba(255,255,255,.88);border-left-color:rgba(255,255,255,.22)}
 .landing:global(.ipHome) :global(.tpHero) :global(.heroLogin) a{color:#fff;font-weight:500}
 .landing:global(.ipHome) :global(.tpHero) a:focus-visible,.landing:global(.ipHome) :global(.tpHero) button:focus-visible{outline-color:#fff}
-.landing:global(.ipHome) :global(.ipMarquee){height:68px;background:none;border-top:1px solid rgba(255,255,255,.12)}
-.landing:global(.ipHome) :global(.ipTrack) li{color:#fff;font-weight:400}
+.landing:global(.ipHome) :global(.ipMarquee){height:78px;background:none;border-top:1px solid rgba(255,255,255,.12)}
+.landing:global(.ipHome) :global(.ipTrack){animation-duration:58s}
+.landing:global(.ipHome) :global(.ipTrack) li{color:#fff;font-weight:400;font-size:1.1rem;gap:12px;padding-left:40px}
+.landing:global(.ipHome) :global(.ipTrack) li span svg{width:26px;height:26px}
 .landing:global(.ipHome) :global(.ipTrack) li b{font-weight:400}
 .landing:global(.ipHome) :global(.ipTrack) li span{filter:brightness(0) invert(1);opacity:.9}
 .landing:global(.ipHome) :global(.ipTrack) li i{background:var(--ip-accent-on-dark)}
@@ -1810,23 +1726,52 @@
   .landing:global(.ipHome) :global(.head){margin-bottom:28px}
 }
 
-/* Card language shared by steps, jobs and features: white card, hairline border, a soft tinted area on top
-   holding a small product mock-up, then label, title and one short paragraph. */
-.landing:global(.ipHome) :global(.howStep),.landing:global(.ipHome) :global(.pcard):nth-child(n),.landing:global(.ipHome) :global(.bentoCard){background:var(--card);transform:none;border:1px solid var(--line);border-radius:24px;box-shadow:none;padding:12px 12px 24px;gap:10px;transition:transform .25s, box-shadow .25s}
-.landing:global(.ipHome) :global(.howStep):hover,.landing:global(.ipHome) :global(.pcard):nth-child(n):hover,.landing:global(.ipHome) :global(.bentoCard):hover{transform:translateY(-3px);box-shadow:var(--ip-lift)}
-.landing:global(.ipHome) :global(.howStep) > :not(:global(.howArt)),.landing:global(.ipHome) :global(.pcard) > :not(:global(.pcardArt)),.landing:global(.ipHome) :global(.bentoCard) > :not(:global(.bentoArt)){margin-inline:12px}
-.landing:global(.ipHome) :global(.howStep):nth-child(n) :global(.howArt),.landing:global(.ipHome) :global(.pcardArt),.landing:global(.ipHome) :global(.bentoArt){display:flex;align-items:center;justify-content:center;width:auto;height:auto;min-height:280px;padding:22px 14px;margin-bottom:10px;border-radius:16px;background:linear-gradient(155deg, #fff 0%, var(--ip-mint-soft) 100%)}
-.landing:global(.ipHome) #how :global(.pcardArt){background:linear-gradient(155deg, var(--paper) 0%, #f6e6b8 130%)}
-.landing:global(.ipHome) :global(.howStep) h3,.landing:global(.ipHome) :global(.pcard) h3,.landing:global(.ipHome) :global(.bentoCard) h3{font-size:var(--ip-fs-card);letter-spacing:-.015em;line-height:1.2}
-.landing:global(.ipHome) :global(.howStep) p,.landing:global(.ipHome) :global(.pcard) p,.landing:global(.ipHome) :global(.bentoCard) p{color:var(--muted);font-size:1rem}
-.landing:global(.ipHome) :global(.howGrid),.landing:global(.ipHome) :global(.cards),.landing:global(.ipHome) :global(.bento){gap:20px;align-items:stretch}
+/* Three steps: white cards on the gradient panel, each with a roomy visual area holding a product mock-up. */
+.landing:global(.ipHome) :global(.howStep){background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:none;padding:12px 12px 24px;gap:10px;transition:transform .25s, box-shadow .25s}
+.landing:global(.ipHome) :global(.howStep):hover{transform:translateY(-4px);box-shadow:var(--ip-lift)}
+.landing:global(.ipHome) :global(.howStep) > :not(:global(.howArt)){margin-inline:12px}
+.landing:global(.ipHome) :global(.howStep):nth-child(n) :global(.howArt){display:flex;align-items:center;justify-content:center;width:auto;height:auto;min-height:280px;padding:22px 14px;margin-bottom:10px;border-radius:16px;background:linear-gradient(155deg, #fff 0%, var(--ip-mint-soft) 100%)}
+.landing:global(.ipHome) :global(.howStep) h3{font-size:var(--ip-fs-card);letter-spacing:-.015em;line-height:1.2}
+.landing:global(.ipHome) :global(.howStep) p{color:var(--muted);font-size:1rem}
+.landing:global(.ipHome) :global(.howGrid){gap:20px;align-items:stretch}
 .landing:global(.ipHome) :global(.howNo){background:var(--ip-mint);color:#151312;font-weight:500;letter-spacing:0;text-transform:none;font-size:var(--ip-fs-small);padding:.3rem .75rem}
 .landing:global(.ipHome) :global(.howStep):nth-child(1) :global(.howNo){background:var(--ip-sand)}
-.landing:global(.ipHome) :global(.pcard) :global(.no){color:var(--ip-accent-text);letter-spacing:.08em;font-weight:500;font-size:var(--ip-fs-eyebrow)}
-.landing:global(.ipHome) :global(.pcard) :global(.go){border-top:1px solid var(--line);margin-top:auto;padding-top:6px;font-weight:500;font-size:var(--ip-fs-small)}
 .landing:global(.ipHome) :global(.bentoLink){color:var(--ink);text-decoration:none;font-weight:500;font-size:var(--ip-fs-small)}
-.landing:global(.ipHome) :global(.bentoLink) span{color:var(--ip-accent)}
-.landing:global(.ipHome) :global(.bentoArt) svg{width:auto;height:auto;max-width:none;display:inline}
+
+/* Three jobs: alternating rows. Footage on one side with the job's mock-up floating over a corner as a white
+   card; eyebrow, title, paragraph and a pill link on the other. */
+.landing:global(.ipHome) :global(.ipJobs){display:flex;flex-direction:column;gap:clamp(40px, 6vw, 84px)}
+.landing:global(.ipHome) :global(.ipJob){display:grid;grid-template-columns:minmax(0, 1.12fr) minmax(0, 1fr);gap:clamp(28px, 5vw, 76px);align-items:center}
+.landing:global(.ipHome) :global(.ipJob):nth-child(even) :global(.ipJobMedia){order:2}
+.landing:global(.ipHome) :global(.ipJobMedia){position:relative}
+.landing:global(.ipHome) :global(.ipJobMedia) :global(.ipVid){aspect-ratio:4 / 3;border-radius:28px}
+.landing:global(.ipHome) :global(.ipJobMock){position:absolute;z-index:2;right:-18px;bottom:-22px;width:min(320px, 62%);filter:drop-shadow(0 26px 30px rgba(40,30,20,.32))}
+.landing:global(.ipHome) :global(.ipJob):nth-child(even) :global(.ipJobMock){right:auto;left:-18px}
+.landing:global(.ipHome) :global(.ipJob):nth-child(2) :global(.ipVid) img,.landing:global(.ipHome) :global(.ipJob):nth-child(2) :global(.ipVid) video{object-position:82% 50%}
+.landing:global(.ipHome) :global(.ipJobCopy){display:flex;flex-direction:column;align-items:flex-start;gap:14px;min-width:0}
+.landing:global(.ipHome) :global(.ipJobCopy) :global(.no){color:var(--ip-accent-text);font-size:var(--ip-fs-eyebrow);font-weight:500;letter-spacing:.08em;text-transform:uppercase}
+.landing:global(.ipHome) :global(.ipJobCopy) h3{font-size:clamp(1.7rem, 1.6vw + 1rem, 2.25rem);line-height:1.1;max-width:16ch}
+.landing:global(.ipHome) :global(.ipJobCopy) p{color:var(--muted);font-size:1.08rem;max-width:40ch}
+.landing:global(.ipHome) :global(.ipJobCopy) :global(.go){display:inline-flex;align-items:center;gap:.5em;min-height:46px;margin-top:6px;padding:0 1.25rem;border-radius:999px;background:var(--ink);color:#fff;font-size:.95rem;font-weight:500;transition:transform .2s, background .2s}
+.landing:global(.ipHome) :global(.ipJobCopy) :global(.go) span{color:#fff}
+.landing:global(.ipHome) :global(.ipJobCopy) :global(.go):hover{transform:translateY(-2px);background:#000}
+@media (max-width:860px){
+  .landing:global(.ipHome) :global(.ipJob){grid-template-columns:1fr;gap:44px}
+  .landing:global(.ipHome) :global(.ipJob):nth-child(even) :global(.ipJobMedia){order:0}
+  .landing:global(.ipHome) :global(.ipJobMock),.landing:global(.ipHome) :global(.ipJob):nth-child(even) :global(.ipJobMock){right:12px;left:auto;bottom:-24px;width:min(280px, 72%)}
+}
+
+/* Motion. Arrows in links nudge right on hover. Blocks below the fold fade and rise once as they arrive
+   (HomeMotion adds .ipRevealOn and [data-reveal] from JS, so without JS everything is simply visible). */
+.landing:global(.ipHome) :global(.go) span,.landing:global(.ipHome) :global(.bentoLink) span,.landing:global(.ipHome) :global(.btn) span,.landing:global(.ipHome) :global(.demoFeatureLink) span{display:inline-block;transition:transform .2s}
+.landing:global(.ipHome) :global(.go):hover span,.landing:global(.ipHome) :global(.bentoLink):hover span,.landing:global(.ipHome) :global(.btn):hover span,.landing:global(.ipHome) :global(.demoFeatureLink):hover span{transform:translateX(4px)}
+.landing:global(.ipHome):global(.ipRevealOn) [data-reveal]:not(:global(.ipIn)){opacity:0}
+.landing:global(.ipHome):global(.ipRevealOn) [data-reveal]:global(.ipIn){animation:ipRise .5s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--ri, 0) * 60ms)}
+@keyframes ipRise{from{opacity:0;transform:translateY(16px)}}
+@keyframes ipLineIn{from{opacity:0;top:16px}}
+.landing:global(.ipHome) :global(.tpHero):global(.ipHero) :global(.hero):global(.heroCenter) h1 :global(.h1Line){position:relative;top:0;animation:ipLineIn .6s cubic-bezier(.2,.7,.2,1) backwards}
+.landing:global(.ipHome) :global(.tpHero):global(.ipHero) :global(.hero):global(.heroCenter) h1 :global(.h1Line):nth-child(2){animation-delay:80ms}
+.landing:global(.ipHome) :global(.tpHero):global(.ipHero) :global(.hero):global(.heroCenter) h1 :global(.h1Line):nth-child(3){animation-delay:160ms}
 
 /* Link lists under a section: one quiet row of pill links. */
 .landing:global(.ipHome) :global(.chLinks){gap:8px;margin-top:22px}
@@ -1835,16 +1780,20 @@
 .landing:global(.ipHome) :global(.chLinks) :global(.go):hover{border-color:var(--ink);transform:translateY(-1px)}
 
 /* Who it's for: a row of large rounded photo cards with a white label pill, scroll-snap and two arrow buttons. */
-.landing:global(.ipHome) :global(.ipWho) :global(.head){padding-right:120px;margin-bottom:28px}
+.landing:global(.ipHome) :global(.ipWho) :global(.head){padding-right:230px;margin-bottom:28px}
 .landing:global(.ipHome) :global(.ipCar){position:relative}
-.landing:global(.ipHome) :global(.ipCarNav){position:absolute;right:0;top:-74px;display:flex;gap:10px}
+.landing:global(.ipHome) :global(.ipCarNav){position:absolute;right:0;top:-74px;display:flex;align-items:center;gap:10px}
+.landing:global(.ipHome) :global(.ipCarCount){min-width:3.2em;font-size:var(--ip-fs-small);color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
+.landing:global(.ipHome) :global(.ipCarDots){display:inline-flex;gap:6px;margin-right:2px}
+.landing:global(.ipHome) :global(.ipCarDots) i{width:7px;height:7px;border-radius:999px;background:#d5ccbf;transition:background .2s, width .2s}
+.landing:global(.ipHome) :global(.ipCarDots) i:global(.on){width:20px;background:var(--ink)}
 .landing:global(.ipHome) :global(.ipCarNav) button{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:999px;background:var(--ip-accent);color:#fff;cursor:pointer;transition:background .2s, transform .2s}
 .landing:global(.ipHome) :global(.ipCarNav) button:hover{background:var(--ip-accent-hover);transform:translateY(-1px)}
 .landing:global(.ipHome) :global(.ipCarTrack){display:flex;gap:20px;margin:0;padding:0 0 8px;list-style:none;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:24px}
 .landing:global(.ipHome) :global(.ipCarTrack)::-webkit-scrollbar{display:none}
-.landing:global(.ipHome) :global(.ipPhotoCard){flex:0 0 calc((100% - 40px) / 3);min-width:0;scroll-snap-align:start}
-.landing:global(.ipHome) :global(.ipPhotoCard) a{position:relative;display:block;aspect-ratio:4/5;border-radius:24px;overflow:hidden;background:var(--ip-beige);color:var(--ink);text-decoration:none}
-.landing:global(.ipHome) :global(.ipPhotoCard) img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s ease}
+.landing:global(.ipHome) :global(.ipPhotoCard){flex:0 0 calc((100% - 60px) / 3.3);min-width:0;scroll-snap-align:start}
+.landing:global(.ipHome) :global(.ipPhotoCard) a{position:relative;display:block;aspect-ratio:4 / 5.5;border-radius:24px;overflow:hidden;background:var(--ip-beige);color:var(--ink);text-decoration:none}
+.landing:global(.ipHome) :global(.ipPhotoCard) img{width:100%;height:calc(100% - 64px);object-fit:cover;object-position:50% 20%;display:block;transition:transform .6s ease}
 .landing:global(.ipHome) :global(.ipPhotoCard) a:hover img{transform:scale(1.03)}
 .landing:global(.ipHome) :global(.ipPhotoCard) a:focus-visible{outline-offset:-3px}
 .landing:global(.ipHome) :global(.ipPhotoTag){position:absolute;top:16px;left:16px;padding:.42rem .9rem;border-radius:999px;background:#fff;font-size:var(--ip-fs-small);font-weight:500;line-height:1.2}
@@ -1857,6 +1806,8 @@
   .landing:global(.ipHome) :global(.ipPhotoCard){flex-basis:84%}
   .landing:global(.ipHome) :global(.ipWho) :global(.head){padding-right:0;margin-bottom:68px}
   .landing:global(.ipHome) :global(.ipCarNav){top:-58px;right:auto;left:0}
+  .landing:global(.ipHome) :global(.ipCarCount){order:3;text-align:left}
+  .landing:global(.ipHome) :global(.ipCarDots){order:4}
 }
 
 /* Alternating rows: copy on one side, a large rounded photo or a product visual on the other. */
@@ -1912,7 +1863,7 @@
 .landing:global(.ipHome) :global(.channels) li:hover{transform:translateY(-2px);border-color:#cfc6b8}
 .landing:global(.ipHome) :global(.chLive){background:var(--ip-mint-soft);color:#0b5c4f;font-weight:500}
 .landing:global(.ipHome) :global(.ipNet){width:100%;margin-top:6px;padding:clamp(18px, 2.4vw, 26px);border-radius:24px;border:1px solid var(--line);background:var(--card)}
-.landing:global(.ipHome) :global(.ipRowVid) :global(.ipVid){aspect-ratio:5 / 6;border-radius:28px}
+.landing:global(.ipHome) :global(.ipRowVid) :global(.ipVid){aspect-ratio:1 / 1;border-radius:28px}
 .landing:global(.ipHome) :global(.ipNetTitle){margin:0 0 12px;font-size:var(--ip-fs-eyebrow);font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .landing:global(.ipHome) :global(.ipChips){display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px;padding:0;list-style:none}
 .landing:global(.ipHome) :global(.ipChips) li{display:inline-flex;align-items:center;gap:7px;padding:.42rem .8rem;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:var(--ip-fs-small);line-height:1.2}
@@ -1929,7 +1880,9 @@
    caption; four smaller tiles, one near-black and one mint. */
 .landing:global(.ipHome) :global(.ipBento){display:grid;grid-template-columns:repeat(12, minmax(0, 1fr));gap:20px}
 .landing:global(.ipHome) :global(.ipTile){grid-column:span 3;position:relative;display:flex;flex-direction:column;gap:8px;min-width:0;padding:12px 12px 24px;border-radius:24px;border:1px solid var(--line);background:var(--card);overflow:hidden;transition:transform .25s, box-shadow .25s}
-.landing:global(.ipHome) :global(.ipTile):hover{transform:translateY(-3px);box-shadow:var(--ip-lift)}
+.landing:global(.ipHome) :global(.ipTile):hover{transform:translateY(-4px);box-shadow:var(--ip-lift)}
+.landing:global(.ipHome) :global(.ipTall) li{transition:transform .25s, box-shadow .25s}
+.landing:global(.ipHome) :global(.ipTall) li:hover{transform:translateY(-4px);box-shadow:var(--ip-lift)}
 .landing:global(.ipHome) :global(.ipTile) > h3,.landing:global(.ipHome) :global(.ipTile) > p,.landing:global(.ipHome) :global(.ipTile) > a{margin-inline:12px}
 .landing:global(.ipHome) :global(.ipTile) > p{color:var(--muted);font-size:1rem}
 .landing:global(.ipHome) :global(.ipTileArt){display:flex;align-items:center;justify-content:center;min-height:250px;padding:18px 12px;margin-bottom:10px;border-radius:16px;background:var(--paper)}
@@ -2000,6 +1953,11 @@
 .landing:global(.ipHome) :global(.plan) li svg circle{fill:none}
 .landing:global(.ipHome) :global(.plan) li svg path{stroke:var(--ink);stroke-width:1.7}
 .landing:global(.ipHome) :global(.plan) :global(.btn){background:var(--ink);color:#fff;border-color:transparent;line-height:1.2}
+.landing:global(.ipHome) :global(.plans) > :global(.plan):global(.pop){background:var(--ink);border-color:var(--ink);color:#fff}
+.landing:global(.ipHome) :global(.plan):global(.pop) :global(.price) small,.landing:global(.ipHome) :global(.plan):global(.pop) :global(.priceYearly),.landing:global(.ipHome) :global(.plan):global(.pop) :global(.priceYearly) a{color:rgba(255,255,255,.72)}
+.landing:global(.ipHome) :global(.plan):global(.pop) ul{border-top-color:rgba(255,255,255,.16)}
+.landing:global(.ipHome) :global(.plan):global(.pop) li svg path{stroke:var(--ip-mint)}
+.landing:global(.ipHome) :global(.plan):global(.pop) :global(.soonPill),.landing:global(.ipHome) :global(.plan):global(.pop) :global(.soonBadge){background:rgba(255,255,255,.12);color:rgba(255,255,255,.85)}
 .landing:global(.ipHome) :global(.plan):global(.pop) :global(.btn){background:var(--ip-accent)}
 .landing:global(.ipHome) :global(.plan):global(.pop) :global(.btn):hover{background:var(--ip-accent-hover)}
 .landing:global(.ipHome) :global(.plan) :global(.btn)::after{content:"\2192" / ""}
@@ -2050,13 +2008,13 @@
 
 /* Tablet and phone. */
 @media (min-width:720px) and (max-width:960px){
-  .landing:global(.ipHome) :global(.howGrid),.landing:global(.ipHome) :global(.cards){grid-template-columns:repeat(3,minmax(0,1fr));max-width:none;gap:14px}
-  .landing:global(.ipHome) :global(.howStep) h3,.landing:global(.ipHome) :global(.pcard) h3{font-size:1.15rem}
-  .landing:global(.ipHome) :global(.howStep) p,.landing:global(.ipHome) :global(.pcard) p{font-size:.94rem}
-  .landing:global(.ipHome) :global(.howStep):nth-child(n) :global(.howArt),.landing:global(.ipHome) :global(.pcardArt){padding:12px 8px;min-height:190px}
+  .landing:global(.ipHome) :global(.howGrid){grid-template-columns:repeat(3,minmax(0,1fr));max-width:none;gap:14px}
+  .landing:global(.ipHome) :global(.howStep) h3{font-size:1.15rem}
+  .landing:global(.ipHome) :global(.howStep) p{font-size:.94rem}
+  .landing:global(.ipHome) :global(.howStep):nth-child(n) :global(.howArt){padding:12px 8px;min-height:190px}
 }
 @media (max-width:719px){
-  .landing:global(.ipHome) :global(.howGrid),.landing:global(.ipHome) :global(.cards){max-width:none}
+  .landing:global(.ipHome) :global(.howGrid){max-width:none}
 }
 @media (max-width:960px){
   .landing:global(.ipHome) :global(.split):global(.ipRow){grid-template-columns:1fr}

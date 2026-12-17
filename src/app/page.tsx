@@ -21,6 +21,7 @@ import { GoogleButton } from "@/components/GoogleButton";
 import { AnimArt } from "@/components/AnimArt";
 import { HomeCarousel } from "@/components/home/HomeCarousel";
 import { LoopVideo } from "@/components/home/LoopVideo";
+import { HomeMotion } from "@/components/home/HomeMotion";
 import { MockBio, MockCaption, MockChart, MockCommentToDm, MockConnect, MockEmailAsk, MockKeyword, MockLeads, MockPickTime, MockQueue, MockThread, MockWeek } from "@/components/home/HomeMocks";
 import { ArrowRight, AtSign, Facebook, Instagram, Youtube, Send, MessageCircle } from "lucide-react";
 import { BlueskyIcon, LinkedInIcon, MastodonIcon, PinterestIcon, TikTokIcon, XIcon } from "@/components/brandIcons";
@@ -106,6 +107,7 @@ const faqList = faqs.map((f) => (f.q === "Can I cancel any time?" ? { ...f, a: c
 const jsonLd = homePageJsonLd(faqList, r, title);
 return <main className={`${styles.landing} ipHome ${outfit.variable} ${lexend.variable}`}>
 <HomeSchema data={jsonLd} />
+<HomeMotion />
 <svg width="0" height="0" style={{"position": "absolute"}} aria-hidden="true"><defs>
   <symbol id="ok" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="var(--green)"/><path d="M5 9.3l2.6 2.5L13 6.4" stroke="#fff" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round"/></symbol>
   <symbol id="no" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="var(--red)"/><path d="M6 6l6 6M12 6l-6 6" stroke="#fff" strokeWidth="2.2" strokeLinecap="round"/></symbol>
@@ -183,12 +185,22 @@ return <main className={`${styles.landing} ipHome ${outfit.variable} ${lexend.va
   </div>
 </section>
 
-<section id="how" className="ipPanel ipBeige"><div className="wrap">
+<section id="how"><div className="wrap">
   <div className="head"><p className="eyebrow">Three jobs, one app</p><h2>Everything between <em className="s">posting</em> and <em className="s">getting paid</em></h2></div>
-  <div className="cards">
-    <article className="pcard"><div className="pcardArt"><MockWeek /></div><span className="no">01 / Schedule</span><h3>Plan a month in one sitting.</h3><p>Drag posts onto the calendar and they go live at the time you choose.</p><Link className="go" href="/instagram-scheduler">See the calendar <span aria-hidden="true">→</span></Link></article>
-    <article className="pcard"><div className="pcardArt"><MockKeyword /></div><span className="no">02 / Auto-DM</span><h3>Every comment gets your link.</h3><p>Pick a word like LINK or PRICE. Anyone who comments it gets a DM, usually within a minute, day or night.</p><Link className="go" href="/instagram-auto-dm">Watch it work <span aria-hidden="true">→</span></Link></article>
-    <article className="pcard"><div className="pcardArt"><MockLeads /></div><span className="no">03 / Grow</span><h3>Turn followers into leads.</h3><p>Collect emails right in the DM, then see which posts bring them in.</p><Link className="go" href="/instagram-auto-dm/templates">Start collecting <span aria-hidden="true">→</span></Link></article>
+  {/* Three alternating rows: footage on one side with that job's mock-up floating over a corner, copy on the other. */}
+  <div className="ipJobs">
+    <article className="ipJob">
+      <div className="ipJobMedia"><LoopVideo name="planning-in-notebook" width={1280} height={720} /><div className="ipJobMock"><MockWeek /></div></div>
+      <div className="ipJobCopy"><span className="no">01 / Schedule</span><h3>Plan a month in one sitting.</h3><p>Drag posts onto the calendar and they go live at the time you choose.</p><Link className="go" href="/instagram-scheduler">See the calendar <span aria-hidden="true">→</span></Link></div>
+    </article>
+    <article className="ipJob">
+      <div className="ipJobMedia"><LoopVideo name="smiling-at-phone" width={1280} height={720} /><div className="ipJobMock"><MockKeyword /></div></div>
+      <div className="ipJobCopy"><span className="no">02 / Auto-DM</span><h3>Every comment gets your link.</h3><p>Pick a word like LINK or PRICE. Anyone who comments it gets a DM, usually within a minute, day or night.</p><Link className="go" href="/instagram-auto-dm">Watch it work <span aria-hidden="true">→</span></Link></div>
+    </article>
+    <article className="ipJob">
+      <div className="ipJobMedia"><LoopVideo name="shop-owner-pleased-phone" width={1280} height={720} /><div className="ipJobMock"><MockLeads /></div></div>
+      <div className="ipJobCopy"><span className="no">03 / Grow</span><h3>Turn followers into leads.</h3><p>Collect emails right in the DM, then see which posts bring them in.</p><Link className="go" href="/instagram-auto-dm/templates">Start collecting <span aria-hidden="true">→</span></Link></div>
+    </article>
   </div>
 </div></section>
 
@@ -265,16 +277,16 @@ return <main className={`${styles.landing} ipHome ${outfit.variable} ${lexend.va
       <div className="ipNet">
         <p className="ipNetTitle">Live now</p>
         <ul className="ipChips">{liveSocial.map((e) => netChip(e.label))}</ul>
+        {platforms.live.chat.length > 0 && <><p className="ipNetTitle">Chat</p><ul className="ipChips">{platforms.live.chat.map((l) => netChip(l))}</ul></>}
         <details className="ipMore">
           <summary><span>Show all networks</span></summary>
-          {platforms.live.chat.length > 0 && <><p className="ipNetTitle">Chat</p><ul className="ipChips">{platforms.live.chat.map((l) => netChip(l))}</ul></>}
           {platforms.live.blogs.length > 0 && <><p className="ipNetTitle">Blogs, newsletters and self-hosted</p><ul className="ipChips">{platforms.live.blogs.map((l) => netChip(l))}</ul></>}
           {platforms.awaiting.length + platforms.soon.length > 0 && <><p className="ipNetTitle">Coming soon</p><ul className="ipChips ipChipsSoon">{[...platforms.awaiting, ...platforms.soon].map((l) => netChip(l))}</ul></>}
         </details>
       </div>
       <p className="chLinks"><Link className="go" href="/threads-scheduler">See the Threads scheduler <span aria-hidden="true">→</span></Link><Link className="go" href="/linkedin-scheduler">Schedule LinkedIn posts <span aria-hidden="true">→</span></Link><Link className="go" href="/social-media-scheduler-comparison">Compare social media schedulers <span aria-hidden="true">→</span></Link></p>
     </div>
-    <div className="art ipRowVid"><LoopVideo name="planning-at-laptop" width={1280} height={720} /></div>
+    <div className="art ipRowVid"><LoopVideo name="creator-ring-light" width={1280} height={720} /></div>
   </div>
 </div></section>
 
@@ -284,7 +296,7 @@ return <main className={`${styles.landing} ipHome ${outfit.variable} ${lexend.va
       smaller tiles, two of them in strong colours. Titles and paragraphs are unchanged. */}
   <div className="ipBento">
     <article className="ipTile ipTileBig">
-      <LoopVideo name="shop-owner-at-desk" width={1280} height={720} />
+      <LoopVideo name="packing-orders-laptop" width={1280} height={720} />
       <div className="ipTileMock"><MockQueue /></div>
       <div className="ipTileCap">
         <h3>Calendar</h3>
@@ -328,7 +340,7 @@ return <main className={`${styles.landing} ipHome ${outfit.variable} ${lexend.va
   {/* Three tall footage tiles (anonymous stock models, see NOTICE.md). The captions repeat lines from the
       "With Poskoo" list above; the two red bands repeat facts from the Free plan card below. */}
   <ul className="ipTall">
-    <li><LoopVideo name="creator-recording-phone" width={720} height={960} /><p>Schedule a month of Instagram posts in one sitting</p></li>
+    <li><LoopVideo name="creator-filming-kitchen" width={720} height={960} /><p>Schedule a month of Instagram posts in one sitting</p></li>
     <li><LoopVideo name="friends-on-phones" width={720} height={960} /><p>Every keyword comment gets a DM, usually within a minute</p></li>
     <li><LoopVideo name="barista-at-work" width={720} height={960} /><p>Works 24/7 on posts, Reels and carousels</p></li>
   </ul>
