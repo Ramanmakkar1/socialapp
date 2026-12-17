@@ -1,62 +1,64 @@
-/* Empty state card: landing surface, illustration, one clear next action. */
+/* Empty state: a plain card with a short title, one line of help and one action. The optional
+   illustration stays small so it never pushes a working screen down. Shell tokens only. */
 .empty {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
   margin-top: 24px;
-  border: 1.5px solid var(--poskoo-line);
-  border-radius: var(--poskoo-radius-card);
+  border: 1px solid var(--poskoo-line);
+  border-radius: 14px;
   background: var(--poskoo-card);
-  box-shadow: var(--poskoo-shadow-card);
   padding: 28px 20px;
   text-align: center;
-  transition: transform .2s;
-}
-@media (min-width: 640px) {
-  .empty { padding: 40px; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .empty:hover { transform: translateY(-2px); }
 }
 
 .art {
   position: relative;
   width: 100%;
-  max-width: 220px;
-  margin-inline: auto;
+  max-width: 112px;
+  margin: 0 auto 8px;
 }
-.artWide { max-width: 340px; }
+.artWide { max-width: 168px; }
 .art img { display: block; width: 100%; height: auto; }
 
-.icon {
-  position: absolute;
-  top: -8px;
-  left: -8px;
-  display: flex;
-  width: 40px;
-  height: 40px;
-  align-items: center;
-  justify-content: center;
-  border: 1.5px solid var(--poskoo-line);
-  border-radius: var(--poskoo-radius-pill);
-  background: var(--poskoo-card);
-  box-shadow: var(--poskoo-shadow-card);
-  color: var(--poskoo-violet);
-}
-.icon svg { width: 20px; height: 20px; }
+/* The icon badge sat on top of the illustration; the illustration alone is enough. */
+.icon { display: none; }
 
 .title {
-  margin: 16px 0 0;
+  margin: 0;
   color: var(--poskoo-ink);
-  font-size: 1.35rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -.015em;
 }
 .text {
-  max-width: 42ch;
-  margin: 6px auto 0;
+  max-width: 52ch;
+  margin: 0;
   color: var(--poskoo-muted);
-  font-size: .95rem;
+  font-size: .9rem;
 }
 .actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
-  margin-top: 18px;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* Inline variant (under the calendar grid): text on the left, the action on the right. */
+.inline {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  justify-items: start;
+  gap: 2px 16px;
+  margin-top: 12px;
+  padding: 14px 16px;
+  text-align: left;
+}
+.inline .title, .inline .text { grid-column: 1; }
+.inline .text { max-width: none; }
+.inline .actions { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
+@media (max-width: 560px) {
+  .inline { grid-template-columns: minmax(0, 1fr); }
+  .inline .actions { grid-column: 1; grid-row: auto; margin-top: 8px; }
 }

@@ -12,10 +12,18 @@
   --poskoo-band: #f3f2ee;
   --poskoo-pill-border: #e0ddd6;
   --poskoo-violet: #5b3ff0;
-  --poskoo-lilac: #ece7ff;
-  --poskoo-peach: #fff1de;
-  --poskoo-mint: #e3f6ec;
-  --poskoo-pink: #fdebf4;
+  /* One accent (violet). The landing pastels are remapped for the dashboard, in both themes:
+     lilac = violet tint, pink = neutral, peach = warning tint, mint = success tint. */
+  --poskoo-lilac: color-mix(in srgb, var(--poskoo-violet) 11%, var(--poskoo-card));
+  --poskoo-pink: var(--poskoo-band);
+  --poskoo-peach: color-mix(in srgb, #f5a524 13%, var(--poskoo-card));
+  --poskoo-mint: color-mix(in srgb, var(--poskoo-green) 12%, var(--poskoo-card));
+  /* Dashboard radii: 14px cards, 10px controls (the landing's 26px/18px stay on public pages). */
+  --poskoo-radius-sm: 10px;
+  --poskoo-radius-md: 12px;
+  --poskoo-radius-panel: 14px;
+  --poskoo-radius-card: 14px;
+  --poskoo-radius-band: 16px;
   --poskoo-shadow-card: 0 1px 2px rgba(20, 18, 26, .04);
   --poskoo-shadow-float: 0 14px 34px -14px rgba(20, 18, 26, .22);
   --poskoo-shadow-accent: none;
@@ -67,10 +75,6 @@
     --poskoo-line: #2e2a3a;
     --poskoo-band: #262036;
     --poskoo-pill-border: #3d3456;
-    --poskoo-lilac: #6c5aa8;
-    --poskoo-peach: #5a3d22;
-    --poskoo-pink: #5c2f48;
-    --poskoo-mint: #1f4a37;
     --poskoo-violet: #a08cff;
     --poskoo-coral: #ff7a52;
     --poskoo-red: #ff6b70;
@@ -93,10 +97,6 @@
   --poskoo-line: #2e2a3a;
   --poskoo-band: #262036;
   --poskoo-pill-border: #3d3456;
-  --poskoo-lilac: #6c5aa8;
-  --poskoo-peach: #5a3d22;
-  --poskoo-pink: #5c2f48;
-  --poskoo-mint: #1f4a37;
   --poskoo-violet: #a08cff;
   --poskoo-coral: #ff7a52;
   --poskoo-red: #ff6b70;
