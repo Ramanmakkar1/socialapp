@@ -1,0 +1,158 @@
+/* Settings > Auto Post. Colours, radii and shadows come from the shared --poskoo-* tokens only, so
+   the dashboard's dark palette (prefers-color-scheme or a [data-theme="dark"] ancestor) applies as is. */
+
+.count { color: var(--poskoo-muted); font-size: .86rem; white-space: nowrap; }
+
+/* Empty state. */
+.empty {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  border: 1.5px dashed var(--poskoo-line);
+  border-radius: var(--poskoo-radius-sm);
+  background: var(--poskoo-card);
+  padding: 18px;
+}
+.emptyIcon,
+.feedIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--poskoo-band);
+  color: var(--poskoo-violet);
+}
+.emptyTitle { margin: 0; color: var(--poskoo-ink); font-size: 1rem; font-weight: 600; }
+.emptyText { margin: 4px 0 0; color: var(--poskoo-muted); font-size: .92rem; max-width: 60ch; }
+
+/* Feed list. */
+.list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.feed {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  border: 1.5px solid var(--poskoo-line);
+  border-radius: var(--poskoo-radius-sm);
+  background: var(--poskoo-card);
+  padding: 16px;
+}
+.feedOff { border-style: dashed; }
+.feedTop { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.feedName { flex: 1 1 auto; min-width: 0; }
+.feedTitle { margin: 0; color: var(--poskoo-ink); font-size: 1.02rem; font-weight: 600; overflow-wrap: anywhere; }
+.feedUrl {
+  display: block;
+  overflow: hidden;
+  color: var(--poskoo-muted);
+  font-size: .84rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--poskoo-line);
+  border-radius: var(--poskoo-radius-pill);
+  background: var(--poskoo-paper);
+  color: var(--poskoo-ink);
+  padding: .2rem .6rem;
+  font-size: .8rem;
+}
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px 18px; margin: 0; }
+.fact { min-width: 0; }
+.fact dt { color: var(--poskoo-muted); font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.fact dd { margin: 2px 0 0; color: var(--poskoo-ink); font-size: .92rem; overflow-wrap: anywhere; }
+.fact a { color: var(--poskoo-violet); text-decoration: underline; }
+.feedActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.note { margin: 0; }
+
+.disclosure { border-top: 1px solid var(--poskoo-line); padding-top: 10px; }
+.disclosure > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--poskoo-violet);
+  font-size: .92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.disclosure > summary:focus-visible { outline: 2px solid var(--poskoo-violet); outline-offset: 2px; border-radius: 6px; }
+.addBox {
+  border: 1.5px solid var(--poskoo-line);
+  border-radius: var(--poskoo-radius-sm);
+  background: var(--poskoo-card);
+  padding: 4px 16px 16px;
+}
+.addBox > summary { color: var(--poskoo-ink); }
+
+/* Form. */
+.form { display: grid; gap: 18px; min-width: 0; margin-top: 8px; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 14px; }
+.urlRow { display: flex; flex-wrap: wrap; gap: 8px; }
+.urlRow > input { flex: 1 1 240px; min-width: 0; }
+.group { min-width: 0; margin: 0; border: 0; padding: 0; }
+.legend { margin-bottom: 8px; padding: 0; color: var(--poskoo-ink); font-size: .92rem; font-weight: 600; }
+.options { display: flex; flex-wrap: wrap; gap: 8px; }
+.option {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  border: 1.5px solid var(--poskoo-line);
+  border-radius: var(--poskoo-radius-pill);
+  background: var(--poskoo-card);
+  color: var(--poskoo-ink);
+  padding: .35rem .9rem;
+  font-size: .92rem;
+  cursor: pointer;
+}
+.option input { width: 1.05rem; height: 1.05rem; accent-color: var(--poskoo-violet); }
+.option:has(input:checked) { border-color: var(--poskoo-violet); background: var(--poskoo-band); }
+.option:has(input:focus-visible) { outline: 2px solid var(--poskoo-violet); outline-offset: 2px; }
+.accounts {
+  display: grid;
+  gap: 2px;
+  margin-top: 10px;
+  border-left: 3px solid var(--poskoo-pill-border);
+  padding-left: 12px;
+}
+.accountsTitle { color: var(--poskoo-muted); font-size: .84rem; }
+.template { min-height: 110px; resize: vertical; font-family: inherit; }
+.placeholders { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.placeholder {
+  min-height: 32px;
+  border: 1px solid var(--poskoo-pill-border);
+  border-radius: var(--poskoo-radius-pill);
+  background: var(--poskoo-band);
+  color: var(--poskoo-violet);
+  padding: .15rem .65rem;
+  font: 600 .82rem/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  cursor: pointer;
+}
+.placeholder:focus-visible { outline: 2px solid var(--poskoo-violet); outline-offset: 2px; }
+.preview {
+  border: 1.5px solid var(--poskoo-line);
+  border-radius: var(--poskoo-radius-sm);
+  background: var(--poskoo-mint);
+  color: var(--poskoo-ink);
+  padding: 12px 14px;
+  font-size: .92rem;
+}
+.previewError { background: var(--poskoo-peach); }
+.previewTitle { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.previewList { margin: 6px 0 0; padding-left: 1.1rem; }
+.previewList li { overflow-wrap: anywhere; }
+.submitRow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+@media (max-width: 640px) {
+  .row { grid-template-columns: minmax(0, 1fr); }
+  .feed { padding: 14px; }
+  .feedActions > form, .feedActions > form > button { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .option { transition: border-color .15s, background .15s; }
+}

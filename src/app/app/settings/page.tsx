@@ -33,6 +33,7 @@ import { SCHEDULABLE_PLATFORMS } from "@/lib/postingSchedule";
 import styles from "../app-page.module.css";
 import local from "./settings.module.css";
 import SettingsNav from "./SettingsNav";
+import AutoPostSection from "./AutoPostSection";
 import WebhooksSection from "./WebhooksSection";
 import { EXTRA_NETWORK_LABEL } from "@/lib/networks/tokenNetworks";
 
@@ -44,6 +45,7 @@ const SECTIONS = [
   { id: "payments", label: "Payments" },
   { id: "plan", label: "Plan & billing" },
   { id: "api-keys", label: "API keys" },
+  { id: "autopost", label: "Auto Post" },
   { id: "webhooks", label: "Webhooks" },
   { id: "danger", label: "Danger zone" },
 ];
@@ -663,6 +665,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           )}
         </section>
       </div>}
+
+      {/* Workspace data (owner's RSS / Atom feeds), managed by owners and admins. */}
+      <div id="autopost" className={local.group}>
+        <AutoPostSection ownerId={user.id} plan={plan} viewerIsAdmin={viewerIsAdmin} searchParams={searchParams} />
+      </div>
 
       {/* Workspace data (owner's endpoints), managed by owners and admins like the rest of this page. */}
       <div id="webhooks" className={local.group}>
