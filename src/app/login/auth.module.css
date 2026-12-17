@@ -254,3 +254,5 @@
 .panel h2.panelTitle em { color: #fff; font-style: normal; text-decoration: underline; text-decoration-color: var(--ip-accent-on-dark); text-underline-offset: 6px; text-decoration-thickness: 2px; }
 .points { margin-bottom: 28px; }
 .points li { color: rgba(255,255,255,.9); }
+/* The highlighted words stay white on the photo (the site-wide red em.s rule was winning). */
+.panel.panel.panel h2.panelTitle em:global(.s) { color: #fff; }

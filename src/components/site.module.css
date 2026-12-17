@@ -1139,16 +1139,16 @@
 /* Three-column card grids with an incomplete last row: centre the leftover
    cards under the row above instead of leaving a hole on the right. */
 @media (min-width: 961px) {
-  .shell.pub :global(.wrap .cards:not(:has(> .pcard:nth-child(4):last-child)):not(:has(> .pcard:nth-child(2):last-child))) {
+  .shell.pub :global(.wrap .cards:not(:has(> .pcard:nth-child(4):last-child)):not(:has(> .pcard:nth-child(2):last-child)):not(:has(> .pcard:nth-child(7):last-child)):not(:has(> .pcard:nth-child(10):last-child))) {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-  .shell.pub :global(.wrap .cards:not(:has(> .pcard:nth-child(4):last-child)):not(:has(> .pcard:nth-child(2):last-child)) > .pcard) {
+  .shell.pub :global(.wrap .cards:not(:has(> .pcard:nth-child(4):last-child)):not(:has(> .pcard:nth-child(2):last-child)):not(:has(> .pcard:nth-child(7):last-child)):not(:has(> .pcard:nth-child(10):last-child)) > .pcard) {
     grid-column: span 2;
   }
-  .shell.pub :global(.wrap .cards:not(:has(> .pcard:nth-child(4):last-child)):not(:has(> .pcard:nth-child(2):last-child)) > .pcard:nth-child(3n + 1):nth-last-child(2)) {
+  .shell.pub :global(.wrap .cards:not(:has(> .pcard:nth-child(4):last-child)):not(:has(> .pcard:nth-child(2):last-child)):not(:has(> .pcard:nth-child(7):last-child)):not(:has(> .pcard:nth-child(10):last-child)) > .pcard:nth-child(3n + 1):nth-last-child(2)) {
     grid-column: 2 / span 2;
   }
-  .shell.pub :global(.wrap .cards:not(:has(> .pcard:nth-child(4):last-child)):not(:has(> .pcard:nth-child(2):last-child)) > .pcard:nth-child(3n + 1):last-child) {
+  .shell.pub :global(.wrap .cards:not(:has(> .pcard:nth-child(4):last-child)):not(:has(> .pcard:nth-child(2):last-child)):not(:has(> .pcard:nth-child(7):last-child)):not(:has(> .pcard:nth-child(10):last-child)) > .pcard:nth-child(3n + 1):last-child) {
     grid-column: 3 / span 2;
   }
 }
@@ -1248,3 +1248,55 @@
   .shell :global(table[data-stack] [data-label]::before) { content: attr(data-label); display: block; color: var(--poskoo-muted); font: 500 .72rem/1.4 var(--sans); letter-spacing: .08em; text-transform: uppercase; }
   .tableWrap:has(> :global(table[data-stack])), .shell :global(.cmpWrap:has(> table[data-stack])) { overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; }
 }
+
+/* Round fourteen: feature rows. The visual fills its half of the row (it was capped at 520px and centred,
+   which left a small mint box in a wide column) and the mock-up inside scales with the box. */
+.shell.shell :global(.split > .art) { max-width: none; width: 100%; justify-self: stretch; }
+.shell.shell :global(.split > .art .ipArt) { min-height: clamp(340px, 30vw, 540px); padding: clamp(20px, 3vw, 48px); }
+@media (min-width: 1000px) { .shell.shell :global(.split > .art .ipArt > *) { zoom: 1.3; max-width: 560px; } }
+@media (min-width: 1400px) { .shell.shell :global(.split > .art .ipArt > *) { zoom: 1.5; } }
+@media (max-width: 960px) { .shell.shell :global(.split > .art) { max-width: none; } }
+
+/* Four-card rows: one fill for every card (the mint, tilted 4th card read as a highlight that meant nothing). */
+.shell.shell :global(.wrap .cards:has(> .pcard:nth-child(4):last-child) > .pcard:nth-child(4)) { background: var(--ip-fill); transform: none; }
+.shell.shell :global(.wrap .cards:has(> .pcard:nth-child(4):last-child) > .pcard:hover) { transform: translateY(-4px); }
+/* Seven or ten cards: rows of four with the last row centred, never a lone card under three. */
+@media (min-width: 961px) {
+  .shell.shell :global(.wrap .cards:has(> .pcard:nth-child(7):last-child)),
+  .shell.shell :global(.wrap .cards:has(> .pcard:nth-child(10):last-child)) { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .shell.shell :global(.wrap .cards:has(> .pcard:nth-child(7):last-child) > .pcard),
+  .shell.shell :global(.wrap .cards:has(> .pcard:nth-child(10):last-child) > .pcard) { grid-column: span 2; }
+  .shell.shell :global(.wrap .cards:has(> .pcard:nth-child(7):last-child) > .pcard:nth-child(5)) { grid-column: 2 / span 2; }
+  .shell.shell :global(.wrap .cards:has(> .pcard:nth-child(10):last-child) > .pcard:nth-child(9)) { grid-column: 3 / span 2; }
+}
+/* Rows inside a panel (".band") get the same full-size visual as open rows. */
+.shell.shell :global(.band > .art) { max-width: none; width: 100%; justify-self: stretch; }
+.shell.shell :global(.band > .art .ipArt) { min-height: clamp(320px, 26vw, 480px); }
+@media (min-width: 1000px) { .shell.shell :global(.band > .art .ipArt > *) { zoom: 1.25; max-width: 560px; } }
+@media (min-width: 1400px) { .shell.shell :global(.band > .art .ipArt > *) { zoom: 1.45; } }
+/* A photo row: the picture is the visual, no tinted box behind it. */
+.shell.shell :global(:is(.split, .band) > .art:has(> .ipMedia)) { background: none; padding: 0; border: 0; box-shadow: none; min-height: 0; aspect-ratio: auto; overflow: visible; }
+.shell.shell :global(:is(.split, .band) .art .ipVid img) { height: 100%; }
+
+/* Round fourteen: ONE final panel. Same columns, padding and square art as the homepage's, so every closing
+   panel has the same size whatever template it comes from. */
+.shell.shell.shell :global(.cta) { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 48px; padding: 56px; align-items: center; text-align: left; }
+.shell.shell.shell :global(.cta > :is(img, picture, video, .animArt, .ipArt)) { width: 100%; max-width: none; height: auto; aspect-ratio: 1 / 1; object-fit: contain; justify-self: stretch; margin: 0; }
+.shell.shell.shell :global(.cta > :first-child > .btn) { margin-top: 28px; }
+@media (max-width: 960px) {
+  .shell.shell.shell :global(.cta) { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 36px 24px; }
+  .shell.shell.shell :global(.cta > :is(img, picture, video, .animArt, .ipArt)) { max-width: 360px; justify-self: center; }
+}
+/* Links that follow the final panel in the markup (comparison pages) are shown above it, so the panel is
+   always the last thing before the footer. */
+.shell.shell :global(main section:last-of-type > .wrap:has(> .cta + *)) { display: flex; flex-direction: column; }
+.shell.shell :global(main section:last-of-type > .wrap:has(> .cta + *) > .cta) { order: 99; margin-top: clamp(40px, 4vw, 72px); }
+/* Reading columns (about, legal): headings get room above them. */
+.shell.pub :global(section > .wrap > .copy:only-child > h2:not(:first-child)) { margin-top: clamp(36px, 3.4vw, 56px); }
+.shell.pub :global(section > .wrap > .copy:only-child > h2) { font-size: clamp(1.8rem, 1.4vw + 1rem, 2.5rem); }
+/* Link and step rows ("pain" cards): one card style everywhere, the label above its text (it sat inline and
+   wrapped under itself), no lime edge. */
+.shell.shell :global(.pain) { display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 18px 22px; border: 1px solid var(--poskoo-line); border-left-width: 1px; border-left-color: var(--poskoo-line); border-radius: 18px; background: #fff; box-shadow: var(--ip-card-shadow); }
+.shell.shell :global(.pain b) { white-space: normal; font: 500 1.06rem/1.3 var(--ip-head); color: var(--poskoo-ink); }
+.shell.shell :global(.pain span) { line-height: 1.55; color: var(--poskoo-muted); }
+.shell.shell :global(a.pain:hover) { border-color: var(--poskoo-ink); transform: none; }

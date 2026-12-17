@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PublicShell from "@/components/PublicShell";
-import { AnimArt } from "@/components/AnimArt";
 import s from "@/components/site.module.css";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { SITE } from "@/components/site/media";
+import { MockHelp } from "@/components/home/HomeMocks";
 
 export const metadata: Metadata = { title: "Page not found", robots: { index: false, follow: false } };
 
@@ -19,7 +21,7 @@ export default function NotFound() {
             <Link className="btn btn-line" href="/pricing">See pricing</Link>
           </div>
         </div>
-        <div className="hero-art"><AnimArt hero name="features" label="The Publish calendar with three scheduled posts" /></div>
+        <div className="hero-art"><MediaBlock priority media={SITE.threadsPhoneAndCoffee} mock={<MockHelp />} /></div>
       </header>
     </PublicShell>
   );

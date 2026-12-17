@@ -21,6 +21,7 @@ export default async function ForgotPasswordPage({ searchParams }: { searchParam
   if (!isFeatureReady("email")) {
     return (
       <AuthFrame
+        art="forgot"
         title={<>Forgot your <em className="s">password?</em></>}
         lede="Password reset codes are sent by e-mail, which isn’t switched on yet."
         footer={<>Remembered it? <Link href="/login" className={a.textLink}>Log in</Link></>}
@@ -31,6 +32,7 @@ export default async function ForgotPasswordPage({ searchParams }: { searchParam
   }
   return (
     <AuthFrame
+        art="forgot"
       title={<>Forgot your <em className="s">password?</em></>}
       lede="Enter your account email and we’ll send you a 6-digit code to reset it."
       footer={<>Remembered it? <Link href="/login" className={a.textLink}>Log in</Link></>}

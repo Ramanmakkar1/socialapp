@@ -2937,3 +2937,21 @@
   .landing:global(.ipSite) :global(.ipMedia)[data-mock] :global(.ipMediaMock){top:auto;bottom:-34px;left:auto;right:10px}
   .landing:global(.ipSite) :global(.ipMedia)[data-mock="bl"] :global(.ipMediaMock),.landing:global(.ipSite) :global(.ipMedia)[data-mock="tl"] :global(.ipMediaMock){left:10px;right:auto}
 }
+/* Phones: while the cookie bar shows, the page ends above it, so the last line (e.g. "Log in" under the
+   sign-up card) can always be scrolled into view. */
+@media (max-width:640px){ :global(body):has(:global(.ipSite)):has([aria-label="Cookie notice"]){padding-bottom:48px} }
+
+/* Inner heroes on phones: left-aligned like the copy beside media on the homepage (long centred paragraphs
+   were hard to read). Section headings over grids stay centred. */
+@media (max-width:999px){
+  .landing:global(.ipSite):not(:global(.ipHome)) :global(.hero):not(:global(.heroCenter)){text-align:left;align-items:flex-start}
+  .landing:global(.ipSite):not(:global(.ipHome)) :global(.hero):not(:global(.heroCenter)) > *,.landing:global(.ipSite):not(:global(.ipHome)) :global(.hero):not(:global(.heroCenter)) > div > *{text-align:left;margin-inline:0;justify-content:flex-start;align-self:flex-start}
+  .landing:global(.ipSite):not(:global(.ipHome)) :global(.hero):not(:global(.heroCenter)) :global(.hero-art){align-self:stretch}
+}
+@media (max-width:640px){
+  /* Hero badges stay one pill: smaller type, and the label never wraps inside the shape. */
+  .landing:global(.ipSite) :global(.hero) :global(.pill){max-width:100%;font-size:.7rem;white-space:nowrap;flex-wrap:nowrap;gap:6px;padding-inline:4px 10px;letter-spacing:-.01em}
+  .landing:global(.ipSite) :global(.hero) :global(.pill) > span{font-size:.62rem;padding-inline:7px}
+}
+/* Instagram scheduler: the two runs of tool links under the format cards read as a paragraph, not a centred block. */
+.landing:global(.ipSite) :global(#capabilities) :global(.wrap) > p:global(.small){max-width:980px;margin-inline:auto;text-align:left !important}

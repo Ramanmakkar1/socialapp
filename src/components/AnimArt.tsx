@@ -113,6 +113,7 @@ const pageNetwork = (path: string): string | undefined => {
 
 // Hero visual by page: real footage or a photo with one product mock-up floating over a corner.
 function heroVisual(path: string, name: AnimName): ReactNode | null | undefined {
+  if (path.startsWith("/help/")) return null; // help articles: a centred text hero, like the article below it
   const sched = path.match(/^\/([a-z]+)-scheduler(?:\/|$)/);
   if (sched && NETWORKS[sched[1]]) {
     const [id, network, kind] = NETWORKS[sched[1]];
@@ -137,7 +138,6 @@ function heroVisual(path: string, name: AnimName): ReactNode | null | undefined 
   if (/analytics/.test(path)) return <MediaBlock priority media={SITE.teamAroundLaptop} mock={<MockChart />} />;
   if (path === "/about") return <MediaBlock priority media={MEDIA.team} />;
   if (path === "/contact") return <MediaBlock priority media={MEDIA.replyingAtDesk} mock={<MockContact />} />;
-  if (path.startsWith("/help/")) return null; // help articles: a centred text hero, like the article below it
   if (path === "/help") return <MediaBlock priority media={SITE.teamStickyNoteSession} mock={<MockHelp />} />;
   if (path === "/features") return <MediaBlock priority media={SITE.ordersPackingTogether} mock={<MockWeek />} />;
   if (path === "/pricing" || path.endsWith("/pricing")) return <MediaBlock priority media={SITE.googleBusinessOwnersOpenSign} mock={<MockQueue />} />;

@@ -30,7 +30,7 @@ export default function AuthFrame({
   lede: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
-  art?: "login" | "signup";
+  art?: "login" | "signup" | "forgot";
 }) {
   return (
     <main className={`${landing.landing} ipSite ${outfit.variable} ${lexend.variable} ${a.page}`} style={tokenBridge}>

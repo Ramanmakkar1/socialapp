@@ -8,6 +8,9 @@ import s from "@/components/site.module.css";
 import { AnimArt } from "@/components/AnimArt";
 import { availabilityPhrase, networkAvailability } from "@/components/ChannelStatusNote";
 import { FinalCta } from "@/components/site/FinalCta";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { SITE } from "@/components/site/media";
+import { MockBio } from "@/components/home/HomeMocks";
 
 export const revalidate = 600;
 
@@ -264,7 +267,7 @@ export default function HelpHubPage() {
               </div>
             </div>
             <div className="art">
-              <AnimArt name="card-dm" />
+              <MediaBlock media={SITE.planningNotebookAndLaptop} mock={<MockBio />} />
             </div>
           </div>
         </div>

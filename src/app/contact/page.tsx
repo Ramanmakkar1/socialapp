@@ -6,6 +6,9 @@ import { breadcrumbJsonLd, ldJson } from "@/lib/tool-schema";
 import PublicShell from "@/components/PublicShell";
 import { AnimArt } from "@/components/AnimArt";
 import s from "@/components/site.module.css";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { SITE } from "@/components/site/media";
+import { MockThread } from "@/components/home/HomeMocks";
 
 export const metadata: Metadata = withSocial({
   title: { absolute: `Contact ${BRAND.name} Support: Help With Scheduling and Auto-DMs` },
@@ -117,7 +120,7 @@ export default function ContactPage() {
               </div>
             </div>
             <div className="art">
-              <AnimArt name="card-dm" />
+              <MediaBlock media={SITE.threadsHandsTypingPhone} mock={<MockThread />} />
             </div>
           </div>
         </div>

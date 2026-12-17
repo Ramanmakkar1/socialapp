@@ -19,7 +19,8 @@ export default function HelpGuideIllustration({
 }) {
   return (
     <div className={className}>
-      <AnimArt name="help" label={LABELS[variant]} />
+      {/* In a page hero, AnimArt picks the page's hero visual (help articles have a text-only hero). */}
+      <AnimArt name="help" label={LABELS[variant]} hero={className?.includes("hero-art")} />
     </div>
   );
 }

@@ -4,8 +4,9 @@ import Link from "next/link";
 import PublicShell from "@/components/PublicShell";
 import { CompareAlternativesNav } from "@/components/CompareAlternativesNav";
 import { AnimArt } from "@/components/AnimArt";
-import HelpGuideIllustration from "@/components/HelpGuideIllustration";
-import ToolsHeroIllustration from "@/components/ToolsHeroIllustration";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { SITE } from "@/components/site/media";
+import { MockComposer, MockConnect, MockKeyword, MockLeads, MockQueue, MockThread } from "@/components/home/HomeMocks";
 import s from "@/components/site.module.css";
 import { BRAND } from "@/lib/brand";
 import { publisherRef } from "@/lib/tool-schema";
@@ -274,7 +275,7 @@ export default async function FeaturesPage() {
               </p>
             </div>
             <div className="art">
-              <AnimArt name="demo-schedule" label="A creator relaxes in a beanbag with a coffee while a weekly calendar of posts publishes on its own" />
+              <MediaBlock media={SITE.planningLaptopAndNotepad} mock={<MockConnect />} />
             </div>
           </div>
         </div>
@@ -303,7 +304,7 @@ export default async function FeaturesPage() {
               </p>
             </div>
             <div className="art">
-              <HelpGuideIllustration variant="autodm" />
+              <MediaBlock media={SITE.threadsPhoneOnBalcony} mock={<MockThread />} />
             </div>
           </div>
         </div>
@@ -332,7 +333,7 @@ export default async function FeaturesPage() {
               <p className="small">See how it fits together on the <Link className={s.vlink} href="/ai-social-media-manager">AI social media manager</Link> page, reply from one <Link className={s.vlink} href="/social-media-inbox">social media inbox</Link> and track results with <Link className={s.vlink} href="/social-media-analytics">social media analytics</Link>.</p>
             </div>
             <div className="art">
-              <AnimArt name="feat-ai" label="An AI helper drafts a caption idea" />
+              <MediaBlock media={SITE.pinterestPhotographingBreakfast} mock={<MockComposer />} />
             </div>
           </div>
         </div>
@@ -358,7 +359,7 @@ export default async function FeaturesPage() {
               </Link>
             </div>
             <div className="art">
-              <AnimArt name="feat-leads" />
+              <MediaBlock media={SITE.ordersPackingBoxes} mock={<MockLeads />} />
             </div>
           </div>
         </div>
@@ -390,7 +391,7 @@ export default async function FeaturesPage() {
               </p>
             </div>
             <div className="art">
-              <ToolsHeroIllustration />
+              <MediaBlock media={SITE.instagramMountingPhoneOnTripod} mock={<MockKeyword />} />
             </div>
           </div>
         </div>
@@ -413,7 +414,7 @@ export default async function FeaturesPage() {
               </ul>
             </div>
             <div className="art">
-              <AnimArt name="compare" label="Someone tips a pile of messy app windows into a recycling bin and holds up one phone that does it all" />
+              <MediaBlock media={SITE.teamAroundLaptop} mock={<MockQueue />} />
             </div>
           </div>
           <CompareAlternativesNav />
