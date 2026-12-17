@@ -95,6 +95,12 @@ export async function ingestMedia(input: IngestInput): Promise<IngestResult> {
     const { key, size: written } = await saveMediaStream(ownerId, body, validation.ext, maxBytes);
     const saved = await statMediaUpload(key);
     const bytes = saved?.size ?? (known ? size : written);
+    // The sender declared a size and fewer bytes arrived (dropped connection, or a layer in front
+    // cut the body short): never keep a truncated file.
+    if (known && bytes < size) {
+      await deleteMediaKeys([key]);
+      return { ok: false, status: 400, error: "The upload was cut off before it finished. Please try again." };
+    }
     let durationSec: number | null = null;
     if (validation.kind === "video") {
       const file = mediaFilePath(key);

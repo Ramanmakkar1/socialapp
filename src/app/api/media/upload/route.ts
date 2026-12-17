@@ -1,5 +1,6 @@
 
 import { setAssetThumb } from "@/lib/mediaLibrary";
+import { clientIp, rateLimit } from "@/lib/rateLimit";
 import { MEDIA_NOT_CONFIGURED, ingestMedia } from "@/lib/mediaIngest";
 import {
   THUMB_MAX_BYTES,
@@ -28,6 +29,12 @@ export const runtime = "nodejs";
  * Every upload becomes a media-library asset of the WORKSPACE OWNER (src/lib/mediaLibrary.ts).
  */
 export async function POST(request: Request) {
+  // Same per-IP limit the proxy applied before uploads were taken out of its matcher (src/proxy.ts).
+  const limited = rateLimit(`api:upload:${clientIp(request.headers)}`, 60, 60_000);
+  if (!limited.ok) {
+    const retry = Math.max(1, Math.ceil(limited.retryAfterMs / 1000));
+    return Response.json({ error: "Too many requests. Please slow down and try again shortly." }, { status: 429, headers: { "Retry-After": String(retry) } });
+  }
   const ctx = await getWorkspaceContext();
   if (!ctx) {
     return Response.json({ error: "Please sign in again." }, { status: 401 });

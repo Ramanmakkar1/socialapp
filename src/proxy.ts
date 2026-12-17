@@ -54,5 +54,9 @@ export function proxy(request: NextRequest) {
 export const config = {
   // Run on every page so the legacy host is caught on any path (the old
   // next.config host matcher missed hosts with a port). Static assets are skipped.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  // File uploads are skipped too: the proxy buffers a request body in memory and passes on only
+  // its first 10 MB (proxyClientMaxBodySize), which silently cut larger photos and videos short.
+  // Those routes keep their own limits: /api/media/upload rate-limits per IP in its handler,
+  // /api/v1/media per key and per IP in src/lib/restApi.ts.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/media/upload|api/v1/media).*)"],
 };
