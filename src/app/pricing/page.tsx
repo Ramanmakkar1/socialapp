@@ -97,7 +97,7 @@ export default async function PricingPage() {
                 <Link className="btn btn-line" href="/instagram-scheduler">See the scheduler</Link>
               </div>
         </div>
-        <div className="hero-art"><AnimArt name="pricing" label="A happy creator in an armchair holds one membership card while app cards and bills fly away" /></div>
+        <div className="hero-art"><AnimArt hero name="pricing" label="A happy creator in an armchair holds one membership card while app cards and bills fly away" /></div>
       </header>
 
       <section style={{ paddingTop: 40 }}>

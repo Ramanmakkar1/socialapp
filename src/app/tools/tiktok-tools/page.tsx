@@ -174,7 +174,7 @@ export default function TikTokToolsPage() {
             </Link>
           </div>
           <div className="hero-art">
-            <AnimArt
+            <AnimArt hero
               name="features"
               label="A creator writes a TikTok caption next to a calendar, a vertical video and size guides"
             />

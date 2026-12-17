@@ -339,9 +339,26 @@
 .relHead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 20px; margin-bottom: 18px; }
 .relHead h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); margin-top: 8px; }
 
-/* 2026-12-17 rebrand: the illustrated covers are not shown (no cartoons on public pages). Cards and the
-   article header are typographic; the cover files stay for social previews and structured data. */
-.featuredArt, .cardArt, .cover { display: none; }
-.featured { grid-template-columns: 1fr; }
-.articleHero { grid-template-columns: 1fr; }
-.card { padding-top: 18px; }
+/* 2026-12-17 rebrand: branded cover cards (GuideCover) replace the illustrated covers. */
+.cover { padding: 0; border: 0; background: none; }
+.coverCard { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; aspect-ratio: 16 / 10; padding: 18px; border-radius: 18px; border: 1px solid var(--poskoo-line); background: linear-gradient(155deg, #fff 0%, var(--ip-mint-soft) 130%); color: var(--poskoo-ink); overflow: hidden; }
+.coverTone1 { background: linear-gradient(155deg, #fff 0%, #f8e7ae 150%); }
+.coverTone2 { background: var(--ip-beige); }
+.coverLarge { aspect-ratio: 4 / 3; padding: clamp(20px, 3vw, 36px); border-radius: 24px; }
+.coverEyebrow { font-size: .72rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--ip-accent-text); }
+.coverTitle { font-family: var(--ip-head); font-weight: 500; font-size: 1.15rem; line-height: 1.15; letter-spacing: -.015em; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.coverLarge .coverTitle { font-size: clamp(1.5rem, 2.4vw, 2.3rem); }
+.coverMark { display: inline-flex; align-items: center; gap: 8px; font-size: .8rem; color: var(--poskoo-muted); }
+.featuredArt, .cardArt { padding: 0; background: none; border: 0; }
+
+/* Article typography in the new system. */
+.prose { max-width: 70ch; font-size: 1.06rem; }
+.prose h2, .prose h3, .prose h4 { font-family: var(--ip-head); font-weight: 500; letter-spacing: -.015em; }
+.prose a { color: var(--poskoo-ink); text-decoration: underline; text-decoration-color: var(--ip-accent); text-underline-offset: 3px; }
+.prose li::marker { color: var(--ip-accent-text); }
+.prose blockquote { margin: 0 0 18px; padding: 16px 20px; border: 0; border-left: 3px solid var(--ip-accent); border-radius: 0 16px 16px 0; background: var(--ip-fill); }
+.prose code { background: var(--ip-fill); border-radius: 6px; padding: .1em .35em; font-size: .92em; }
+.prose table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+.prose th { background: var(--ip-fill); font-weight: 500; text-align: left; }
+.prose th, .prose td { padding: 10px 14px; border-bottom: 1px solid var(--poskoo-line); }
+.toc ol a::before { color: var(--ip-accent-text); }

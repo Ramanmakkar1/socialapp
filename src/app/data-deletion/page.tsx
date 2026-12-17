@@ -48,7 +48,7 @@ export default function Page() {
           <p className="eyebrow">Legal</p>
           <h1>Delete your data</h1>
         </div>
-        <div className="hero-art"><AnimArt name="legal" label="A calm creator holds a shield with a check mark next to a padlock, a key and a neat document" /></div>
+        <div className="hero-art"><AnimArt hero name="legal" label="A calm creator holds a shield with a check mark next to a padlock, a key and a neat document" /></div>
       </header>
       <section style={{ paddingTop: 20 }}>
         <div className={s.prose}>

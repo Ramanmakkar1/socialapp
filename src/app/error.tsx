@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import PublicShell from "@/components/PublicShell";
-import { PageArt } from "@/components/PageArt";
 
 export default function SiteError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
@@ -27,11 +26,10 @@ export default function SiteError({ error, reset }: { error: Error & { digest?: 
         </div>
         <p className="small">
           Need a hand?{" "}
-          <Link href="/help" style={{ color: "var(--violet)", textDecoration: "underline", textUnderlineOffset: 3 }}>
+          <Link href="/help" style={{ textDecoration: "underline", textUnderlineOffset: 3 }}>
             Visit help
           </Link>
         </p>
-        <PageArt />
       </header>
     </PublicShell>
   );

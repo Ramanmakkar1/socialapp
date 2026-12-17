@@ -225,3 +225,32 @@ export function MockChart() {
     </Mock>
   );
 }
+
+/** A scheduled post for one network: its logo, the post type, a time and the status. Used as the hero of each scheduler page. */
+export function MockNetworkPost({ id, network, kind }: { id: string; network: string; kind: string }) {
+  return (
+    <Mock label={`The post editor with a ${kind} for ${network} scheduled for Thursday at 9:00 AM`}>
+      <div className={m.card}>
+        <div className={m.rowTight}><span className={m.row}><Logo id={id} /><b>{network}</b></span><span className={`${m.pill} ${m.sand}`}>{kind}</span></div>
+        <div className={m.media}><span className={m.play} /></div>
+        <div className={m.textarea}><span className={m.bar} /><span className={`${m.bar} ${m.short}`} /></div>
+        <div className={m.rowTight}><span className={`${m.pill} ${m.line}`}><Clock width={11} height={11} />Thu 9:00 AM</span><span className={`${m.pill} ${m.mint}`}><Ok />Scheduled</span></div>
+      </div>
+    </Mock>
+  );
+}
+
+/** "Poskoo vs <tool>": what Poskoo does in one plan. Only Poskoo's own features are stated. */
+export function MockVersus({ other }: { other: string }) {
+  const rows = ["Scheduling calendar", "Comment to DM", "Lead capture", "Link in bio"];
+  return (
+    <Mock label={`A card titled Poskoo vs ${other} listing what one Poskoo plan includes: scheduling calendar, comment to DM, lead capture and link in bio`}>
+      <div className={m.card}>
+        <div className={m.rowTight}><p className={m.title}>Poskoo vs {other}</p><span className={`${m.pill} ${m.darkPill}`}>One plan</span></div>
+        {rows.map((r) => (
+          <div className={m.row} key={r}><span className={`${m.pill} ${m.mint} ${m.tick}`}><Ok /></span><span className={m.grow}>{r}</span><span className={m.sub}>Poskoo</span></div>
+        ))}
+      </div>
+    </Mock>
+  );
+}

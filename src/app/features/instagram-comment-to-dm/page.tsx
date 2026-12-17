@@ -212,7 +212,7 @@ export default function InstagramCommentToDmFeaturePage() {
           </p>
         </div>
         <div className="hero-art">
-          <AnimArt
+          <AnimArt hero
             name="card-dm"
             label="A creator relaxing while automated DMs with links fly out of a phone to followers"
           />
@@ -248,7 +248,7 @@ export default function InstagramCommentToDmFeaturePage() {
                     width: 34,
                     height: 34,
                     borderRadius: "50%",
-                    background: "linear-gradient(135deg, #f6b8a8, #b79cff)",
+                    background: "var(--ip-beige, #f4f0e9)",
                     flex: "0 0 auto",
                   }}
                 />
@@ -262,7 +262,7 @@ export default function InstagramCommentToDmFeaturePage() {
                   marginTop: 14,
                   padding: "10px 12px",
                   borderRadius: 12,
-                  background: "rgba(123, 92, 255, 0.08)",
+                  background: "var(--ip-fill, #f7f6f3)",
                   fontSize: 13,
                 }}
               >
@@ -276,7 +276,7 @@ export default function InstagramCommentToDmFeaturePage() {
               </p>
               <div
                 style={{
-                  background: "linear-gradient(135deg, #7b5cff, #a78bfa)",
+                  background: "#151312",
                   color: "#fff",
                   borderRadius: 16,
                   padding: 14,
@@ -290,7 +290,7 @@ export default function InstagramCommentToDmFeaturePage() {
                 style={{
                   marginTop: 10,
                   alignSelf: "flex-end",
-                  background: "rgba(24, 18, 40, 0.06)",
+                  background: "var(--ip-fill, #f7f6f3)",
                   borderRadius: 16,
                   padding: "10px 14px",
                   fontSize: 14,
@@ -383,10 +383,7 @@ export default function InstagramCommentToDmFeaturePage() {
               </p>
             </div>
             <div className="art">
-              <AnimArt
-                name="card-leads"
-                label="Two friends high-five next to a board of contacts with check marks and a rising chart"
-              />
+              <AnimArt name="feat-leads" />
             </div>
           </div>
         </div>

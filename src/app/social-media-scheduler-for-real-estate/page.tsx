@@ -171,7 +171,7 @@ export default function SocialMediaSchedulerForRealEstatePage() {
           <p className="small">Free plan included. No credit card needed.</p>
         </div>
         <div className="hero-art">
-          <AnimArt
+          <AnimArt hero
             name="multichannel"
             label="A real estate agent schedules listing posts for several social platforms from one calendar"
           />
@@ -305,10 +305,7 @@ export default function SocialMediaSchedulerForRealEstatePage() {
               </p>
             </div>
             <div className="art">
-              <AnimArt
-                name="card-leads"
-                label="An illustrated dashboard shows clicks and leads coming from real estate listing posts"
-              />
+              <AnimArt name="feat-leads" />
             </div>
           </div>
         </div>

@@ -1788,6 +1788,26 @@
 .landing:global(.ipSite) :global(.hero-art)::before,.landing:global(.ipSite) :global(.hero-art)::after{display:none}
 .landing:global(.ipSite) :global(.hero-art):has(> svg:only-child){display:none}
 
+/* Round ten: page-specific hero photos, comparison and pricing tables. */
+.landing:global(.ipSite) :global(.ipArtImg){width:100%;height:100%;min-height:inherit;object-fit:cover;object-position:50% 20%;border-radius:inherit;display:block}
+.landing:global(.ipSite) :global(.hero-art) :global(.ipArtPhoto){aspect-ratio:4 / 5;max-height:560px;padding:0;overflow:hidden}
+.landing:global(.ipSite) :global(.hero-art):empty{display:none}
+.landing:global(.ipSite) :global(.cmpWrap){border-radius:24px;overflow:auto;max-height:none}
+.landing:global(.ipSite) :global(.cmpTable) thead th{position:sticky;top:0;z-index:1;background:#fff;font-weight:500;letter-spacing:.08em;border-bottom:1px solid var(--poskoo-line)}
+.landing:global(.ipSite) :global(.cmpTable) tbody tr:nth-child(even) > *{background:var(--ip-fill)}
+.landing:global(.ipSite) :global(.cmpTable) :global(.cmpPop){background:var(--ip-mint-soft)}
+.landing:global(.ipSite) :global(.cmpTable) tbody tr:nth-child(even) > :global(.cmpPop){background:#c5f1e8}
+.landing:global(.ipSite) :global(.cmpTable) th[scope="row"]{font-weight:500}
+.landing:global(.ipSite) :global(.cmpYes){display:inline-flex;align-items:center;gap:.35rem;color:#0b5c4f;font-weight:500}
+.landing:global(.ipSite) :global(.cmpYes)::before{content:"\2713" / "";display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;background:var(--ip-mint);color:#0b5c4f;font-size:.7rem}
+.landing:global(.ipSite) :global(.cmpNo){color:#6f6a62}
+.landing:global(.ipSite) :global(.plans) > :global(.plan){border:1px solid var(--poskoo-line);border-radius:24px;box-shadow:var(--ip-card-shadow)}
+.landing:global(.ipSite) :global(.plans) > :global(.plan):global(.pop){background:#151312;border-color:#151312;color:#fff}
+.landing:global(.ipSite) :global(.plan):global(.pop) :global(.price) small,.landing:global(.ipSite) :global(.plan):global(.pop) :global(.priceYearly),.landing:global(.ipSite) :global(.plan):global(.pop) :global(.priceYearly) a{color:rgba(255,255,255,.72)}
+.landing:global(.ipSite) :global(.plan):global(.pop) ul{border-top-color:rgba(255,255,255,.16)}
+.landing:global(.ipSite) :global(.plan):global(.pop) li svg path{stroke:var(--ip-mint)}
+.landing:global(.ipSite) :global(.plan):global(.pop) :global(.soonPill),.landing:global(.ipSite) :global(.plan):global(.pop) :global(.soonBadge){background:rgba(255,255,255,.12);color:rgba(255,255,255,.85)}
+
 
 /* ---------- Homepage-only layout and sections ---------- */
 /* Tokens: palette, the two type families and one type scale. The accent is defined once (--ip-accent on .landing). */

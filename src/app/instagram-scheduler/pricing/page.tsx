@@ -150,7 +150,7 @@ export default async function InstagramSchedulerPricingPage() {
             Compare plan limits
           </a>
         </div>
-        <div className="hero-art"><AnimArt name="pricing" label="A happy creator in an armchair holds one membership card while app cards and bills fly away" /></div>
+        <div className="hero-art"><AnimArt hero name="pricing" label="A happy creator in an armchair holds one membership card while app cards and bills fly away" /></div>
       </header>
 
       <section id="plans" style={{ paddingTop: 20 }}>

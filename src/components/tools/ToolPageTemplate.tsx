@@ -85,6 +85,13 @@ export function ctaForPlatform(config: ToolPageConfig): ToolPageConfig["cta"] {
 }
 
 const DEFAULT_STEP_ART: AnimName[] = ["writing", "visual", "card-schedule"];
+// Step visuals vary with the kind of tool, so the rows do not look the same on every page.
+const STEP_ART_BY_CATEGORY: Record<string, AnimName[]> = {
+  create: ["writing", "feat-ai", "card-schedule"],
+  media: ["visual", "feat-calendar", "card-schedule"],
+  plan: ["feat-calendar", "analytics", "card-schedule"],
+  dm: ["developers", "card-dm", "feat-leads"],
+};
 
 /** Platform hubs that exist under /tools; the breadcrumb goes through one when the tool has it. */
 const PLATFORM_HUBS: Partial<Record<ToolPlatform, { name: string; path: string }>> = {
@@ -142,7 +149,7 @@ export function ToolHero({ config }: { config: ToolPageConfig }) {
         </Link>
       </div>
       <div className="hero-art">
-        <AnimArt name={config.art} label={config.artLabel} />
+        <AnimArt hero name={config.art} label={config.artLabel} />
       </div>
     </header>
   );
@@ -183,7 +190,8 @@ export function ToolCard({
   );
 }
 
-export function HowItWorks({ title, steps }: { title: string; steps: ToolPageConfig["steps"] }) {
+export function HowItWorks({ title, steps, category }: { title: string; steps: ToolPageConfig["steps"]; category?: string }) {
+  const fallback = (category && STEP_ART_BY_CATEGORY[category]) || DEFAULT_STEP_ART;
   return (
     <section id="how-to" className={`howSection ${t.section}`}>
       <div className="head">
@@ -194,7 +202,7 @@ export function HowItWorks({ title, steps }: { title: string; steps: ToolPageCon
         {steps.map((st, i) => (
           <li key={st.title} className="howStep">
             <div className={`howArt ${t.howArt}`}>
-              <AnimArt name={st.art ?? DEFAULT_STEP_ART[i % DEFAULT_STEP_ART.length]} label={st.artLabel ?? ANIM_LABELS[st.art ?? DEFAULT_STEP_ART[i % DEFAULT_STEP_ART.length]]} />
+              <AnimArt name={st.art ?? fallback[i % fallback.length]} label={st.artLabel ?? ANIM_LABELS[st.art ?? fallback[i % fallback.length]]} />
             </div>
             <span className="howNo">Step {i + 1}</span>
             <h3>{st.title}</h3>
@@ -412,7 +420,7 @@ export function ToolPageTemplate({
         </ToolCard>
         {afterTool}
         {signupCta}
-        <HowItWorks title={config.stepsTitle} steps={config.steps} />
+        <HowItWorks title={config.stepsTitle} steps={config.steps} category={toolByHref(config.path)?.category} />
         <ToolFeatures title={config.featuresTitle} features={config.features} />
         <ToolGuide guide={config.guide} />
         {afterGuide}

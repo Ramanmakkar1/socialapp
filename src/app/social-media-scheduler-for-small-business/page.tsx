@@ -148,7 +148,7 @@ export default function SocialMediaSchedulerForSmallBusinessPage() {
           <p className="small">Free plan included. No credit card needed.</p>
         </div>
         <div className="hero-art">
-          <AnimArt
+          <AnimArt hero
             name="multichannel"
             label="A small business owner schedules posts for several social platforms from one calendar"
           />
@@ -312,10 +312,7 @@ export default function SocialMediaSchedulerForSmallBusinessPage() {
               </Link>
             </div>
             <div className="art">
-              <AnimArt
-                name="card-leads"
-                label="A small business owner watches leads and clicks grow from a free Poskoo account"
-              />
+              <AnimArt name="feat-leads" />
             </div>
           </div>
         </div>

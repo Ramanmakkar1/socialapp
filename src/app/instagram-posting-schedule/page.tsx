@@ -170,7 +170,7 @@ export default function InstagramPostingSchedulePage() {
           </div>
         </div>
         <div className="hero-art">
-          <AnimArt
+          <AnimArt hero
             name="card-schedule"
             label="A creator pins post cards onto a weekly calendar next to a smiling alarm clock"
           />

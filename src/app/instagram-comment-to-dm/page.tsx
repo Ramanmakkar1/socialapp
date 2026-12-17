@@ -200,7 +200,7 @@ export default function InstagramCommentToDmPage() {
           </p>
         </div>
         <div className="hero-art">
-          <AnimArt
+          <AnimArt hero
             name="card-dm"
             label="A creator relaxing while automated DMs with links fly out of a phone to followers"
           />

@@ -75,7 +75,7 @@ export function AudienceSchedulerPage({ c }: { c: AudiencePageContent }) {
           </div>
           <p className="small">Free plan included. No credit card needed.</p>
         </div>
-        <div className="hero-art"><AnimArt name={c.heroArt} label={c.heroArtLabel} /></div>
+        <div className="hero-art"><AnimArt hero name={c.heroArt} label={c.heroArtLabel} /></div>
       </header>
 
       <section>

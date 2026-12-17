@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { withSocial } from "@/lib/page-metadata";
-import Image from "next/image";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { priceSummary } from "@/lib/plans";
@@ -142,7 +141,7 @@ export default function LinktreeAlternative() {
           </div>
         </div>
         <div className="hero-art">
-          <AnimArt name="compare" label="Someone swaps a basic bio link page for a Poskoo page that tracks every click and auto-DMs commenters" />
+          <AnimArt hero name="compare" label="Someone swaps a basic bio link page for a Poskoo page that tracks every click and auto-DMs commenters" />
         </div>
       </header>
 

@@ -200,10 +200,7 @@ export default function InstagramDmLeadGenerationPage() {
           </p>
         </div>
         <div className="hero-art">
-          <AnimArt
-            name="card-leads"
-            label="A creator celebrating as Instagram comments turn into private messages and captured leads"
-          />
+          <AnimArt hero name="feat-leads" />
         </div>
       </header>
 

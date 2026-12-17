@@ -178,7 +178,7 @@ export default function FacebookToolsPage() {
             </Link>
           </div>
           <div className="hero-art">
-            <AnimArt
+            <AnimArt hero
               name="features"
               label="A creator writes a Facebook caption next to a calendar, a Page cover and a post size guide"
             />

@@ -175,7 +175,7 @@ export default function TikTokSchedulerPage() {
         <p className="small">Free plan included. No credit card needed.</p>
         <ChannelStatusNote state={availability} network="TikTok" />
         </div>
-        <div className="hero-art"><AnimArt name="multichannel" label="A creator at a laptop sends one post that splits to several phones and screens" /></div>
+        <div className="hero-art"><AnimArt hero name="multichannel" label="A creator at a laptop sends one post that splits to several phones and screens" /></div>
       </header>
 
       <section>

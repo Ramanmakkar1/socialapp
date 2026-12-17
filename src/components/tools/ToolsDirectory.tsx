@@ -1,10 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { Search, SearchX } from "lucide-react";
-import { TOOLS, TOOL_CATEGORIES, toolArt, toolByHref, type ToolCategory } from "./registry";
+import { TOOLS, TOOL_CATEGORIES, toolByHref, type ToolCategory } from "./registry";
 import { CategoryIcon, ToolIcon } from "./ToolIcon";
 import t from "./tools.module.css";
 
@@ -80,11 +79,11 @@ export function ToolsDirectory() {
             <p>The four tools most posts need, one per job.</p>
           </div>
           <ul className={t.pickGrid}>
-            {picks.map(({ href, label, tool }, i) => (
+            {picks.map(({ href, label, tool }) => (
               <li key={href}>
                 <Link href={href} className={t.pick}>
                   <span className={`${t.pickArt} ${t[`cat_${tool!.category}`]}`}>
-                    <Image src={`/landing/anim/${toolArt(tool!)}.webp`} alt="" width={480} height={480} sizes="160px" loading={i < 2 ? "eager" : "lazy"} />
+                    <ToolIcon name={tool!.icon} size={30} />
                   </span>
                   <span className={t.pickNo}>{label}</span>
                   <b>{tool!.name}</b>

@@ -65,7 +65,7 @@ export function AiAssistantGuidePage({ slug }: { slug: AssistantSlug }) {
             <a className="btn btn-line" href="#setup">See the setup</a>
           </div>
         </div>
-        <div className="hero-art"><AnimArt name="developers" label={`A plug connects an AI assistant to Poskoo so ${g.name} can schedule posts`} /></div>
+        <div className="hero-art"><AnimArt hero name="developers" label={`A plug connects an AI assistant to Poskoo so ${g.name} can schedule posts`} /></div>
       </header>
 
       <section>

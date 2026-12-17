@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
-import { MockBio, MockChart, MockComposer, MockConnect, MockEmailAsk, MockKeyword, MockLeads, MockPickTime, MockQueue, MockThread, MockWeek } from "@/components/home/HomeMocks";
+import { MockBio, MockChart, MockComposer, MockConnect, MockEmailAsk, MockKeyword, MockLeads, MockNetworkPost, MockPickTime, MockQueue, MockThread, MockVersus, MockWeek } from "@/components/home/HomeMocks";
 
 // Animated doodle illustration with a transparent background (Grok video, see public/landing/anim/).
 // Safari plays HEVC-with-alpha (.mov); every other browser plays VP9-with-alpha (.webm).
@@ -94,20 +95,60 @@ const SWAP: Partial<Record<AnimName, () => ReactNode>> = {
   "pricing": () => <MockQueue />,
 };
 
-export function AnimArt(props: { name: AnimName; label?: string; className?: string; keep?: boolean }) {
+// Page-specific hero visuals (the `hero` flag is set where an illustration sits in a page hero).
+const NETWORKS: Record<string, [string, string, string]> = {
+  instagram: ["instagram", "Instagram", "Reel"], facebook: ["facebook", "Facebook Pages", "Post"], threads: ["threads", "Threads", "Thread"],
+  tiktok: ["tiktok", "TikTok", "Video"], youtube: ["youtube", "YouTube", "Short"], linkedin: ["linkedin", "LinkedIn", "Post"],
+  pinterest: ["pinterest", "Pinterest", "Pin"], x: ["x", "X", "Post"], bluesky: ["bluesky", "Bluesky", "Post"], mastodon: ["mastodon", "Mastodon", "Post"],
+};
+const AUDIENCE: Record<string, [string, string]> = {
+  creators: ["photo-creator", "A content creator adjusting her phone on a tripod next to a ring light"],
+  coaches: ["photo-coach", "A personal trainer guiding a client on a rowing machine in a gym"],
+  "small-business": ["photo-shop-owner", "A florist in an apron laughing on the phone in her flower shop"],
+  agencies: ["photo-agency", "A young professional talking with a colleague at a laptop in a creative office"],
+  restaurants: ["photo-restaurant", "Someone in a cafe taking an order on the phone while holding a tablet"],
+  ecommerce: ["photo-online-shop", "Someone sorting clothes at a desk with a laptop, boxes and a clothes rail behind them"],
+  "real-estate": ["photo-real-estate", "An estate agent showing a bright empty room to a couple"],
+};
+const NAME_CASE: Record<string, string> = { manychat: "ManyChat", socialbee: "SocialBee", linktree: "Linktree" };
+const titleCase = (slug: string) => NAME_CASE[slug] ?? slug.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+
+function heroVisual(path: string, name: AnimName): ReactNode | null | undefined {
+  const sched = path.match(/^\/([a-z]+)-scheduler(?:\/|$)/);
+  if (sched && NETWORKS[sched[1]]) { const [id, network, kind] = NETWORKS[sched[1]]; return <MockNetworkPost id={id} network={network} kind={kind} />; }
+  const aud = path.match(/^\/social-media-scheduler-for-([a-z-]+)/);
+  if (aud && AUDIENCE[aud[1]]) {
+    const [img, alt] = AUDIENCE[aud[1]];
+    return <Image className="ipArtImg" src={`/landing/photos/${img}.webp`} width={1120} height={1400} sizes="(max-width: 960px) 94vw, 520px" priority alt={alt} />;
+  }
+  const alt = path.match(/^\/([a-z-]+)-alternative(?:\/|$)/);
+  if (alt) return <MockVersus other={titleCase(alt[1])} />;
+  if (/^\/(ai-|chatgpt|claude|gemini)/.test(path)) return <MockComposer />;
+  if (name === "legal") return null; // legal pages: no visual
+  return undefined;
+}
+
+export function AnimArt(props: { name: AnimName; label?: string; className?: string; keep?: boolean; hero?: boolean }) {
+  const path = usePathname() ?? "";
+  const cls = (extra: string) => (props.className ? `ipArt ${extra}${props.className}` : `ipArt ${extra}`.trim());
+  if (props.hero && !props.keep) {
+    const v = heroVisual(path, props.name);
+    if (v === null) return null;
+    if (v !== undefined) return <div className={cls(/^\/social-media-scheduler-for-/.test(path) ? "ipArtPhoto " : "")}>{v}</div>;
+  }
   if (!props.keep && props.name === "problem") {
     return (
-      <div className={props.className ? `ipArt ipArtPhoto ${props.className}` : "ipArt ipArtPhoto"}>
+      <div className={cls("ipArtPhoto ")}>
         <Image src="/landing/photos/replying-at-desk.webp" width={1800} height={1200} sizes="(max-width: 960px) 94vw, 50vw" loading="lazy" alt="Someone at a desk with an open notebook and a laptop, typing on a phone" />
       </div>
     );
   }
   const swap = props.keep ? undefined : SWAP[props.name];
-  if (swap) return <div className={props.className ? `ipArt ${props.className}` : "ipArt"}>{swap()}</div>;
+  if (swap) return <div className={cls("")}>{swap()}</div>;
   return <AnimVideo {...props} />;
 }
 
-function AnimVideo({ name, label, className }: { name: AnimName; label?: string; className?: string }) {
+function AnimVideo({ name, label, className }: { name: AnimName; label?: string; className?: string; keep?: boolean; hero?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [width, height] = ANIM_SIZES[name];
   const base = `/landing/anim/${name}`;

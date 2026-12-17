@@ -60,7 +60,7 @@ export default function DmTemplatesPage() {
             </a>
           ))}
         </nav>
-        <div className="hero-art"><AnimArt name="feat-dm" label="A phone post gets a GUIDE comment and a DM with a link flies back with a green check" /></div>
+        <div className="hero-art"><AnimArt hero name="feat-dm" label="A phone post gets a GUIDE comment and a DM with a link flies back with a green check" /></div>
       </header>
 
       <section style={{ paddingTop: 40 }}>

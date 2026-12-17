@@ -194,7 +194,7 @@ export default async function FeaturesPage() {
           </div>
           <p className="small">Free plan. No credit card needed.</p>
         </div>
-        <div className="hero-art"><AnimArt name="features" label="A creator points at an open toolbox of calendar, chat, mail, chart and link tools" /></div>
+        <div className="hero-art"><AnimArt hero name="features" label="A creator points at an open toolbox of calendar, chat, mail, chart and link tools" /></div>
       </header>
 
       <section style={{ paddingTop: 20 }}>
@@ -357,7 +357,7 @@ export default async function FeaturesPage() {
               </Link>
             </div>
             <div className="art">
-              <AnimArt name="card-leads" label="Two friends high-five next to a board of contacts with check marks and a rising chart" />
+              <AnimArt name="feat-leads" />
             </div>
           </div>
         </div>

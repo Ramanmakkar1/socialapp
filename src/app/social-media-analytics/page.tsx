@@ -151,7 +151,7 @@ export default function SocialMediaAnalyticsPage() {
           </div>
           <p className="small">Free plan included. No credit card needed.</p>
         </div>
-        <div className="hero-art"><AnimArt name="analytics" label="A creator waters a growing bar chart while hearts float up from a phone" /></div>
+        <div className="hero-art"><AnimArt hero name="analytics" label="A creator waters a growing bar chart while hearts float up from a phone" /></div>
       </header>
 
       <section>

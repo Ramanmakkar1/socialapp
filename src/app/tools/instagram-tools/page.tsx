@@ -369,7 +369,7 @@ export default function InstagramToolsPage() {
             </Link>
           </div>
           <div className="hero-art">
-            <AnimArt
+            <AnimArt hero
               name="features"
               label="A creator writes an Instagram caption next to a calendar, chat bubbles and image size guides"
             />

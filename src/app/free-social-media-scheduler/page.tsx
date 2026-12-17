@@ -134,7 +134,7 @@ export default function FreeSocialMediaSchedulerPage() {
           <p className="small">Free plan included. No credit card needed.</p>
         </div>
         <div className="hero-art">
-          <AnimArt
+          <AnimArt hero
             name="multichannel"
             label="A creator schedules free social media posts for several platforms from one calendar"
           />

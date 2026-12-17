@@ -57,7 +57,7 @@ export default function AboutPage() {
           </div>
         </div>
         <div className="hero-art">
-          <AnimArt name="features" label="A creator points at an open toolbox of calendar, chat, mail, chart and link tools" />
+          <AnimArt hero name="features" label="A creator points at an open toolbox of calendar, chat, mail, chart and link tools" />
         </div>
       </header>
 

@@ -100,7 +100,7 @@ export default async function MetaBusinessSuiteAlternative() {
             <a className="btn btn-line" href="#compare">Compare features</a>
           </div>
         </div>
-        <div className="hero-art"><AnimArt name="compare" label="Someone tips a pile of messy app windows into a recycling bin and holds up one phone that does it all" /></div>
+        <div className="hero-art"><AnimArt hero name="compare" label="Someone tips a pile of messy app windows into a recycling bin and holds up one phone that does it all" /></div>
       </header>
 
       {/* Why people look for a Meta Business Suite alternative */}

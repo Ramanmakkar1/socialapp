@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { withSocial } from "@/lib/page-metadata";
-import Image from "next/image";
 import Link from "next/link";
 import PublicShell from "@/components/PublicShell";
 import s from "@/components/site.module.css";
@@ -227,7 +226,7 @@ export default function SocialMediaSchedulerComparisonPage() {
           </div>
 
         </div>
-        <div className="hero-art"><AnimArt name="compare" label="Someone tips a pile of messy app windows into a recycling bin and holds up one phone that does it all" /></div>
+        <div className="hero-art"><AnimArt hero name="compare" label="Someone tips a pile of messy app windows into a recycling bin and holds up one phone that does it all" /></div>
       </header>
 
       <section id="platforms">

@@ -119,7 +119,7 @@ export default async function InstagramAutoDm() {
             </Link>
           </p>
         </div>
-        <div className="hero-art"><AnimArt name="card-dm" label="A relaxed creator on a beanbag while DMs fly out of his phone to followers" /></div>
+        <div className="hero-art"><AnimArt hero name="card-dm" label="A relaxed creator on a beanbag while DMs fly out of his phone to followers" /></div>
       </header>
 
       <section style={{ paddingTop: 40 }}>

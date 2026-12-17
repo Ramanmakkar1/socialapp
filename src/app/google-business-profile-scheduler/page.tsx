@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { withSocial } from "@/lib/page-metadata";
-import Image from "next/image";
 import Link from "next/link";
 import PublicShell from "@/components/PublicShell";
 import { networkAvailability } from "@/components/ChannelStatusNote";
@@ -165,7 +164,7 @@ export default function GoogleBusinessProfileSchedulerPage() {
         </div>
         <p className="small">Free plan included. No credit card needed.</p>
         </div>
-        <div className="hero-art"><AnimArt name="multichannel" label="A business owner schedules a Google Business Profile post to a local listing alongside posts for other social channels" /></div>
+        <div className="hero-art"><AnimArt hero name="multichannel" label="A business owner schedules a Google Business Profile post to a local listing alongside posts for other social channels" /></div>
       </header>
 
       <section>

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { withSocial } from "@/lib/page-metadata";
-import Image from "next/image";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import PublicShell from "@/components/PublicShell";
@@ -144,7 +143,7 @@ export default function InstagramContentPlannerPage() {
             </Link>
           </div>
         </div>
-        <div className="hero-art"><AnimArt name="card-schedule" label="A creator pins post cards onto a weekly calendar next to a smiling alarm clock" /></div>
+        <div className="hero-art"><AnimArt hero name="card-schedule" label="A creator pins post cards onto a weekly calendar next to a smiling alarm clock" /></div>
       </header>
 
       <section id="workflow" style={{ paddingTop: 20, scrollMarginTop: 24 }}>

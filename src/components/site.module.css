@@ -1192,3 +1192,15 @@
   font-size: 1.4rem;
 }
 .cmpTitle.cmpTitle + :global(.cmpWrap) { margin-top: 16px; }
+
+/* 2026-12-17 rebrand: comparison tables. Sticky header row, zebra hairlines, the Poskoo column highlighted,
+   a mint check for "Yes". */
+.tableWrap { border: 1px solid var(--poskoo-line); border-radius: 24px; box-shadow: var(--ip-card-shadow); }
+.th { position: sticky; top: 0; z-index: 1; background: #fff; font-weight: 500; letter-spacing: .08em; }
+.tr:nth-child(even) .td { background: var(--ip-fill); }
+.oursCol, .tr:nth-child(even) .td.oursCol { background: var(--ip-mint-soft); }
+.yes { display: inline-flex; align-items: center; gap: .35rem; color: #0b5c4f; font-weight: 500; }
+.yes::before { content: "\2713" / ""; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 999px; background: var(--ip-mint); color: #0b5c4f; font-size: .7rem; }
+.prose h2, .prose h3 { font-family: var(--ip-head); font-weight: 500; letter-spacing: -.015em; }
+.prose { max-width: 72ch; }
+.prose blockquote { border-left: 3px solid var(--ip-accent); background: var(--ip-fill); border-radius: 0 16px 16px 0; }

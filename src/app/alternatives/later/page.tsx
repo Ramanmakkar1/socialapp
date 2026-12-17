@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { withSocial } from "@/lib/page-metadata";
 import { BRAND } from "@/lib/brand";
@@ -212,7 +211,7 @@ export default function LaterAlternativeComparison() {
           </div>
         </div>
         <div className="hero-art">
-          <AnimArt
+          <AnimArt hero
             name="compare"
             label="A creator compares two scheduling apps, then holds up one phone that schedules posts and sends DMs"
           />

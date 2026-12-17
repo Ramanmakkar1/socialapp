@@ -215,7 +215,7 @@ export default function SocialMediaSchedulerPage() {
           </div>
           <p className="small">Free plan included. No credit card needed.</p>
         </div>
-        <div className="hero-art"><AnimArt name="multichannel" label="A creator at a laptop sends one scheduled post to several phones and social platforms" /></div>
+        <div className="hero-art"><AnimArt hero name="multichannel" label="A creator at a laptop sends one scheduled post to several phones and social platforms" /></div>
       </header>
 
       <section>

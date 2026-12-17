@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { AnimArt } from "@/components/AnimArt";
-import Image from "next/image";
 import Link from "next/link";
 import PublicShell from "@/components/PublicShell";
 import s from "@/components/site.module.css";
@@ -106,7 +105,7 @@ export default function BestTimeToPostOnSocialMediaPage() {
           </p>
         </div>
         <div className="hero-art">
-          <AnimArt name="card-schedule" />
+          <AnimArt hero name="card-schedule" />
         </div>
       </header>
 

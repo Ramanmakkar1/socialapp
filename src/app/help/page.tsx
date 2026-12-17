@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { withSocial } from "@/lib/page-metadata";
-import Image from "next/image";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { breadcrumbJsonLd, ldJson } from "@/lib/tool-schema";
@@ -224,7 +223,7 @@ export default function HelpHubPage() {
             Guides for scheduling posts and Instagram comment-to-DM automation in {BRAND.name}.
           </p>
         </div>
-        <div className="hero-art"><AnimArt name="help" label="A creator reads on a giant open book under a lightbulb and a signpost" /></div>
+        <div className="hero-art"><AnimArt hero name="help" label="A creator reads on a giant open book under a lightbulb and a signpost" /></div>
       </header>
 
       <section style={{ paddingTop: 40 }}>

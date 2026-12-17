@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import { GuideCover } from "./GuideCover";
 import Link from "next/link";
 import { GUIDES_BY_DATE, GUIDE_CATEGORIES, categoryLabel, guidePath, readingMinutes, type GuideCategory, type GuideEntry } from "@/content/guides/registry";
 import g from "./guides.module.css";
@@ -45,7 +45,7 @@ export function GuidesDirectory() {
       {featured ? (
         <Link className={g.featured} href={guidePath(featured.slug)}>
           <div className={g.featuredArt}>
-            <Image src={featured.cover.src} width={featured.cover.width} height={featured.cover.height} alt="" priority sizes="(max-width: 820px) 92vw, 560px" />
+            <GuideCover title={featured.h1} category={categoryLabel(featured.category)} large />
           </div>
           <div className={g.featuredCopy}>
             <span className={g.chip}>{categoryLabel(featured.category)}</span>
@@ -70,7 +70,7 @@ export function GuidesDirectory() {
           <li key={x.slug}>
             <Link className={g.card} href={guidePath(x.slug)}>
               <div className={g.cardArt}>
-                <Image src={x.cover.src} width={x.cover.width} height={x.cover.height} alt="" sizes="(max-width: 640px) 92vw, 360px" />
+                <GuideCover title={x.h1} category={categoryLabel(x.category)} tone={x.h1.length} />
               </div>
               <span className={g.chip}>{categoryLabel(x.category)}</span>
               <b>{x.h1}</b>

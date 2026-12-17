@@ -211,7 +211,7 @@ export default function XToolsPage() {
             </Link>
           </div>
           <div className="hero-art">
-            <AnimArt
+            <AnimArt hero
               name="features"
               label="A creator writes an X post next to a calendar, a profile card and a thread preview"
             />

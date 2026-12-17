@@ -54,7 +54,7 @@ export default function GuidesPage() {
             leads. Sourced, honest and written for beginners and small businesses.
           </p>
           <div className="hero-art">
-            <AnimArt name="writing" label="A creator writes on a giant phone screen with a big pencil while a puppy watches" />
+            <AnimArt hero name="writing" label="A creator writes on a giant phone screen with a big pencil while a puppy watches" />
           </div>
         </header>
 

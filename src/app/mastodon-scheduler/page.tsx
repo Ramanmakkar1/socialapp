@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { withSocial } from "@/lib/page-metadata";
-import Image from "next/image";
 import Link from "next/link";
 import PublicShell from "@/components/PublicShell";
 import s from "@/components/site.module.css";
@@ -128,7 +127,7 @@ export default function MastodonSchedulerPage() {
           <Link className="btn btn-line" href="/signup">Create your free account</Link>
         </div>
         <p className="small">Free plan included. No credit card needed.</p>
-        <div className="hero-art"><AnimArt name="multichannel" label="A creator at a laptop sends a scheduled Mastodon post to a calendar alongside posts for other social channels" /></div>
+        <div className="hero-art"><AnimArt hero name="multichannel" label="A creator at a laptop sends a scheduled Mastodon post to a calendar alongside posts for other social channels" /></div>
       </header>
 
       <section>
@@ -187,14 +186,7 @@ export default function MastodonSchedulerPage() {
               </p>
             </div>
             <div className="art">
-              <Image
-                sizes="(max-width: 960px) 100vw, 50vw"
-                src="/landing/card-leads.webp"
-                width={900}
-                height={900}
-                loading="lazy"
-                alt="Two friends celebrate beside a task board and a rising chart after connecting a Mastodon account safely"
-              />
+              <AnimArt name="feat-leads" />
             </div>
           </div>
         </div>

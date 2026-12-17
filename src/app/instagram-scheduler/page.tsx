@@ -173,7 +173,7 @@ export default async function InstagramScheduler() {
         <p className="heroFine schedFine"><svg width="16" height="16" aria-hidden="true"><use href="#sched-ok" /></svg>Free plan · 10 scheduled posts a month · no credit card</p>
         </div>
         <div className="hero-art">
-          <AnimArt name="demo-schedule" label="A creator relaxes in a beanbag with a coffee while a weekly calendar of posts publishes on its own" />
+          <AnimArt hero name="demo-schedule" label="A creator relaxes in a beanbag with a coffee while a weekly calendar of posts publishes on its own" />
           <div className="demoChip chipA" aria-hidden="true"><span className="dot" style={{ background: "var(--violet)" }} />Scheduled · Thu 9:00 AM</div>
           <div className="demoChip chipB" aria-hidden="true"><svg width="15" height="15"><use href="#sched-ok" /></svg>Posted to Instagram</div>
         </div>

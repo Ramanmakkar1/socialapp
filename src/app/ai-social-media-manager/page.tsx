@@ -175,7 +175,7 @@ export default async function AiSocialMediaManagerPage() {
           </div>
           <p className="small">Free plan included. No credit card needed.</p>
         </div>
-        <div className="hero-art"><AnimArt name="feat-ai" label="An AI helper drafts a caption idea beside a phone while a creator reviews it" /></div>
+        <div className="hero-art"><AnimArt hero name="feat-ai" label="An AI helper drafts a caption idea beside a phone while a creator reviews it" /></div>
       </header>
 
       <section>

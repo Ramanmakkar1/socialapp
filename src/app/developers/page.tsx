@@ -338,7 +338,7 @@ export default async function DevelopersPage() {
           </div>
           <p className="small">API keys work on every plan, including Free. No credit card needed.</p>
         </div>
-        <div className="hero-art"><AnimArt name="developers" label="A developer types code on a laptop while a plug connects to a socket and gears turn" /></div>
+        <div className="hero-art"><AnimArt hero name="developers" label="A developer types code on a laptop while a plug connects to a socket and gears turn" /></div>
       </header>
 
       <section style={{ paddingTop: 40 }}>

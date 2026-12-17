@@ -183,7 +183,7 @@ export default function InstagramAutoReplyPage() {
           <p className="small">Free plan included. No credit card. Business or Creator account required.</p>
         </div>
         <div className="hero-art">
-          <AnimArt
+          <AnimArt hero
             name="card-dm"
             label="A creator relaxes while automatic replies and DM links fly from a phone to followers"
           />
@@ -263,10 +263,7 @@ export default function InstagramAutoReplyPage() {
         <div className="wrap">
           <div className="split">
             <div className="art">
-              <AnimArt
-                name="card-leads"
-                label="A follower receives a DM link and is saved as a new lead with a check mark"
-              />
+              <AnimArt name="feat-leads" />
             </div>
             <div className="copy">
               <p className="eyebrow">DM links</p>

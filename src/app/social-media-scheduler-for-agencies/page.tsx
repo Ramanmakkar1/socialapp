@@ -161,7 +161,7 @@ export default function SocialMediaSchedulerForAgenciesPage() {
           <p className="small">Free plan included. No credit card needed.</p>
         </div>
         <div className="hero-art">
-          <AnimArt
+          <AnimArt hero
             name="multichannel"
             label="An agency team schedules posts for several client accounts from one calendar"
           />
@@ -316,10 +316,7 @@ export default function SocialMediaSchedulerForAgenciesPage() {
               </Link>
             </div>
             <div className="art">
-              <AnimArt
-                name="card-leads"
-                label="An agency owner watches leads and clicks grow across client accounts"
-              />
+              <AnimArt name="feat-leads" />
             </div>
           </div>
         </div>

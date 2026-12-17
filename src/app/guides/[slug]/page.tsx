@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { GuideCover } from "@/components/guides/GuideCover";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PublicShell from "@/components/PublicShell";
@@ -137,15 +137,7 @@ export default async function GuidePage({ params }: Props) {
             </div>
           </div>
           <figure className={g.cover}>
-            <Image
-              src={guide.cover.src}
-              width={guide.cover.width}
-              height={guide.cover.height}
-              alt={guide.cover.alt}
-              priority
-              fetchPriority="high"
-              sizes="(max-width: 899px) 92vw, 520px"
-            />
+            <GuideCover title={guide.h1} category={categoryLabel(guide.category)} large />
           </figure>
         </header>
 

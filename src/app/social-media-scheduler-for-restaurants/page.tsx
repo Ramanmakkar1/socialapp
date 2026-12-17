@@ -170,7 +170,7 @@ export default function SocialMediaSchedulerForRestaurantsPage() {
           <p className="small">Free plan included. No credit card needed.</p>
         </div>
         <div className="hero-art">
-          <AnimArt
+          <AnimArt hero
             name="multichannel"
             label="A restaurant owner schedules menu, specials and event posts for several social platforms from one calendar"
           />

@@ -169,7 +169,7 @@ export default async function SocialMediaInboxPage() {
           </p>
         </div>
         <div className="hero-art">
-          <AnimArt
+          <AnimArt hero
             name="demo-dm"
             label="A comment sends a paper-plane DM with a link to a happy follower, who is saved as a new lead"
           />

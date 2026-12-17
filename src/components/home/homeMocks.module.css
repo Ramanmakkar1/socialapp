@@ -136,3 +136,7 @@
 .seq > :nth-child(4){animation-delay:1.8s}
 .stack{gap:6px}
 @container (min-width: 500px){ .mock:not(.wide) .inner{zoom:1.5} }
+.media{position:relative;display:grid;place-items:center;height:92px;border-radius:12px;background:linear-gradient(135deg, var(--ip-beige), var(--ip-mint-soft))}
+.play{width:30px;height:30px;border-radius:999px;background:#fff;box-shadow:0 6px 14px -8px rgba(21,19,18,.5)}
+.play::after{content:"";display:block;margin:9px 0 0 12px;border-left:9px solid var(--ip-accent);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.tick{padding:5px}

@@ -429,6 +429,15 @@
   .page.toolFirst > .hero.hero > :global(.hero-art) { display: none; }
 }
 
-/* 2026-12-17 rebrand: no cartoon thumbnails on the "Start here" picks; the label pill leads the card. */
-.pickArt { display: none; }
-.pickNo { position: static; align-self: flex-start; margin: 4px 4px 6px; }
+/* 2026-12-17 rebrand: "Start here" picks show the tool's icon in a tinted tile instead of a cartoon. */
+.pickArt { display: grid; place-items: center; height: 96px; border-radius: 14px; margin-bottom: 6px; background: linear-gradient(155deg, var(--ip-fill) 0%, var(--ip-mint-soft) 130%); color: var(--poskoo-ink); }
+.pickNo { position: static; align-self: flex-start; margin: 2px 4px 4px; }
+
+/* Tool fields and results in the new system: white fields, 12px radius, red focus ring. */
+.toolBody :global(:is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]), select, textarea)) { background: #fff; border: 1px solid var(--poskoo-line); border-radius: 12px; }
+.toolBody :global(:is(input, select, textarea):focus-visible) { outline: none; border-color: var(--ip-accent); box-shadow: 0 0 0 3px rgba(224, 36, 31, .3); }
+.toolCard { border: 1px solid var(--poskoo-line); box-shadow: var(--ip-card-shadow); }
+.toolIcon { background: var(--poskoo-ink); color: #fff; box-shadow: none; }
+.prose a { color: var(--poskoo-ink); text-decoration-color: var(--ip-accent); }
+.prose li::marker, .toc a::before { color: var(--ip-accent-text); }
+.table thead th { background: var(--ip-fill); }

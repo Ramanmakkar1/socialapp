@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { withSocial } from "@/lib/page-metadata";
-import Image from "next/image";
 import Link from "next/link";
 import PublicShell from "@/components/PublicShell";
 import { ChannelStatusNote, networkAvailability } from "@/components/ChannelStatusNote";
@@ -161,7 +160,7 @@ export default function XSchedulerPage() {
         <p className="small">Free plan for Instagram, Facebook and Threads. No credit card needed.</p>
         <ChannelStatusNote state={availability} network="X" />
         </div>
-        <div className="hero-art"><AnimArt name="multichannel" label="A creator at a laptop sends a scheduled post to X alongside posts for other social channels" /></div>
+        <div className="hero-art"><AnimArt hero name="multichannel" label="A creator at a laptop sends a scheduled post to X alongside posts for other social channels" /></div>
       </header>
 
       <section>
@@ -224,14 +223,7 @@ export default function XSchedulerPage() {
               </p>
             </div>
             <div className="art">
-              <Image
-                sizes="(max-width: 960px) 100vw, 50vw"
-                src="/landing/card-leads.webp"
-                width={900}
-                height={900}
-                loading="lazy"
-                alt="Two friends celebrate beside a task board and a rising chart after publishing scheduled posts"
-              />
+              <AnimArt name="feat-leads" />
             </div>
           </div>
         </div>
