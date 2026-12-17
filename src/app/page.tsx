@@ -22,8 +22,9 @@ import { AnimArt } from "@/components/AnimArt";
 import { HomeCarousel } from "@/components/home/HomeCarousel";
 import { LoopVideo } from "@/components/home/LoopVideo";
 import { HomeMotion } from "@/components/home/HomeMotion";
-import { MockBio, MockCaption, MockChart, MockCommentToDm, MockConnect, MockEmailAsk, MockKeyword, MockLeads, MockPickTime, MockQueue, MockThread, MockWeek } from "@/components/home/HomeMocks";
-import { ArrowRight, AtSign, Facebook, Instagram, Youtube, Send, MessageCircle } from "lucide-react";
+import { MockBio, MockChart, MockCommentToDm, MockComposer, MockConnect, MockEmailAsk, MockKeyword, MockLeads, MockPickTime, MockQueue, MockThread, MockWeek } from "@/components/home/HomeMocks";
+import { ArrowRight, AtSign, BarChart3, CalendarDays, Clock, Facebook, Instagram, Link2, MailX, Sparkles, Youtube, Send, MessageCircle } from "lucide-react";
+import PoskooMark from "@/components/PoskooMark";
 import { BlueskyIcon, LinkedInIcon, MastodonIcon, PinterestIcon, TikTokIcon, XIcon } from "@/components/brandIcons";
 import { BrandLogo, hasBrandLogo } from "@/components/BrandLogo";
 import { homePageJsonLd } from "./homeJsonLd";
@@ -77,6 +78,9 @@ const USE_CASES = [
   { href: "/social-media-scheduler-for-coaches", tag: "For coaches", title: "Social media scheduler for coaches", img: "photo-coach", alt: "A personal trainer guiding a client on a rowing machine in a gym" },
   { href: "/social-media-scheduler-for-small-business", tag: "For local shops", title: "Social media scheduler for small business", img: "photo-shop-owner", alt: "A florist in an apron laughing on the phone in her flower shop" },
   { href: "/social-media-scheduler-for-agencies", tag: "For agencies", title: "Social media scheduler for agencies", img: "photo-agency", alt: "A young professional talking with a colleague at a laptop in a creative office" },
+  { href: "/social-media-scheduler-for-restaurants", tag: "For restaurants", title: "Social media scheduler for restaurants", img: "photo-restaurant", alt: "Someone in an apron on the phone at a cafe table, looking through papers" },
+  { href: "/social-media-scheduler-for-ecommerce", tag: "For online shops", title: "Social media scheduler for ecommerce brands", img: "photo-online-shop", alt: "Someone packing folded clothes into a cardboard box beside a rail of shirts" },
+  { href: "/social-media-scheduler-for-real-estate", tag: "For real estate", title: "Social media scheduler for real estate agents", img: "photo-real-estate", alt: "An estate agent showing a bright empty room to a couple" },
 ];
 const faqs = [{"q": "What is Poskoo?", "a": "Poskoo is a web app that schedules and auto-publishes your social media posts, and automatically sends an Instagram DM with your link to everyone who comments a keyword. It also captures emails in the DM, gives you a link-in-bio page and shows which posts bring in clicks and leads. It uses each platform's official API, and the Free plan costs $0."}, {"q": "Is it safe for my Instagram account?", "a": "Yes. Poskoo uses Meta's official Instagram API. You log in on Instagram's own screen, we never see your password, and you can disconnect any time."}, {"q": "Which platforms are supported?", "a": PLATFORMS_ANSWER}, {"q": "Do I need a business account?", "a": "For auto-DMs and insights your Instagram needs to be a professional account (Business or Creator). Switching is free in the Instagram app."}, {"q": "Can I cancel any time?", "a": "Yes. Pro and Agency are month to month (or yearly) with no contract. Cancel from Settings > Plan & billing and you keep your plan until the end of the period you paid for."}, {"q": "Is Poskoo free?", "a": "Yes. The Free plan costs $0 and includes 2 social accounts, 10 scheduled posts a month and 500 auto-DMs a month. No card is needed to sign up."}, {"q": "How does comment-to-DM work?", "a": "You pick a post and a keyword. When someone comments that keyword, Poskoo sends them a private Instagram DM with your link, and can ask for their email first so you collect a lead."}, {"q": "Can I schedule Reels and carousels?", "a": "Yes. Paste a public .mp4 link to schedule a Reel, or 2 to 10 image links to schedule a carousel. Poskoo publishes it at the time you pick and shows clear success or failure status."}];
 export default async function Home() {
@@ -122,7 +126,7 @@ return <main className={`${styles.landing} ipHome ${outfit.variable} ${lexend.va
     the bottom. (The dashboard picture that used to follow the panel was removed at Raman's request.) */}
 <div className="wrap ipNav"><SiteHeader onHome /></div>
 <div className="tpHero ipHero">
-  <HeroVideo src="/landing/hero-people.mp4" poster="/landing/hero-people-poster.webp" />
+  <HeroVideo src="/landing/hero-people.mp4?v=2" poster="/landing/hero-people-poster.webp?v=2" />
   <div className="wrap">
     <header className="hero heroCenter tpCopy" id="top">
       <Link className="pill glass heroPill" href="#channels"><span>NEW</span><b>Now publishing to {platforms.liveCountText}</b> <i aria-hidden="true">→</i></Link>
@@ -187,19 +191,20 @@ return <main className={`${styles.landing} ipHome ${outfit.variable} ${lexend.va
 
 <section id="how"><div className="wrap">
   <div className="head"><p className="eyebrow">Three jobs, one app</p><h2>Everything between <em className="s">posting</em> and <em className="s">getting paid</em></h2></div>
-  {/* Three alternating rows: footage on one side with that job's mock-up floating over a corner, copy on the other. */}
+  {/* Three alternating rows: footage on one side with that job's mock-up floating over a corner, copy on the other.
+      The check-list lines repeat sentences from the steps, the feature tiles and the "With Poskoo" list. */}
   <div className="ipJobs">
     <article className="ipJob">
-      <div className="ipJobMedia"><LoopVideo name="planning-in-notebook" width={1280} height={720} /><div className="ipJobMock"><MockWeek /></div></div>
-      <div className="ipJobCopy"><span className="no">01 / Schedule</span><h3>Plan a month in one sitting.</h3><p>Drag posts onto the calendar and they go live at the time you choose.</p><Link className="go" href="/instagram-scheduler">See the calendar <span aria-hidden="true">→</span></Link></div>
+      <div className="ipJobMedia"><LoopVideo name="planning-at-desk" width={1440} height={1080} /><div className="ipJobMock"><MockWeek /></div></div>
+      <div className="ipJobCopy"><span className="no">01 / Schedule</span><h3>Plan a month in one sitting.</h3><p>Drag posts onto the calendar and they go live at the time you choose.</p><ul className="ipChecks"><li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk" /></svg>Schedule Reels, carousels and single posts for the time you pick, in your time zone.</li><li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk" /></svg>Plan a week of Instagram, Facebook and Threads posts on one calendar.</li></ul><Link className="go" href="/instagram-scheduler">See the calendar <span aria-hidden="true">→</span></Link></div>
     </article>
     <article className="ipJob">
-      <div className="ipJobMedia"><LoopVideo name="smiling-at-phone" width={1280} height={720} /><div className="ipJobMock"><MockKeyword /></div></div>
-      <div className="ipJobCopy"><span className="no">02 / Auto-DM</span><h3>Every comment gets your link.</h3><p>Pick a word like LINK or PRICE. Anyone who comments it gets a DM, usually within a minute, day or night.</p><Link className="go" href="/instagram-auto-dm">Watch it work <span aria-hidden="true">→</span></Link></div>
+      <div className="ipJobMedia"><LoopVideo name="smiling-at-phone" width={1440} height={1080} /><div className="ipJobMock"><MockKeyword /></div></div>
+      <div className="ipJobCopy"><span className="no">02 / Auto-DM</span><h3>Every comment gets your link.</h3><p>Pick a word like LINK or PRICE. Anyone who comments it gets a DM, usually within a minute, day or night.</p><ul className="ipChecks"><li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk" /></svg>Every keyword comment gets a DM, usually within a minute</li><li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk" /></svg>Works 24/7 on posts, Reels and carousels</li></ul><Link className="go" href="/instagram-auto-dm">Watch it work <span aria-hidden="true">→</span></Link></div>
     </article>
     <article className="ipJob">
-      <div className="ipJobMedia"><LoopVideo name="shop-owner-pleased-phone" width={1280} height={720} /><div className="ipJobMock"><MockLeads /></div></div>
-      <div className="ipJobCopy"><span className="no">03 / Grow</span><h3>Turn followers into leads.</h3><p>Collect emails right in the DM, then see which posts bring them in.</p><Link className="go" href="/instagram-auto-dm/templates">Start collecting <span aria-hidden="true">→</span></Link></div>
+      <div className="ipJobMedia"><LoopVideo name="shop-owner-pleased-phone" width={1440} height={1080} /><div className="ipJobMock"><MockLeads /></div></div>
+      <div className="ipJobCopy"><span className="no">03 / Grow</span><h3>Turn followers into leads.</h3><p>Collect emails right in the DM, then see which posts bring them in.</p><ul className="ipChecks"><li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk" /></svg>Emails saved as leads</li><li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk" /></svg>Ask for an email in the DM and save every new lead in one place.</li><li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk" /></svg>See reach, comments, DMs, link clicks and leads for every post, so you know what works.</li></ul><Link className="go" href="/instagram-auto-dm/templates">Start collecting <span aria-hidden="true">→</span></Link></div>
     </article>
   </div>
 </div></section>
@@ -221,15 +226,15 @@ return <main className={`${styles.landing} ipHome ${outfit.variable} ${lexend.va
 
 <section className="ipProblem"><div className="wrap">
   <div className="split ipRow">
-    <div className="art ipPhoto"><Image src="/landing/photos/replying-by-hand.webp" width={1448} height={1086} sizes="(max-width: 960px) 94vw, 560px" loading="lazy" alt="A small-business owner at her desk in the evening, replying to messages on her phone" /></div>
+    <div className="art ipPhoto"><Image src="/landing/photos/evening-desk-phone.webp" width={1600} height={1067} sizes="(max-width: 960px) 94vw, 620px" loading="lazy" alt="Someone at a desk in the evening on the phone, with a tablet and papers in front of them" /></div>
     <div className="copy">
       <p className="eyebrow">Sound familiar?</p>
       <h2>Replying by hand doesn&apos;t scale</h2>
       <p>Every good post brings the same flood of &quot;where can I get this?&quot; messages. Answering them one by one eats your evenings and loses you sales.</p>
       <div className="pains">
-        <div className="pain"><b>Same link, all day</b><span>You paste one link into DMs dozens of times.</span></div>
-        <div className="pain"><b>Slow replies</b><span>By the time you answer, they&apos;ve scrolled on.</span></div>
-        <div className="pain"><b>Lost leads</b><span>No emails saved, no idea which post worked.</span></div>
+        <div className="pain"><i aria-hidden="true"><Link2 width={18} height={18} /></i><b>Same link, all day</b><span>You paste one link into DMs dozens of times.</span></div>
+        <div className="pain"><i aria-hidden="true"><Clock width={18} height={18} /></i><b>Slow replies</b><span>By the time you answer, they&apos;ve scrolled on.</span></div>
+        <div className="pain"><i aria-hidden="true"><MailX width={18} height={18} /></i><b>Lost leads</b><span>No emails saved, no idea which post worked.</span></div>
       </div>
     </div>
   </div>
@@ -240,12 +245,14 @@ return <main className={`${styles.landing} ipHome ${outfit.variable} ${lexend.va
       <li><svg width="18" height="18" aria-hidden="true"><use href="#ipNo"/></svg>Posting by hand on every app, one by one</li>
       <li><svg width="18" height="18" aria-hidden="true"><use href="#ipNo"/></svg>No email list from your comments</li>
       <li><svg width="18" height="18" aria-hidden="true"><use href="#ipNo"/></svg>Paying for four or five separate tools</li></ul></div>
-    <div className="with"><h3>With Poskoo</h3><ul>
+    <span className="ipVsMark" aria-hidden="true">vs</span>
+    <div className="with"><h3><PoskooMark size={30} />With Poskoo</h3><ul>
       <li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk"/></svg>Every keyword comment gets a DM, usually within a minute</li>
       <li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk"/></svg>Works 24/7 on posts, Reels and carousels</li>
       <li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk"/></svg>Schedule a month of Instagram posts in one sitting</li>
       <li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk"/></svg>Emails saved as leads</li>
-      <li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk"/></svg>One plan for scheduling, DMs, links and analytics</li></ul></div>
+      <li><svg width="18" height="18" aria-hidden="true"><use href="#ipOk"/></svg>One plan for scheduling, DMs, links and analytics</li></ul>
+      <Link className="btn ipVsBtn" href="/signup">Start free <span aria-hidden="true">→</span></Link></div>
   </div>
 </div></section>
 
@@ -253,7 +260,7 @@ return <main className={`${styles.landing} ipHome ${outfit.variable} ${lexend.va
   {/* Product showcase: a large video panel carrying the section's label and headline, with the working
       demo (tabs, links, mock-ups) in a white card that overlaps its lower edge. */}
   <div className="ipShow">
-    <LoopVideo name="creator-filming-at-home" width={1280} height={720} />
+    <LoopVideo name="creator-filming-at-home" width={1600} height={900} />
     <p className="ipPhotoTag">Two workflows, one app</p>
     <h2 className="ipShowCap">From scheduled post to <em className="s">new lead</em></h2>
   </div>
@@ -286,7 +293,7 @@ return <main className={`${styles.landing} ipHome ${outfit.variable} ${lexend.va
       </div>
       <p className="chLinks"><Link className="go" href="/threads-scheduler">See the Threads scheduler <span aria-hidden="true">→</span></Link><Link className="go" href="/linkedin-scheduler">Schedule LinkedIn posts <span aria-hidden="true">→</span></Link><Link className="go" href="/social-media-scheduler-comparison">Compare social media schedulers <span aria-hidden="true">→</span></Link></p>
     </div>
-    <div className="art ipRowVid"><LoopVideo name="creator-ring-light" width={1280} height={720} /></div>
+    <div className="art ipRowVid"><LoopVideo name="posting-from-sofa" width={1440} height={1080} /></div>
   </div>
 </div></section>
 
@@ -296,7 +303,7 @@ return <main className={`${styles.landing} ipHome ${outfit.variable} ${lexend.va
       smaller tiles, two of them in strong colours. Titles and paragraphs are unchanged. */}
   <div className="ipBento">
     <article className="ipTile ipTileBig">
-      <LoopVideo name="packing-orders-laptop" width={1280} height={720} />
+      <LoopVideo name="packing-orders-laptop" width={1600} height={900} />
       <div className="ipTileMock"><MockQueue /></div>
       <div className="ipTileCap">
         <h3>Calendar</h3>
@@ -304,7 +311,7 @@ return <main className={`${styles.landing} ipHome ${outfit.variable} ${lexend.va
       </div>
     </article>
     <article className="ipTile ipTileBig">
-      <LoopVideo name="hands-replying-on-phone" width={1280} height={720} />
+      <LoopVideo name="hands-replying-on-phone" width={1600} height={900} />
       <div className="ipTileMock ipTileMockCard"><MockThread /></div>
       <div className="ipTileCap">
         <h3>Comment to DM</h3>
@@ -312,7 +319,7 @@ return <main className={`${styles.landing} ipHome ${outfit.variable} ${lexend.va
       </div>
     </article>
     <article className="ipTile ipTileDark">
-      <div className="ipTileArt"><MockCaption /></div>
+      <div className="ipTileArt"><MockComposer /></div>
       <h3>AI captions</h3>
       <p>{r.ai ? "Draft captions in your brand voice with AI, then edit and schedule." : "AI caption drafts in your brand voice are coming soon. Until then, write captions yourself and schedule them."}</p>
     </article>
@@ -321,13 +328,16 @@ return <main className={`${styles.landing} ipHome ${outfit.variable} ${lexend.va
       <h3>Lead capture</h3>
       <p>Ask for an email in the DM and save every new lead in one place.</p>
     </article>
-    <article className="ipTile">
-      <div className="ipTileArt"><MockBio /></div>
+    <article className="ipTile ipTilePhoto">
+      <div className="ipTileArt">
+        <Image className="ipTileBg" src="/landing/photos/baker-boxing-order.webp" width={1200} height={800} sizes="(max-width: 600px) 92vw, (max-width: 1100px) 46vw, 340px" loading="lazy" alt="" />
+        <MockBio />
+      </div>
       <h3>Link in bio</h3>
       <p>One page for every link in your Instagram bio, with click tracking and four themes.</p>
-      <Link className="bentoLink" href="/instagram-link-in-bio">Build your Instagram link-in-bio page <span aria-hidden="true">→</span></Link>
+      <Link className="bentoLink ipStretch" href="/instagram-link-in-bio">Build your Instagram link-in-bio page <span aria-hidden="true">→</span></Link>
     </article>
-    <article className="ipTile">
+    <article className="ipTile ipTileSoft">
       <div className="ipTileArt"><MockChart /></div>
       <h3>Analytics</h3>
       <p>See reach, comments, DMs, link clicks and leads for every post, so you know what works.</p>
@@ -340,9 +350,9 @@ return <main className={`${styles.landing} ipHome ${outfit.variable} ${lexend.va
   {/* Three tall footage tiles (anonymous stock models, see NOTICE.md). The captions repeat lines from the
       "With Poskoo" list above; the two red bands repeat facts from the Free plan card below. */}
   <ul className="ipTall">
-    <li><LoopVideo name="creator-filming-kitchen" width={720} height={960} /><p>Schedule a month of Instagram posts in one sitting</p></li>
-    <li><LoopVideo name="friends-on-phones" width={720} height={960} /><p>Every keyword comment gets a DM, usually within a minute</p></li>
-    <li><LoopVideo name="barista-at-work" width={720} height={960} /><p>Works 24/7 on posts, Reels and carousels</p></li>
+    <li><LoopVideo name="creator-filming-kitchen" width={900} height={1200} /><p>Schedule a month of Instagram posts in one sitting</p></li>
+    <li><LoopVideo name="friends-on-phones" width={900} height={1200} /><p>Every keyword comment gets a DM, usually within a minute</p></li>
+    <li><LoopVideo name="barista-at-work" width={900} height={1200} /><p>Works 24/7 on posts, Reels and carousels</p></li>
   </ul>
   {freePlan && <div className="ipFacts">
     <p className="ipFact"><b>{freePlan.price}</b><span>{freePlan.per}. No credit card needed.</span></p>
@@ -357,10 +367,17 @@ return <main className={`${styles.landing} ipHome ${outfit.variable} ${lexend.va
       <h2>Stop paying <em className="s">here and there</em></h2>
       <p>Most <Link href="/social-media-scheduler-for-creators">creators</Link> pay for a stack of apps. Poskoo puts it all in one plan, with one login and one bill.</p>
     </div>
+    {/* The five separate tools as small struck-through "app" cards, fanned, flowing into one Poskoo plan card. */}
     <div className="replace">
-      <div className="old"><span>Content scheduler</span><span>Comment-to-DM tool</span><span>Link in bio app</span><span>AI caption writer</span><span>Analytics tool</span></div>
+      <div className="old">
+        <span><i aria-hidden="true"><CalendarDays width={18} height={18} /></i>Content scheduler</span>
+        <span><i aria-hidden="true"><MessageCircle width={18} height={18} /></i>Comment-to-DM tool</span>
+        <span><i aria-hidden="true"><Link2 width={18} height={18} /></i>Link in bio app</span>
+        <span><i aria-hidden="true"><Sparkles width={18} height={18} /></i>AI caption writer</span>
+        <span><i aria-hidden="true"><BarChart3 width={18} height={18} /></i>Analytics tool</span>
+      </div>
       <span className="to" aria-hidden="true">→</span>
-      <div className="new"><b>Poskoo</b><small>Everything included, from $0</small></div>
+      <div className="new"><PoskooMark size={44} /><b>Poskoo</b><small>Everything included, from $0</small><Link className="btn" href="/pricing">View pricing <span aria-hidden="true">→</span></Link></div>
     </div>
   </div>
 </div></section>
