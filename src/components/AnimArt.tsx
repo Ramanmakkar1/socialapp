@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import { MediaBlock } from "@/components/site/MediaBlock";
-import { type Media, ALTERNATIVE_MEDIA, ALTERNATIVE_POOL, AUDIENCE_MEDIA, MEDIA, MESSAGING_POOL, NETWORK_MEDIA, SITE, TOOL_HUB_MEDIA, pickFrom } from "@/components/site/media";
-import { MockBio, MockChart, MockChatToQueue, MockComposer, MockConnect, MockContact, MockCounter, MockEmailAsk, MockHelp, MockLeads, MockNetworkPost, MockPickTime, MockQueue, MockTerminal, MockThread, MockVersus, MockWeek } from "@/components/home/HomeMocks";
+import { ALTERNATIVE_MEDIA, ALTERNATIVE_POOL, MEDIA, MESSAGING_POOL, SITE, TOOL_HUB_MEDIA, pickFrom } from "@/components/site/media";
+import { MockBio, MockChart, MockComposer, MockConnect, MockContact, MockCounter, MockEmailAsk, MockHelp, MockLeads, MockNetworkPost, MockPickTime, MockQueue, MockTerminal, MockThread, MockVersus, MockWeek } from "@/components/home/HomeMocks";
 
 // Animated doodle illustration with a transparent background (Grok video, see public/landing/anim/).
 // Safari plays HEVC-with-alpha (.mov); every other browser plays VP9-with-alpha (.webm).
@@ -114,31 +114,6 @@ const pageNetwork = (path: string): string | undefined => {
 // Hero visual by page: real footage or a photo with one product mock-up floating over a corner.
 function heroVisual(path: string, name: AnimName): ReactNode | null | undefined {
   if (path.startsWith("/help/")) return null; // help articles: a centred text hero, like the article below it
-  const sched = path.match(/^\/([a-z]+)-scheduler(?:\/|$)/);
-  if (sched && NETWORKS[sched[1]]) {
-    const [id, network, kind] = NETWORKS[sched[1]];
-    return <MediaBlock priority media={NETWORK_MEDIA[sched[1]] ?? MEDIA.planningAtDesk} mock={<MockNetworkPost id={id} network={network} kind={kind} />} />;
-  }
-  // Audit 2026-12-18: pages whose hero fell through to an unrelated mock.
-  const ai = path.match(/^\/(?:schedule-posts-with-)?(chatgpt|claude-code|claude|cursor|gemini)(?:\/|$)/);
-  if (ai || path.startsWith("/schedule-posts-with-")) {
-    const names: Record<string, string> = { chatgpt: "ChatGPT", "claude-code": "Claude Code", claude: "Claude", cursor: "Cursor", gemini: "Gemini" };
-    const who = ai ? names[ai[1]] : undefined;
-    return <MediaBlock priority media={SITE.planningLaptopAndNotepad} mock={<MockChatToQueue assistant={who} />} />;
-  }
-  if (path === "/developers" || path.startsWith("/developers/")) return <MediaBlock priority media={SITE.linkedinLaptopBrightOffice} mock={<MockTerminal />} />;
-  if (path === "/instagram-content-planner") return <MediaBlock priority media={SITE.teamStickyNoteSession} mock={<MockPickTime />} />;
-  if (path === "/features/social-media-content-calendar") return <MediaBlock priority media={MEDIA.postingFromSofa} mock={<MockWeek />} />;
-  if (path === "/social-media-scheduler-comparison") return <MediaBlock priority media={SITE.linkedinPresentingToTeam} mock={<MockVersus other="others" />} />;
-  if (path === "/tools/best-time-to-post-on-social-media") return <MediaBlock priority media={SITE.threadsPhoneOnBalcony} mock={<MockPickTime />} />;
-  if (/^\/google-business/.test(path)) return <MediaBlock priority media={NETWORK_MEDIA["google-business"]} mock={<MockWeek />} />;
-  if (/-scheduler(\/|$)|^\/social-media-scheduler$|posting-schedule|content-calendar/.test(path)) {
-    // One picture per planning page, so the planning clip is not on more than three pages.
-    const plan: Record<string, Media> = { "/free-social-media-scheduler": MEDIA.smilingAtPhone, "/instagram-posting-schedule": SITE.planningAtDeskTall, "/tools/social-media-content-calendar": MEDIA.planningAtDesk };
-    return <MediaBlock priority media={plan[path] ?? SITE.planningNotebookAndLaptop} mock={<MockWeek />} />;
-  }
-  const aud = path.match(/^\/social-media-scheduler-for-([a-z-]+)/);
-  if (aud && AUDIENCE_MEDIA[aud[1]]) return <MediaBlock priority media={AUDIENCE_MEDIA[aud[1]]} mock={<MockQueue />} />;
   const alt = path.match(/^\/(?:alternatives\/)?([a-z-]+?)(?:-alternative)?(?:\/|$)/);
   if (/-alternative(\/|$)|^\/alternatives\//.test(path) && alt) {
     const pick = ALTERNATIVE_MEDIA[alt[1]] ?? pickFrom(ALTERNATIVE_POOL, alt[1]);
