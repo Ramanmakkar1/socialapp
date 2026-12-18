@@ -62,19 +62,26 @@ export async function startOAuth(
  * ScheduleSeeder seeds every channel in the browser's time zone instead.
  */
 export async function seedChannelSchedule(userId: string, platform: NetworkId): Promise<void> {
-  try {
-    const rows = await query<{ platform: string; timezone: string }>(
-      "select platform, timezone from socialapp.posting_schedules where user_id=$1 order by updated_at desc",
-      [userId],
-    );
-    if (rows.length === 0 || rows.some((r) => r.platform === platform)) return;
-    await query(
-      `insert into socialapp.posting_schedules (user_id, platform, timezone, days, times)
-       values ($1, $2, $3, $4::int[], $5::text[]) on conflict (user_id, platform) do nothing`,
-      [userId, platform, rows[0].timezone || "UTC", DEFAULT_SCHEDULE_DAYS, DEFAULT_SCHEDULE_TIMES],
-    );
-  } catch {
-    // A missing schedule never blocks connecting.
+  // Platform-wide rows only: since migration 080 the table also holds per-account rows
+  // (social_account_id set) and the unique key on (user_id, platform) is partial, so the conflict
+  // target must name its predicate. Before 080 that column is missing (42703): the old statements run.
+  for (const perAccount of [true, false]) {
+    try {
+      const rows = await query<{ platform: string; timezone: string }>(
+        `select platform, timezone from socialapp.posting_schedules where user_id=$1${perAccount ? " and social_account_id is null" : ""} order by updated_at desc`,
+        [userId],
+      );
+      if (rows.length === 0 || rows.some((r) => r.platform === platform)) return;
+      await query(
+        `insert into socialapp.posting_schedules (user_id, platform, timezone, days, times)
+         values ($1, $2, $3, $4::int[], $5::text[]) on conflict (user_id, platform)${perAccount ? " where social_account_id is null" : ""} do nothing`,
+        [userId, platform, rows[0].timezone || "UTC", DEFAULT_SCHEDULE_DAYS, DEFAULT_SCHEDULE_TIMES],
+      );
+      return;
+    } catch (err) {
+      // A missing schedule never blocks connecting.
+      if (!perAccount || (err as { code?: string } | null)?.code !== "42703") return;
+    }
   }
 }
 

@@ -93,23 +93,31 @@ export function rowToAccount(row: AccountRow): NetAccount | null {
   }
 }
 
-/** The user's active account on this network (oldest first, like the other publishers). */
+/**
+ * Accounts the publisher may post with: active and not switched off in channel preferences
+ * (disabled_at, migration 080). On a database without that column yet (Postgres 42703) the switch
+ * does not exist, so the same query runs without it instead of failing every publish.
+ */
+async function postableAccounts(where: string, tail: string, params: unknown[]): Promise<AccountRow[]> {
+  const sql = (enabledOnly: boolean) =>
+    `select ${ACCOUNT_COLUMNS} from socialapp.social_accounts where ${where} and status='active'${enabledOnly ? " and disabled_at is null" : ""}${tail}`;
+  try {
+    return await query<AccountRow>(sql(true), params);
+  } catch (err) {
+    if ((err as { code?: string } | null)?.code !== "42703") throw err;
+    return query<AccountRow>(sql(false), params);
+  }
+}
+
+/** The user's active, enabled account on this network (oldest first, like the other publishers). */
 export async function loadActiveAccount(userId: string, platform: NetworkId): Promise<NetAccount | null> {
-  const rows = await query<AccountRow>(
-    `select ${ACCOUNT_COLUMNS} from socialapp.social_accounts
-     where user_id=$1 and platform=$2 and status='active' order by created_at limit 1`,
-    [userId, platform],
-  );
+  const rows = await postableAccounts("user_id=$1 and platform=$2", " order by created_at limit 1", [userId, platform]);
   return rows[0] ? rowToAccount(rows[0]) : null;
 }
 
-/** One of the user's accounts on this network, picked in the composer; null when it is not active. */
+/** One of the user's accounts on this network, picked in the composer; null when it is not active or switched off. */
 export async function loadUserAccount(userId: string, platform: NetworkId, accountId: string): Promise<NetAccount | null> {
-  const rows = await query<AccountRow>(
-    `select ${ACCOUNT_COLUMNS} from socialapp.social_accounts
-     where id=$1 and user_id=$2 and platform=$3 and status='active'`,
-    [accountId, userId, platform],
-  );
+  const rows = await postableAccounts("id=$1 and user_id=$2 and platform=$3", "", [accountId, userId, platform]);
   return rows[0] ? rowToAccount(rows[0]) : null;
 }
 
