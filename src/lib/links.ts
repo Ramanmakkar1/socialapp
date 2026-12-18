@@ -36,6 +36,30 @@ export async function shortLinkFor(
 }
 
 /**
+ * The short link for one URL in a post's caption (migration 085). Idempotent: the same post and URL
+ * always get the same code, so retries, every network of the post and republishing share it.
+ */
+export async function shortLinkForPost(
+  userId: string,
+  postId: string,
+  targetUrl: string,
+): Promise<string> {
+  const rows = await query<{ code: string }>(
+    `insert into socialapp.short_links (code, user_id, post_id, target_url)
+     values ($1, $2, $3, $4)
+     on conflict (post_id, target_url) where post_id is not null
+       do update set target_url = excluded.target_url
+     returning code`,
+    [newCode(), userId, postId, targetUrl],
+  );
+  const code = rows[0]?.code;
+  if (!code) {
+    throw new Error("short link insert failed");
+  }
+  return `${BRAND.url}/l/${code}`;
+}
+
+/**
  * Crawlers and link-preview fetchers (chat apps, social networks, search engines) that open a
  * short link without a person clicking it. Matched case-insensitively against the User-Agent.
  */

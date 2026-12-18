@@ -2,6 +2,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { isDbConfigured } from "@/lib/db";
 import { refreshRecentInsights, snapshotAccountFollowers } from "@/lib/insights";
+import { refreshNetworkInsights } from "@/lib/networkInsights";
 
 function secretMatches(given: string | null, expected: string): boolean {
   if (!given) return false;
@@ -19,8 +20,20 @@ export async function POST(request: Request) {
     return Response.json({ status: "not_configured" });
   }
   try {
-    const [result, snapshots] = await Promise.all([refreshRecentInsights(), snapshotAccountFollowers()]);
-    return Response.json({ status: "ok", ...result, ...snapshots });
+    // Every network runs on its own: a failure in one never hides the others' results.
+    const [ig, snapshots, networks] = await Promise.allSettled([refreshRecentInsights(), snapshotAccountFollowers(), refreshNetworkInsights()]);
+    for (const r of [ig, snapshots, networks]) {
+      if (r.status === "rejected") console.error("refresh-insights step failed", r.reason instanceof Error ? r.reason.message : r.reason);
+    }
+    if (ig.status === "rejected" && snapshots.status === "rejected" && networks.status === "rejected") {
+      return Response.json({ status: "error" }, { status: 500 });
+    }
+    return Response.json({
+      status: "ok",
+      updated: ig.status === "fulfilled" ? ig.value.updated : 0,
+      snapshotted: snapshots.status === "fulfilled" ? snapshots.value.snapshotted : 0,
+      networks: networks.status === "fulfilled" ? networks.value : null,
+    });
   } catch (err) {
     console.error("refresh-insights job failed", err instanceof Error ? err.message : err);
     return Response.json({ status: "error" }, { status: 500 });
