@@ -1,22 +1,21 @@
-import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 import { BRAND } from "@/lib/brand";
 import { NetworkAuthError, oauthCookieName, openOAuthFlow } from "@/lib/networks/common";
 import { exchangeGbpCode, listGbpLocations } from "@/lib/networks/gbp";
 import { saveGbpLocation, storePendingGbp } from "@/lib/networks/gbpConnect";
-import { connectedUrl, seedChannelSchedule, settingsResultUrl } from "@/lib/networks/routes";
-import { requireWorkspaceUser } from "@/lib/workspace";
+import { connectedUrl, oauthRouteDeps, seedChannelSchedule, settingsResultUrl } from "@/lib/networks/routes";
 
 // One location: connected right away. Several: the Connect dialog shows the location picker.
 export async function GET(request: Request) {
-  const user = await requireWorkspaceUser("admin");
+  const deps = oauthRouteDeps();
+  const user = await deps.user();
   try {
     const url = new URL(request.url);
     const code = url.searchParams.get("code");
     const state = url.searchParams.get("state");
     const error = url.searchParams.get("error");
-    const store = await cookies();
+    const store = await deps.cookieJar();
     const flow = openOAuthFlow(store.get(oauthCookieName("gbp"))?.value);
     store.delete({ name: oauthCookieName("gbp"), path: "/api/gbp" });
     if (error) return NextResponse.redirect(settingsResultUrl("gbp", error === "access_denied" ? "declined" : "error"));

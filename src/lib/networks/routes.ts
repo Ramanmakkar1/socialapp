@@ -90,6 +90,41 @@ export async function completeConnect(userId: string, network: NetworkId, input:
   return connectedUrl(network, input.username);
 }
 
+type CookieJar = {
+  get(name: string): { value: string } | undefined;
+  delete(opts: { name: string; path: string }): unknown;
+};
+
+/** What finishOAuth needs from the request scope; swapped only by tests (setOAuthRouteDepsForTests). */
+export type OAuthRouteDeps = {
+  user: () => Promise<{ id: string }>;
+  cookieJar: () => Promise<CookieJar>;
+  complete: (userId: string, network: NetworkId, input: SaveAccountInput) => Promise<URL>;
+};
+
+const REAL_ROUTE_DEPS: OAuthRouteDeps = {
+  user: () => requireWorkspaceUser("admin"),
+  cookieJar: () => cookies(),
+  complete: (userId, network, input) => completeConnect(userId, network, input),
+};
+let routeDeps: OAuthRouteDeps = REAL_ROUTE_DEPS;
+
+/** Tests only: fake the signed-in user, the OAuth cookie and the account save. Pass nothing to restore. */
+export function setOAuthRouteDepsForTests(deps?: Partial<OAuthRouteDeps>): void {
+  routeDeps = deps ? { ...REAL_ROUTE_DEPS, ...deps } : REAL_ROUTE_DEPS;
+}
+
+/** The current request-scope dependencies (custom callbacks such as /api/gbp/callback use them too). */
+export function oauthRouteDeps(): OAuthRouteDeps {
+  return routeDeps;
+}
+
+/** connect_error code for a failure thrown by a network's connect step. */
+export function callbackErrorCode(err: unknown): string {
+  if (!(err instanceof NetworkAuthError)) return "error";
+  return ["instance_unreachable", "state_error", "declined"].includes(err.reason) ? err.reason : "error";
+}
+
 export async function finishOAuth(
   request: Request,
   network: NetworkId,
@@ -100,22 +135,22 @@ export async function finishOAuth(
   codeParam = "code",
 ): Promise<NextResponse> {
   // Outside the try so the /login redirect is not swallowed.
-  const user = await requireWorkspaceUser("admin");
+  const user = await routeDeps.user();
   try {
     const url = new URL(request.url);
     const code = url.searchParams.get(codeParam);
     const state = url.searchParams.get("state");
     const error = url.searchParams.get("error");
-    const store = await cookies();
+    const store = await routeDeps.cookieJar();
     const flow = openOAuthFlow(store.get(oauthCookieName(network))?.value);
     store.delete({ name: oauthCookieName(network), path: `/api/${network}` });
     if (error) return NextResponse.redirect(settingsResultUrl(network, error === "access_denied" || error === "user_cancelled" ? "declined" : "error"));
     if (!code || !state || !flow || state !== flow.state) return NextResponse.redirect(settingsResultUrl(network, "state_error"));
     const input = await connect(code, flow);
-    const done = await completeConnect(user.id, network, input);
+    const done = await routeDeps.complete(user.id, network, input);
     return NextResponse.redirect(next && done.searchParams.get("connected") === network ? next(input, done) : done);
   } catch (err) {
     console.error(`${network} callback failed`, err instanceof NetworkAuthError ? err.reason : "unexpected");
-    return NextResponse.redirect(settingsResultUrl(network, err instanceof NetworkAuthError && err.reason === "instance_unreachable" ? "instance_unreachable" : "error"));
+    return NextResponse.redirect(settingsResultUrl(network, callbackErrorCode(err)));
   }
 }
