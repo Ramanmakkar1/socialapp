@@ -12,8 +12,29 @@ const params = {
   hasPendingGate: false,
 };
 
-function handlers(opts: { enabled: boolean; repliesToday: number }): FakeHandler[] {
+type EchoOpts = { echoes?: { text: string; appId?: string; recipient?: string }[]; ourSent?: string[] };
+
+function handlers(opts: { enabled: boolean; repliesToday: number } & EchoOpts): FakeHandler[] {
   return [
+    {
+      // Message echoes (lastNativeHumanReplyAt): replies the business sent, e.g. from the Instagram app.
+      match: /payload::text like '%"is_echo": true%'/,
+      reply: () =>
+        (opts.echoes ?? []).map((e) => ({
+          received_at: new Date(),
+          payload: {
+            entry: [{
+              id: "ig1",
+              messaging: [{
+                sender: { id: "ig1" },
+                recipient: { id: e.recipient ?? "s1" },
+                message: { mid: "echo-1", text: e.text, is_echo: true, ...(e.appId ? { app_id: e.appId } : {}) },
+              }],
+            }],
+          },
+        })),
+    },
+    { match: /sent_at > now\(\) - interval '13 hours'/, reply: () => (opts.ourSent ?? []).map((message) => ({ message })) },
     {
       match: /from socialapp\.social_accounts a join socialapp\.users u/,
       reply: () => [
@@ -30,7 +51,7 @@ function handlers(opts: { enabled: boolean; repliesToday: number }): FakeHandler
   ];
 }
 
-async function run(opts: { enabled: boolean; repliesToday: number }) {
+async function run(opts: { enabled: boolean; repliesToday: number } & EchoOpts) {
   const { pool, calls } = createFakePool(handlers(opts));
   const restore = installFakePool(pool);
   const prevFetch = globalThis.fetch;
@@ -100,7 +121,8 @@ test("maybeQueueAiReply: happy path queues one ai_reply row", async () => {
   const inserts = calls.filter((c) => c.sql.startsWith("insert into socialapp.dm_queue"));
   assert.equal(inserts.length, 1);
   assert.match(inserts[0].sql, /'ai_reply'/);
-  assert.deepEqual(inserts[0].params, ["u1", "a1", "c1", "s1", "Thanks! A session is listed on our site."]);
+  // B6: every AI-written DM carries the automated-reply label.
+  assert.deepEqual(inserts[0].params, ["u1", "a1", "c1", "s1", "Thanks! A session is listed on our site. (automated reply)"]);
 });
 
 function metaPayload(messages: { mid: string | null; text: string; timestamp: number }[]) {
@@ -193,5 +215,27 @@ test("maybeQueueAiReply: echo of our own message returns false without any query
     assert.equal(calls.length, 0);
   } finally {
     restore();
+  }
+});
+
+test("maybeQueueAiReply: a reply typed in the native Instagram app (message echo) pauses the AI", async () => {
+  const { result, fetches } = await run({ enabled: true, repliesToday: 0, echoes: [{ text: "Hi! Sam from the team here." }] });
+  assert.equal(result, false);
+  assert.equal(fetches, 0);
+});
+
+test("maybeQueueAiReply: echoes of Poskoo's own sends (our app id or a message we sent) do not pause the AI", async () => {
+  const prevApp = process.env.META_APP_ID;
+  process.env.META_APP_ID = "our-app";
+  try {
+    const byAppId = await run({ enabled: true, repliesToday: 0, echoes: [{ text: "anything", appId: "our-app" }] });
+    assert.equal(byAppId.result, true);
+    const byText = await run({ enabled: true, repliesToday: 0, echoes: [{ text: "Here is your link" }], ourSent: ["Here is your link"] });
+    assert.equal(byText.result, true);
+    const otherPerson = await run({ enabled: true, repliesToday: 0, echoes: [{ text: "hello", recipient: "someone-else" }] });
+    assert.equal(otherPerson.result, true);
+  } finally {
+    if (prevApp === undefined) delete process.env.META_APP_ID;
+    else process.env.META_APP_ID = prevApp;
   }
 });

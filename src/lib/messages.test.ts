@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  extractEchoEvents,
   extractEmail,
   extractMessageEvents,
   extractPhone,
@@ -425,4 +426,26 @@ test("facebook login: the follower check for a follow-gated link asks graph.face
     assert.match(fetches[0], /^https:\/\/graph\.facebook\.com\/v23\.0\/lead\?fields=is_user_follow_business$/);
   });
   assert.deepEqual(kinds(world), [["rule-a", "gated_link"]]);
+});
+
+test("extractEchoEvents returns only the business's own messages (is_echo), with recipient and app id", () => {
+  const body = {
+    entry: [
+      {
+        id: "acc1",
+        messaging: [
+          { sender: { id: "acc1" }, recipient: { id: "user1" }, message: { mid: "e1", text: "typed in the app", is_echo: true } },
+          { sender: { id: "acc1" }, recipient: { id: "user2" }, message: { mid: "e2", text: "via api", is_echo: true, app_id: 123 } },
+          { sender: { id: "user1" }, recipient: { id: "acc1" }, message: { mid: "m1", text: "inbound" } },
+        ],
+      },
+    ],
+  };
+  assert.deepEqual(extractEchoEvents(body), [
+    { accountExternalId: "acc1", recipientId: "user1", text: "typed in the app", mid: "e1", appId: null },
+    { accountExternalId: "acc1", recipientId: "user2", text: "via api", mid: "e2", appId: "123" },
+  ]);
+  // Echoes never become inbound messages.
+  assert.equal(extractMessageEvents(body).length, 1);
+  assert.deepEqual(extractEchoEvents(null), []);
 });

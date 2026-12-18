@@ -104,6 +104,34 @@ export function parseAiReply(text: string): string | null {
   return s;
 }
 
+/** Disclosure added to every AI-written DM (Meta messaging policy, California B&P 17941, EU AI Act Art. 50). */
+export const DEFAULT_AI_REPLY_LABEL = "(automated reply)";
+const MAX_DM_CHARS = 1000;
+
+/** The label from AI_REPLY_LABEL (max 60 characters), else the default. It can be reworded but never switched off. */
+export function aiReplyLabel(): string {
+  const v = (process.env.AI_REPLY_LABEL ?? "").replace(/\s+/g, " ").trim();
+  return v ? v.slice(0, 60) : DEFAULT_AI_REPLY_LABEL;
+}
+
+/** Appends the automated-reply label, shortening the reply so the DM stays within Instagram's 1000 characters. */
+export function labelAiReply(reply: string, label = aiReplyLabel()): string {
+  const body = stripAiReplyLabel(reply, label);
+  const room = MAX_DM_CHARS - label.length - 1;
+  let text = body;
+  if (text.length > room) {
+    const cut = text.lastIndexOf(" ", room);
+    text = (cut > 0 ? text.slice(0, cut) : text.slice(0, room)).trimEnd();
+  }
+  return `${text} ${label}`;
+}
+
+/** The reply without a trailing label (so the model never sees, and copies, the label in its history). */
+export function stripAiReplyLabel(text: string, label = aiReplyLabel()): string {
+  const t = text.trimEnd();
+  return t.endsWith(label) ? t.slice(0, t.length - label.length).trimEnd() : t;
+}
+
 export type AiDmReplyResult = { ok: true; reply: string } | { ok: false; error: string };
 
 export async function generateAiDmReply(

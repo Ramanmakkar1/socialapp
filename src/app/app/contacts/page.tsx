@@ -30,7 +30,19 @@ type Contact = {
   last_seen_at: Date;
   tags: string[];
   rule_name: string | null;
+  /** Set when the person replied STOP to an automated DM (migration 062). */
+  opted_out_at: Date | null;
 };
+
+/** Contacts who replied STOP get no automated DMs (keyword replies, links, AI replies) until they reply START. */
+function OptedOutPill({ at }: { at: Date | null }) {
+  if (!at) return null;
+  return (
+    <span className={`${ui.pill} ${ui.pillPeach}`} title="This person replied STOP: Poskoo sends them no automated DMs until they reply START. Manual replies from the inbox still work.">
+      Opted out
+    </span>
+  );
+}
 
 function Header({ action }: { action?: ReactNode }) {
   return (
@@ -119,7 +131,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
   let contacts: Contact[];
   try {
     contacts = configured ? await query<Contact>(
-      `select c.id, c.username, c.name, c.email, c.phone, c.created_at, c.last_seen_at, c.tags, r.name as rule_name from socialapp.contacts c left join socialapp.dm_rules r on r.id = c.source_rule_id where ${where} order by c.last_seen_at desc, c.id desc limit $${params.length + 1} offset $${params.length + 2}`,
+      `select c.id, c.username, c.name, c.email, c.phone, c.created_at, c.last_seen_at, c.tags, r.name as rule_name, (select max(o.opted_out_at) from socialapp.dm_opt_outs o join socialapp.social_accounts sa on sa.id = o.social_account_id where sa.user_id = c.user_id and o.recipient_external_id = c.external_id) as opted_out_at from socialapp.contacts c left join socialapp.dm_rules r on r.id = c.source_rule_id where ${where} order by c.last_seen_at desc, c.id desc limit $${params.length + 1} offset $${params.length + 2}`,
       [...params, pageSize, offset]
     ) : [];
   } catch {
@@ -246,6 +258,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
                   <div className="flex items-center gap-3">
                     <span className={styles.avatar} aria-hidden="true">{initialsFor(contact)}</span>
                     <p className={`m-0 break-all font-semibold text-[var(--poskoo-ink)]`}>{contact.username ? `@${contact.username}` : "—"}</p>
+                    <OptedOutPill at={contact.opted_out_at} />
                   </div>
                   {contact.name ? <p className="mt-1 break-all text-sm text-[var(--poskoo-muted)]">{contact.name}</p> : null}
                   <dl className={`mt-3 grid gap-2 text-sm ${styles.mobileDl}`}>
@@ -290,6 +303,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
                       <span className="min-w-0">
                         <span className="block break-all font-semibold text-[var(--poskoo-ink)]">{contact.username ? `@${contact.username}` : "—"}</span>
                         {contact.name ? <span className="block break-all text-xs text-[var(--poskoo-muted)]">{contact.name}</span> : null}
+                        {contact.opted_out_at ? <span className="mt-1 block"><OptedOutPill at={contact.opted_out_at} /></span> : null}
                       </span>
                     </span>
                   </td>

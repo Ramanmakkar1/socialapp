@@ -197,7 +197,7 @@ type MockSocialAccount = {
   auth_type?: string;
 };
 
-type MockDmQueueRow = QueueRow & { next_attempt_at?: number; sent_at?: number | null; last_error?: string | null };
+type MockDmQueueRow = QueueRow & { next_attempt_at?: number; sent_at?: number | null; last_error?: string | null; opted_out?: boolean };
 
 type InboundMock = Date | null | "throw";
 
@@ -353,6 +353,7 @@ function installSendDueDmsHarness(
           attempts: q.attempts,
           kind: q.kind,
           created_at: new Date(q.created_at),
+          opted_out: q.opted_out ?? false,
         })),
       };
     }
@@ -1406,4 +1407,38 @@ test("sendDueDms: hitting the monthly limit triggers one 'auto-DMs paused' e-mai
   } finally {
     console.info = previousInfo;
   }
+});
+
+test("sendDueDms: a person who replied STOP gets no automated DM; the confirmation and rule-less AI replies to others still go out", async () => {
+  const accountId = "acc-1";
+  const rules: RuleRow[] = [{ id: "rule-active", user_id: "user-1", social_account_id: accountId, status: "active" }];
+  const sentBodies: string[] = [];
+  globalThis.fetch = async (_url: string | URL | Request, init?: RequestInit) => {
+    sentBodies.push(String(init?.body ?? ""));
+    return { ok: true, text: async () => "" } as Response;
+  };
+  const queue = [
+    baseQueueRow({ id: "auto", social_account_id: accountId, opted_out: true, message: "automated" }),
+    baseQueueRow({ id: "ai", social_account_id: accountId, opted_out: false, kind: "ai_reply", rule_id: null, comment_id: "c2", message: "AI for someone else (automated reply)", recipient_external_id: "r2" }),
+    baseQueueRow({ id: "confirm", social_account_id: accountId, opted_out: true, kind: "opt_out_confirm", rule_id: null, comment_id: "c3", message: "You won't get automated messages" }),
+  ];
+  await withSendDueDmsEnv(
+    [{ id: accountId, external_id: "ig-1", status: "active", dm_cooldown_until: null, access_token_enc: "", created_at: 1 }],
+    queue,
+    rules,
+    async () => {
+      const { sendDueDms } = await import("./sender.ts");
+      const { OPTED_OUT_SKIP_ERROR } = await import("./dmOptOut.ts");
+      const result = await sendDueDms(50);
+      assert.equal(result.sent, 2);
+      assert.equal(result.skipped, 1);
+      const auto = queue.find((q) => q.id === "auto")!;
+      assert.equal(auto.status, "skipped");
+      assert.equal(auto.last_error, OPTED_OUT_SKIP_ERROR);
+      assert.equal(queue.find((q) => q.id === "ai")!.status, "sent");
+      assert.equal(queue.find((q) => q.id === "confirm")!.status, "sent");
+      assert.equal(sentBodies.length, 2);
+      assert.ok(!sentBodies.some((b) => b.includes('"text":"automated"')));
+    }
+  );
 });

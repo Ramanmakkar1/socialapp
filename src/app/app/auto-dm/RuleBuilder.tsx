@@ -659,7 +659,7 @@ export default function RuleBuilder({
             <label htmlFor="rule-builder-dm" className={ui.label}>Message</label>
             <textarea id="rule-builder-dm" required rows={7} maxLength={1000} value={dmText} onChange={(event) => setDmText(event.target.value)} className={`${INPUT} resize-y`} placeholder="Hey {{username}}! Here is your link 👉 {{link}}" />
             <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
-              <p className="m-0 text-xs text-[var(--poskoo-muted)]">Use {"{{username}}"} and {"{{link}}"} where you need them.</p>
+              <p className="m-0 text-xs text-[var(--poskoo-muted)]">Use {"{{username}}"} and {"{{link}}"} where you need them. Anyone who replies STOP gets no more automated DMs (they can reply START to opt back in).</p>
               <span className={`text-xs font-semibold ${dmText.length >= 900 ? "text-[var(--poskoo-coral)]" : "text-[var(--poskoo-muted)]"}`}>{dmText.length}/1000</span>
             </div>
             <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)]">

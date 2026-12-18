@@ -261,3 +261,26 @@ test('parseAiReply: cuts a 1500-char reply to at most 1000 at the last space', (
   assert.ok(!out.endsWith(' '));
   assert.ok(long.startsWith(out));
 });
+
+test("labelAiReply: appends the automated-reply label, configurable but never empty, and fits 1000 characters", async () => {
+  const { labelAiReply, aiReplyLabel, stripAiReplyLabel, DEFAULT_AI_REPLY_LABEL } = await import("./aiReply.ts");
+  const prev = process.env.AI_REPLY_LABEL;
+  try {
+    delete process.env.AI_REPLY_LABEL;
+    assert.equal(aiReplyLabel(), DEFAULT_AI_REPLY_LABEL);
+    assert.equal(labelAiReply("Hi there!"), "Hi there! (automated reply)");
+    // Not doubled when the text already ends with it; stripped for the model's history.
+    assert.equal(labelAiReply("Hi there! (automated reply)"), "Hi there! (automated reply)");
+    assert.equal(stripAiReplyLabel("Hi there! (automated reply)"), "Hi there!");
+    process.env.AI_REPLY_LABEL = "   ";
+    assert.equal(aiReplyLabel(), DEFAULT_AI_REPLY_LABEL);
+    process.env.AI_REPLY_LABEL = "- sent by our AI assistant";
+    assert.equal(labelAiReply("Hello"), "Hello - sent by our AI assistant");
+    const long = labelAiReply("word ".repeat(400));
+    assert.ok(long.length <= 1000, String(long.length));
+    assert.ok(long.endsWith("- sent by our AI assistant"));
+  } finally {
+    if (prev === undefined) delete process.env.AI_REPLY_LABEL;
+    else process.env.AI_REPLY_LABEL = prev;
+  }
+});

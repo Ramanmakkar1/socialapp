@@ -71,8 +71,14 @@ export function rule(overrides: Partial<WRule> & Pick<WRule, "id">): WRule {
 export type WMagnet = { id: string; user_id: string; title: string; rule_ids: string[] };
 export type WDelivery = { lead_magnet_id: string; rule_id: string; contact_id: string };
 
-export function createDmWorld(init: { accounts: WAccount[]; rules?: WRule[]; contacts?: WContact[]; queue?: WQueue[]; missingMediaColumn?: boolean; magnets?: WMagnet[] }) {
+/** A STOP opt-out (migration 062): no automated DMs from this account to this person. */
+export type WOptOut = { social_account_id: string; recipient_external_id: string; keyword: string | null };
+
+export function createDmWorld(init: { accounts: WAccount[]; rules?: WRule[]; contacts?: WContact[]; queue?: WQueue[]; missingMediaColumn?: boolean; magnets?: WMagnet[]; optOuts?: WOptOut[] }) {
   const accounts = init.accounts;
+  const optOuts = init.optOuts ?? [];
+  const optedOut = (accountId: unknown, recipient: unknown) =>
+    optOuts.findIndex((o) => o.social_account_id === accountId && o.recipient_external_id === recipient);
   const magnets = init.magnets ?? [];
   const deliveries: WDelivery[] = [];
   const contactTags = new Map<string, string[]>();
@@ -91,6 +97,64 @@ export function createDmWorld(init: { accounts: WAccount[]; rules?: WRule[]; con
       (g.kind === "gated_link" || (g.kind === "follow_check" && g.status === "pending")));
 
   const handlers: FakeHandler[] = [
+    // STOP / START (dmOptOut.ts)
+    {
+      match: /^select 1 as opted_out from socialapp\.dm_opt_outs/,
+      reply: (p) => (optedOut(p[0], p[1]) >= 0 ? [{ opted_out: 1 }] : []),
+    },
+    {
+      match: /^insert into socialapp\.dm_opt_outs/,
+      reply: (p) => {
+        if (optedOut(p[0], p[1]) >= 0) return [];
+        optOuts.push({ social_account_id: String(p[0]), recipient_external_id: String(p[1]), keyword: (p[2] as string | null) ?? null });
+        return [{ social_account_id: p[0] }];
+      },
+    },
+    {
+      match: /^delete from socialapp\.dm_opt_outs/,
+      reply: (p) => {
+        const i = optedOut(p[0], p[1]);
+        if (i < 0) return [];
+        optOuts.splice(i, 1);
+        return [{ social_account_id: p[0] }];
+      },
+    },
+    {
+      match: /^update socialapp\.dm_queue set status='skipped', last_error=\$3 where social_account_id=\$1 and recipient_external_id=\$2/,
+      reply: (p) => {
+        for (const q of queue) {
+          if (q.social_account_id === p[0] && q.recipient_external_id === p[1] && q.status === "pending" &&
+              q.kind !== "manual_reply" && q.kind !== "opt_out_confirm") {
+            q.status = "skipped";
+            q.last_error = String(p[2]);
+          }
+        }
+        return [];
+      },
+    },
+    {
+      match: /^insert into socialapp\.contacts \(user_id, social_account_id, platform, external_id\) values/,
+      reply: (p) => {
+        let c = contacts.find((x) => x.user_id === p[0] && x.external_id === p[2]);
+        if (!c) {
+          c = { id: `contact-${++seq}`, user_id: String(p[0]), social_account_id: String(p[1]), external_id: String(p[2]), username: null, email: null, phone: null, source_rule_id: null };
+          contacts.push(c);
+        }
+        return [{ id: c.id }];
+      },
+    },
+    {
+      match: /^insert into socialapp\.dm_queue .* 'opt_out_confirm', now\(\)\)/,
+      reply: (p) => {
+        const row: WQueue = {
+          id: `q-${++seq}`, user_id: String(p[0]), social_account_id: String(p[1]), rule_id: null, contact_id: (p[2] as string | null) ?? null,
+          comment_id: null, recipient_external_id: String(p[3]), message: String(p[4]), status: "pending", kind: "opt_out_confirm",
+          attempts: 0, last_error: null, created_at: Date.now(), sent_at: null, next_attempt_at: Date.now(),
+        };
+        queue.push(row);
+        return [];
+      },
+    },
     {
       match: /^select id, user_id from socialapp\.social_accounts where platform='instagram' and external_id=\$1/,
       reply: (p) => accounts.filter((a) => a.external_id === p[0] && a.status === "active").map((a) => ({ id: a.id, user_id: a.user_id })),
@@ -226,7 +290,7 @@ export function createDmWorld(init: { accounts: WAccount[]; rules?: WRule[]; con
     },
   ];
 
-  return { accounts, rules, contacts, queue, handlers, barrier, magnets, deliveries, contactTags };
+  return { accounts, rules, contacts, queue, handlers, barrier, magnets, deliveries, contactTags, optOuts };
 }
 
 /** A gate prompt that was delivered to `recipient` for `ruleId`. */

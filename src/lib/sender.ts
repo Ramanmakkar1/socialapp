@@ -3,6 +3,7 @@ import type pg from "pg";
 import { decryptToken } from "@/lib/crypto";
 import { getPool, query } from "@/lib/db";
 import { isFollower } from "@/lib/followCheck";
+import { OPTED_OUT_SKIP_ERROR, OPT_OUT_CONFIRM_KIND, isAutomatedKind } from "@/lib/dmOptOut";
 import { recordLeadMagnetDelivery } from "@/lib/leadMagnets";
 import { FOLLOW_NUDGE_MESSAGE } from "@/lib/messages";
 import { hasUnresolvedLinkToken } from "@/lib/rules";
@@ -40,6 +41,8 @@ type QueueRow = {
   attempts: number;
   kind: string;
   created_at?: Date | null;
+  /** The person replied STOP to this account (migration 062). */
+  opted_out?: boolean | null;
 };
 
 export const FOLLOW_CHECK_GAVE_UP =
@@ -78,9 +81,13 @@ function metaMessage(body: unknown, fallback: string): string {
 /** Revalidate queue row against dm_rules immediately before send. */
 export async function gateDmSendByRule(
   client: pg.PoolClient,
-  row: Pick<QueueRow, "rule_id" | "user_id">,
+  row: Pick<QueueRow, "rule_id" | "user_id"> & { kind?: string },
   socialAccountId: string
 ): Promise<GateDmResult> {
+  // Messages that never belong to an automation rule: AI replies and the STOP / START confirmation.
+  if (!row.rule_id && (row.kind === "ai_reply" || row.kind === OPT_OUT_CONFIRM_KIND)) {
+    return { action: "send" };
+  }
   if (!row.rule_id) {
     return { action: "skip", error: "Automation rule is missing" };
   }
@@ -253,7 +260,11 @@ async function sendForAccount(pool: pg.Pool, account: AccountRow, token: string,
         if (budget > 0) {
           const dueLimit = Math.min(DUE_ROW_LIMIT, budget);
           const dueRes = await client.query<QueueRow>(
-            `select q.id, q.user_id, q.rule_id, q.contact_id, q.comment_id, q.recipient_external_id, q.message, q.attempts, q.kind, q.created_at
+            `select q.id, q.user_id, q.rule_id, q.contact_id, q.comment_id, q.recipient_external_id, q.message, q.attempts, q.kind, q.created_at,
+               exists (
+                 select 1 from socialapp.dm_opt_outs o
+                 where o.social_account_id = q.social_account_id and o.recipient_external_id = q.recipient_external_id
+               ) as opted_out
              from socialapp.dm_queue q
              where q.social_account_id=$1 and q.status='pending' and q.next_attempt_at <= now()
              and exists (
@@ -295,6 +306,12 @@ async function sendForAccount(pool: pg.Pool, account: AccountRow, token: string,
     for (const row of due) {
       if (left <= 0) break;
       unhandled.delete(row.id);
+      if (row.opted_out && isAutomatedKind(row.kind)) {
+        // STOP was honoured: never send an automated DM to this person (manual replies still go out).
+        await client.query("update socialapp.dm_queue set status='skipped', last_error=$2 where id=$1", [row.id, OPTED_OUT_SKIP_ERROR]);
+        run.result.skipped += 1;
+        continue;
+      }
       const gate = await gateDmSendByRule(client, row, account.id);
       if (gate.action === "wait") {
         // Rule paused since the claim: give the lease back so it waits like any paused row.
@@ -320,7 +337,8 @@ async function sendForAccount(pool: pg.Pool, account: AccountRow, token: string,
         run.result.failed += 1;
         continue;
       }
-      const automated = row.kind !== "manual_reply";
+      // The STOP / START confirmation is not counted against the plan's monthly auto-DM limit.
+      const automated = row.kind !== "manual_reply" && row.kind !== OPT_OUT_CONFIRM_KIND;
       if (automated) {
         let used = run.monthlyByUser.get(row.user_id);
         if (used === undefined) {

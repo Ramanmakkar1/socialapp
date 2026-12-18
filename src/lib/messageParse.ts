@@ -68,6 +68,51 @@ export function extractMessageEvents(body: unknown): MessageEvent[] {
   return out;
 }
 
+/** A message the business account itself sent (Meta "message echo", message.is_echo = true). */
+export type EchoEvent = {
+  accountExternalId: string;
+  /** The person the business wrote to. */
+  recipientId: string;
+  text: string;
+  mid: string | null;
+  /** The app that sent it, when Meta says so (absent for the native Instagram app). */
+  appId: string | null;
+};
+
+/**
+ * Message echoes from a webhook body. Used ONLY to notice that a person on the team answered
+ * from the native Instagram app, so the AI hand-off pauses (aiReplyQueue.ts). Never treated as
+ * inbound messages (extractMessageEvents keeps skipping them).
+ */
+export function extractEchoEvents(body: unknown): EchoEvent[] {
+  const out: EchoEvent[] = [];
+  try {
+    if (!isRecord(body) || !Array.isArray(body.entry)) return out;
+    for (const entry of body.entry) {
+      if (!isRecord(entry) || entry.id === undefined || entry.id === null || !Array.isArray(entry.messaging)) continue;
+      const accountExternalId = String(entry.id);
+      for (const item of entry.messaging) {
+        if (!isRecord(item) || !isRecord(item.message) || item.message.is_echo !== true) continue;
+        const recipient = item.recipient;
+        if (!isRecord(recipient) || recipient.id === undefined || recipient.id === null) continue;
+        const recipientId = String(recipient.id);
+        if (recipientId === accountExternalId) continue;
+        const message = item.message;
+        out.push({
+          accountExternalId,
+          recipientId,
+          text: typeof message.text === "string" ? message.text : "",
+          mid: message.mid != null ? String(message.mid) : null,
+          appId: message.app_id != null ? String(message.app_id) : null,
+        });
+      }
+    }
+  } catch {
+    // never throw on malformed webhook payloads
+  }
+  return out;
+}
+
 export function extractEmail(text: string): string | null {
   const match = text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
   if (!match) {

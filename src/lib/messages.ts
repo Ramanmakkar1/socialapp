@@ -1,6 +1,7 @@
 import { maybeQueueAiReply } from "@/lib/aiReplyQueue";
 import { buildCommentDmMessage } from "@/lib/commentMessage";
 import { getPool, query } from "@/lib/db";
+import { applyOptOutCommand, isOptedOut, optOutCommand } from "@/lib/dmOptOut";
 import { accountToken, isFollower } from "@/lib/followCheck";
 import { recordLeadMagnetDelivery } from "@/lib/leadMagnets";
 import { shortLinkFor } from "@/lib/links";
@@ -253,6 +254,16 @@ export async function processMessageEvents(
       );
       const account = accounts[0];
       if (!account) {
+        continue;
+      }
+      // STOP / START (whole message) switch automated DMs off / on for this person (dmOptOut.ts).
+      const command = optOutCommand(event.text);
+      if (command) {
+        if (await applyOptOutCommand(account, event.senderId, command, event.text)) updated += 1;
+        continue;
+      }
+      // Opted out: no keyword replies, gated links, nudges or AI replies. Manual inbox replies still work.
+      if (await isOptedOut(account.id, event.senderId)) {
         continue;
       }
       if (event.storyReply && (await handleStoryReply(account, event))) {
