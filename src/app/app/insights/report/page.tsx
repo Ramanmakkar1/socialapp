@@ -1,5 +1,6 @@
 
-import { buildGrowthSeries, getGrowthSnapshots, getPostPerformance, parsePeriod, PERIOD_OPTIONS } from "@/lib/analytics";
+import { buildGrowthSeries, getGrowthSnapshots, getInsightsFilters, getPostPerformance, parsePeriod, PERIOD_OPTIONS } from "@/lib/analytics";
+import { platformName } from "@/lib/analyticsCsv";
 import { CommentTimes, GrowthChart } from "../Charts";
 import { getCommentTimeCells } from "../commentTimes";
 import { BRAND } from "@/lib/brand";
@@ -24,17 +25,22 @@ function formatMetric(value: number | null): string {
 }
 
 function formatPlatforms(platforms: string[]): string {
-  return platforms.map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(", ");
+  return platforms.map(platformName).join(", ");
 }
 
-export default async function AnalyticsReportPage({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
+export default async function AnalyticsReportPage({ searchParams }: { searchParams: Promise<{ range?: string; platform?: string; account?: string }> }) {
   const user = await requireWorkspaceUser();
-  const { range: rangeParam } = await searchParams;
+  const { range: rangeParam, platform: platformParam, account: accountParam } = await searchParams;
   const period = parsePeriod(rangeParam);
+  // Same platform / channel filter as the Insights page (unknown values mean "all").
+  const { channels, platforms } = await getInsightsFilters(user.id);
+  const platform = platformParam && platforms.includes(platformParam) ? platformParam : null;
+  const channel = channels.find((c) => c.id === accountParam && (!platform || c.platform === platform)) ?? null;
+  const scope = channel ? `${channel.username ?? platformName(channel.platform)} · ${platformName(channel.platform)}` : platform ? platformName(platform) : "All platforms";
 
   const [postPerformance, growthSnapshots, commentCells] = await Promise.all([
-    getPostPerformance(user.id, period.range),
-    getGrowthSnapshots(user.id, period.range),
+    getPostPerformance(user.id, period.range, channel?.id ?? null, platform),
+    getGrowthSnapshots(user.id, period.range, channel?.id ?? null),
     getCommentTimeCells(user.id),
   ]);
 
@@ -52,7 +58,7 @@ export default async function AnalyticsReportPage({ searchParams }: { searchPara
           <p className={styles.eyebrow}>{BRAND.name} · Analytics report</p>
           <h1 className={styles.title}>Post performance, {period.phrase}</h1>
           <p className={styles.meta}>
-            {user.email} · Generated {generatedAt.toLocaleDateString("en-US", { dateStyle: "medium" })}
+            {user.email} · {scope} · Generated {generatedAt.toLocaleDateString("en-US", { dateStyle: "medium" })}
           </p>
         </div>
         <PrintButton />
@@ -89,6 +95,7 @@ export default async function AnalyticsReportPage({ searchParams }: { searchPara
                   <th scope="col" className={styles.num}>Likes</th>
                   <th scope="col" className={styles.num}>Comments</th>
                   <th scope="col" className={styles.num}>Saves</th>
+                  <th scope="col" className={styles.num}>Shares</th>
                   <th scope="col" className={styles.num}>Link clicks</th>
                 </tr>
               </thead>
@@ -105,6 +112,7 @@ export default async function AnalyticsReportPage({ searchParams }: { searchPara
                     <td className={styles.num}>{formatMetric(row.likes)}</td>
                     <td className={styles.num}>{formatMetric(row.comments)}</td>
                     <td className={styles.num}>{formatMetric(row.saved)}</td>
+                    <td className={styles.num}>{formatMetric(row.shares ?? null)}</td>
                     <td className={styles.num}>{row.linkClicks.toLocaleString("en-US")}</td>
                   </tr>
                 ))}

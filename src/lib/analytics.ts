@@ -71,8 +71,8 @@ export function parseRangeDays(value: string | null | undefined): number {
 // src/lib/networkInsights.ts). Optional filters: one connected account, one platform.
 // Link clicks = tracked DM-rule links (since publishing) + the post's own caption short links (085).
 // Tolerates missing columns/tables: returns [] on any query error.
-const metric = (key: string) =>
-  `sum(case when jsonb_typeof(t.insights->'${key}') = 'number' then (t.insights->>'${key}')::numeric end)`;
+const num = (key: string) => `case when jsonb_typeof(t.insights->'${key}') = 'number' then (t.insights->>'${key}')::numeric end`;
+const metric = (key: string) => `sum(${num(key)})`;
 
 export async function getPostPerformance(
   userId: string,
@@ -87,6 +87,17 @@ export async function getPostPerformance(
         select p.id, p.caption, p.dm_rule_id,
           max(t.published_at) as published_ts,
           array_agg(distinct t.platform) as platforms,
+          -- One entry per published target, for the per-network breakdown under each post.
+          jsonb_agg(jsonb_build_object(
+            'platform', t.platform,
+            'account', coalesce(nullif(a.username, ''), nullif(y.title, '')),
+            'reach', ${num("reach")},
+            'views', coalesce(${num("views")}, ${num("impressions")}),
+            'likes', ${num("likes")},
+            'comments', ${num("comments")},
+            'saved', coalesce(${num("saved")}, ${num("saves")}),
+            'shares', ${num("shares")}
+          ) order by t.platform, t.published_at) as networks,
           ${metric("reach")}::bigint as reach,
           sum(coalesce(
             case when jsonb_typeof(t.insights->'views') = 'number' then (t.insights->>'views')::numeric end,
@@ -107,6 +118,8 @@ export async function getPostPerformance(
           end)::bigint as reach_engaged
         from socialapp.scheduled_posts p
         join socialapp.post_targets t on t.post_id = p.id
+        left join socialapp.social_accounts a on a.id = t.social_account_id
+        left join socialapp.youtube_channels y on y.id = t.youtube_channel_id
         where p.user_id = $1
           and t.status = 'published'
           and t.published_at >= $2 and t.published_at < $3
@@ -117,6 +130,7 @@ export async function getPostPerformance(
         select rp.id, rp.caption,
           to_json(rp.published_ts) #>> '{}' as "publishedAt",
           rp.platforms,
+          rp.networks,
           rp.reach::int as reach,
           rp.views::int as impressions,
           rp.likes::int as likes,
@@ -216,5 +230,40 @@ export function buildGrowthSeries(today: string, days: number, rows: GrowthSnaps
 }
 
 // CSV helpers + the row type live in the client-safe analyticsCsv.ts; re-exported here for server callers.
-export { PERFORMANCE_CSV_HEADERS, performanceCsvRows, toCsv } from "@/lib/analyticsCsv";
-export type { PostPerformanceRow } from "@/lib/analyticsCsv";
+export { NETWORK_CSV_HEADERS, PERFORMANCE_CSV_HEADERS, networkCsvRows, performanceCsvRows, toCsv } from "@/lib/analyticsCsv";
+export type { PostNetworkRow, PostPerformanceRow } from "@/lib/analyticsCsv";
+
+export type InsightsChannel = { id: string; platform: string; username: string | null };
+
+/**
+ * Channels for the Insights filter: connected accounts plus YouTube channels (their own table), and
+ * the platforms the workspace has published to. Returns empty lists on any query error.
+ */
+export async function getInsightsFilters(userId: string): Promise<{ channels: InsightsChannel[]; platforms: string[] }> {
+  if (!isDbConfigured()) return { channels: [], platforms: [] };
+  try {
+    const [accounts, youtube, platforms] = await Promise.all([
+      query<InsightsChannel>(
+        "select id::text, platform, username from socialapp.social_accounts where user_id=$1 and status in ('active','expired') order by platform, created_at",
+        [userId],
+      ),
+      query<InsightsChannel>(
+        "select id::text, 'youtube' as platform, nullif(title, '') as username from socialapp.youtube_channels where user_id=$1 and status='active' order by created_at",
+        [userId],
+      ).catch(() => []),
+      query<{ platform: string }>(
+        `select distinct t.platform from socialapp.post_targets t join socialapp.scheduled_posts p on p.id = t.post_id
+         where p.user_id=$1 and t.status='published' order by 1`,
+        [userId],
+      ),
+    ]);
+    return { channels: [...accounts, ...youtube], platforms: platforms.map((r) => r.platform) };
+  } catch {
+    return { channels: [], platforms: [] };
+  }
+}
+
+/** Sum of one metric over rows; null when no row reports it (unknown, not zero). */
+export function sumMetric(rows: PostPerformanceRow[], key: "reach" | "impressions" | "likes" | "comments" | "saved" | "shares"): number | null {
+  return rows.some((r) => r[key] != null) ? rows.reduce((acc, r) => acc + (r[key] ?? 0), 0) : null;
+}

@@ -1,11 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import Link from "next/link";
-import { Download, Image as ImageIcon, MoreHorizontal } from "lucide-react";
+import { ChevronDown, ChevronRight, Download, Image as ImageIcon, MoreHorizontal } from "lucide-react";
 import LocalTime from "@/components/LocalTime";
 import {
+  NETWORK_CSV_HEADERS,
   PERFORMANCE_CSV_HEADERS,
+  networkCsvRows,
   performanceCsvRows,
   platformName,
   toCsv,
@@ -37,6 +39,16 @@ function formatMetric(value: number | null): string {
 export default function PostPerformanceTable({ rows, thumbs = {} }: { rows: PostPerformanceRow[]; thumbs?: Record<string, string> }) {
   const [sortKey, setSortKey] = useState<SortKey>("publishedAt");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
+  const hasBreakdown = rows.some((r) => (r.networks?.length ?? 0) > 1);
+
+  function toggleOpen(id: string) {
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  }
 
   const sorted = useMemo(() => {
     const copy = [...rows];
@@ -56,13 +68,13 @@ export default function PostPerformanceTable({ rows, thumbs = {} }: { rows: Post
     }
   }
 
-  function exportCsv() {
-    const csv = toCsv(PERFORMANCE_CSV_HEADERS, performanceCsvRows(sorted));
+  function exportCsv(byNetwork: boolean) {
+    const csv = byNetwork ? toCsv(NETWORK_CSV_HEADERS, networkCsvRows(sorted)) : toCsv(PERFORMANCE_CSV_HEADERS, performanceCsvRows(sorted));
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "poskoo-post-performance.csv";
+    a.download = byNetwork ? "poskoo-post-performance-by-network.csv" : "poskoo-post-performance.csv";
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -91,10 +103,18 @@ export default function PostPerformanceTable({ rows, thumbs = {} }: { rows: Post
     <div>
       <div className={styles.tableToolbar}>
         <span className={styles.subtle}>{rows.length} {rows.length === 1 ? "post" : "posts"}</span>
-        <button type="button" className={styles.ghostBtn} onClick={exportCsv} disabled={rows.length === 0}>
-          <Download width={15} height={15} aria-hidden="true" />
-          Export CSV
-        </button>
+        <div className={styles.tableActions}>
+          {hasBreakdown && (
+            <button type="button" className={styles.ghostBtn} onClick={() => exportCsv(true)}>
+              <Download width={15} height={15} aria-hidden="true" />
+              CSV by network
+            </button>
+          )}
+          <button type="button" className={styles.ghostBtn} onClick={() => exportCsv(false)} disabled={rows.length === 0}>
+            <Download width={15} height={15} aria-hidden="true" />
+            Export CSV
+          </button>
+        </div>
       </div>
       <div className={styles.tableWrap}>
         <table className={`${styles.table} ${styles.perfTable}`}>
@@ -107,8 +127,13 @@ export default function PostPerformanceTable({ rows, thumbs = {} }: { rows: Post
             </tr>
           </thead>
           <tbody>
-            {sorted.map((row, i) => (
-              <tr key={row.id}>
+            {sorted.map((row, i) => {
+              const networks = row.networks ?? [];
+              const expandable = networks.length > 1;
+              const expanded = expandable && open.has(row.id);
+              return (
+              <Fragment key={row.id}>
+              <tr>
                 <td className={styles.rankCol}>{i + 1}</td>
                 <td>
                   <div className={styles.postCell}>
@@ -127,6 +152,12 @@ export default function PostPerformanceTable({ rows, thumbs = {} }: { rows: Post
                         {row.platforms.map((p) => (
                           <span key={p} className={styles.typeChip}>{platformName(p)}</span>
                         ))}
+                        {expandable && (
+                          <button type="button" className={styles.expandBtn} aria-expanded={expanded} onClick={() => toggleOpen(row.id)}>
+                            {expanded ? <ChevronDown width={13} height={13} aria-hidden="true" /> : <ChevronRight width={13} height={13} aria-hidden="true" />}
+                            By network
+                          </button>
+                        )}
                       </p>
                     </div>
                   </div>
@@ -146,7 +177,23 @@ export default function PostPerformanceTable({ rows, thumbs = {} }: { rows: Post
                   </details>
                 </td>
               </tr>
-            ))}
+              {expanded && networks.map((n, j) => (
+                <tr key={`${row.id}-${j}`} className={styles.netRow}>
+                  <td />
+                  <td>
+                    <span className={styles.typeChip}>{platformName(n.platform)}</span>
+                    {n.account ? <span className={styles.netAccount}>{n.account}</span> : null}
+                  </td>
+                  {[n.reach, n.views, n.likes, n.comments, n.saved, n.shares].map((v, k) => (
+                    <td key={k} className={`${styles.num} tabular-nums`}>{formatMetric(v)}</td>
+                  ))}
+                  <td className={styles.num} />
+                  <td />
+                </tr>
+              ))}
+              </Fragment>
+              );
+            })}
           </tbody>
         </table>
       </div>

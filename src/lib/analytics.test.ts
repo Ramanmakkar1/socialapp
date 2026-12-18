@@ -178,3 +178,75 @@ test("getPostPerformance sums every network's insights, filters by platform, cou
   assert.match(withCaption!.sql, /where s\.post_id = rp\.id/);
   assert.doesNotMatch(fallback!.sql, /s\.post_id/, "retries without caption clicks before migration 085");
 });
+
+test("getPostPerformance returns a per-network breakdown (account name from the account or YouTube channel)", async () => {
+  const { createFakePool, installFakePool } = await import("../test-utils/fakePool.ts");
+  const { pool, calls } = createFakePool([{ match: /with rp as/, reply: () => [] }]);
+  const restore = installFakePool(pool);
+  try {
+    const { getPostPerformance } = await import("./analytics.ts");
+    await getPostPerformance("u1", 7);
+  } finally {
+    restore();
+  }
+  const sql = calls[0]!.sql;
+  assert.match(sql, /jsonb_agg\(jsonb_build_object\(\s*'platform', t\.platform/);
+  assert.match(sql, /left join socialapp\.social_accounts a on a\.id = t\.social_account_id/);
+  assert.match(sql, /left join socialapp\.youtube_channels y on y\.id = t\.youtube_channel_id/);
+  assert.match(sql, /rp\.networks/);
+});
+
+test("networkCsvRows: one line per post and network; posts without a breakdown are skipped", async () => {
+  const { NETWORK_CSV_HEADERS, networkCsvRows } = await import("./analyticsCsv.ts");
+  const base = { publishedAt: "2026-12-01T10:00:00Z", reach: null, impressions: 30, likes: 7, comments: 1, saved: null, linkClicks: 4 };
+  const rows = networkCsvRows([
+    {
+      ...base, id: "p1", caption: "Launch day", platforms: ["bluesky", "linkedin"],
+      networks: [
+        { platform: "bluesky", account: "brand.bsky.social", reach: null, views: null, likes: 5, comments: 1, saved: null, shares: 2 },
+        { platform: "linkedin", account: null, reach: null, views: 30, likes: 2, comments: 0, saved: null, shares: null },
+      ],
+    },
+    { ...base, id: "p2", caption: "Old row", platforms: ["instagram"] },
+  ]);
+  assert.equal(NETWORK_CSV_HEADERS.length, 10);
+  assert.deepEqual(rows, [
+    ["Launch day", "2026-12-01T10:00:00Z", "Bluesky", "brand.bsky.social", null, null, 5, 1, null, 2],
+    ["Launch day", "2026-12-01T10:00:00Z", "LinkedIn", "", null, 30, 2, 0, null, null],
+  ]);
+});
+
+test("toCsv neutralises text a spreadsheet would run as a formula; numbers stay numbers", async () => {
+  const { toCsv } = await import("./analyticsCsv.ts");
+  assert.equal(toCsv(["Post", "N"], [["=HYPERLINK(1)", -5], ["@handle hi", 2], ["plain", 3]]), "Post,N\r\n'=HYPERLINK(1),-5\r\n'@handle hi,2\r\nplain,3");
+});
+
+test("sumMetric: null when no post reports the metric, otherwise the total", async () => {
+  const { sumMetric } = await import("./analytics.ts");
+  const row = (likes: number | null, shares?: number | null) => ({ id: "x", caption: "", publishedAt: null, platforms: [], reach: null, impressions: null, likes, comments: null, saved: null, shares, linkClicks: 0 });
+  assert.equal(sumMetric([row(null), row(null)], "likes"), null);
+  assert.equal(sumMetric([row(3), row(null), row(4)], "likes"), 7);
+  assert.equal(sumMetric([row(1, 2), row(1)], "shares"), 2);
+  assert.equal(sumMetric([], "reach"), null);
+});
+
+test("getInsightsFilters lists accounts plus YouTube channels and published platforms; a missing YouTube table is tolerated", async () => {
+  const { createFakePool, installFakePool } = await import("../test-utils/fakePool.ts");
+  let ytFails = false;
+  const { pool } = createFakePool([
+    { match: /from socialapp\.social_accounts/, reply: () => [{ id: "a1", platform: "bluesky", username: "brand.bsky.social" }] },
+    { match: /from socialapp\.youtube_channels/, reply: () => { if (ytFails) throw new Error("relation does not exist"); return [{ id: "y1", platform: "youtube", username: "Brand TV" }]; } },
+    { match: /select distinct t\.platform/, reply: () => [{ platform: "bluesky" }, { platform: "youtube" }] },
+  ]);
+  const restore = installFakePool(pool);
+  try {
+    const { getInsightsFilters } = await import("./analytics.ts");
+    const all = await getInsightsFilters("u1");
+    assert.deepEqual(all.channels.map((c) => c.id), ["a1", "y1"]);
+    assert.deepEqual(all.platforms, ["bluesky", "youtube"]);
+    ytFails = true;
+    assert.deepEqual((await getInsightsFilters("u1")).channels.map((c) => c.id), ["a1"]);
+  } finally {
+    restore();
+  }
+});

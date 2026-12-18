@@ -137,6 +137,11 @@
 .table td { border-bottom: 1px solid var(--poskoo-line); padding: 11px 14px; vertical-align: middle; }
 .table tr:last-child td { border-bottom: 0; }
 .perfTable { min-width: 900px; }
+.tableActions { display: flex; flex-wrap: wrap; gap: 8px; }
+.expandBtn { display: inline-flex; align-items: center; gap: 2px; min-height: 24px; border: 0; border-radius: 6px; background: none; padding: 0 4px; color: var(--poskoo-muted); font: 600 .74rem/1 var(--font-instrument-sans), "Segoe UI", system-ui, sans-serif; cursor: pointer; }
+.expandBtn:hover { background: var(--poskoo-band); color: var(--poskoo-ink); }
+.netRow td { background: var(--poskoo-band); font-size: .82rem; }
+.netAccount { margin-left: 8px; color: var(--poskoo-muted); }
 .num { text-align: right; }
 .num .sortBtn { justify-content: flex-end; }
 .rankCol { width: 36px; color: var(--poskoo-muted); font-weight: 700; text-align: center; }

@@ -3,7 +3,7 @@ import { postThumbUrl } from "@/lib/mediaUpload";
 import { Suspense } from "react";
 import { BarChart3, Download, Info, Instagram, MessageCircle, TrendingDown, TrendingUp, Trophy } from "lucide-react";
 
-import { buildGrowthSeries, getGrowthSnapshots, getPostPerformance, parsePeriod, PERIOD_OPTIONS } from "@/lib/analytics";
+import { buildGrowthSeries, getGrowthSnapshots, getInsightsFilters, getPostPerformance, parsePeriod, PERIOD_OPTIONS, sumMetric } from "@/lib/analytics";
 import { isDbConfigured, query } from "@/lib/db";
 import { platformName } from "@/lib/analyticsCsv";
 import { getDailyActivity, getDashboardStats, getRecentPosts, getRuleStats } from "@/lib/stats";
@@ -58,26 +58,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   // Channel switcher: posts and follower growth can be split per connected account
   // (post_targets.social_account_id, account_snapshots.account_id).
   // Platform filter: every network the workspace has published to (post_targets.platform).
-  let channels: { id: string; platform: string; username: string | null }[] = [];
-  let platforms: string[] = [];
-  if (isDbConfigured()) {
-    try {
-      [channels, platforms] = await Promise.all([
-        query<{ id: string; platform: string; username: string | null }>(
-          "select id::text, platform, username from socialapp.social_accounts where user_id=$1 and status in ('active','expired') order by platform, created_at",
-          [user.id],
-        ),
-        query<{ platform: string }>(
-          `select distinct t.platform from socialapp.post_targets t join socialapp.scheduled_posts p on p.id = t.post_id
-           where p.user_id=$1 and t.status='published' order by 1`,
-          [user.id],
-        ).then((rows) => rows.map((r) => r.platform)),
-      ]);
-    } catch {
-      channels = [];
-      platforms = [];
-    }
-  }
+  const { channels, platforms } = await getInsightsFilters(user.id);
   const platform = tab === "posts" && platformParam && platforms.includes(platformParam) ? platformParam : null;
   // With a platform picked, only that platform's channels are offered.
   const visibleChannels = platform ? channels.filter((c) => c.platform === platform) : channels;
@@ -161,11 +142,10 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
 
 
   const hasLikes = postPerformance.some((p) => p.likes != null);
-  const sum = (key: "reach" | "likes" | "comments" | "saved") =>
-    postPerformance.some((p) => p[key] != null) ? postPerformance.reduce((acc, p) => acc + (p[key] ?? 0), 0) : null;
-  const totalReach = sum("reach");
-  const totalLikes = sum("likes");
-  const totalComments = sum("comments");
+  const totalReach = sumMetric(postPerformance, "reach");
+  const totalViews = sumMetric(postPerformance, "impressions");
+  const totalLikes = sumMetric(postPerformance, "likes");
+  const totalComments = sumMetric(postPerformance, "comments");
   const totalClicks = postPerformance.reduce((acc, p) => acc + p.linkClicks, 0);
   // Engagement rate only over networks that report reach (Instagram), so other networks' likes don't inflate it.
   const engagedOnReach = (rows: typeof postPerformance) => rows.reduce((acc, p) => acc + (p.reachEngagements ?? 0), 0);
@@ -177,11 +157,10 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const growthChange = hasGrowth ? growthEnd - growthStart : null;
   const fmt = (n: number | null | undefined) => (n == null ? "—" : n.toLocaleString("en-US"));
   // Previous period totals (same metrics, same channel filter).
-  const prevSum = (key: "reach" | "likes" | "comments" | "saved") =>
-    prevPerformance.some((p) => p[key] != null) ? prevPerformance.reduce((acc, p) => acc + (p[key] ?? 0), 0) : null;
-  const prevReach = prevSum("reach");
-  const prevLikes = prevSum("likes");
-  const prevComments = prevSum("comments");
+  const prevReach = sumMetric(prevPerformance, "reach");
+  const prevViews = sumMetric(prevPerformance, "impressions");
+  const prevLikes = sumMetric(prevPerformance, "likes");
+  const prevComments = sumMetric(prevPerformance, "comments");
   const prevEng = prevReach ? (engagedOnReach(prevPerformance) / prevReach) * 100 : null;
   const pct = (cur: number | null, prev: number | null): string | undefined => {
     if (cur == null || prev == null || prev === 0) return undefined;
@@ -198,6 +177,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
     { label: "Comments", value: fmt(totalComments), change: pct(totalComments, prevComments), tip: "Comments and replies on those posts, from every network that reports them." },
     { label: "Eng. rate", value: engRate ?? "—", change: pct(curEng, prevEng), tip: "(Likes + comments + saves) divided by reach, on the networks that report reach (Instagram)." },
     { label: "Reach", value: fmt(totalReach), change: pct(totalReach, prevReach), tip: "Accounts that saw those posts (Instagram reports reach; other networks report views)." },
+    { label: "Views", value: fmt(totalViews), change: pct(totalViews, prevViews), tip: "Views and impressions of those posts, from every network that reports them." },
     { label: "DMs sent", value: fmt(stats.dmsSent), tip: "Automated DMs sent in the last 7 days." },
     { label: "Leads", value: fmt(stats.leads), tip: "Contacts collected by your Auto-DMs (all time)." },
     { label: "Link clicks", value: fmt(totalClicks), change: pct(totalClicks, prevClicks), tip: "Clicks on Poskoo short links: caption links (when link shortening is on) and DM links from rules attached to those posts." },
@@ -216,7 +196,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
             <p className={styles.headSub}>Insights for your posts and auto-DMs</p>
           </div>
         </div>
-        <Link href={`/app/insights/report?range=${rangeKey}`} className={styles.ghostBtn}>
+        <Link href={`/app/insights/report?${qs({ tab: null })}`} className={styles.ghostBtn}>
           <Download width={15} height={15} aria-hidden="true" /> Export
         </Link>
       </header>
@@ -286,7 +266,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                   className={`${styles.rangeOption} ${channel?.id === c.id ? styles.rangeActive : ""}`}
                   aria-current={channel?.id === c.id ? "true" : undefined}
                 >
-                  {c.username ? `@${c.username} · ` : ""}{platformName(c.platform)}
+                  {c.username ? `${c.platform === "youtube" ? "" : "@"}${c.username} · ` : ""}{platformName(c.platform)}
                 </Link>
               ))}
             </div>

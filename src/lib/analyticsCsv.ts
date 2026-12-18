@@ -7,6 +7,19 @@ export function platformName(id: string): string {
   return known?.label ?? id.charAt(0).toUpperCase() + id.slice(1);
 }
 
+/** One published target of a post (one network / account). */
+export type PostNetworkRow = {
+  platform: string;
+  /** Handle or channel title; null when the account was removed. */
+  account: string | null;
+  reach: number | null;
+  views: number | null;
+  likes: number | null;
+  comments: number | null;
+  saved: number | null;
+  shares: number | null;
+};
+
 export type PostPerformanceRow = {
   id: string;
   caption: string;
@@ -22,6 +35,8 @@ export type PostPerformanceRow = {
   /** Likes + comments + saves on the targets that report reach (Instagram): the engagement-rate numerator. */
   reachEngagements?: number | null;
   linkClicks: number;
+  /** Per-network numbers behind the totals (absent in rows from older callers). */
+  networks?: PostNetworkRow[] | null;
 };
 
 export const PERFORMANCE_CSV_HEADERS = [
@@ -52,11 +67,21 @@ export function performanceCsvRows(rows: PostPerformanceRow[]): (string | number
   ]);
 }
 
-// RFC 4180 CSV: quotes fields containing commas/quotes/newlines, CRLF line endings.
+export const NETWORK_CSV_HEADERS = ["Post", "Published (UTC)", "Platform", "Account", "Reach", "Views", "Likes", "Comments", "Saves", "Shares"];
+
+/** One CSV line per post and network. Link clicks are per post, so they stay in the per-post export. */
+export function networkCsvRows(rows: PostPerformanceRow[]): (string | number | null)[][] {
+  return rows.flatMap((r) =>
+    (r.networks ?? []).map((n) => [r.caption, r.publishedAt ?? "", platformName(n.platform), n.account ?? "", n.reach, n.views, n.likes, n.comments, n.saved, n.shares]),
+  );
+}
+
+// RFC 4180 CSV: quotes fields containing commas/quotes/newlines, CRLF line endings. Text that a
+// spreadsheet would run as a formula (starts with = + - @) gets a leading apostrophe.
 export function toCsv(headers: string[], rows: (string | number | null)[][]): string {
   const esc = (v: string | number | null): string => {
     if (v == null) return "";
-    const s = String(v);
+    const s = typeof v === "string" && /^[\s\u0000-\u001F]*[=+\-@]/.test(v) ? `'${v}` : String(v);
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const lines = [headers.map(esc).join(",")];
