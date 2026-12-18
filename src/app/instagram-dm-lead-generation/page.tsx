@@ -79,7 +79,7 @@ const STEP_ART: Record<string, { media?: Media; mock?: ReactNode }> = {
 };
 
 const compare: [string, string, string][] = [
-  ["Response speed", "As fast as you can type", "Usually within a minute, day or night"],
+  ["Response speed", "As fast as you can type", "Usually within a few minutes, day or night"],
   ["Coverage", "Only while you are online", "Every matching comment"],
   ["Lead capture", "Copy details by hand", "Email captured in the chat"],
   ["Link tracking", "Guess which link worked", "Clicks tracked per campaign"],

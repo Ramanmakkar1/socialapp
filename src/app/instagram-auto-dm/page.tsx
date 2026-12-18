@@ -32,7 +32,7 @@ export const metadata: Metadata = withSocial({
 const steps = [
   { n: "1", title: "Pick a post or reel", text: "Choose any post or reel on your Instagram Business or Creator account, or one you are about to schedule." },
   { n: "2", title: "Set a keyword like GUIDE", text: "Tell followers to comment a word such as GUIDE, LINK or PRICE. Match it exactly or anywhere in the comment." },
-  { n: "3", title: "The DM goes out within a minute", text: "Everyone who comments the keyword gets your message and link in their DMs, day and night." },
+  { n: "3", title: "The DM goes out within a few minutes", text: "Everyone who comments the keyword gets your message and link in their DMs, day and night." },
 ];
 
 const automations = [
@@ -127,7 +127,7 @@ export default async function InstagramAutoDm() {
             They comment. <em className="s mark">You get the lead</em>
           </h1>
           <p className="lede">
-            Someone comments a keyword on your post or reel, and {BRAND.name} sends them your link in a DM, usually within a minute. Capture their email and track every lead.
+            Someone comments a keyword on your post or reel, and {BRAND.name} sends them your link in a DM, usually within a few minutes. Capture their email and track every lead.
           </p>
           <div className="ctas">
             <Link className="btn btn-dark" href="/signup">Start free <span aria-hidden="true">→</span></Link>

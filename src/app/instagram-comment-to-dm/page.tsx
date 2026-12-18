@@ -45,7 +45,7 @@ const steps = [
   {
     n: "4",
     title: "Comments trigger DMs automatically",
-    text: "When someone comments your keyword, the reply goes out through the official Meta API, usually within a minute, day or night.",
+    text: "When someone comments your keyword, the reply goes out through the official Meta API, usually within a few minutes, day or night.",
   },
   {
     n: "5",
@@ -103,7 +103,7 @@ const useCases = [
 const faqs = [
   {
     q: "How does Instagram comment-to-DM automation work?",
-    a: "You connect an Instagram Business or Creator account, choose a post or reel and set a keyword. When someone comments that keyword, Poskoo sends them your message and link as a DM through the official Meta API, usually within a minute.",
+    a: "You connect an Instagram Business or Creator account, choose a post or reel and set a keyword. When someone comments that keyword, Poskoo sends them your message and link as a DM through the official Meta API, usually within a few minutes.",
   },
   {
     q: "Can I capture an email before sending the link?",

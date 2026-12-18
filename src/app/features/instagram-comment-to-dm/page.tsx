@@ -49,7 +49,7 @@ const steps = [
   {
     n: "4",
     title: "Every matching comment gets a DM",
-    text: "When someone comments your keyword, Poskoo sends the message through the official Meta API, usually within a minute, day or night.",
+    text: "When someone comments your keyword, Poskoo sends the message through the official Meta API, usually within a few minutes, day or night.",
   },
   {
     n: "5",

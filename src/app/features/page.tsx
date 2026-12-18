@@ -298,7 +298,7 @@ export default async function FeaturesPage() {
         <h2>Every comment can become <em className="s mark">a lead</em></h2>
         <p>
           Set a keyword such as GUIDE or LINK. When someone comments it, Poskoo sends them your message in
-          a DM, usually within a minute.
+          a DM, usually within a few minutes.
         </p>
         <Checks items={autoDmBullets.map((item) => ({ key: item, body: item }))} />
         <div className="ctas" style={{ marginTop: 22 }}>
