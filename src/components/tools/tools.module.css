@@ -682,3 +682,11 @@ details[open] > summary .groupChevron { rotate: 180deg; }
 .grid.grid .card { border-radius: 20px; border-color: var(--poskoo-line); box-shadow: var(--ip-card-shadow); }
 .grid.grid .cardIcon { width: 42px; height: 42px; border-radius: 13px; }
 .pick { border-radius: 22px; box-shadow: var(--ip-card-shadow); }
+/* Keep the platform cards compact on phones (the shared table-to-card stacking adds column labels). */
+@media (max-width: 760px) {
+  .timeCards.timeCards.timeCards tbody { display: grid; }
+  .timeCards.timeCards.timeCards tr { display: flex; padding: 16px; gap: 10px; }
+  .timeCards.timeCards.timeCards.timeCards :is(td, th) { display: block !important; padding: 0 !important; border: 0 !important; background: none !important; font-family: inherit; font-size: .95rem; }
+  .timeCards.timeCards.timeCards.timeCards td:first-child { display: flex !important; font-size: 1rem; }
+  .timeCards.timeCards.timeCards [data-label]::before { content: none; display: none; }
+}

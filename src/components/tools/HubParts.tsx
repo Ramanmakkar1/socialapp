@@ -35,7 +35,7 @@ function HubMock({ logo, title, tools }: { logo?: string; title: string; tools: 
           {shown.map((x) => {
             const { icon } = iconOf(x.href);
             return (
-              <div key={x.href} className={m.row}>
+              <div key={`${x.href}-${x.name}`} className={m.row}>
                 <span className={t.tmIcon}><ToolIcon name={icon} size={13} /></span>
                 <span className={m.grow}>{x.name}</span>
                 <span className={`${m.pill} ${m.mint}`}><Check width={11} height={11} strokeWidth={2.4} />Open</span>
@@ -77,7 +77,7 @@ export function HubGrid({ tools }: { tools: HubTool[] }) {
   return (
     <ul className={`${t.grid} ${t.hubCards}`} style={hubGridStyle(tools.length)}>
       {tools.map((tool) => (
-        <li key={tool.href}>
+        <li key={`${tool.href}-${tool.name}`}>
           <HubToolCard tool={tool} />
         </li>
       ))}
@@ -100,7 +100,7 @@ export function HubGroup({ id, title, intro, tools, index, seed, hero }: { id: s
       </div>
       <ul className={t.hubList} style={{ ["--hc4" as string]: hubColumns(tools.length, 4), ["--hc3" as string]: hubColumns(tools.length, 3) }}>
         {tools.map((tool) => (
-          <li key={tool.href}>
+          <li key={`${tool.href}-${tool.name}`}>
             <HubToolCard tool={tool} />
           </li>
         ))}
