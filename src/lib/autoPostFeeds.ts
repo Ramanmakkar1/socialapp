@@ -39,6 +39,7 @@ import {
   type ParsedFeed,
   type TemplateVars,
 } from "@/lib/autoPost";
+import { DRAFT_ONLY_AUTOPOST_NOTE, splitAutoPostPlatforms } from "@/lib/autoPostOptions";
 import { fitCaption, isKnownPlatform } from "@/lib/captionFit";
 import { isDbConfigured, query } from "@/lib/db";
 import { isFeatureReadyNow } from "@/lib/featureReadinessNow";
@@ -309,16 +310,40 @@ async function createPostForItem(feed: AutoPostFeed, item: FeedItem, index: numb
     if (Array.isArray(ids) && ids.length > 0) accounts[platform] = ids;
   }
   const now = (deps.now ?? (() => new Date()))();
+  const save = deps.savePost ?? savePostForUser;
+  // Pinterest, LinkedIn and Business Profile only ever get drafts (each post is chosen by the user).
+  const split = splitAutoPostPlatforms(platforms);
+  const pick = <V,>(map: Record<string, V>, keep: readonly string[]) => Object.fromEntries(Object.entries(map).filter(([k]) => keep.includes(k)));
+  if (feed.action !== "draft" && split.draftOnly.length > 0) {
+    const draftInput: SavePostInput = {
+      caption,
+      platforms: split.draftOnly,
+      overrides: pick(overrides, split.draftOnly),
+      accounts: pick(accounts, split.draftOnly),
+      mediaUrls: image ? [image] : [],
+      mode: "draft",
+      scheduledAt: null,
+    };
+    if (split.automated.length === 0) {
+      const saved = await save(feed.user_id, draftInput);
+      if (!saved.ok) return { ok: false, error: saved.error };
+      await tagAutoPost(saved.id);
+      return { ok: true, postId: saved.id, draft: true, note: DRAFT_ONLY_AUTOPOST_NOTE };
+    }
+    const savedDraft = await save(feed.user_id, draftInput);
+    if (savedDraft.ok) await tagAutoPost(savedDraft.id);
+    else note = `Could not save the draft for ${split.draftOnly.join(", ")}: ${savedDraft.error}`;
+  }
+  const targets = feed.action === "draft" ? platforms : split.automated;
   const input: SavePostInput = {
     caption,
-    platforms,
-    overrides,
-    accounts,
+    platforms: targets,
+    overrides: pick(overrides, targets),
+    accounts: pick(accounts, targets),
     mediaUrls: image ? [image] : [],
     mode: feed.action === "draft" ? "draft" : feed.action === "queue" ? "queue" : "schedule",
     scheduledAt: feed.action === "now" ? new Date(now.getTime() + POST_NOW_DELAY_MS + index * POST_NOW_GAP_MS).toISOString() : null,
   };
-  const save = deps.savePost ?? savePostForUser;
   // Feeds are managed by owners and admins only, so posts never wait for approval (no SaveAs).
   let saved = await save(feed.user_id, input);
   let draft = input.mode === "draft";
@@ -333,12 +358,16 @@ async function createPostForItem(feed: AutoPostFeed, item: FeedItem, index: numb
     }
   }
   if (!saved.ok) return { ok: false, error: saved.error };
-  try {
-    await query("update socialapp.scheduled_posts set created_via='autopost' where id=$1", [saved.id]);
-  } catch (err) {
-    if (!isMissingSchema(err)) console.error("autopost: could not tag post", saved.id, cleanError(err));
-  }
+  await tagAutoPost(saved.id);
   return { ok: true, postId: saved.id, draft, note };
+}
+
+async function tagAutoPost(postId: string): Promise<void> {
+  try {
+    await query("update socialapp.scheduled_posts set created_via='autopost' where id=$1", [postId]);
+  } catch (err) {
+    if (!isMissingSchema(err)) console.error("autopost: could not tag post", postId, cleanError(err));
+  }
 }
 
 async function recordFailure(feed: AutoPostFeed, error: string, baselineDone: boolean): Promise<FeedCheckResult> {

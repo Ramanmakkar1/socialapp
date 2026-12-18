@@ -14,6 +14,7 @@ export type ChecklistFixTarget =
   | { kind: "firstComment" }
   | { kind: "igFormat" }
   | { kind: "ytTitle" }
+  | { kind: "ytMadeForKids" }
   | { kind: "platformCaption"; platform: PlatformId };
 
 type MediaItem = { type: "image" | "video"; url: string };
@@ -103,6 +104,8 @@ export type PublishingChecklistProps = {
   mediaUrls: string[];
   igFormat: "feed" | "story";
   ytTitle: string;
+  /** YouTube "Made for kids" answer; null = not answered yet (required before scheduling). */
+  ytMadeForKids?: boolean | null;
   scheduledAt: string;
   timeZone: string;
   onFix: (target: ChecklistFixTarget) => void;
@@ -118,6 +121,7 @@ export default function PublishingChecklist({
   mediaUrls,
   igFormat,
   ytTitle,
+  ytMadeForKids = null,
   scheduledAt,
   timeZone,
   onFix,
@@ -223,6 +227,9 @@ export default function PublishingChecklist({
     } else if (platform === "youtube") {
       if (!ytTitle.trim()) {
         issues.push({ text: "Add a video title.", fixTarget: { kind: "ytTitle" } });
+      }
+      if (ytMadeForKids === null) {
+        issues.push({ text: "Answer “Is this video made for kids?” (required by YouTube).", fixTarget: { kind: "ytMadeForKids" } });
       }
       if (mediaItems.filter((m) => m.type === "video").length === 0) {
         issues.push({ text: "Add a .mp4 video link.", fixTarget: { kind: "media" } });

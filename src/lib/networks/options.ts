@@ -35,7 +35,30 @@ export type TikTokOptions = {
   /** "Branded content": a paid partnership for a third party (brand_content_toggle). */
   brandedContent: boolean;
   isAigc: boolean;
+  /** Length of the attached video in seconds, measured in the composer (absent for photos / unknown). */
+  videoDurationSec?: number;
+  /** The creator's max_video_post_duration_sec from creator_info, recorded by the composer. */
+  maxVideoDurationSec?: number;
 };
+
+function positiveNumber(v: unknown): number | undefined {
+  return typeof v === "number" && Number.isFinite(v) && v > 0 ? v : undefined;
+}
+
+/** True when the video is longer than the creator may post (TikTok Content Sharing Guidelines). */
+export function tiktokVideoTooLong(opts: Pick<TikTokOptions, "videoDurationSec" | "maxVideoDurationSec">): boolean {
+  return opts.videoDurationSec !== undefined && opts.maxVideoDurationSec !== undefined && opts.videoDurationSec > opts.maxVideoDurationSec;
+}
+
+/** Options for TikTok targets created through the REST API or MCP: always the TikTok inbox (the creator
+ *  finishes and publishes in the TikTok app), never Direct Post with a script-chosen privacy level. */
+export const API_TIKTOK_OPTIONS: Readonly<Pick<TikTokOptions, "mode">> = { mode: "inbox" };
+
+/** The per-network options with TikTok forced to the inbox upload mode when TikTok is a target. */
+export function forceTikTokInbox(platforms: readonly string[], netOptions: Partial<Record<string, unknown>> | undefined): Partial<Record<string, unknown>> | undefined {
+  if (!platforms.includes("tiktok")) return netOptions;
+  return { ...(netOptions ?? {}), tiktok: { ...API_TIKTOK_OPTIONS } };
+}
 
 export function parseTikTokOptions(raw: unknown): TikTokOptions {
   const o = obj(raw);
@@ -51,6 +74,8 @@ export function parseTikTokOptions(raw: unknown): TikTokOptions {
     yourBrand: commercial && o.yourBrand === true,
     brandedContent: commercial && o.brandedContent === true,
     isAigc: o.isAigc === true,
+    ...(positiveNumber(o.videoDurationSec) !== undefined ? { videoDurationSec: positiveNumber(o.videoDurationSec) } : {}),
+    ...(positiveNumber(o.maxVideoDurationSec) !== undefined ? { maxVideoDurationSec: positiveNumber(o.maxVideoDurationSec) } : {}),
   };
 }
 
@@ -61,6 +86,9 @@ export function tiktokOptionsError(opts: TikTokOptions, media: MediaItem[]): str
   if (videos > 1 || (videos === 1 && images > 0)) return "TikTok takes one video, or up to 35 photos.";
   if (videos === 0 && images === 0) return "TikTok posts need a video or at least one photo.";
   if (images > 35) return "TikTok photo posts take up to 35 photos.";
+  if (videos === 1 && tiktokVideoTooLong(opts)) {
+    return `This video is ${Math.round(opts.videoDurationSec ?? 0)} seconds; your TikTok account can post videos up to ${opts.maxVideoDurationSec} seconds. Trim it or untick TikTok.`;
+  }
   if (opts.mode === "inbox") return null;
   if (!opts.privacyLevel) return "Choose who can see the TikTok post (TikTok requires you to pick it yourself).";
   if (opts.commercial && !opts.yourBrand && !opts.brandedContent) {

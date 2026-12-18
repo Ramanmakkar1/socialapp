@@ -455,6 +455,9 @@ export type YouTubeVideoMeta = {
   tags: string[];
   privacy: "public" | "unlisted" | "private";
   shorts: boolean;
+  /** The user's "Made for kids" answer (YouTube Developer Policies III.J.2.b). null = not answered
+   *  (posts saved before the question existed): the field is left out so YouTube uses the channel default. */
+  madeForKids: boolean | null;
 };
 
 export type YtUploadResult =
@@ -511,7 +514,7 @@ function ytResource(meta: YouTubeVideoMeta): Record<string, unknown> {
     },
     status: {
       privacyStatus: meta.privacy,
-      selfDeclaredMadeForKids: false,
+      ...(typeof meta.madeForKids === "boolean" ? { selfDeclaredMadeForKids: meta.madeForKids } : {}),
     },
   };
 }
@@ -661,9 +664,9 @@ export async function publishToYouTube(opts: {
   return { ok: false, error: lastError ?? "YouTube upload failed", tokenDead };
 }
 
-/** The per-target yt_metadata jsonb column (title, tags, privacy, shorts hint). */
+/** The per-target yt_metadata jsonb column (title, tags, privacy, shorts hint, made for kids). */
 export function parseYtMetadata(raw: unknown): YouTubeVideoMeta {
-  const meta: YouTubeVideoMeta = { title: "", description: "", tags: [], privacy: "public", shorts: false };
+  const meta: YouTubeVideoMeta = { title: "", description: "", tags: [], privacy: "public", shorts: false, madeForKids: null };
   if (typeof raw === "string") {
     try {
       return parseYtMetadata(JSON.parse(raw));
@@ -682,6 +685,7 @@ export function parseYtMetadata(raw: unknown): YouTubeVideoMeta {
       meta.privacy = obj.privacy;
     }
     if (obj.shorts === true) meta.shorts = true;
+    if (typeof obj.madeForKids === "boolean") meta.madeForKids = obj.madeForKids;
   }
   return meta;
 }

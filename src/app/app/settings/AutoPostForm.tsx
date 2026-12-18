@@ -5,7 +5,7 @@ import AiOffNote from "@/components/AiOffNote";
 import { Btn } from "@/components/ui/kit";
 import SubmitButton from "@/components/ui/SubmitButton";
 import ui from "@/components/ui/ui.module.css";
-import { DEFAULT_TEMPLATE, FEED_ACTIONS, FEED_ACTION_LABEL, MAX_TEMPLATE_CHARS, MAX_TITLE_CHARS, type FeedAction } from "@/lib/autoPostOptions";
+import { DEFAULT_TEMPLATE, DRAFT_ONLY_AUTOPOST_NOTE, FEED_ACTIONS, FEED_ACTION_LABEL, MAX_TEMPLATE_CHARS, MAX_TITLE_CHARS, isDraftOnlyAutoPostNetwork, type FeedAction } from "@/lib/autoPostOptions";
 import { checkFeedAction, saveFeedAction, type FeedFormState } from "./autoPostActions";
 import css from "./autopost.module.css";
 
@@ -282,6 +282,9 @@ export default function AutoPostForm({
           ))}
         </div>
         <p className={ui.hint} style={{ marginTop: 8 }}>{ACTION_HINT[action]}</p>
+        {action !== "draft" && platforms.some(isDraftOnlyAutoPostNetwork) && (
+          <p className={ui.hint} role="note" style={{ marginTop: 4 }}>{DRAFT_ONLY_AUTOPOST_NOTE}</p>
+        )}
       </fieldset>
 
       {state.error && <p role="alert" className={`${ui.notice} ${ui.noticeWarn} ${css.note}`}>{state.error}</p>}

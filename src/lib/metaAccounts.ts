@@ -2,7 +2,7 @@
 // and the short-lived "choose an account" hand-off when the user has more than one.
 import { decryptToken, encryptToken } from "@/lib/crypto";
 import { query } from "@/lib/db";
-import { subscribePage, type MetaPageWithInstagram } from "@/lib/metaLogin";
+import { missingWebhookScopes, subscribePage, type MetaPageWithInstagram, type WebhookError } from "@/lib/metaLogin";
 
 /** Cookie holding the encrypted long-lived user token while the user picks an account. */
 export const PICK_COOKIE = "ig_pick";
@@ -106,11 +106,26 @@ export async function saveFacebookLoginAccount(
       metaUserId,
     ]).catch(() => undefined);
   }
+  let error: WebhookError | null = null;
   try {
     await subscribePage(page.pageId, page.pageToken);
-    return { subscribed: true };
   } catch {
     console.error("subscribePage failed for page", page.pageId);
-    return { subscribed: false };
+    error = missingWebhookScopes(scopes).length > 0 ? "missing_permission" : "subscribe_failed";
+  }
+  // Remembered on the account so Settings keeps showing why auto-DMs can't run (not only a one-time banner).
+  await recordWebhookError(saved[0].id, error).catch(() => undefined);
+  return { subscribed: error === null };
+}
+
+/** Saves (or clears, with null) the Page webhook subscription error in social_accounts.meta. */
+export async function recordWebhookError(accountId: string, error: WebhookError | null): Promise<void> {
+  if (error) {
+    await query(
+      "update socialapp.social_accounts set meta = meta || jsonb_build_object('webhook_error', $2::text, 'webhook_error_at', now()) where id=$1",
+      [accountId, error],
+    );
+  } else {
+    await query("update socialapp.social_accounts set meta = meta - 'webhook_error' - 'webhook_error_at' where id=$1 and meta ? 'webhook_error'", [accountId]);
   }
 }

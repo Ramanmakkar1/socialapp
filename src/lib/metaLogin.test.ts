@@ -61,3 +61,14 @@ test("fetchPagesWithInstagram keeps only pages with an Instagram business accoun
     globalThis.fetch = originalFetch;
   }
 });
+
+test("webhook scopes: pages_manage_metadata is tracked and explained in Settings", async () => {
+  const { missingWebhookScopes, webhookErrorText } = await import("./metaLogin.ts");
+  assert.deepEqual(missingWebhookScopes(["instagram_basic"]), ["pages_manage_metadata"]);
+  assert.deepEqual(missingWebhookScopes(["pages_manage_metadata"]), []);
+  assert.match(webhookErrorText({ webhook_error: "missing_permission" }) ?? "", /pages_manage_metadata/);
+  assert.match(webhookErrorText({ webhook_error: "subscribe_failed" }) ?? "", /refused/);
+  assert.equal(webhookErrorText({}), null);
+  assert.equal(webhookErrorText({ webhook_error: "other" }), null);
+  assert.equal(webhookErrorText(null), null);
+});

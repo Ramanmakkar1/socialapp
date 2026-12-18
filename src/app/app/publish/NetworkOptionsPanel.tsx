@@ -124,6 +124,15 @@ function TikTokPanel({ value, onChange, mediaUrls }: { value: TikTokOptions; onC
   const maxDuration = info?.maxVideoPostDurationSec ?? 0;
   const tooLong = duration !== null && maxDuration > 0 && duration > maxDuration;
   const inbox = value.mode === "inbox";
+  // Record the measured length and the creator's limit with the options, so the composer and the server
+  // refuse an over-long video (tiktokOptionsError) instead of only warning.
+  const measured = videoUrl && duration !== null && duration > 0 ? Math.round(duration * 10) / 10 : undefined;
+  const limit = maxDuration > 0 ? maxDuration : undefined;
+  useEffect(() => {
+    if (value.videoDurationSec !== measured || value.maxVideoDurationSec !== limit) {
+      onChange({ ...value, videoDurationSec: measured, maxVideoDurationSec: limit });
+    }
+  }, [measured, limit, value, onChange]);
 
   return (
     <section className={box} aria-labelledby={`${id}-h`}>
@@ -239,7 +248,7 @@ function TikTokPanel({ value, onChange, mediaUrls }: { value: TikTokOptions; onC
 
       {tooLong && (
         <p className="mt-3 text-sm text-[var(--poskoo-coral)]" role="alert">
-          This video is {Math.round(duration ?? 0)} seconds; your TikTok account can post videos up to {maxDuration} seconds.
+          This video is {Math.round(duration ?? 0)} seconds; your TikTok account can post videos up to {maxDuration} seconds. Trim it or untick TikTok to schedule.
         </p>
       )}
       {filled.length === 0 && <p className="mt-3 text-xs text-[var(--poskoo-muted)]">TikTok needs a video (or photos uploaded in Poskoo).</p>}

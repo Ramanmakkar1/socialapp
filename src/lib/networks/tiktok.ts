@@ -322,6 +322,10 @@ export async function publishToTikTok(input: PublishInput): Promise<PublishOutco
   if (!inbox && !info.privacyLevelOptions.includes(opts.privacyLevel as TikTokPrivacy)) {
     return { ok: false, error: tiktokErrorMessage("privacy_level_option_mismatch", "") };
   }
+  // The creator's limit can change after scheduling: re-check the measured length against today's limit.
+  if (opts.videoDurationSec !== undefined && info.maxVideoPostDurationSec > 0 && opts.videoDurationSec > info.maxVideoPostDurationSec) {
+    return { ok: false, error: `This video is ${Math.round(opts.videoDurationSec)} seconds; your TikTok account can post videos up to ${info.maxVideoPostDurationSec} seconds.` };
+  }
 
   const video = input.media.find((m) => m.type === "video");
   let publishId = "";

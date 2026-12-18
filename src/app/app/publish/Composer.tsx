@@ -41,6 +41,7 @@ import type { PlanName } from "@/lib/planLimits";
 import ui from "@/components/ui/ui.module.css";
 import { NEW_NETWORK_COLOR, NEW_NETWORK_ICON } from "@/components/brandIcons";
 import NetworkOptionsPanel, { type NetworkPanelData } from "./NetworkOptionsPanel";
+import { parseTikTokOptions, tiktokVideoTooLong } from "@/lib/networks/options";
 import { EXTRA_NETWORK_IDS } from "@/lib/networks/tokenNetworks";
 import { initialPicks, type AccountChoices } from "@/lib/accountChoices";
 
@@ -234,6 +235,8 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
   const [ytTags, setYtTags] = useState("");
   const [ytPrivacy, setYtPrivacy] = useState<"public" | "unlisted" | "private">("public");
   const [ytShorts, setYtShorts] = useState(false);
+  // YouTube "Made for kids": required before scheduling, no default (YouTube Developer Policies III.J.2.b).
+  const [ytMadeForKids, setYtMadeForKids] = useState<boolean | null>(null);
   const [feedback, setFeedback] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
   const [isPending, startTransition] = useTransition();
   const [extrasPending, startExtrasTransition] = useTransition();
@@ -320,6 +323,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
     setYtTags("");
     setYtPrivacy("public");
     setYtShorts(false);
+    setYtMadeForKids(null);
     setNetOptions({});
     setAiOpen(false);
     setAiTopic("");
@@ -586,6 +590,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
       ytTags: enabled.youtube ? ytTags.split(",").map((t) => t.trim()).filter((t) => t !== "") : undefined,
       ytPrivacy: enabled.youtube ? ytPrivacy : undefined,
       ytShorts: enabled.youtube ? ytShorts : undefined,
+      ytMadeForKids: enabled.youtube ? ytMadeForKids : undefined,
       netOptions: Object.fromEntries(NEW_NETWORKS.filter((n) => enabled[n]).map((n) => [n, netOptions[n] ?? {}])),
       accounts: Object.fromEntries(platforms.filter((p) => (accountChoices[p]?.length ?? 0) > 1 && picked[p]?.length).map((p) => [p, picked[p]])),
     };
@@ -620,6 +625,9 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
   ];
   const storyMediaError =
     enabled.instagram && igFormat === "story" && filledMediaCount > 1;
+  // TikTok: a video longer than the creator may post can't be queued or scheduled (drafts are fine).
+  const tiktokOpts = enabled.tiktok ? parseTikTokOptions(netOptions.tiktok) : null;
+  const tiktokTooLong = tiktokOpts !== null && tiktokVideoTooLong(tiktokOpts);
 
   function addMediaUrl(url: string) {
     setMediaUrls((prev) => {
@@ -820,6 +828,9 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
       }
       case "ytTitle":
         focusEl(ytTitleId);
+        break;
+      case "ytMadeForKids":
+        focusEl(`${ytTitleId}-kids-yes`);
         break;
       case "platformCaption":
         setActiveTab(target.platform);
@@ -2129,6 +2140,38 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
                     />
                     This is a Short (vertical, under 60 seconds)
                   </label>
+                  <fieldset>
+                    <legend className="text-sm font-medium text-[var(--poskoo-ink)]">
+                      Is this video made for kids? <span className="font-normal text-[var(--poskoo-muted)]">(required by YouTube)</span>
+                    </legend>
+                    <div className="mt-1 flex flex-wrap gap-4 text-sm text-[var(--poskoo-ink)]">
+                      <label className="flex cursor-pointer items-center gap-2">
+                        <input
+                          id={`${ytTitleId}-kids-yes`}
+                          type="radio"
+                          name={`${ytTitleId}-kids`}
+                          checked={ytMadeForKids === true}
+                          onChange={() => setYtMadeForKids(true)}
+                          className="text-[var(--poskoo-violet)] focus:ring-[var(--poskoo-violet)]"
+                        />
+                        Yes, it&apos;s made for kids
+                      </label>
+                      <label className="flex cursor-pointer items-center gap-2">
+                        <input
+                          type="radio"
+                          name={`${ytTitleId}-kids`}
+                          checked={ytMadeForKids === false}
+                          onChange={() => setYtMadeForKids(false)}
+                          className="text-[var(--poskoo-violet)] focus:ring-[var(--poskoo-violet)]"
+                        />
+                        No, it&apos;s not made for kids
+                      </label>
+                    </div>
+                    <p className="mt-1 text-xs text-[var(--poskoo-muted)]">
+                      You must tell YouTube if your video is made for kids, to comply with the Children&apos;s Online Privacy Protection Act (COPPA) and other laws.{" "}
+                      <a href="https://support.google.com/youtube/answer/9528076" target="_blank" rel="noreferrer" className="underline">What counts as made for kids?</a>
+                    </p>
+                  </fieldset>
                   <p className="text-xs text-[var(--poskoo-muted)]">
                     The caption above is used as the video description. Upload an MP4 video above or add a link.
                   </p>
@@ -2339,6 +2382,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
               mediaUrls={mediaUrls}
               igFormat={igFormat}
               ytTitle={ytTitle}
+              ytMadeForKids={ytMadeForKids}
               scheduledAt={scheduledAt}
               timeZone={timeZone}
               onFix={focusChecklistTarget}
@@ -2384,7 +2428,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
           </button>
           <button
             type="button"
-            disabled={isPending || uploading || !queueReady || storyMediaError}
+            disabled={isPending || uploading || !queueReady || storyMediaError || tiktokTooLong}
             onClick={() => handleSave("queue")}
             title={queueReady ? undefined : "Set a posting schedule in Settings → Posting schedule first"}
             className="whitespace-nowrap rounded-full border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2 text-sm font-medium text-[var(--poskoo-ink)] transition-colors hover:border-[var(--poskoo-violet)] hover:text-[var(--poskoo-violet)] disabled:opacity-60 sm:px-4"
@@ -2393,13 +2437,27 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
           </button>
           <button
             type="button"
-            disabled={isPending || uploading || !scheduledAt || storyMediaError}
+            disabled={isPending || uploading || !scheduledAt || storyMediaError || tiktokTooLong}
             onClick={() => handleSave("schedule")}
             className={`${ui.inkFill} whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold disabled:opacity-60 sm:px-5`}
           >
             {isPending ? "Saving…" : needsApproval ? "Send for approval" : "Schedule post"}
           </button>
         </div>
+        {tiktokOpts && (
+          <p className="m-0 basis-full text-right text-xs text-[var(--poskoo-muted)]">
+            {tiktokTooLong ? (
+              <span className="mr-2 text-[var(--poskoo-coral)]" role="alert">The video is longer than your TikTok account allows. Trim it or untick TikTok to schedule.</span>
+            ) : null}
+            TikTok: by posting, you agree to TikTok&apos;s{" "}
+            {tiktokOpts.brandedContent ? (
+              <>
+                <a href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank" rel="noreferrer" className="underline">Branded Content Policy</a> and{" "}
+              </>
+            ) : null}
+            <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noreferrer" className="underline">Music Usage Confirmation</a>.
+          </p>
+        )}
         {feedback && (
           <p
             className={`m-0 basis-full text-sm ${feedback.kind === "ok" ? "text-[var(--poskoo-green)]" : "text-[var(--poskoo-coral)]"}`}

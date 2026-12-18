@@ -9,6 +9,7 @@ import { query } from "@/lib/db";
 import { getPostPerformance } from "@/lib/analytics";
 import { cleanMediaUrls, ideaInsertStatement, normalizeIdeaStatus } from "@/lib/ideas";
 import { ALLOWED_PLATFORMS, nextQueueSlot, savePostForUser, type SavePostInput } from "@/lib/savePost";
+import { API_TIKTOK_OPTIONS, forceTikTokInbox } from "@/lib/networks/options";
 import type { PlatformId } from "@/lib/platforms";
 import { deletePostForUser, UUID_RE } from "@/lib/postMutations";
 import { buildContactQuery } from "@/lib/contactsQuery";
@@ -72,7 +73,7 @@ export const MCP_TOOLS: McpTool[] = [
   {
     name: "create_post",
     description:
-      `Create a post in Poskoo. caption is required. channels: any of ${CHANNEL_LIST} (default: every connected channel; \"channel\" with one id also works). mediaUrls: up to 10 public https .jpg/.png/.mp4 links (a carousel, or one video). captions: optional per-network caption overrides, e.g. {\"x\": \"short version\"}. scheduleAt: an ISO time like 2026-12-01T09:00:00Z or \"next slot\" (the default) for the next free slot from the channel schedules. mode: \"draft\" or \"schedule\". mediaAssetIds: ids from list_media (this account's media library), attached after any mediaUrls with their saved alt text. ${DRAFT_NOTE} networkOptions passes per-network settings (e.g. {\"pinterest\": {\"boardId\": \"…\"}}); ytTitle is required for YouTube.`,
+      `Create a post in Poskoo. caption is required. channels: any of ${CHANNEL_LIST} (default: every connected channel; \"channel\" with one id also works). mediaUrls: up to 10 public https .jpg/.png/.mp4 links (a carousel, or one video). captions: optional per-network caption overrides, e.g. {\"x\": \"short version\"}. scheduleAt: an ISO time like 2026-12-01T09:00:00Z or \"next slot\" (the default) for the next free slot from the channel schedules. mode: \"draft\" or \"schedule\". mediaAssetIds: ids from list_media (this account's media library), attached after any mediaUrls with their saved alt text. ${DRAFT_NOTE} networkOptions passes per-network settings (e.g. {\"pinterest\": {\"boardId\": \"…\"}}); TikTok posts are always sent to the creator's TikTok inbox as drafts to finish in TikTok (TikTok options are ignored). ytTitle is required for YouTube, and ytMadeForKids (true/false, YouTube's \"made for kids\" question, no default) is required to schedule a YouTube video.`,
     inputSchema: {
       type: "object",
       properties: {
@@ -86,6 +87,7 @@ export const MCP_TOOLS: McpTool[] = [
         scheduleAt: { type: "string" },
         mode: { type: "string", enum: ["draft", "schedule"] },
         ytTitle: { type: "string" },
+        ytMadeForKids: { type: "boolean" },
         firstComment: { type: "string" },
         tags: { type: "array", items: { type: "string" } },
         networkOptions: { type: "object" },
@@ -111,7 +113,7 @@ export const MCP_TOOLS: McpTool[] = [
   {
     name: "update_post",
     description:
-      `Edit a draft or scheduled post that has not started publishing. postId is required; every other field is optional and keeps its current value when left out (caption, channels, mediaUrls, captions — set a network to \"\" to drop its override — scheduleAt, ytTitle, networkOptions). mode \"schedule\" approves a draft (publishing keys only); mode \"draft\" unschedules a post. Draft-only keys can edit drafts only.`,
+      `Edit a draft or scheduled post that has not started publishing. postId is required; every other field is optional and keeps its current value when left out (caption, channels, mediaUrls, captions — set a network to \"\" to drop its override — scheduleAt, ytTitle, ytMadeForKids, networkOptions; TikTok targets always go to the creator's TikTok inbox as drafts). mode \"schedule\" approves a draft (publishing keys only); mode \"draft\" unschedules a post. Draft-only keys can edit drafts only.`,
     inputSchema: {
       type: "object",
       properties: {
@@ -123,6 +125,7 @@ export const MCP_TOOLS: McpTool[] = [
         scheduleAt: { type: "string" },
         mode: { type: "string", enum: ["draft", "schedule"] },
         ytTitle: { type: "string" },
+        ytMadeForKids: { type: "boolean" },
         networkOptions: { type: "object" },
       },
       required: ["postId"],
@@ -427,6 +430,7 @@ async function createPost(userId: string, args: Record<string, unknown>, access:
   }
   const overrides: Partial<Record<string, string>> = {};
   for (const [k, v] of Object.entries(captions)) if (platforms.includes(k as PlatformId) && v.trim()) overrides[k] = v;
+  const apiNetOptions = forceTikTokInbox(platforms, objectArg(args, "networkOptions") ?? undefined);
   const input: SavePostInput = {
     caption,
     platforms,
@@ -438,7 +442,9 @@ async function createPost(userId: string, args: Record<string, unknown>, access:
     ...(platforms.includes("youtube") ? { ytTitle: str(args, "ytTitle") ?? caption.slice(0, 100) } : {}),
     ...(str(args, "firstComment") ? { firstComment: str(args, "firstComment")! } : {}),
     ...(Array.isArray(args.tags) ? { tags: args.tags.filter((t): t is string => typeof t === "string") } : {}),
-    ...(objectArg(args, "networkOptions") ? { netOptions: objectArg(args, "networkOptions")! } : {}),
+    // TikTok from MCP is always an inbox draft the creator finishes in TikTok (Content Sharing Guidelines).
+    ...(apiNetOptions ? { netOptions: apiNetOptions } : {}),
+    ...(typeof args.ytMadeForKids === "boolean" ? { ytMadeForKids: args.ytMadeForKids } : {}),
   };
   const result = await savePostForUser(userId, input);
   if (!result.ok) return { error: result.error };
@@ -467,7 +473,7 @@ type StoredPost = {
 type StoredTarget = {
   platform: string;
   caption_override: string | null;
-  yt_metadata?: { title?: string; tags?: string[]; privacy?: string; shorts?: boolean } | null;
+  yt_metadata?: { title?: string; tags?: string[]; privacy?: string; shorts?: boolean; madeForKids?: boolean | null } | null;
   net_options?: Record<string, unknown> | null;
 };
 
@@ -525,6 +531,8 @@ async function updatePost(userId: string, args: Record<string, unknown>, access:
   }
   for (const k of Object.keys(overrides)) if (!platforms.includes(k as PlatformId)) delete overrides[k];
   Object.assign(netOptions, objectArg(args, "networkOptions") ?? {});
+  // TikTok edited through MCP goes to the creator's TikTok inbox, never Direct Post.
+  if (platforms.includes("tiktok")) netOptions.tiktok = { ...API_TIKTOK_OPTIONS };
 
   const scheduleAt = str(args, "scheduleAt");
   const nextMode: "draft" | "schedule" | "queue" =
@@ -550,6 +558,7 @@ async function updatePost(userId: string, args: Record<string, unknown>, access:
           ytTags: yt?.tags ?? [],
           ytPrivacy: yt?.privacy === "unlisted" || yt?.privacy === "private" ? yt.privacy : "public",
           ytShorts: yt?.shorts === true,
+          ytMadeForKids: typeof args.ytMadeForKids === "boolean" ? args.ytMadeForKids : typeof yt?.madeForKids === "boolean" ? yt.madeForKids : null,
         }
       : {}),
   };

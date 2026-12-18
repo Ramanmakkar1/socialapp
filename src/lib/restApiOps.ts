@@ -16,6 +16,7 @@ import type { PlatformId } from "@/lib/platforms";
 import { deletePostForUser, sharePostNow, UUID_RE } from "@/lib/postMutations";
 import { ApiError, invalid, notFound, paged, type ApiContext, type Page, type Paged, type StoredReply } from "@/lib/restApi";
 import { ALLOWED_PLATFORMS, nextQueueSlot, savePostForUser, type SavePostInput } from "@/lib/savePost";
+import { API_TIKTOK_OPTIONS, forceTikTokInbox } from "@/lib/networks/options";
 
 const NETWORKS = ALLOWED_PLATFORMS as readonly string[];
 const iso = (v: Date | string | null | undefined): string | null => {
@@ -149,7 +150,7 @@ type TargetRow = {
   social_account_id?: string | null;
   youtube_channel_id?: string | null;
   account_locked?: boolean | null;
-  yt_metadata?: { title?: string; tags?: string[]; privacy?: string; shorts?: boolean } | null;
+  yt_metadata?: { title?: string; tags?: string[]; privacy?: string; shorts?: boolean; madeForKids?: boolean | null } | null;
   net_options?: Record<string, unknown> | null;
 };
 
@@ -364,12 +365,12 @@ function igFormatField(body: Body): "feed" | "story" | undefined {
   return body.instagramFormat;
 }
 
-type YouTubeFields = { title?: string; tags?: string[]; privacy?: "public" | "unlisted" | "private"; shorts?: boolean };
+type YouTubeFields = { title?: string; tags?: string[]; privacy?: "public" | "unlisted" | "private"; shorts?: boolean; madeForKids?: boolean };
 
 function youtubeField(body: Body): YouTubeFields | undefined {
   if (!has(body, "youtube")) return undefined;
   const raw = body.youtube;
-  if (typeof raw !== "object" || Array.isArray(raw)) throw invalid("youtube must be an object: { title, tags, privacy, shorts }.");
+  if (typeof raw !== "object" || Array.isArray(raw)) throw invalid("youtube must be an object: { title, tags, privacy, shorts, madeForKids }.");
   const y = raw as Body;
   const out: YouTubeFields = {};
   if (has(y, "title")) {
@@ -387,6 +388,10 @@ function youtubeField(body: Body): YouTubeFields | undefined {
   if (has(y, "shorts")) {
     if (typeof y.shorts !== "boolean") throw invalid("youtube.shorts must be true or false.");
     out.shorts = y.shorts;
+  }
+  if (has(y, "madeForKids")) {
+    if (typeof y.madeForKids !== "boolean") throw invalid("youtube.madeForKids must be true or false.");
+    out.madeForKids = y.madeForKids;
   }
   return out;
 }
@@ -485,6 +490,7 @@ export async function createPost(api: ApiContext, body: Body): Promise<StoredRep
 
   const overrides: Partial<Record<string, string>> = {};
   for (const [k, v] of Object.entries(captions)) if (platforms.includes(k as PlatformId) && v.trim()) overrides[k] = v;
+  const apiNetOptions = forceTikTokInbox(platforms, networkOptions);
   const input: SavePostInput = {
     caption,
     platforms,
@@ -496,7 +502,8 @@ export async function createPost(api: ApiContext, body: Body): Promise<StoredRep
     ...(firstComment !== undefined ? { firstComment } : {}),
     ...(tags ? { tags } : {}),
     ...(igFormat ? { igFormat } : {}),
-    ...(networkOptions ? { netOptions: networkOptions } : {}),
+    // TikTok from the API is always an inbox draft the creator finishes in TikTok (Content Sharing Guidelines).
+    ...(apiNetOptions ? { netOptions: apiNetOptions } : {}),
     ...(accounts ? { accounts } : {}),
     ...(platforms.includes("youtube")
       ? {
@@ -504,6 +511,7 @@ export async function createPost(api: ApiContext, body: Body): Promise<StoredRep
           ...(youtube?.tags ? { ytTags: youtube.tags } : {}),
           ...(youtube?.privacy ? { ytPrivacy: youtube.privacy } : {}),
           ...(youtube?.shorts !== undefined ? { ytShorts: youtube.shorts } : {}),
+          ...(youtube?.madeForKids !== undefined ? { ytMadeForKids: youtube.madeForKids } : {}),
         }
       : {}),
   };
@@ -572,6 +580,8 @@ export async function updatePost(api: ApiContext, postId: string, body: Body) {
     else delete overrides[k]; // "" drops the override
   }
   Object.assign(netOptions, networkOptions ?? {});
+  // TikTok edited through the API goes to the creator's TikTok inbox, never Direct Post.
+  if (platforms.includes("tiktok")) netOptions.tiktok = { ...API_TIKTOK_OPTIONS };
   Object.assign(accounts, accountsIn ?? {});
   for (const k of Object.keys(overrides)) if (!platforms.includes(k as PlatformId)) delete overrides[k];
   for (const k of Object.keys(accounts)) if (!platforms.includes(k as PlatformId)) delete accounts[k];
@@ -607,6 +617,7 @@ export async function updatePost(api: ApiContext, postId: string, body: Body) {
           ytTags: youtube?.tags ?? yt?.tags ?? [],
           ytPrivacy: youtube?.privacy ?? (yt?.privacy === "unlisted" || yt?.privacy === "private" ? yt.privacy : "public"),
           ytShorts: youtube?.shorts ?? yt?.shorts === true,
+          ytMadeForKids: youtube?.madeForKids ?? (typeof yt?.madeForKids === "boolean" ? yt.madeForKids : null),
         }
       : {}),
   };

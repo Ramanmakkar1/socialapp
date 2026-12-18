@@ -42,6 +42,8 @@ export type SavePostInput = {
   ytTags?: string[];
   ytPrivacy?: "public" | "unlisted" | "private";
   ytShorts?: boolean;
+  /** YouTube "Made for kids" (required by YouTube before a video is scheduled; no default). */
+  ytMadeForKids?: boolean | null;
   /** Per-network options (TikTok privacy / disclosure, Pinterest board + title + link, LinkedIn author). */
   netOptions?: Partial<Record<string, unknown>>;
   /**
@@ -50,6 +52,8 @@ export type SavePostInput = {
    */
   accounts?: Partial<Record<string, string[]>>;
 };
+
+export const YT_MADE_FOR_KIDS_ERROR = "Answer YouTube's question: is this video made for kids? (Required by YouTube before scheduling.)";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Most accounts one network can get in a single post (the Agency plan connects up to 25). */
@@ -303,6 +307,9 @@ export async function savePostForUser(
     }
     if (input.mode === "schedule" && mediaItems.filter((m) => m.type === "video").length === 0) {
       return { ok: false, error: "YouTube posts need a video link (.mp4). Add one or untick YouTube." };
+    }
+    if ((input.mode === "schedule" || input.mode === "queue") && typeof input.ytMadeForKids !== "boolean") {
+      return { ok: false, error: YT_MADE_FOR_KIDS_ERROR };
     }
   }
 
@@ -572,6 +579,7 @@ export async function savePostForUser(
           tags: Array.isArray(input.ytTags) ? input.ytTags.filter((t) => typeof t === "string") : [],
           privacy: input.ytPrivacy === "unlisted" || input.ytPrivacy === "private" ? input.ytPrivacy : "public",
           shorts: input.ytShorts === true,
+          madeForKids: typeof input.ytMadeForKids === "boolean" ? input.ytMadeForKids : null,
         })
       : null;
 

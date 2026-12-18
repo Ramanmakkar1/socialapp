@@ -19,8 +19,33 @@ export const REQUIRED_META_SCOPES = [
   "pages_show_list",
   "pages_read_engagement",
 ] as const;
-// 2026-11-07: pages_manage_metadata is NOT required. The Meta app's Instagram use case cannot grant it, and
-// subscribePage() failing without it is already handled (account is saved, subscribed=false).
+
+/**
+ * Permissions the Page webhook subscription (POST /{page-id}/subscribed_apps) needs. The Facebook Login
+ * for Business configuration (META_LOGIN_CONFIG_ID) must request these too; without them comment and DM
+ * webhooks never arrive. Not in REQUIRED_META_SCOPES so a user can still connect for publishing only,
+ * but a missing one is saved on the account (social_accounts.meta.webhook_error) and shown in Settings.
+ */
+export const WEBHOOK_META_SCOPES = ["pages_manage_metadata"] as const;
+
+export function missingWebhookScopes(granted: readonly string[]): string[] {
+  return WEBHOOK_META_SCOPES.filter((s) => !granted.includes(s));
+}
+
+/** Why the Page webhook subscription failed: stored on the account and explained in Settings. */
+export type WebhookError = "missing_permission" | "subscribe_failed";
+
+export const WEBHOOK_ERROR_TEXT: Record<WebhookError, string> = {
+  missing_permission:
+    "Comment and DM alerts are off: Facebook did not grant \"Manage your Page\" (pages_manage_metadata). Reconnect and allow it so auto-DMs and the inbox work. Posting still works.",
+  subscribe_failed:
+    "Comment and DM alerts are off: Facebook refused to switch on webhooks for this Page. Reconnect, and check you are an admin of the Page. Posting still works.",
+};
+
+export function webhookErrorText(meta: unknown): string | null {
+  const code = typeof meta === "object" && meta !== null ? (meta as { webhook_error?: unknown }).webhook_error : undefined;
+  return typeof code === "string" && Object.hasOwn(WEBHOOK_ERROR_TEXT, code) ? WEBHOOK_ERROR_TEXT[code as WebhookError] : null;
+}
 
 export type MetaLoginConfig = {
   appId: string;

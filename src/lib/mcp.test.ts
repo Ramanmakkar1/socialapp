@@ -492,3 +492,55 @@ test("MCP requests are rate limited per API key, and keys do not share a bucket"
   assert.equal(mcpRateLimit("poskoo_a", "2.2.2.2", now + 61_000).ok, true);
   resetRateLimits();
 });
+
+// --- Platform policy: TikTok via MCP is an inbox draft; YouTube needs "made for kids" ---------
+
+test("create_post: TikTok always goes to the creator's TikTok inbox, whatever privacy the script asks for", async () => {
+  const targets: unknown[][] = [];
+  const handlers: FakeHandler[] = [
+    { match: /select exists \(select 1 from information_schema\.columns/, reply: () => [{ exists: false }] },
+    { match: /^insert into scheduled_posts \(user_id/, reply: () => [{ id: POST_ID }] },
+    { match: /^insert into post_targets \(post_id/, reply: (p) => { targets.push(p); return []; } },
+  ];
+  await withPool(handlers, () =>
+    callMcpTool(
+      "create_post",
+      {
+        caption: "New video",
+        channels: ["tiktok"],
+        mediaUrls: ["https://ex.com/a.mp4"],
+        mode: "draft",
+        networkOptions: { tiktok: { mode: "direct", privacyLevel: "PUBLIC_TO_EVERYONE", allowComment: true } },
+      },
+      U1,
+      PUBLISH,
+    ),
+  );
+  const tiktok = targets.find((t) => t[1] === "tiktok");
+  assert.ok(tiktok);
+  const stored = JSON.parse(String(tiktok[3])) as { mode: string; privacyLevel: string; allowComment: boolean };
+  assert.equal(stored.mode, "inbox");
+  assert.equal(stored.privacyLevel, "");
+  assert.equal(stored.allowComment, false);
+});
+
+test("create_post: scheduling YouTube without ytMadeForKids is refused; with it, the answer is stored", async () => {
+  const at = new Date(Date.now() + 3600_000).toISOString();
+  const args = { caption: "Video", channel: "youtube", mediaUrl: "https://ex.com/a.mp4", scheduleAt: at, mode: "schedule", ytTitle: "Title" };
+  const refused = await withPool([], () => callMcpTool("create_post", args, U1, PUBLISH));
+  assert.match(text(refused), /made for kids/);
+
+  const targets: unknown[][] = [];
+  const handlers: FakeHandler[] = [
+    { match: /select 1 from socialapp\.youtube_channels/, reply: () => [{ 1: 1 }] },
+    { match: /select count\(\*\)::int as n from socialapp\.scheduled_posts/, reply: () => [{ n: 0 }] },
+    { match: /select exists \(select 1 from information_schema\.columns/, reply: () => [{ exists: false }] },
+    { match: /^insert into scheduled_posts \(user_id/, reply: () => [{ id: POST_ID }] },
+    { match: /^insert into post_targets \(post_id/, reply: (p) => { targets.push(p); return []; } },
+    { match: /./, reply: () => [] },
+  ];
+  await withPool(handlers, () => callMcpTool("create_post", { ...args, ytMadeForKids: false }, U1, PUBLISH));
+  const yt = targets.find((t) => t[1] === "youtube");
+  assert.ok(yt, "the YouTube target is saved");
+  assert.equal((JSON.parse(String(yt[3])) as { madeForKids: unknown }).madeForKids, false);
+});

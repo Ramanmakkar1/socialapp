@@ -14,7 +14,7 @@ import { isFeatureReadyNow } from "@/lib/featureReadinessNow";
 import { isAdmin } from "@/lib/admin";
 import AiOffNote, { AI_SETTINGS_HREF } from "@/components/AiOffNote";
 import { isIgConfigured } from "@/lib/instagram";
-import { isMetaLoginConfigured } from "@/lib/metaLogin";
+import { isMetaLoginConfigured, webhookErrorText } from "@/lib/metaLogin";
 import { isThreadsConfigured } from "@/lib/threadsAuth";
 import { facebookPageStatus } from "@/lib/facebookPublish";
 import { accountLimitMessage, PLAN_LIMITS, planForUser } from "@/lib/planLimits";
@@ -68,6 +68,7 @@ type Account = {
   page_name: string | null;
   page_id: string | null;
   scopes: string[] | null;
+  meta: unknown;
 };
 
 function tokenState(a: Account): "ok" | "expiring" | "expired" {
@@ -159,7 +160,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const youtubeBanner = typeof ytParam === "string" && Object.hasOwn(YOUTUBE_BANNERS, ytParam) ? YOUTUBE_BANNERS[ytParam] : null;
   const accounts = isDbConfigured()
     ? await query<Account>(
-        "select id, external_id, access_token_enc, platform, username, status, token_expires_at, auth_type, page_name, page_id, scopes from socialapp.social_accounts where user_id=$1 order by created_at",
+        "select id, external_id, access_token_enc, platform, username, status, token_expires_at, auth_type, page_name, page_id, scopes, meta from socialapp.social_accounts where user_id=$1 order by created_at",
         [user.id]
       )
     : [];
@@ -415,6 +416,12 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                     {state === "ok" && (a.page_name || a.token_expires_at) ? (
                       <p className={`${ui.hint} ${styles.accountNote}`}>
                         {[a.page_name ? `Via Facebook Page ${a.page_name}` : null, a.token_expires_at ? `Token valid until ${new Date(a.token_expires_at).toLocaleDateString()}` : null].filter(Boolean).join(" · ")}
+                      </p>
+                    ) : null}
+                    {state === "ok" && a.platform === "instagram" && a.auth_type === "facebook_login" && webhookErrorText(a.meta) ? (
+                      <p role="alert" className={`${ui.hint} ${styles.accountNote}`}>
+                        {webhookErrorText(a.meta)}{" "}
+                        {can ? <a href={connectHref(a.platform)}>Reconnect Instagram</a> : null}
                       </p>
                     ) : null}
                     {(state === "expiring" || state === "expired") && (

@@ -413,15 +413,38 @@ test("youtube: the Shorts hint appends #Short to the description sent to YouTube
 });
 
 test("parseYtMetadata: parses a JSON string, an object, and falls back to defaults", () => {
-  assert.deepEqual(parseYtMetadata(null), { title: "", description: "", tags: [], privacy: "public", shorts: false });
-  assert.deepEqual(parseYtMetadata("not-json"), { title: "", description: "", tags: [], privacy: "public", shorts: false });
+  assert.deepEqual(parseYtMetadata(null), { title: "", description: "", tags: [], privacy: "public", shorts: false, madeForKids: null });
+  assert.deepEqual(parseYtMetadata("not-json"), { title: "", description: "", tags: [], privacy: "public", shorts: false, madeForKids: null });
   assert.deepEqual(
-    parseYtMetadata({ title: "T", tags: ["x", "y"], privacy: "unlisted", shorts: true }),
-    { title: "T", description: "", tags: ["x", "y"], privacy: "unlisted", shorts: true },
+    parseYtMetadata({ title: "T", tags: ["x", "y"], privacy: "unlisted", shorts: true, madeForKids: true }),
+    { title: "T", description: "", tags: ["x", "y"], privacy: "unlisted", shorts: true, madeForKids: true },
   );
+  assert.equal(parseYtMetadata({ madeForKids: "yes" }).madeForKids, null);
   const fromString = parseYtMetadata(JSON.stringify({ title: "S", privacy: "private" }));
   assert.equal(fromString.title, "S");
   assert.equal(fromString.privacy, "private");
   // Title is capped at 100 chars.
   assert.equal(parseYtMetadata({ title: "x".repeat(150) }).title.length, 100);
 });
+
+for (const [answer, expected] of [[true, true], [false, false], [undefined, undefined]] as const) {
+  test(`youtube: made for kids ${String(answer)} is sent as selfDeclaredMadeForKids=${String(expected)} (never hard-coded)`, async () => {
+    const { posts, targets, channels } = ytFixture({
+      yt_metadata: { title: "Kids?", tags: [], privacy: "public", shorts: false, ...(answer === undefined ? {} : { madeForKids: answer }) },
+    });
+    const { pool } = createFakePool(ytDb(posts, targets, channels));
+    const restore = installFakePool(pool);
+    const yt = makeYouTubeFetch({});
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = yt.fetch;
+    try {
+      const { publishDuePosts } = await import("./publisher.ts");
+      await publishDuePosts();
+      const body = JSON.parse(yt.getStartBodies()[0] ?? "{}") as { status?: { selfDeclaredMadeForKids?: boolean } };
+      assert.equal(body.status?.selfDeclaredMadeForKids, expected);
+    } finally {
+      globalThis.fetch = realFetch;
+      restore();
+    }
+  });
+}

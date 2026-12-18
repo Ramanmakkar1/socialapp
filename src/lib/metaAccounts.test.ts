@@ -19,6 +19,7 @@ function setup(owner: string | null, upsertRows: unknown[] = [{ id: "acc-1" }]) 
     { match: /^select user_id from socialapp\.social_accounts where platform='instagram'/, reply: () => (owner ? [{ user_id: owner }] : []) },
     { match: /^insert into socialapp\.social_accounts/, reply: () => upsertRows },
     { match: /^update socialapp\.social_accounts set app_user_id/, reply: () => [] },
+    { match: /^update socialapp\.social_accounts set meta = meta/, reply: () => [] },
   ];
   const { pool, calls } = createFakePool(handlers);
   restore = installFakePool(pool);
@@ -92,4 +93,28 @@ test("Facebook Login: race lost on the guarded upsert is 'taken'", async () => {
 
 test("taken redirect reuses the Connect dialog's 'already connected to another Poskoo account' message", () => {
   assert.equal(INSTAGRAM_TAKEN_PATH, "/app/publish?net=instagram&connect_error=taken");
+});
+
+test("Facebook Login: a failed Page subscription without pages_manage_metadata is stored as missing_permission", async () => {
+  const calls = setup("user-a");
+  globalThis.fetch = (async () => Response.json({ error: { code: 200 } }, { status: 403 })) as typeof fetch;
+  const saved = await saveFacebookLoginAccount("user-a", page, ["instagram_basic"], "meta-1");
+  assert.deepEqual(saved, { subscribed: false });
+  const write = calls.find((c) => /set meta = meta \|\| jsonb_build_object\('webhook_error'/.test(c.sql));
+  assert.ok(write, "the webhook error is saved on the account");
+  assert.deepEqual(write.params, ["acc-1", "missing_permission"]);
+});
+
+test("Facebook Login: a failed subscription with the permission granted is subscribe_failed", async () => {
+  const calls = setup("user-a");
+  globalThis.fetch = (async () => Response.json({ error: { code: 2 } }, { status: 500 })) as typeof fetch;
+  await saveFacebookLoginAccount("user-a", page, ["instagram_basic", "pages_manage_metadata"], "meta-1");
+  const write = calls.find((c) => /jsonb_build_object\('webhook_error'/.test(c.sql));
+  assert.deepEqual(write?.params, ["acc-1", "subscribe_failed"]);
+});
+
+test("Facebook Login: a successful subscription clears an earlier webhook error", async () => {
+  const calls = setup("user-a");
+  await saveFacebookLoginAccount("user-a", page, ["pages_manage_metadata"], "meta-1");
+  assert.ok(calls.some((c) => /set meta = meta - 'webhook_error'/.test(c.sql)));
 });

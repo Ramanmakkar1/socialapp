@@ -394,7 +394,7 @@ describe("runAutoPostFeeds", () => {
     assert.ok([...w.itemStatus.values()].every((s) => s.status === "skipped"));
 
     const flood = Array.from({ length: 10 }, (_, n) => ({ title: `Fresh ${n}`, link: `https://blog.example/f${n}`, guid: `f-${n}`, date: `${11 + n} Dec 2026 10:00:00 GMT` }));
-    const w2 = world({ due: [feedRow({ action: "now" })] });
+    const w2 = world({ due: [feedRow({ action: "now", platforms: ["bluesky"] })] });
     const b = mockFetch([{ match: /./, reply: () => xml(rss(flood)) }]);
     const now = new Date("2026-12-21T12:00:00Z");
     const r = await runAutoPostFeeds({ fetchImpl: b.fetchImpl, savePost: w2.savePost, now: () => now });
@@ -406,8 +406,31 @@ describe("runAutoPostFeeds", () => {
     assert.equal([...w2.itemStatus.values()].filter((s) => s.status === "skipped").length, 7);
   });
 
+  it("Pinterest, LinkedIn and Business Profile get a separate draft; the other networks follow the action", async () => {
+    const w = world({ due: [feedRow({ action: "queue", platforms: ["bluesky", "linkedin", "pinterest", "gbp"] })] });
+    const { fetchImpl } = mockFetch([{ match: /./, reply: () => xml(rss([NEW])) }]);
+    await runAutoPostFeeds({ fetchImpl, savePost: w.savePost });
+    assert.equal(w.saved.length, 2);
+    const draft = w.saved.find((s) => s.input.mode === "draft");
+    const queued = w.saved.find((s) => s.input.mode === "queue");
+    assert.deepEqual(draft?.input.platforms, ["linkedin", "pinterest", "gbp"]);
+    assert.equal(draft?.input.scheduledAt, null);
+    assert.deepEqual(queued?.input.platforms, ["bluesky"]);
+  });
+
+  it("a feed posting only to draft-only networks saves a draft even when set to post right away", async () => {
+    const w = world({ due: [feedRow({ action: "now", platforms: ["linkedin"] })] });
+    const { fetchImpl } = mockFetch([{ match: /./, reply: () => xml(rss([NEW])) }]);
+    const r = await runAutoPostFeeds({ fetchImpl, savePost: w.savePost });
+    assert.equal(w.saved.length, 1);
+    assert.equal(w.saved[0].input.mode, "draft");
+    assert.equal(w.saved[0].input.scheduledAt, null);
+    assert.equal(r.drafts, 1);
+    assert.equal(r.created, 0);
+  });
+
   it("'Add to queue' uses queue mode", async () => {
-    const w = world({ due: [feedRow({ action: "queue" })] });
+    const w = world({ due: [feedRow({ action: "queue", platforms: ["bluesky"] })] });
     const { fetchImpl } = mockFetch([{ match: /./, reply: () => xml(rss([NEW])) }]);
     const r = await runAutoPostFeeds({ fetchImpl, savePost: w.savePost });
     assert.equal(r.created, 1);
@@ -416,7 +439,7 @@ describe("runAutoPostFeeds", () => {
   });
 
   it("when scheduling is refused the post is kept as a draft with the reason", async () => {
-    const w = world({ due: [feedRow({ action: "queue" })] });
+    const w = world({ due: [feedRow({ action: "queue", platforms: ["bluesky"] })] });
     const { fetchImpl } = mockFetch([{ match: /./, reply: () => xml(rss([NEW])) }]);
     const modes: string[] = [];
     const savePost = async (_: string, input: SavePostInput) => {
