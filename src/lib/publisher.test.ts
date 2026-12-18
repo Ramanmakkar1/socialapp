@@ -417,3 +417,34 @@ test("publisher: a content error fails at once with its category; a dropped conn
     restore();
   }
 });
+
+test("publisher: the fetchImpl seam reaches the hand-written loops, the real fetch is never called", async () => {
+  const posts: Post[] = [
+    { id: "seam", user_id: "u1", status: "scheduled", scheduled_at: Date.now() - MIN, updated_at: Date.now() - 10 * MIN },
+  ];
+  const targets: Target[] = [{ id: "t-seam", post_id: "seam", platform: "threads", status: "pending", error: null }];
+  const accounts: Account[] = [];
+  const { pool } = createFakePool(publisherDb(posts, targets, accounts));
+  const restore = installFakePool(pool);
+  accounts.push({ id: "acc-th", external_id: "12345", access_token_enc: encryptToken("th-token"), status: "active" });
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (async () => {
+    throw new Error("real fetch must not be called");
+  }) as typeof fetch;
+  const seen: string[] = [];
+  const fetchImpl = (async (url: string) => {
+    seen.push(String(url));
+    if (String(url).endsWith("/threads")) return new Response(JSON.stringify({ id: "container-1" }));
+    return new Response(JSON.stringify({ id: "thread-post-1" }));
+  }) as typeof fetch;
+  try {
+    const { publishDuePosts } = await import("./publisher.ts");
+    const result = await publishDuePosts(20, { fetchImpl, sleep: async () => undefined, publish: async () => ({ ok: false, error: "unused" }) });
+    assert.equal(result.published, 1);
+    assert.equal(targets[0].status, "published");
+    assert.ok(seen.some((u) => u.endsWith("/threads_publish")));
+  } finally {
+    globalThis.fetch = realFetch;
+    restore();
+  }
+});

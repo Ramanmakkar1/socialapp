@@ -58,6 +58,10 @@ export type NetworkAdapter = {
   refresh?: (account: NetAccount, fetchImpl?: Fetch) => Promise<TokenSet>;
   /** Refresh before publishing when the access token expires within this many seconds. */
   refreshSkewSec: number;
+  /** Post a follow-up part as a reply / comment (input.reply set). Absent = the network has no threads. */
+  reply?: (input: PublishInput) => Promise<PublishOutcome>;
+  /** Stats for one published post (common shape in src/lib/networkInsights.ts); null = not available. */
+  insights?: (account: NetAccount, externalId: string, fetchImpl?: Fetch) => Promise<Record<string, number> | null>;
 };
 
 async function refreshBluesky(account: NetAccount, fetchImpl: Fetch = safeFetch): Promise<TokenSet> {

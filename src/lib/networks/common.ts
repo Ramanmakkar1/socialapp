@@ -65,6 +65,8 @@ export type PublishOutcome =
       mediaPending?: boolean;
       /** Reminder channels: the e-mail went out, the user still has to post it themselves. */
       reminded?: boolean;
+      /** Extra ids a later reply needs (Bluesky cid, Nostr event id), stored in post_target_followups / net_options. */
+      meta?: Record<string, unknown>;
     }
   | { ok: false; error: string; tokenDead?: boolean; /** HTTP status when known; 0 = no response. */ status?: number };
 
@@ -77,6 +79,8 @@ export type PublishInput = {
   idempotencyKey?: string;
   fetchImpl?: Fetch;
   sleep?: (ms: number) => Promise<void>;
+  /** Set for a follow-up part: post as a reply / comment to parentId (rootId = the first post of the chain). */
+  reply?: { parentId: string; rootId: string; parentMeta?: Record<string, unknown> };
 };
 
 /** Thrown by auth helpers; `reason` maps to a Settings banner, `message` is safe to show. */

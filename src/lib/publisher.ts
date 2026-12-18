@@ -7,7 +7,8 @@ import { canPublishToFacebook, publishToFacebookPage } from "@/lib/facebookPubli
 import { RECONNECT_MESSAGE, publishToThreads } from "@/lib/threadsPublish";
 import { YouTubeAuthError, refreshYouTubeToken } from "@/lib/youtubeAuth";
 import { isNetworkId } from "@/lib/networks/common";
-import { publishNetworkTargets, type ClaimedNetworkRow } from "@/lib/networks/publish";
+import { publishNetworkTargets, type ClaimedNetworkRow, type NetworkPublishDeps } from "@/lib/networks/publish";
+import { NETWORKS } from "@/lib/networks/registry";
 import { expireReminders } from "@/lib/networks/reminderSend";
 import { releasePostMedia, releasePublishedMediaSweep } from "@/lib/mediaLifecycle";
 import { classifyPublishError, type PublishErrorKind } from "@/lib/publishErrors";
@@ -111,9 +112,10 @@ async function postForId(
   path: string,
   token: string,
   body: Record<string, unknown>,
+  fetchImpl: typeof fetch = fetch,
 ): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
   try {
-    const mediaRes = await fetch(`${base}/${path}`, {
+    const mediaRes = await fetchImpl(`${base}/${path}`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${token}`,
@@ -154,8 +156,9 @@ async function publishCreationId(
   igUserId: string,
   token: string,
   creationId: string,
+  fetchImpl: typeof fetch = fetch,
 ): Promise<{ ok: true; externalPostId: string } | { ok: false; error: string }> {
-  const publishRes = await fetch(
+  const publishRes = await fetchImpl(
     `${base}/${encodeURIComponent(igUserId)}/media_publish`,
     {
       method: "POST",
@@ -197,10 +200,12 @@ async function waitForVideoContainerReady(
   base: string,
   creationId: string,
   token: string,
+  fetchImpl: typeof fetch = fetch,
+  wait: (ms: number) => Promise<void> = sleep,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const maxTries = 24;
   for (let attempt = 0; attempt < maxTries; attempt += 1) {
-    const statusRes = await fetch(
+    const statusRes = await fetchImpl(
       `${base}/${encodeURIComponent(creationId)}?fields=status_code`,
       {
         headers: { Authorization: `Bearer ${token}` },
@@ -246,7 +251,7 @@ async function waitForVideoContainerReady(
         ),
       };
     }
-    await sleep(5000);
+    await wait(5000);
   }
   return { ok: false, error: cleanError("Instagram video processing failed", token) };
 }
@@ -350,6 +355,8 @@ export async function publishToInstagram(
   mediaRaw: unknown,
   caption: string,
   format: "feed" | "story" = "feed",
+  fetchImpl: typeof fetch = fetch,
+  wait: (ms: number) => Promise<void> = sleep,
 ): Promise<{ ok: true; externalPostId: string } | { ok: false; error: string }> {
   const igPath = `${encodeURIComponent(igUserId)}/media`;
 
@@ -364,20 +371,20 @@ export async function publishToInstagram(
           ? { media_type: "STORIES", video_url: media.url }
           : { media_type: "STORIES", image_url: media.url };
 
-      const created = await postForId(base, igPath, token, createBody);
+      const created = await postForId(base, igPath, token, createBody, fetchImpl);
       if (!created.ok) {
         return created;
       }
       const creationId = created.id;
 
       if (media.type === "video") {
-        const ready = await waitForVideoContainerReady(base, creationId, token);
+        const ready = await waitForVideoContainerReady(base, creationId, token, fetchImpl, wait);
         if (!ready.ok) {
           return ready;
         }
       }
 
-      return publishCreationId(base, igUserId, token, creationId);
+      return publishCreationId(base, igUserId, token, creationId, fetchImpl);
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       return { ok: false, error: cleanError(`network: ${message}`, token) };
@@ -392,7 +399,7 @@ export async function publishToInstagram(
         const child = await postForId(base, igPath, token, {
           image_url: imageUrl,
           is_carousel_item: true,
-        });
+        }, fetchImpl);
         if (!child.ok) {
           return {
             ok: false,
@@ -405,11 +412,11 @@ export async function publishToInstagram(
         media_type: "CAROUSEL",
         children: childIds.join(","),
         caption,
-      });
+      }, fetchImpl);
       if (!carousel.ok) {
         return carousel;
       }
-      return publishCreationId(base, igUserId, token, carousel.id);
+      return publishCreationId(base, igUserId, token, carousel.id, fetchImpl);
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       return { ok: false, error: cleanError(`network: ${message}`, token) };
@@ -427,20 +434,20 @@ export async function publishToInstagram(
         ? { media_type: "REELS", video_url: media.url, caption }
         : { image_url: media.url, caption };
 
-    const created = await postForId(base, igPath, token, createBody);
+    const created = await postForId(base, igPath, token, createBody, fetchImpl);
     if (!created.ok) {
       return created;
     }
     const creationId = created.id;
 
     if (media.type === "video") {
-      const ready = await waitForVideoContainerReady(base, creationId, token);
+      const ready = await waitForVideoContainerReady(base, creationId, token, fetchImpl, wait);
       if (!ready.ok) {
         return ready;
       }
     }
 
-    return publishCreationId(base, igUserId, token, creationId);
+    return publishCreationId(base, igUserId, token, creationId, fetchImpl);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     return { ok: false, error: cleanError(`network: ${message}`, token) };
@@ -523,9 +530,10 @@ function ytResource(meta: YouTubeVideoMeta): Record<string, unknown> {
 async function startYtResumableSession(
   accessToken: string,
   resource: Record<string, unknown>,
+  fetchImpl: typeof fetch = fetch,
 ): Promise<{ ok: true; sessionUrl: string } | { ok: false; error: string; tokenDead?: boolean }> {
   try {
-    const res = await fetch(`${YT_UPLOAD_BASE}?part=snippet,status&uploadType=resumable`, {
+    const res = await fetchImpl(`${YT_UPLOAD_BASE}?part=snippet,status&uploadType=resumable`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${accessToken}`,
@@ -559,9 +567,10 @@ async function putYtSession(
   sessionUrl: string,
   accessToken: string,
   bytes: Buffer,
+  fetchImpl: typeof fetch = fetch,
 ): Promise<{ ok: true; videoId: string } | { ok: false; error: string; sessionDead?: boolean; tokenDead?: boolean }> {
   try {
-    const res = await fetch(sessionUrl, {
+    const res = await fetchImpl(sessionUrl, {
       method: "PUT",
       headers: {
         Authorization: `Bearer ${accessToken}`,
@@ -605,10 +614,15 @@ export async function publishToYouTube(opts: {
   refreshToken: string;
   videoUrl: string;
   meta: YouTubeVideoMeta;
+  /** Test seam: every upload call (default: global fetch). */
+  fetchImpl?: typeof fetch;
+  /** Test seam: refresh token -> access token (default: Google's token endpoint). */
+  refreshAccessToken?: (refreshToken: string) => Promise<string>;
 }): Promise<YtUploadResult> {
+  const fetchImpl = opts.fetchImpl ?? fetch;
   let accessToken: string;
   try {
-    accessToken = await refreshYouTubeToken(opts.refreshToken);
+    accessToken = await (opts.refreshAccessToken ?? refreshYouTubeToken)(opts.refreshToken);
   } catch (err) {
     // Only Google's invalid_grant means the refresh token is dead. A timeout, 5xx or rate limit
     // must not disconnect the channel (that wipes the stored refresh token for good).
@@ -626,7 +640,7 @@ export async function publishToYouTube(opts: {
     const connectTimer = setTimeout(() => connect.abort(), YT_VIDEO_FETCH_TIMEOUT_MS);
     let videoRes: Response;
     try {
-      videoRes = await fetch(opts.videoUrl, { signal: connect.signal });
+      videoRes = await fetchImpl(opts.videoUrl, { signal: connect.signal });
     } finally {
       clearTimeout(connectTimer);
     }
@@ -646,13 +660,13 @@ export async function publishToYouTube(opts: {
   let lastError: string | undefined;
   let tokenDead = false;
   for (let attempt = 0; attempt < 2; attempt += 1) {
-    const session = await startYtResumableSession(accessToken, resource);
+    const session = await startYtResumableSession(accessToken, resource, fetchImpl);
     if (!session.ok) {
       if (session.tokenDead) tokenDead = true;
       lastError = session.error;
       continue; // no session was created; the next attempt starts a new one
     }
-    const put = await putYtSession(session.sessionUrl, accessToken, bytes);
+    const put = await putYtSession(session.sessionUrl, accessToken, bytes, fetchImpl);
     if (put.ok) {
       return { ok: true, videoId: put.videoId, videoUrl: `https://www.youtube.com/watch?v=${put.videoId}` };
     }
@@ -792,7 +806,21 @@ async function* claimEach(limit: number, platform: string): AsyncGenerator<Claim
   }
 }
 
-export async function publishDuePosts(limit = 20): Promise<PublishResult> {
+/**
+ * Test seam for publishDuePosts (local end-to-end runs and tests). Defaults = production behaviour.
+ * fetchImpl reaches every network call of every loop; publish replaces the adapter call of the
+ * registry networks; youtubeRefresh replaces Google's token refresh; sleep skips polling waits.
+ */
+export type PublishSeam = {
+  fetchImpl?: typeof fetch;
+  publish?: NetworkPublishDeps["publish"];
+  youtubeRefresh?: (refreshToken: string) => Promise<string>;
+  sleep?: (ms: number) => Promise<void>;
+};
+
+export async function publishDuePosts(limit = 20, opts: PublishSeam = {}): Promise<PublishResult> {
+  const fetchImpl = opts.fetchImpl ?? fetch;
+  const wait = opts.sleep ?? sleep;
   const result: PublishResult = { published: 0, failed: 0, skipped: 0, recovered: 0 };
   const pool = getPool();
   try {
@@ -845,6 +873,8 @@ export async function publishDuePosts(limit = 20): Promise<PublishResult> {
       row.media,
       caption,
       igFormat,
+      fetchImpl,
+      wait,
     );
 
     if (outcome.ok) {
@@ -860,6 +890,7 @@ export async function publishDuePosts(limit = 20): Promise<PublishResult> {
             base,
             `${encodeURIComponent(outcome.externalPostId)}/comments`, token,
             { message: row.first_comment },
+            fetchImpl,
           );
           if (!comment.ok) throw new Error(comment.error);
         } catch (err) {
@@ -962,6 +993,7 @@ export async function publishDuePosts(limit = 20): Promise<PublishResult> {
       token,
       row.caption_override ?? row.caption,
       row.media,
+      fetchImpl,
     );
 
     if (outcome.ok) {
@@ -1035,6 +1067,8 @@ export async function publishDuePosts(limit = 20): Promise<PublishResult> {
         text: row.caption_override ?? row.caption,
         imageUrl: media?.type === "image" ? media.url : undefined,
         videoUrl: media?.type === "video" ? media.url : undefined,
+        ...(opts.fetchImpl ? { fetchImpl: opts.fetchImpl } : {}),
+        ...(opts.sleep ? { sleep: opts.sleep } : {}),
       });
 
       if (outcome.ok) {
@@ -1129,6 +1163,8 @@ export async function publishDuePosts(limit = 20): Promise<PublishResult> {
         refreshToken,
         videoUrl: media.url,
         meta,
+        fetchImpl,
+        ...(opts.youtubeRefresh ? { refreshAccessToken: opts.youtubeRefresh } : {}),
       });
 
       if (outcome.ok) {
@@ -1169,6 +1205,12 @@ export async function publishDuePosts(limit = 20): Promise<PublishResult> {
     claim: (n, platform) => claimDueTargets(n, platform) as Promise<ClaimedNetworkRow[]>,
     markFailed: markTargetFailed,
     refreshPostStatus,
+    publish:
+      opts.publish ??
+      (opts.fetchImpl || opts.sleep
+        ? (platform, input) =>
+            NETWORKS[platform].publish({ ...input, ...(opts.fetchImpl ? { fetchImpl: opts.fetchImpl } : {}), ...(opts.sleep ? { sleep: opts.sleep } : {}) })
+        : undefined),
   });
   result.published += more.published;
   result.failed += more.failed;
