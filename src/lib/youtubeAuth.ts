@@ -162,3 +162,51 @@ export async function fetchYouTubeChannel(accessToken: string): Promise<YouTubeC
   const avatar = item.snippet?.thumbnails?.default?.url;
   return { channelId: item.id, title, avatarUrl: typeof avatar === "string" ? avatar : null };
 }
+
+/** videos.list statistics -> the common insights shape (src/lib/networkInsights.ts). Null when the video is gone. */
+export function parseYouTubeVideoStats(json: unknown): Record<string, number> | null {
+  const items = typeof json === "object" && json !== null ? (json as { items?: unknown }).items : null;
+  const first = Array.isArray(items) ? (items[0] as { statistics?: Record<string, unknown> } | undefined) : undefined;
+  if (!first) return null;
+  const s = first.statistics ?? {};
+  const num = (v: unknown) => {
+    const x = typeof v === "number" ? v : typeof v === "string" && v !== "" ? Number(v) : NaN;
+    return Number.isFinite(x) && x >= 0 ? x : undefined;
+  };
+  const out: Record<string, number> = {};
+  const views = num(s.viewCount);
+  const likes = num(s.likeCount);
+  const comments = num(s.commentCount);
+  const saves = num(s.favoriteCount);
+  if (views !== undefined) out.views = views;
+  if (likes !== undefined) out.likes = likes;
+  if (comments !== undefined) out.comments = comments;
+  if (saves !== undefined) out.saves = saves;
+  return out;
+}
+
+/** Thrown by fetchYouTubeVideoStats; `status` lets the insights job back off (429 / 5xx / 0). */
+export class YouTubeStatsError extends Error {
+  readonly status: number;
+  constructor(status: number) {
+    super(`YouTube stats request failed (${status === 0 ? "no response" : `HTTP ${status}`})`);
+    this.status = status;
+  }
+}
+
+/** Stats for one uploaded video (youtube.readonly). 1 quota unit per call. */
+export async function fetchYouTubeVideoStats(accessToken: string, videoId: string, fetchImpl: typeof fetch = fetch): Promise<Record<string, number> | null> {
+  let res: Response;
+  try {
+    res = await fetchImpl(`${API_BASE}/videos?part=statistics&id=${encodeURIComponent(videoId)}`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(15_000),
+    });
+  } catch {
+    throw new YouTubeStatsError(0);
+  }
+  if (res.status === 404) return null;
+  if (!res.ok) throw new YouTubeStatsError(res.status);
+  return parseYouTubeVideoStats(await res.json().catch(() => null));
+}

@@ -11,19 +11,23 @@ import {
   str,
   tokenSetFrom,
   type Fetch,
+  type NetAccount,
   type PublishInput,
   type PublishOutcome,
   type TokenSet,
 } from "@/lib/networks/common";
+import { count, insightsGet, metrics } from "@/lib/networks/http";
 import { PINTEREST_DESCRIPTION_MAX, PINTEREST_TITLE_MAX, parsePinterestOptions, pinterestOptionsError } from "@/lib/networks/options";
 
 export { PINTEREST_DESCRIPTION_MAX, PINTEREST_TITLE_MAX, parsePinterestOptions, pinterestOptionsError, type PinterestOptions } from "@/lib/networks/options";
 
+// Per-Pin analytics (pinterestInsights) also need pins:read; it is not requested yet because the
+// privacy page and the Pinterest review list these scopes. Until then stats calls get 403 (skipped).
 export const PINTEREST_SCOPES = ["boards:read", "pins:write", "user_accounts:read"];
 export function pinterestConfig() {
   return {
-    appId: process.env.PINTEREST_APP_ID ?? "",
-    appSecret: process.env.PINTEREST_APP_SECRET ?? "",
+    appId: (process.env.PINTEREST_APP_ID ?? "").trim(),
+    appSecret: (process.env.PINTEREST_APP_SECRET ?? "").trim(),
     redirectUri: `${BRAND.url}/api/pinterest/callback`,
     api: process.env.PINTEREST_SANDBOX === "1" ? "https://api-sandbox.pinterest.com/v5" : "https://api.pinterest.com/v5",
   };
@@ -174,8 +178,35 @@ export async function publishToPinterest(input: PublishInput): Promise<PublishOu
         token,
       ),
       tokenDead: res.status === 401,
+      status: res.status,
     };
   }
   const id = str(json.id);
   return { ok: true, id: id || "pin", url: id ? `https://www.pinterest.com/pin/${id}/` : undefined };
+}
+
+/**
+ * GET /pins/{id}/analytics summary_metrics -> the common insights shape. Pinterest reports
+ * impressions, saves, pin clicks and outbound (link) clicks; clicks = outbound clicks.
+ */
+export function parsePinterestAnalytics(json: unknown): Record<string, number> | null {
+  const all = obj(obj(json).all);
+  const m = obj(all.summary_metrics ?? all.lifetime_metrics);
+  return metrics({
+    impressions: count(m.IMPRESSION),
+    saves: count(m.SAVE),
+    clicks: count(m.OUTBOUND_CLICK) ?? count(m.PIN_CLICK),
+    comments: count(m.TOTAL_COMMENTS),
+    likes: count(m.TOTAL_REACTIONS),
+  });
+}
+
+/** Stats for one Pin over the last 90 days (Pinterest's analytics window); null when the Pin is gone. */
+export async function pinterestInsights(account: NetAccount, externalId: string, fetchImpl: Fetch = fetch, now = new Date()): Promise<Record<string, number> | null> {
+  const day = (d: Date) => d.toISOString().slice(0, 10);
+  const start = new Date(now.getTime() - 89 * 86_400_000);
+  const q = new URLSearchParams({ start_date: day(start), end_date: day(now), metric_types: "IMPRESSION,SAVE,PIN_CLICK,OUTBOUND_CLICK,TOTAL_COMMENTS,TOTAL_REACTIONS", app_types: "ALL" });
+  const token = account.accessToken;
+  const json = await insightsGet("Pinterest", `${pinterestConfig().api}/pins/${encodeURIComponent(externalId)}/analytics?${q.toString()}`, { Authorization: `Bearer ${token}` }, fetchImpl, token);
+  return json ? parsePinterestAnalytics(json) : null;
 }

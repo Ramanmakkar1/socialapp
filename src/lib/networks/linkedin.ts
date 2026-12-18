@@ -14,10 +14,12 @@ import {
   str,
   tokenSetFrom,
   type Fetch,
+  type NetAccount,
   type PublishInput,
   type PublishOutcome,
   type TokenSet,
 } from "@/lib/networks/common";
+import { count, insightsGet, metrics } from "@/lib/networks/http";
 
 const AUTH_URL = "https://www.linkedin.com/oauth/v2/authorization";
 const TOKEN_URL = "https://www.linkedin.com/oauth/v2/accessToken";
@@ -25,8 +27,8 @@ const API = "https://api.linkedin.com";
 
 export function linkedinConfig() {
   return {
-    clientId: process.env.LINKEDIN_CLIENT_ID ?? "",
-    clientSecret: process.env.LINKEDIN_CLIENT_SECRET ?? "",
+    clientId: (process.env.LINKEDIN_CLIENT_ID ?? "").trim(),
+    clientSecret: (process.env.LINKEDIN_CLIENT_SECRET ?? "").trim(),
     redirectUri: `${BRAND.url}/api/linkedin/callback`,
     /** YYYYMM. LinkedIn supports each version for at least a year; override when it is sunset. */
     apiVersion: process.env.LINKEDIN_API_VERSION || "202605",
@@ -261,7 +263,7 @@ export async function publishToLinkedIn(input: PublishInput): Promise<PublishOut
       signal: AbortSignal.timeout(30_000),
     });
   } catch (err) {
-    return { ok: false, error: `Could not reach LinkedIn: ${err instanceof Error ? err.message : String(err)}` };
+    return { ok: false, error: `Could not reach LinkedIn: ${err instanceof Error ? err.message : String(err)}`, status: 0 };
   }
   if (res.status !== 201 && !res.ok) {
     const text = await res.text().catch(() => "");
@@ -272,9 +274,99 @@ export async function publishToLinkedIn(input: PublishInput): Promise<PublishOut
       // keep text
     }
     const tokenDead = res.status === 401 || (res.status === 403 && /scope|permission|ACCESS_DENIED/i.test(text) && author === person);
-    return { ok: false, error: redact(`LinkedIn post failed (${liError(res.status, json, text)})`, token), tokenDead };
+    return { ok: false, error: redact(`LinkedIn post failed (${liError(res.status, json, text)})`, token), tokenDead, status: res.status };
   }
   const id = res.headers.get("x-restli-id") ?? res.headers.get("x-linkedin-id") ?? "";
   if (!id) return { ok: true, id: "linkedin-post" };
   return { ok: true, id, url: `https://www.linkedin.com/feed/update/${id}/` };
+}
+
+/** Who a comment / follow-up is written as: the post's author (an organization the member administers, else the member). */
+function actorFor(input: PublishInput): string {
+  const person = `urn:li:person:${input.account.externalId}`;
+  const wanted = str(input.options.author);
+  const orgs = Array.isArray(input.account.meta.orgs) ? (input.account.meta.orgs as { urn?: unknown }[]) : [];
+  return wanted && linkedinConfig().companyPages && orgs.some((o) => o.urn === wanted) ? wanted : person;
+}
+
+/**
+ * A follow-up part as a comment under the root post (LinkedIn has no threads): POST
+ * /rest/socialActions/{root}/comments. Text only. The comment id comes back in x-restli-id.
+ */
+export async function commentOnLinkedIn(input: PublishInput): Promise<PublishOutcome> {
+  const fetchImpl = input.fetchImpl ?? fetch;
+  const token = input.account.accessToken;
+  const root = input.reply?.rootId || input.reply?.parentId || "";
+  if (!root.startsWith("urn:li:")) return { ok: false, error: "LinkedIn comment needs the post it belongs to.", status: 400 };
+  if (input.media.length > 0) return { ok: false, error: "LinkedIn comments from Poskoo are text only. Remove the media from this part.", status: 400 };
+  const text = input.text.trim();
+  if (!text) return { ok: false, error: "Write the LinkedIn comment first.", status: 400 };
+  if (text.length > 1250) return { ok: false, error: "LinkedIn comments are limited to 1,250 characters.", status: 400 };
+  let res: Response;
+  try {
+    res = await fetchImpl(`${API}/rest/socialActions/${encodeURIComponent(root)}/comments`, {
+      method: "POST",
+      headers: restHeaders(token),
+      body: JSON.stringify({ actor: actorFor(input), object: root, message: { text } }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(30_000),
+    });
+  } catch (err) {
+    return { ok: false, error: `Could not reach LinkedIn: ${err instanceof Error ? err.message : String(err)}`, status: 0 };
+  }
+  const bodyText = await res.text().catch(() => "");
+  let json: Record<string, unknown> = {};
+  try {
+    json = obj(JSON.parse(bodyText));
+  } catch {
+    // keep text
+  }
+  if (!res.ok) {
+    return { ok: false, error: redact(`LinkedIn comment failed (${liError(res.status, json, bodyText)})`, token), tokenDead: res.status === 401, status: res.status };
+  }
+  const id = res.headers.get("x-restli-id") || str(json.commentUrn) || str(json.id) || "linkedin-comment";
+  return { ok: true, id, url: `https://www.linkedin.com/feed/update/${root}/` };
+}
+
+/** GET /rest/socialActions/{urn} -> likes and comments (LinkedIn has no per-post views for members). */
+export function parseLinkedInSocialActions(json: unknown): Record<string, number> | null {
+  const o = obj(json);
+  const likes = obj(o.likesSummary);
+  const comments = obj(o.commentsSummary);
+  return metrics({
+    likes: count(likes.totalLikes) ?? count(likes.aggregatedTotalLikes),
+    comments: count(comments.aggregatedTotalComments) ?? count(comments.totalFirstLevelComments),
+  });
+}
+
+/** organizationalEntityShareStatistics totals (organization posts) -> the common insights shape. */
+export function parseLinkedInShareStats(json: unknown): Record<string, number> | null {
+  const el = obj(Array.isArray(obj(json).elements) ? (obj(json).elements as unknown[])[0] : null);
+  const t = obj(el.totalShareStatistics);
+  return metrics({
+    impressions: count(t.impressionCount),
+    likes: count(t.likeCount),
+    comments: count(t.commentCount),
+    shares: count(t.shareCount),
+    clicks: count(t.clickCount),
+  });
+}
+
+/**
+ * Stats for one post. Organization posts (author in meta.orgs) read the share statistics (with
+ * impressions and clicks); member posts read social actions (likes, comments). Null when gone.
+ */
+export async function linkedinInsights(account: NetAccount, externalId: string, fetchImpl: Fetch = fetch): Promise<Record<string, number> | null> {
+  const token = account.accessToken;
+  const headers = restHeaders(token);
+  const orgs = Array.isArray(account.meta.orgs) ? (account.meta.orgs as { urn?: unknown }[]).map((o) => str(o.urn)).filter(Boolean) : [];
+  for (const org of linkedinConfig().companyPages ? orgs.slice(0, 5) : []) {
+    const kind = externalId.startsWith("urn:li:ugcPost:") ? "ugcPosts" : "shares";
+    const url = `${API}/rest/organizationalEntityShareStatistics?q=organizationalEntity&organizationalEntity=${encodeURIComponent(org)}&${kind}=List(${encodeURIComponent(externalId)})`;
+    const stats = await insightsGet("LinkedIn", url, headers, fetchImpl, token).catch(() => null);
+    const parsed = stats ? parseLinkedInShareStats(stats) : null;
+    if (parsed) return parsed;
+  }
+  const social = await insightsGet("LinkedIn", `${API}/rest/socialActions/${encodeURIComponent(externalId)}`, headers, fetchImpl, token);
+  return social ? parseLinkedInSocialActions(social) : null;
 }

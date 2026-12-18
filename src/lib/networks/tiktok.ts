@@ -28,8 +28,8 @@ export const TIKTOK_API = "https://open.tiktokapis.com";
 
 export function tiktokConfig() {
   return {
-    clientKey: process.env.TIKTOK_CLIENT_KEY ?? "",
-    clientSecret: process.env.TIKTOK_CLIENT_SECRET ?? "",
+    clientKey: (process.env.TIKTOK_CLIENT_KEY ?? "").trim(),
+    clientSecret: (process.env.TIKTOK_CLIENT_SECRET ?? "").trim(),
     redirectUri: `${BRAND.url}/api/tiktok/callback`,
   };
 }

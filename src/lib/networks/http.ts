@@ -120,3 +120,36 @@ export function textToHtml(text: string): string {
     .map((p) => `<p>${link(esc(p)).replace(/\n/g, "<br>")}</p>`)
     .join("\n");
 }
+
+/**
+ * Thrown by the per-post insights readers when the network answered with an error. `status` lets
+ * the insights dispatcher (src/lib/networkInsights.ts) back off on 429 / 5xx / 0 (no response).
+ */
+export class InsightsHttpError extends Error {
+  readonly status: number;
+  constructor(label: string, status: number, detail = "") {
+    super(`${label} stats request failed (${status === 0 ? "no response" : `HTTP ${status}`})${detail ? `: ${detail.slice(0, 200)}` : ""}`);
+    this.status = status;
+  }
+}
+
+/** GET JSON for an insights reader: null on 404 (post deleted), InsightsHttpError on other failures. */
+export async function insightsGet(label: string, url: string, headers: Record<string, string>, fetchImpl: Fetch, ...secrets: string[]): Promise<Record<string, unknown> | null> {
+  const r = await call(url, { method: "GET", headers }, fetchImpl, 20_000);
+  if (r.ok) return r.json;
+  if (r.status === 404) return null;
+  throw new InsightsHttpError(label, r.status, redact(r.error, ...secrets));
+}
+
+/** Non-negative finite number from a JSON value (numbers or numeric strings), else undefined. */
+export function count(v: unknown): number | undefined {
+  const n = typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN;
+  return Number.isFinite(n) && n >= 0 ? n : undefined;
+}
+
+/** Drop undefined metrics; null when nothing is known. */
+export function metrics(m: Record<string, number | undefined>): Record<string, number> | null {
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(m)) if (v !== undefined) out[k] = v;
+  return Object.keys(out).length > 0 ? out : null;
+}

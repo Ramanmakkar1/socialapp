@@ -103,9 +103,12 @@ async function graphFailure(
   } catch {
     // non-JSON body
   }
+  // Keep Meta's error code in the text ("(#506) ...") so src/lib/publishErrors.ts can classify it.
+  const text = message || `HTTP ${res.status}`;
+  const withCode = code !== undefined && !text.includes(`(#${code})`) ? `(#${code}) ${text}` : text;
   return {
     ok: false,
-    error: stripToken(message || `HTTP ${res.status}`, token),
+    error: stripToken(withCode, token),
     tokenDead: code === 190 || res.status === 401,
   };
 }
@@ -218,4 +221,104 @@ export async function publishToFacebookPage(
       tokenDead: false,
     };
   }
+}
+
+/**
+ * A follow-up part as a comment under the Page post (POST /{post-id}/comments, needs
+ * pages_manage_engagement). Text, optionally one image (attachment_url). Never throws.
+ */
+export async function commentOnFacebookPost(
+  postId: string,
+  pageToken: string,
+  message: string,
+  imageUrl?: string,
+  fetchImpl: typeof fetch = fetch
+): Promise<FbPublishOutcome> {
+  if (!postId) return { ok: false, error: "Facebook comment needs the post it belongs to.", tokenDead: false };
+  if (!message.trim() && !imageUrl) return { ok: false, error: "Write the comment first.", tokenDead: false };
+  const body = new URLSearchParams();
+  if (message.trim()) body.set("message", message.trim());
+  if (imageUrl) body.set("attachment_url", imageUrl);
+  body.set("access_token", pageToken);
+  try {
+    const res = await fetchImpl(`${FB_GRAPH}/${encodeURIComponent(postId)}/comments`, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body,
+    });
+    if (!res.ok) return graphFailure(res, pageToken);
+    const data = (await res.json().catch(() => ({}))) as { id?: unknown };
+    return typeof data.id === "string"
+      ? { ok: true, postId: data.id }
+      : { ok: false, error: "Facebook comment returned no id", tokenDead: false };
+  } catch (err) {
+    return { ok: false, error: stripToken(`Could not reach Facebook: ${err instanceof Error ? err.message : String(err)}`, pageToken), tokenDead: false };
+  }
+}
+
+/** Thrown by fetchFacebookPostInsights; `status` lets the insights job back off (429 / 5xx / 0). */
+export class FacebookInsightsError extends Error {
+  readonly status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+const n = (v: unknown): number | undefined => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : undefined);
+
+/**
+ * Page post fields (shares, reactions / comments summaries) plus the optional /insights rows
+ * (post_impressions*, post_media_view, post_clicks) -> the common insights shape.
+ */
+export function parseFacebookPostInsights(fields: unknown, insights?: unknown): Record<string, number> | null {
+  const f = (typeof fields === "object" && fields !== null ? fields : {}) as {
+    shares?: { count?: unknown };
+    reactions?: { summary?: { total_count?: unknown } };
+    comments?: { summary?: { total_count?: unknown } };
+  };
+  const out: Record<string, number> = {};
+  const likes = n(f.reactions?.summary?.total_count);
+  const comments = n(f.comments?.summary?.total_count);
+  const shares = n(f.shares?.count);
+  if (likes !== undefined) out.likes = likes;
+  if (comments !== undefined) out.comments = comments;
+  if (shares !== undefined) out.shares = shares;
+  // A post nobody shared has no "shares" field at all: that is a real zero once the post was read.
+  if (likes !== undefined && shares === undefined) out.shares = 0;
+  const rows = typeof insights === "object" && insights !== null ? (insights as { data?: unknown }).data : null;
+  for (const row of Array.isArray(rows) ? (rows as { name?: unknown; values?: { value?: unknown }[] }[]) : []) {
+    const v = n(Array.isArray(row?.values) ? row.values[0]?.value : undefined);
+    if (v === undefined) continue;
+    if (row.name === "post_impressions" || row.name === "post_media_view") out.impressions = Math.max(out.impressions ?? 0, v);
+    else if (row.name === "post_clicks") out.clicks = v;
+  }
+  return Object.keys(out).length > 0 ? out : null;
+}
+
+/**
+ * Stats for one Page post with the Page token. Reactions / comments / shares need
+ * pages_read_engagement; impressions and clicks need read_insights (skipped quietly when missing).
+ * Null when the post is gone.
+ */
+export async function fetchFacebookPostInsights(postId: string, pageToken: string, fetchImpl: typeof fetch = fetch): Promise<Record<string, number> | null> {
+  const get = async (path: string): Promise<Response> => {
+    try {
+      return await fetchImpl(`${FB_GRAPH}/${path}`, { headers: { Authorization: `Bearer ${pageToken}` }, cache: "no-store", signal: AbortSignal.timeout(20_000) });
+    } catch (err) {
+      throw new FacebookInsightsError(0, stripToken(`Could not reach Facebook: ${err instanceof Error ? err.message : String(err)}`, pageToken));
+    }
+  };
+  const id = encodeURIComponent(postId);
+  const res = await get(`${id}?fields=shares,reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0)`);
+  if (res.status === 404) return null;
+  if (!res.ok) {
+    const failure = await graphFailure(res, pageToken);
+    throw new FacebookInsightsError(res.status, failure.error);
+  }
+  const fields = await res.json().catch(() => null);
+  let insights: unknown = null;
+  const ins = await get(`${id}/insights?metric=post_impressions,post_media_view,post_clicks`).catch(() => null);
+  if (ins?.ok) insights = await ins.json().catch(() => null);
+  return parseFacebookPostInsights(fields, insights);
 }

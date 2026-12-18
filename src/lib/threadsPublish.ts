@@ -8,7 +8,7 @@ export const THREADS_CAPTION_MAX = 500;
 
 export type ThreadsPublishOutcome =
   | { ok: true; id: string }
-  | { ok: false; error: string; retryable: boolean };
+  | { ok: false; error: string; retryable: boolean; /** HTTP status when Threads answered; 0 = no response. */ status?: number };
 
 export const RECONNECT_MESSAGE = "Threads connection expired, reconnect Threads in Settings";
 const PERMISSION_MESSAGE =
@@ -23,6 +23,8 @@ export function buildThreadsContainerParams(input: {
   text: string;
   imageUrl?: string;
   videoUrl?: string;
+  /** A thread part: the Threads media id this post replies to. */
+  replyToId?: string;
 }): URLSearchParams {
   if (input.imageUrl && input.videoUrl) {
     throw new Error("Threads posts can have an image or a video, not both.");
@@ -44,6 +46,7 @@ export function buildThreadsContainerParams(input: {
     params.set("media_type", "TEXT");
   }
   params.set("text", text);
+  if (input.replyToId) params.set("reply_to_id", input.replyToId);
   return params;
 }
 
@@ -69,12 +72,16 @@ async function graphFailure(res: Response, token: string): Promise<ThreadsPublis
   } catch {
     // non-JSON body
   }
-  if (code === 190) return { ok: false, error: RECONNECT_MESSAGE, retryable: false };
-  if (code === 10 || code === 200) return { ok: false, error: PERMISSION_MESSAGE, retryable: false };
+  if (code === 190) return { ok: false, error: RECONNECT_MESSAGE, retryable: false, status: res.status };
+  if (code === 10 || code === 200) return { ok: false, error: PERMISSION_MESSAGE, retryable: false, status: res.status };
+  // Keep Meta's error code in the text ("(#4) ...") so src/lib/publishErrors.ts can classify it.
+  const text = message || `HTTP ${res.status}`;
+  const withCode = code !== undefined && !text.includes(`(#${code})`) ? `(#${code}) ${text}` : text;
   return {
     ok: false,
-    error: stripToken(message || `HTTP ${res.status}`, token),
+    error: stripToken(withCode, token),
     retryable: res.status === 429 || res.status >= 500,
+    status: res.status,
   };
 }
 
@@ -89,18 +96,20 @@ export async function publishToThreads(opts: {
   text: string;
   imageUrl?: string;
   videoUrl?: string;
+  /** A thread part: the Threads media id this post replies to (needs threads_manage_replies). */
+  replyToId?: string;
   fetchImpl?: typeof fetch;
   sleep?: (ms: number) => Promise<void>;
   pollAttempts?: number;
 }): Promise<ThreadsPublishOutcome> {
-  const { threadsUserId, accessToken, text, imageUrl, videoUrl } = opts;
+  const { threadsUserId, accessToken, text, imageUrl, videoUrl, replyToId } = opts;
   const fetchImpl = opts.fetchImpl ?? fetch;
   const sleep = opts.sleep ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)));
   const pollAttempts = opts.pollAttempts ?? 10;
 
   let params: URLSearchParams;
   try {
-    params = buildThreadsContainerParams({ text, imageUrl, videoUrl });
+    params = buildThreadsContainerParams({ text, imageUrl, videoUrl, replyToId });
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : String(err), retryable: false };
   }
@@ -181,6 +190,55 @@ export async function publishToThreads(opts: {
       : { ok: false, error: stripToken("Threads publish returned no id", accessToken), retryable: false };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    return { ok: false, error: stripToken(`Could not reach Threads: ${message}`, accessToken), retryable: true };
+    return { ok: false, error: stripToken(`Could not reach Threads: ${message}`, accessToken), retryable: true, status: 0 };
   }
+}
+
+/**
+ * GET /{media-id}/insights?metric=views,likes,replies,reposts,quotes,shares -> the common insights
+ * shape (src/lib/networkInsights.ts). shares = reposts + quotes + shares.
+ */
+export function parseThreadsInsights(json: unknown): Record<string, number> | null {
+  const data = typeof json === "object" && json !== null ? (json as { data?: unknown }).data : null;
+  if (!Array.isArray(data)) return null;
+  const v: Record<string, number> = {};
+  for (const row of data as { name?: unknown; values?: { value?: unknown }[]; total_value?: { value?: unknown } }[]) {
+    const raw = row?.total_value?.value ?? (Array.isArray(row?.values) ? row.values[0]?.value : undefined);
+    if (typeof row?.name === "string" && typeof raw === "number" && Number.isFinite(raw) && raw >= 0) v[row.name] = raw;
+  }
+  const out: Record<string, number> = {};
+  if (v.views !== undefined) out.views = v.views;
+  if (v.likes !== undefined) out.likes = v.likes;
+  if (v.replies !== undefined) out.comments = v.replies;
+  if (v.reposts !== undefined || v.quotes !== undefined || v.shares !== undefined) out.shares = (v.reposts ?? 0) + (v.quotes ?? 0) + (v.shares ?? 0);
+  return Object.keys(out).length > 0 ? out : null;
+}
+
+/** Thrown by fetchThreadsInsights; `status` lets the insights job back off (429 / 5xx / 0). */
+export class ThreadsInsightsError extends Error {
+  readonly status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+/** Stats for one Threads post (needs threads_manage_insights). Null when the post is gone. */
+export async function fetchThreadsInsights(accessToken: string, mediaId: string, fetchImpl: typeof fetch = fetch): Promise<Record<string, number> | null> {
+  let res: Response;
+  try {
+    res = await fetchImpl(`${THREADS_GRAPH}/${encodeURIComponent(mediaId)}/insights?metric=views,likes,replies,reposts,quotes,shares`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(20_000),
+    });
+  } catch (err) {
+    throw new ThreadsInsightsError(0, stripToken(`Could not reach Threads: ${err instanceof Error ? err.message : String(err)}`, accessToken));
+  }
+  if (res.status === 404) return null;
+  if (!res.ok) {
+    const failure = await graphFailure(res, accessToken);
+    throw new ThreadsInsightsError(res.status, failure.ok ? "" : failure.error);
+  }
+  return parseThreadsInsights(await res.json().catch(() => null));
 }

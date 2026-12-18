@@ -32,10 +32,11 @@ const INFO_API = "https://mybusinessbusinessinformation.googleapis.com/v1";
 const POSTS_API = "https://mybusiness.googleapis.com/v4";
 
 export function gbpConfig() {
-  const own = Boolean(process.env.GBP_CLIENT_ID && process.env.GBP_CLIENT_SECRET);
+  const e = (k: string) => (process.env[k] ?? "").trim();
+  const own = Boolean(e("GBP_CLIENT_ID") && e("GBP_CLIENT_SECRET"));
   return {
-    clientId: (own ? process.env.GBP_CLIENT_ID : process.env.GOOGLE_CLIENT_ID) ?? "",
-    clientSecret: (own ? process.env.GBP_CLIENT_SECRET : process.env.GOOGLE_CLIENT_SECRET) ?? "",
+    clientId: own ? e("GBP_CLIENT_ID") : e("GOOGLE_CLIENT_ID"),
+    clientSecret: own ? e("GBP_CLIENT_SECRET") : e("GOOGLE_CLIENT_SECRET"),
     redirectUri: `${BRAND.url}/api/gbp/callback`,
   };
 }
@@ -46,7 +47,7 @@ export function gbpConfig() {
  */
 export function isGbpConfigured(): boolean {
   const c = gbpConfig();
-  const switchedOn = Boolean(process.env.GBP_CLIENT_ID) || process.env.GBP_ENABLED === "1";
+  const switchedOn = Boolean((process.env.GBP_CLIENT_ID ?? "").trim()) || (process.env.GBP_ENABLED ?? "").trim() === "1";
   return switchedOn && c.clientId !== "" && c.clientSecret !== "";
 }
 

@@ -14,18 +14,20 @@ import {
   tokenSetFrom,
   type Fetch,
   type MediaItem,
+  type NetAccount,
   type PublishInput,
   type PublishOutcome,
   type TokenSet,
 } from "@/lib/networks/common";
+import { count, insightsGet, metrics } from "@/lib/networks/http";
 
 export const X_SCOPES = ["tweet.read", "tweet.write", "users.read", "offline.access", "media.write"];
 const API = "https://api.x.com";
 
 export function xConfig() {
   return {
-    clientId: process.env.X_CLIENT_ID ?? "",
-    clientSecret: process.env.X_CLIENT_SECRET ?? "",
+    clientId: (process.env.X_CLIENT_ID ?? "").trim(),
+    clientSecret: (process.env.X_CLIENT_SECRET ?? "").trim(),
     redirectUri: `${BRAND.url}/api/x/callback`,
   };
 }
@@ -100,12 +102,27 @@ export async function fetchXProfile(token: string, fetchImpl: Fetch = fetch): Pr
   return { id: str(data.id), username: str(data.username), name: str(data.name), avatar: str(data.profile_image_url) || null };
 }
 
-function xError(status: number, json: Record<string, unknown>): string {
+/**
+ * "resets <ISO>" from X's rate-limit headers. X sends three windows (15-minute, daily per user,
+ * daily per app), each as <prefix>-remaining / <prefix>-reset; the one that is used up (remaining 0,
+ * or not stated) and resets last is the one to wait for. A daily cap with posts left is ignored.
+ */
+export function xResetNote(headers: Headers): string {
+  let epoch = 0;
+  for (const prefix of ["x-rate-limit", "x-user-limit-24hour", "x-app-limit-24hour"]) {
+    const remaining = headers.get(`${prefix}-remaining`);
+    const reset = Number(headers.get(`${prefix}-reset`) ?? "");
+    if (Number.isFinite(reset) && reset > epoch && (remaining === null || Number(remaining) <= 0)) epoch = reset;
+  }
+  return epoch > 0 ? ` (resets ${new Date(epoch * 1000).toISOString()})` : "";
+}
+
+function xError(status: number, json: Record<string, unknown>, headers?: Headers): string {
   const detail = str(json.detail) || str(json.title) || str(obj(Array.isArray(json.errors) ? json.errors[0] : {}).message);
   if (status === 402 || /client-not-enrolled|CreditsDepleted|credits/i.test(`${str(json.type)} ${detail}`)) {
     return "X refused the request: the Poskoo X developer app has no API access or credits left on its plan. (The owner must add credits / upgrade the X API plan.)";
   }
-  if (status === 429) return "X rate limit reached for this app or account. Retry later.";
+  if (status === 429) return `X rate limit reached for this app or account. Retry later.${headers ? xResetNote(headers) : ""}`;
   if (status === 403 && /duplicate/i.test(detail)) return "X rejected a duplicate post (the same text was posted recently).";
   return `X error (HTTP ${status})${detail ? `: ${detail}` : ""}`;
 }
@@ -129,7 +146,7 @@ async function call(
     return { ok: false, status: 0, error: `Could not reach X: ${err instanceof Error ? err.message : String(err)}` };
   }
   const json = obj(await readBody(res));
-  if (!res.ok) return { ok: false, status: res.status, error: redact(xError(res.status, json), token) };
+  if (!res.ok) return { ok: false, status: res.status, error: redact(xError(res.status, json, res.headers), token) };
   return { ok: true, json };
 }
 
@@ -179,7 +196,7 @@ export async function uploadXMedia(
   return { ok: true, id };
 }
 
-/** Text + up to 4 images or 1 video. */
+/** Text + up to 4 images or 1 video. With input.reply set, the post answers input.reply.parentId (a thread). */
 export async function publishToX(input: PublishInput): Promise<PublishOutcome> {
   const fetchImpl = input.fetchImpl ?? fetch;
   const sleep = input.sleep ?? defaultSleep;
@@ -193,10 +210,36 @@ export async function publishToX(input: PublishInput): Promise<PublishOutcome> {
     if (!up.ok) return up;
     ids.push(up.id);
   }
-  const r = await call("/2/tweets", token, { method: "POST", json: { text: input.text.trim(), ...(ids.length ? { media: { media_ids: ids } } : {}) } }, fetchImpl);
-  if (!r.ok) return { ok: false, error: r.error, tokenDead: r.status === 401 };
+  const reply = input.reply?.parentId ? { reply: { in_reply_to_tweet_id: input.reply.parentId } } : {};
+  const r = await call("/2/tweets", token, { method: "POST", json: { text: input.text.trim(), ...(ids.length ? { media: { media_ids: ids } } : {}), ...reply } }, fetchImpl);
+  if (!r.ok) return { ok: false, error: r.error, tokenDead: r.status === 401, status: r.status };
   const id = str(obj(r.json.data).id);
   if (!id) return { ok: false, error: "X returned no post id" };
   const handle = input.account.username;
   return { ok: true, id, url: handle ? `https://x.com/${handle}/status/${id}` : `https://x.com/i/web/status/${id}` };
+}
+
+/** A thread part: the same post call, answering input.reply.parentId. */
+export function replyOnX(input: PublishInput): Promise<PublishOutcome> {
+  if (!input.reply?.parentId) return Promise.resolve({ ok: false, error: "X reply needs the post it answers.", status: 400 });
+  return publishToX(input);
+}
+
+/** public_metrics of GET /2/tweets/:id -> the common insights shape (src/lib/networkInsights.ts). */
+export function parseXMetrics(json: unknown): Record<string, number> | null {
+  const m = obj(obj(obj(json).data).public_metrics);
+  return metrics({
+    impressions: count(m.impression_count),
+    likes: count(m.like_count),
+    comments: count(m.reply_count),
+    shares: m.retweet_count === undefined && m.quote_count === undefined ? undefined : (count(m.retweet_count) ?? 0) + (count(m.quote_count) ?? 0),
+    saves: count(m.bookmark_count),
+  });
+}
+
+/** Stats for one published post; null when the post is gone. Throws InsightsHttpError (with status) otherwise. */
+export async function xInsights(account: NetAccount, externalId: string, fetchImpl: Fetch = fetch): Promise<Record<string, number> | null> {
+  const token = account.accessToken;
+  const json = await insightsGet("X", `${API}/2/tweets/${encodeURIComponent(externalId)}?tweet.fields=public_metrics`, { Authorization: `Bearer ${token}` }, fetchImpl, token);
+  return json ? parseXMetrics(json) : null;
 }
