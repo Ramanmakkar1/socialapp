@@ -194,8 +194,17 @@ export class YouTubeStatsError extends Error {
   }
 }
 
-/** Stats for one uploaded video (youtube.readonly). 1 quota unit per call. */
-export async function fetchYouTubeVideoStats(accessToken: string, videoId: string, fetchImpl: typeof fetch = fetch): Promise<Record<string, number> | null> {
+/** The video id from a stored id or watch / Shorts / youtu.be URL (post_targets.external_post_id holds the watch URL). */
+export function youtubeVideoId(idOrUrl: string): string {
+  const s = idOrUrl.trim();
+  if (/^[\w-]{11}$/.test(s)) return s;
+  return /(?:[?&]v=|youtu\.be\/|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})(?![\w-])/.exec(s)?.[1] ?? "";
+}
+
+/** Stats for one uploaded video, by id or watch URL (youtube.readonly). 1 quota unit per call. */
+export async function fetchYouTubeVideoStats(accessToken: string, idOrUrl: string, fetchImpl: typeof fetch = fetch): Promise<Record<string, number> | null> {
+  const videoId = youtubeVideoId(idOrUrl);
+  if (!videoId) return null;
   let res: Response;
   try {
     res = await fetchImpl(`${API_BASE}/videos?part=statistics&id=${encodeURIComponent(videoId)}`, {

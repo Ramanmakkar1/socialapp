@@ -5,13 +5,13 @@ import { test } from "node:test";
 import { bodyJson, json, mockFetch } from "../../test-utils/mockFetch.ts";
 import { commentOnFacebookPost, fetchFacebookPostInsights, parseFacebookPostInsights } from "../facebookPublish.ts";
 import { buildThreadsContainerParams, fetchThreadsInsights, parseThreadsInsights, publishToThreads } from "../threadsPublish.ts";
-import { fetchYouTubeVideoStats, parseYouTubeVideoStats } from "../youtubeAuth.ts";
+import { fetchYouTubeVideoStats, parseYouTubeVideoStats, youtubeVideoId } from "../youtubeAuth.ts";
 import { classifyPublishError } from "../publishErrors.ts";
 import type { NetAccount, NetworkId, PublishInput } from "./common.ts";
 import { InsightsHttpError } from "./http.ts";
-import { commentOnLinkedIn, linkedinInsights, parseLinkedInShareStats, parseLinkedInSocialActions } from "./linkedin.ts";
-import { parsePinterestAnalytics, pinterestInsights } from "./pinterest.ts";
-import { parseXMetrics, publishToX, replyOnX, xInsights, xResetNote } from "./x.ts";
+import { commentOnLinkedIn, linkedinInsights, linkedinPostUrn, parseLinkedInShareStats, parseLinkedInSocialActions } from "./linkedin.ts";
+import { parsePinterestAnalytics, pinterestInsights, pinterestPinId } from "./pinterest.ts";
+import { parseXMetrics, publishToX, replyOnX, xInsights, xPostId, xResetNote } from "./x.ts";
 
 const TOKEN = "TOKEN-SECRET-123";
 
@@ -146,13 +146,13 @@ test("Pinterest insights: summary metrics over the last 90 days", async () => {
     comments: 1,
   });
   assert.equal(parsePinterestAnalytics({}), null);
-  const m = mockFetch([{ match: /GET https:\/\/api\.pinterest\.com\/v5\/pins\/p9\/analytics\?/, reply: () => json({ all: { summary_metrics: { IMPRESSION: 5 } } }) }]);
-  assert.deepEqual(await pinterestInsights(account("pinterest"), "p9", m.fetchImpl, new Date("2026-12-18T00:00:00Z")), { impressions: 5 });
+  const m = mockFetch([{ match: /GET https:\/\/api\.pinterest\.com\/v5\/pins\/909\/analytics\?/, reply: () => json({ all: { summary_metrics: { IMPRESSION: 5 } } }) }]);
+  assert.deepEqual(await pinterestInsights(account("pinterest"), "909", m.fetchImpl, new Date("2026-12-18T00:00:00Z")), { impressions: 5 });
   const q = new URL(m.calls[0].url).searchParams;
   assert.equal(q.get("end_date"), "2026-12-18");
   assert.equal(q.get("start_date"), "2026-09-20");
   const denied = mockFetch([{ match: () => true, reply: () => json({ message: "Not authorized: pins:read" }, 403) }]);
-  await assert.rejects(pinterestInsights(account("pinterest"), "p9", denied.fetchImpl), (e: unknown) => e instanceof InsightsHttpError && e.status === 403);
+  await assert.rejects(pinterestInsights(account("pinterest"), "909", denied.fetchImpl), (e: unknown) => e instanceof InsightsHttpError && e.status === 403);
 });
 
 // ---- Threads -----------------------------------------------------------------------------------------
@@ -255,8 +255,48 @@ test("YouTube insights: videos.list statistics (strings) to numbers", async () =
     saves: 0,
   });
   assert.equal(parseYouTubeVideoStats({ items: [] }), null);
-  const m = mockFetch([{ match: /GET https:\/\/www\.googleapis\.com\/youtube\/v3\/videos\?part=statistics&id=vid1/, reply: () => json({ items: [{ statistics: { viewCount: "3" } }] }) }]);
-  assert.deepEqual(await fetchYouTubeVideoStats("yt-token", "vid1", m.fetchImpl), { views: 3 });
+  const m = mockFetch([{ match: /GET https:\/\/www\.googleapis\.com\/youtube\/v3\/videos\?part=statistics&id=abcDEF_-123$/, reply: () => json({ items: [{ statistics: { viewCount: "3" } }] }) }]);
+  assert.deepEqual(await fetchYouTubeVideoStats("yt-token", "abcDEF_-123", m.fetchImpl), { views: 3 });
   const quota = mockFetch([{ match: () => true, reply: () => json({ error: { errors: [{ reason: "quotaExceeded" }] } }, 403) }]);
-  await assert.rejects(fetchYouTubeVideoStats("yt-token", "vid1", quota.fetchImpl), (e: unknown) => (e as { status?: number }).status === 403);
+  await assert.rejects(fetchYouTubeVideoStats("yt-token", "abcDEF_-123", quota.fetchImpl), (e: unknown) => (e as { status?: number }).status === 403);
+});
+
+// ---- Stored ids ---------------------------------------------------------------------------------------
+
+// post_targets.external_post_id holds the post URL when the network gives one (the id itself is in
+// reply_ref.id since migration 070): every reader accepts either, and never calls out for junk.
+test("insights readers take the stored post URL as well as the bare id", async () => {
+  assert.equal(xPostId("1850000000000000001"), "1850000000000000001");
+  assert.equal(xPostId("https://x.com/poskoo/status/1850000000000000001"), "1850000000000000001");
+  assert.equal(xPostId("https://x.com/i/web/status/42?s=20"), "42");
+  assert.equal(xPostId("https://x.com/poskoo"), "");
+  assert.equal(linkedinPostUrn("urn:li:share:7001"), "urn:li:share:7001");
+  assert.equal(linkedinPostUrn("https://www.linkedin.com/feed/update/urn:li:ugcPost:7002/"), "urn:li:ugcPost:7002");
+  assert.equal(linkedinPostUrn("https://www.linkedin.com/feed/update/urn%3Ali%3Ashare%3A7003/"), "urn:li:share:7003");
+  assert.equal(linkedinPostUrn("linkedin-post"), "");
+  assert.equal(pinterestPinId("991"), "991");
+  assert.equal(pinterestPinId("https://www.pinterest.com/pin/991/"), "991");
+  assert.equal(pinterestPinId("pin"), "");
+  assert.equal(youtubeVideoId("abcDEF_-123"), "abcDEF_-123");
+  assert.equal(youtubeVideoId("https://www.youtube.com/watch?v=abcDEF_-123&t=4s"), "abcDEF_-123");
+  assert.equal(youtubeVideoId("https://youtu.be/abcDEF_-123"), "abcDEF_-123");
+  assert.equal(youtubeVideoId("https://www.youtube.com/shorts/abcDEF_-123"), "abcDEF_-123");
+  assert.equal(youtubeVideoId("https://www.youtube.com/"), "");
+
+  const x = mockFetch([{ match: /GET https:\/\/api\.x\.com\/2\/tweets\/77\?/, reply: () => json({ data: { public_metrics: { like_count: 2 } } }) }]);
+  assert.deepEqual(await xInsights(account("x"), "https://x.com/poskoo/status/77", x.fetchImpl), { likes: 2 });
+  const li = mockFetch([{ match: /socialActions\/urn%3Ali%3Ashare%3A7001$/, reply: () => json({ likesSummary: { totalLikes: 5 } }) }]);
+  assert.deepEqual(await linkedinInsights(account("linkedin"), "https://www.linkedin.com/feed/update/urn:li:share:7001/", li.fetchImpl), { likes: 5 });
+  const pin = mockFetch([{ match: /\/pins\/991\/analytics\?/, reply: () => json({ all: { summary_metrics: { IMPRESSION: 9 } } }) }]);
+  assert.deepEqual(await pinterestInsights(account("pinterest"), "https://www.pinterest.com/pin/991/", pin.fetchImpl), { impressions: 9 });
+  const yt = mockFetch([{ match: /videos\?part=statistics&id=abcDEF_-123$/, reply: () => json({ items: [{ statistics: { viewCount: "7" } }] }) }]);
+  assert.deepEqual(await fetchYouTubeVideoStats("yt-token", "https://www.youtube.com/watch?v=abcDEF_-123", yt.fetchImpl), { views: 7 });
+
+  // An id that can't be read (placeholder ids such as "linkedin-post" / "pin"): no request, nothing to report.
+  const none = mockFetch([]);
+  assert.equal(await xInsights(account("x"), "https://x.com/poskoo", none.fetchImpl), null);
+  assert.equal(await linkedinInsights(account("linkedin"), "linkedin-post", none.fetchImpl), null);
+  assert.equal(await pinterestInsights(account("pinterest"), "pin", none.fetchImpl), null);
+  assert.equal(await fetchYouTubeVideoStats("yt-token", "", none.fetchImpl), null);
+  assert.equal(none.calls.length, 0);
 });

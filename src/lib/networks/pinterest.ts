@@ -201,12 +201,20 @@ export function parsePinterestAnalytics(json: unknown): Record<string, number> |
   });
 }
 
-/** Stats for one Pin over the last 90 days (Pinterest's analytics window); null when the Pin is gone. */
+/** The Pin id from a stored id or Pin URL (post_targets.external_post_id holds the URL). */
+export function pinterestPinId(idOrUrl: string): string {
+  const s = idOrUrl.trim();
+  return /^\d+$/.test(s) ? s : (/\/pin\/(\d+)/.exec(s)?.[1] ?? "");
+}
+
+/** Stats for one Pin (id or Pin URL) over the last 90 days (Pinterest's analytics window); null when the Pin is gone. */
 export async function pinterestInsights(account: NetAccount, externalId: string, fetchImpl: Fetch = fetch, now = new Date()): Promise<Record<string, number> | null> {
   const day = (d: Date) => d.toISOString().slice(0, 10);
   const start = new Date(now.getTime() - 89 * 86_400_000);
   const q = new URLSearchParams({ start_date: day(start), end_date: day(now), metric_types: "IMPRESSION,SAVE,PIN_CLICK,OUTBOUND_CLICK,TOTAL_COMMENTS,TOTAL_REACTIONS", app_types: "ALL" });
   const token = account.accessToken;
-  const json = await insightsGet("Pinterest", `${pinterestConfig().api}/pins/${encodeURIComponent(externalId)}/analytics?${q.toString()}`, { Authorization: `Bearer ${token}` }, fetchImpl, token);
+  const id = pinterestPinId(externalId);
+  if (!id) return null;
+  const json = await insightsGet("Pinterest", `${pinterestConfig().api}/pins/${id}/analytics?${q.toString()}`, { Authorization: `Bearer ${token}` }, fetchImpl, token);
   return json ? parsePinterestAnalytics(json) : null;
 }

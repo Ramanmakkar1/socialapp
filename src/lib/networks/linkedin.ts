@@ -352,11 +352,24 @@ export function parseLinkedInShareStats(json: unknown): Record<string, number> |
   });
 }
 
+/** The post URN from a stored URN or feed URL (post_targets.external_post_id holds the URL). */
+export function linkedinPostUrn(idOrUrl: string): string {
+  let s = idOrUrl.trim();
+  try {
+    s = decodeURIComponent(s);
+  } catch {
+    // keep as is
+  }
+  return /urn:li:(?:share|ugcPost|activity):\d+/.exec(s)?.[0] ?? "";
+}
+
 /**
- * Stats for one post. Organization posts (author in meta.orgs) read the share statistics (with
+ * Stats for one post (URN or feed URL). Organization posts (author in meta.orgs) read the share statistics (with
  * impressions and clicks); member posts read social actions (likes, comments). Null when gone.
  */
-export async function linkedinInsights(account: NetAccount, externalId: string, fetchImpl: Fetch = fetch): Promise<Record<string, number> | null> {
+export async function linkedinInsights(account: NetAccount, idOrUrl: string, fetchImpl: Fetch = fetch): Promise<Record<string, number> | null> {
+  const externalId = linkedinPostUrn(idOrUrl);
+  if (!externalId) return null;
   const token = account.accessToken;
   const headers = restHeaders(token);
   const orgs = Array.isArray(account.meta.orgs) ? (account.meta.orgs as { urn?: unknown }[]).map((o) => str(o.urn)).filter(Boolean) : [];

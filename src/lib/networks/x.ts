@@ -237,9 +237,17 @@ export function parseXMetrics(json: unknown): Record<string, number> | null {
   });
 }
 
-/** Stats for one published post; null when the post is gone. Throws InsightsHttpError (with status) otherwise. */
+/** The numeric post id from a stored id or post URL (post_targets.external_post_id holds the URL). */
+export function xPostId(idOrUrl: string): string {
+  const s = idOrUrl.trim();
+  return /^\d+$/.test(s) ? s : (/\/status(?:es)?\/(\d+)/.exec(s)?.[1] ?? "");
+}
+
+/** Stats for one published post (id or post URL); null when the post is gone. Throws InsightsHttpError (with status) otherwise. */
 export async function xInsights(account: NetAccount, externalId: string, fetchImpl: Fetch = fetch): Promise<Record<string, number> | null> {
   const token = account.accessToken;
-  const json = await insightsGet("X", `${API}/2/tweets/${encodeURIComponent(externalId)}?tweet.fields=public_metrics`, { Authorization: `Bearer ${token}` }, fetchImpl, token);
+  const id = xPostId(externalId);
+  if (!id) return null;
+  const json = await insightsGet("X", `${API}/2/tweets/${id}?tweet.fields=public_metrics`, { Authorization: `Bearer ${token}` }, fetchImpl, token);
   return json ? parseXMetrics(json) : null;
 }
