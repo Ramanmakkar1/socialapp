@@ -863,7 +863,7 @@ export async function publishDuePosts(limit = 20, opts: PublishSeam = {}): Promi
     }
     const accounts = await pool.query<AccountRow>(
       `select id, external_id, access_token_enc, auth_type from socialapp.social_accounts
-       where user_id=$1 and platform='instagram' and status='active' and ($2::uuid is null or id=$2)
+       where user_id=$1 and platform='instagram' and status='active' and (to_jsonb(social_accounts)->>'disabled_at') is null and ($2::uuid is null or id=$2)
        order by created_at limit 1`,
       [row.user_id, row.social_account_id ?? null],
     );
@@ -968,7 +968,7 @@ export async function publishDuePosts(limit = 20, opts: PublishSeam = {}): Promi
       auth_type: string | null;
     }>(
       `select id, page_id, scopes, access_token_enc, auth_type from socialapp.social_accounts
-       where user_id=$1 and platform='instagram' and auth_type='facebook_login' and status='active' and page_id is not null
+       where user_id=$1 and platform='instagram' and auth_type='facebook_login' and status='active' and (to_jsonb(social_accounts)->>'disabled_at') is null and page_id is not null
          and ($2::uuid is null or id=$2)
        order by created_at limit 1`,
       [row.user_id, row.social_account_id ?? null],
@@ -1051,7 +1051,7 @@ export async function publishDuePosts(limit = 20, opts: PublishSeam = {}): Promi
       }
       const accounts = await pool.query<AccountRow>(
         `select id, external_id, access_token_enc from socialapp.social_accounts
-         where user_id=$1 and platform='threads' and status='active' and ($2::uuid is null or id=$2)
+         where user_id=$1 and platform='threads' and status='active' and (to_jsonb(social_accounts)->>'disabled_at') is null and ($2::uuid is null or id=$2)
          order by created_at limit 1`,
         [row.user_id, row.social_account_id ?? null],
       );
@@ -1141,7 +1141,7 @@ export async function publishDuePosts(limit = 20, opts: PublishSeam = {}): Promi
         refresh_token_enc: string;
       }>(
         `select id, channel_id, refresh_token_enc from socialapp.youtube_channels
-         where user_id=$1 and status='active' and ($2::uuid is null or id=$2) order by updated_at desc limit 1`,
+         where user_id=$1 and status='active' and (to_jsonb(youtube_channels)->>'disabled_at') is null and ($2::uuid is null or id=$2) order by updated_at desc limit 1`,
         [row.user_id, row.youtube_channel_id ?? null],
       );
       const channel = channels.rows[0];

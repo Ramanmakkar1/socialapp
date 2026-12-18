@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, useTransition } from "react";
+import { Fragment, useCallback, useEffect, useId, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, AtSign, Bell, CalendarClock, ChevronDown, Clock, Facebook, Hash, Images, Instagram, Layers, Link2, Loader2, Plus, Signature as SignatureIcon, Smile, Sparkles, UploadCloud, X, Youtube as YouTube } from "lucide-react";
@@ -43,7 +43,7 @@ import { NEW_NETWORK_COLOR, NEW_NETWORK_ICON } from "@/components/brandIcons";
 import NetworkOptionsPanel, { type NetworkPanelData } from "./NetworkOptionsPanel";
 import { parseTikTokOptions, tiktokVideoTooLong } from "@/lib/networks/options";
 import { EXTRA_NETWORK_IDS } from "@/lib/networks/tokenNetworks";
-import { initialPicks, type AccountChoices } from "@/lib/accountChoices";
+import { groupChoicesByCustomer, initialPicks, type AccountChoices } from "@/lib/accountChoices";
 import ThreadEditor from "./ThreadEditor";
 import RepeatControl from "./RepeatControl";
 import ShortenLinksToggle from "@/app/app/insights/ShortenLinksToggle";
@@ -923,7 +923,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
     const platforms = PLATFORM_ORDER.filter((p) => enabled[p]);
     startTransition(async () => {
       try {
-        const result = await nextAvailableSlot(platforms);
+        const result = await nextAvailableSlot(platforms, picked);
         if (!result.ok) {
           setFeedback({ kind: "err", text: result.error });
           return;
@@ -961,7 +961,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
     setSlotOptions(null);
     setSlotsError("");
     const platforms = PLATFORM_ORDER.filter((p) => enabled[p]);
-    nextAvailableSlots(platforms, 3)
+    nextAvailableSlots(platforms, 3, picked)
       .then((result) => {
         if (result.ok) setSlotOptions(result.slots);
         else setSlotsError(result.error);
@@ -1164,7 +1164,10 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
                 <fieldset key={platform} className="mt-3 min-w-0">
                   <legend className="text-xs font-medium text-[var(--poskoo-muted)]">{PLATFORMS[platform].label} accounts</legend>
                   <div className="mt-1.5 flex flex-wrap gap-2">
-                    {(accountChoices[platform] ?? []).map((choice) => {
+                    {groupChoicesByCustomer(accountChoices[platform] ?? []).map((g) => (
+                      <Fragment key={g.customer ?? ""}>
+                        {g.customer && <span className="w-full text-[11px] font-medium text-[var(--poskoo-muted)]">{g.customer}</span>}
+                        {g.choices.map((choice) => {
                       const on = picked[platform]?.includes(choice.id) ?? false;
                       const last = on && (picked[platform]?.length ?? 0) === 1;
                       return (
@@ -1184,7 +1187,9 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
                           <span className="truncate">{choice.name}</span>
                         </button>
                       );
-                    })}
+                        })}
+                      </Fragment>
+                    ))}
                   </div>
                 </fieldset>
               ))}

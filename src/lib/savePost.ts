@@ -6,7 +6,6 @@ import { countChars, PLATFORM_LIMITS } from "@/lib/captionLimits";
 import { checkCaption, type PlatformId } from "@/lib/platforms";
 import { scheduledPostLimitError } from "@/lib/planLimits";
 import { canPublishToFacebook } from "@/lib/facebookPublish";
-import { nextSlot } from "@/lib/postingSchedule";
 import { shouldPostFirstComment } from "@/lib/firstComment";
 import { hasColumn, parseTags, tagValidationError } from "@/lib/tagFilter";
 import { isNetworkId, NETWORK_LABEL } from "@/lib/networks/common";
@@ -17,6 +16,15 @@ import { notifyApprovalRequested } from "@/lib/webhookDelivery";
 import { followupPlatforms, parseThread, threadError } from "@/lib/postChain";
 import { parseRepeatRule, repeatRuleError } from "@/lib/repeatPosts";
 import { parseShortenLinks } from "@/lib/captionLinks";
+import { nextQueueSlotForAccounts } from "@/lib/channelPrefs";
+
+/**
+ * "This channel is switched on" (disabled_at, migration 080). Read through to_jsonb so the query also
+ * runs on a database where 080 is not applied yet (the key is absent = on).
+ */
+export function enabledSql(table: string): string {
+  return `(to_jsonb(${table})->>'disabled_at') is null`;
+}
 
 export const ALLOWED_PLATFORMS: PlatformId[] = [
   "instagram", "facebook", "threads", "youtube", "tiktok", "bluesky", "mastodon", "linkedin", "pinterest", "x", "gbp",
@@ -96,17 +104,19 @@ export async function resolvePickedAccounts(
     if (ids.length === 0) return { ok: false, error: `Pick at least one ${platformLabel(platform)} account.` };
     if (ids.length > MAX_ACCOUNTS_PER_NETWORK) return { ok: false, error: "Too many accounts picked." };
     if (!ids.every((id) => UUID_RE.test(id))) return { ok: false, error: "Invalid account." };
+    // A channel switched off (disabled_at, migration 080) is not a valid target either.
     const active = requireActive ? " and status='active'" : "";
+    const on = (table: string) => (requireActive ? `${active} and ${enabledSql(table)}` : "");
     let rows: { id: string }[];
     if (platform === "youtube") {
-      rows = await run<{ id: string }>(`select id from socialapp.youtube_channels where user_id=$1 and id = any($2::uuid[])${active}`, [userId, ids]);
+      rows = await run<{ id: string }>(`select id from socialapp.youtube_channels where user_id=$1 and id = any($2::uuid[])${on("youtube_channels")}`, [userId, ids]);
     } else if (platform === "facebook") {
       rows = await run<{ id: string }>(
-        `select id from socialapp.social_accounts where user_id=$1 and platform='instagram' and auth_type='facebook_login' and page_id is not null and id = any($2::uuid[])${active}`,
+        `select id from socialapp.social_accounts where user_id=$1 and platform='instagram' and auth_type='facebook_login' and page_id is not null and id = any($2::uuid[])${on("social_accounts")}`,
         [userId, ids],
       );
     } else {
-      rows = await run<{ id: string }>(`select id from socialapp.social_accounts where user_id=$1 and platform=$2 and id = any($3::uuid[])${active}`, [userId, platform, ids]);
+      rows = await run<{ id: string }>(`select id from socialapp.social_accounts where user_id=$1 and platform=$2 and id = any($3::uuid[])${on("social_accounts")}`, [userId, platform, ids]);
     }
     if (rows.length !== ids.length) {
       return {
@@ -171,23 +181,14 @@ function effectiveCaption(
   return caption;
 }
 
-// Next free slot across the user's saved channel schedules for the selected platforms.
-// Returns null when there is no usable schedule (or the table is not present yet).
-export async function nextQueueSlot(userId: string, platforms: PlatformId[]): Promise<Date | null> {
-  let rows: { platform: string; timezone: string; days: number[]; times: string[] }[];
-  try {
-    rows = await query(
-      "select platform, timezone, days, times from socialapp.posting_schedules where user_id=$1",
-      [userId],
-    );
-  } catch {
-    return null;
-  }
-  const schedules = rows
-    .filter((r) => (ALLOWED_PLATFORMS as string[]).includes(r.platform) && platforms.includes(r.platform as PlatformId))
-    .map((r) => ({ platform: r.platform as PlatformId, timezone: r.timezone, days: r.days ?? [], times: r.times ?? [] }));
-  const slot = nextSlot(schedules, Date.now());
-  return slot === null ? null : new Date(slot);
+// Next free slot for the selected platforms: an account's own time slots win, the platform schedule
+// is the fallback (src/lib/channelPrefs.ts, migration 080). `accounts` = the accounts picked per
+// network. Returns null when there is no usable schedule (or the table is not present yet).
+export async function nextQueueSlot(userId: string, platforms: PlatformId[], accounts: unknown = {}): Promise<Date | null> {
+  const allowed = platforms.filter((p) => (ALLOWED_PLATFORMS as string[]).includes(p));
+  const picked = typeof accounts === "object" && accounts !== null && !Array.isArray(accounts) ? (accounts as Record<string, unknown>) : {};
+  const ids = (p: string) => (Array.isArray(picked[p]) ? (picked[p] as unknown[]).filter((id): id is string => typeof id === "string" && UUID_RE.test(id)) : []);
+  return nextQueueSlotForAccounts(userId, Object.fromEntries(allowed.map((p) => [p, ids(p)])));
 }
 
 /**
@@ -227,7 +228,7 @@ export async function savePostForUser(
   if (platforms.includes("mastodon")) {
     try {
       const [row] = await query<{ max: number | null }>(
-        "select (meta->>'maxChars')::int as max from socialapp.social_accounts where user_id=$1 and platform='mastodon' and status='active' order by created_at limit 1",
+        "select (meta->>'maxChars')::int as max from socialapp.social_accounts where user_id=$1 and platform='mastodon' and status='active' and (to_jsonb(social_accounts)->>'disabled_at') is null order by created_at limit 1",
         [userId],
       );
       mastodonMax = row?.max ?? null;
@@ -360,7 +361,7 @@ export async function savePostForUser(
 
   if (input.mode === "queue") {
     // "Add to queue": the server picks the next free slot from the channel schedules.
-    const slot = await nextQueueSlot(userId, platforms);
+    const slot = await nextQueueSlot(userId, platforms, input.accounts);
     if (!slot) {
       return { ok: false, error: "Set a posting schedule in Settings → Channels first, then add posts to the queue." };
     }
@@ -380,7 +381,7 @@ export async function savePostForUser(
     try {
       if (platforms.includes("instagram")) {
         const connected = await query(
-          "select 1 from socialapp.social_accounts where user_id=$1 and platform='instagram' and status='active' and access_token_enc is not null limit 1",
+          "select 1 from socialapp.social_accounts where user_id=$1 and platform='instagram' and status='active' and (to_jsonb(social_accounts)->>'disabled_at') is null and access_token_enc is not null limit 1",
           [userId],
         );
         if (connected.length === 0) {
@@ -392,7 +393,7 @@ export async function savePostForUser(
       }
       if (platforms.includes("facebook")) {
         const [fbRow] = await query<{ scopes: string[] | null; auth_type: string | null }>(
-          "select scopes, auth_type from socialapp.social_accounts where user_id=$1 and platform='instagram' and auth_type='facebook_login' and status='active' and page_id is not null and access_token_enc is not null limit 1",
+          "select scopes, auth_type from socialapp.social_accounts where user_id=$1 and platform='instagram' and auth_type='facebook_login' and status='active' and (to_jsonb(social_accounts)->>'disabled_at') is null and page_id is not null and access_token_enc is not null limit 1",
           [userId],
         );
         if (!fbRow || !canPublishToFacebook(fbRow.scopes, fbRow.auth_type)) {
@@ -405,7 +406,7 @@ export async function savePostForUser(
       }
       if (platforms.includes("threads")) {
         const threadsRows = await query(
-          "select 1 from socialapp.social_accounts where user_id=$1 and platform='threads' and status='active' and access_token_enc is not null limit 1",
+          "select 1 from socialapp.social_accounts where user_id=$1 and platform='threads' and status='active' and (to_jsonb(social_accounts)->>'disabled_at') is null and access_token_enc is not null limit 1",
           [userId],
         );
         if (threadsRows.length === 0) {
@@ -417,7 +418,7 @@ export async function savePostForUser(
       }
       if (platforms.includes("youtube")) {
         const ytRows = await query(
-          "select 1 from socialapp.youtube_channels where user_id=$1 and status='active' limit 1",
+          "select 1 from socialapp.youtube_channels where user_id=$1 and status='active' and (to_jsonb(youtube_channels)->>'disabled_at') is null limit 1",
           [userId],
         );
         if (ytRows.length === 0) {
@@ -430,7 +431,7 @@ export async function savePostForUser(
       for (const platform of platforms) {
         if (!isNetworkId(platform)) continue;
         const rows = await query(
-          "select 1 from socialapp.social_accounts where user_id=$1 and platform=$2 and status='active' and access_token_enc is not null limit 1",
+          "select 1 from socialapp.social_accounts where user_id=$1 and platform=$2 and status='active' and (to_jsonb(social_accounts)->>'disabled_at') is null and access_token_enc is not null limit 1",
           [userId, platform],
         );
         if (rows.length === 0) {
