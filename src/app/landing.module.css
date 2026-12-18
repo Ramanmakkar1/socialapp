@@ -3089,3 +3089,7 @@
 .landing:global(.ipSite) :global(.secCodeCopy):hover{background:rgba(255,255,255,.14)}
 .landing:global(.ipSite) :global(.secCodeCopy):focus-visible{outline:2px solid #fff;outline-offset:2px}
 .landing:global(.ipSite) :global(.secCode) pre{margin:0;padding:18px 20px 22px;overflow-x:auto;font:13.5px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;white-space:pre;background:none;color:inherit;border:0}
+/* Inner-page demo card: the stage sits straight on the white card (no pale box inside the card). The homepage
+   keeps its approved look. */
+.landing:global(.ipSite):not(:global(.ipHome)) :global(.ipShowCard) :global(.demoStage){background:none;border:0;box-shadow:none;padding:0}
+.landing:global(.ipSite):not(:global(.ipHome)) :global(.ipShowCard) :global(.demoStage) :global(.ipArt){background:none;padding:0;min-height:0;border-radius:0}
