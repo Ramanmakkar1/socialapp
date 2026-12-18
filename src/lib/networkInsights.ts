@@ -126,7 +126,8 @@ export async function refreshNetworkInsights(limit = 100, deps: RefreshNetworkIn
   if (active.length === 0) return result;
 
   const rows = await q<DueTarget>(
-    `select t.id, t.platform, t.external_post_id, t.social_account_id::text as social_account_id
+    // external_post_id may hold the post URL; reply_ref.id (migration 070) is the network's own id.
+    `select t.id, t.platform, coalesce(t.reply_ref->>'id', t.external_post_id) as external_post_id, t.social_account_id::text as social_account_id
      from socialapp.post_targets t
      join socialapp.social_accounts a on a.id = t.social_account_id
      where t.platform = any($1::text[])

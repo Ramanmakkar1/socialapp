@@ -47,6 +47,7 @@ test("refreshNetworkInsights stores normalized stats per target and skips Instag
   assert.deepEqual(res, { updated: 2, failed: 0, backedOff: [] });
   assert.deepEqual(h.calls[0]!.params[0], ["bluesky", "mastodon"]);
   assert.match(h.calls[0]!.sql, /published_at > now\(\) - interval '30 days'/);
+  assert.match(h.calls[0]!.sql, /coalesce\(t\.reply_ref->>'id', t\.external_post_id\) as external_post_id/, "adapters get the network id, not the stored URL");
   assert.deepEqual(h.saved(), [["t1", { likes: 4, comments: 1, shares: 2 }], ["t2", { likes: 7 }]]);
 });
 
