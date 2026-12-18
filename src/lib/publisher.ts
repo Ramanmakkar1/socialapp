@@ -594,7 +594,7 @@ async function putYtSession(
   accessToken: string,
   bytes: Buffer,
   fetchImpl: typeof fetch = fetch,
-): Promise<{ ok: true; videoId: string } | { ok: false; error: string; sessionDead?: boolean; tokenDead?: boolean }> {
+): Promise<{ ok: true; videoId: string } | { ok: false; error: string; sessionDead?: boolean; tokenDead?: boolean; ambiguous?: boolean }> {
   try {
     const res = await fetchImpl(sessionUrl, {
       method: "PUT",
@@ -611,7 +611,8 @@ async function putYtSession(
       if (json && typeof json.id === "string" && json.id !== "") {
         return { ok: true, videoId: json.id };
       }
-      return { ok: false, error: "YouTube upload finished but returned no video id", sessionDead: true };
+      // 2xx without an id: the video may be stored. Never re-upload blindly (ambiguous).
+      return { ok: false, error: "YouTube upload finished but returned no video id", sessionDead: true, ambiguous: true };
     }
     const text = await res.text().catch(() => "");
     const sessionDead = res.status === 400 || res.status === 404 || res.status === 410;
@@ -621,19 +622,55 @@ async function putYtSession(
       error: cleanError(`YouTube upload HTTP ${res.status}: ${ytMessage(text, "no message")}`, accessToken),
       sessionDead,
       tokenDead,
+      // A 5xx can arrive after YouTube stored the video.
+      ambiguous: res.status >= 500,
     };
   } catch (err) {
+    // A dropped connection / timeout: the bytes may all have arrived.
     const message = err instanceof Error ? err.message : String(err);
-    return { ok: false, error: cleanError(`network: ${message}`, accessToken), sessionDead: true };
+    return { ok: false, error: cleanError(`network: ${message}`, accessToken), sessionDead: true, ambiguous: true };
   }
 }
+
+/**
+ * After an unclear upload result (5xx, dropped connection), ask the session what it has:
+ * "stored" = the video exists (use its id), "not_stored" = the upload is incomplete or the session
+ * is gone, so nothing was published and a new session is safe, "unknown" = YouTube did not say.
+ */
+async function ytSessionState(
+  sessionUrl: string,
+  accessToken: string,
+  size: number,
+  fetchImpl: typeof fetch,
+): Promise<{ state: "stored"; videoId: string } | { state: "not_stored" | "unknown" }> {
+  try {
+    const res = await fetchImpl(sessionUrl, {
+      method: "PUT",
+      headers: { Authorization: `Bearer ${accessToken}`, "Content-Length": "0", "Content-Range": `bytes */${size}` },
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (res.status === 200 || res.status === 201) {
+      const json = (await res.json().catch(() => null)) as { id?: unknown } | null;
+      return json && typeof json.id === "string" && json.id !== "" ? { state: "stored", videoId: json.id } : { state: "unknown" };
+    }
+    // 308 = incomplete (no video is created until the last byte); 400/404/410 = the session is gone.
+    if (res.status === 308 || res.status === 400 || res.status === 404 || res.status === 410) return { state: "not_stored" };
+    return { state: "unknown" };
+  } catch {
+    return { state: "unknown" };
+  }
+}
+
+export const YT_UPLOAD_UNCONFIRMED =
+  "YouTube did not confirm the upload. Check the channel in YouTube Studio: if the video is there, do not retry; if it is not, press Retry.";
 
 /**
  * Uploads a video to YouTube via resumable upload (videos.insert, uploadType=resumable).
  * An expired or rejected session (404/410/400, or a dropped connection) is DISCARDED and a
  * fresh session is created on the next attempt — a dead session URL is never reused. Two
- * attempts max, and the target is only marked published after the video id is recorded, so
- * a video is never double-uploaded within one run.
+ * attempts max, and the target is only marked published after the video id is recorded. When the
+ * upload answer is unclear (5xx, dropped connection) the session is asked what it stored before
+ * anything is sent again, so a video is never double-uploaded within one run.
  */
 export async function publishToYouTube(opts: {
   channelId: string;
@@ -698,6 +735,14 @@ export async function publishToYouTube(opts: {
     }
     lastError = put.error;
     if (put.tokenDead) tokenDead = true;
+    if (put.ambiguous) {
+      // Never upload a second copy unless YouTube says the first one is not there.
+      const seen = await ytSessionState(session.sessionUrl, accessToken, bytes.length, fetchImpl);
+      if (seen.state === "stored") {
+        return { ok: true, videoId: seen.videoId, videoUrl: `https://www.youtube.com/watch?v=${seen.videoId}` };
+      }
+      if (seen.state === "unknown") return { ok: false, error: YT_UPLOAD_UNCONFIRMED, tokenDead };
+    }
     // sessionDead (or network drop): this session URL is dead — the next loop iteration
     // creates a brand-new session instead of reusing it.
   }
