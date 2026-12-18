@@ -3,8 +3,9 @@ import { withSocial } from "@/lib/page-metadata";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { publisherRef } from "@/lib/tool-schema";
-import HelpGuideIllustration from "@/components/HelpGuideIllustration";
-import PublicShell from "@/components/PublicShell";
+import { HelpArticle, HelpCards, HelpChecklist, HelpSection, HelpSteps } from "@/components/help/HelpArticle";
+import { MockThread } from "@/components/home/HomeMocks";
+import { MEDIA } from "@/components/site/media";
 import s from "@/components/site.module.css";
 
 export const metadata: Metadata = withSocial({
@@ -145,168 +146,89 @@ const related = [
 
 export default function InstagramStoryReplyAutoDmHelpPage() {
   return (
-    <PublicShell className={`${s.sched} ${s.pub}`}
+    <HelpArticle
       breadcrumbs={[
         { name: "Help center", path: "/help" },
         { name: "Story reply auto-DM", path: "/help/instagram-story-reply-auto-dm" },
       ]}
+      jsonLd={[articleJsonLd, faqJsonLd]}
+      title={<>Auto-DM people who reply to your Instagram <em className="s">Story</em></>}
+      lede={
+        <>
+          Ask viewers to reply with a keyword like FREE, and {BRAND.name} sends each of them a DM with your link. Here is
+          how to set it up, step by step.
+        </>
+      }
+      media={MEDIA.smilingAtPhone}
+      mock={<MockThread />}
+      faqs={faqs}
+      related={related}
+      footnote={
+        <>
+          New to {BRAND.name}?{" "}
+          <Link className={s.vlink} href="/signup">Create a free account</Link>{" "}
+          or email{" "}
+          <a className={s.vlink} href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>.
+        </>
+      }
+      ctaId="help-story-reply"
     >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd).replace(/</g, "\\u003c") }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}
-      />
-      <header className="hero">
-        <div className={s.heroText}>
-          <p className="eyebrow">Guide</p>
-          <h1>
-              Auto-DM people who reply to your Instagram <em className="s">Story</em>
-            </h1>
-          <p className="lede">
-            Ask viewers to reply with a keyword like FREE, and {BRAND.name} sends each of them a DM with your link. Here is
-            how to set it up, step by step.
-          </p>
-        </div>
-        <HelpGuideIllustration variant="story" className="hero-art" />
-      </header>
+      <HelpSection title={<>What a <span className={s.nowrap}>story-reply</span> <span className={s.nowrap}>auto-DM</span> is</>}>
+        <p>
+          When someone replies to your Instagram Story, the reply lands in your DMs, not in a public comment thread.
+          A story-reply auto-DM watches those replies for your keyword and answers in the same private
+          conversation, so there is no public comment reply to write.
+        </p>
+      </HelpSection>
 
-      <section style={{ paddingTop: 40 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>What a <span className={s.nowrap}>story-reply</span> <span className={s.nowrap}>auto-DM</span> is</h2>
-            <p>
-              When someone replies to your Instagram Story, the reply lands in your DMs, not in a public comment thread.
-              A story-reply auto-DM watches those replies for your keyword and answers in the same private
-              conversation, so there is no public comment reply to write.
-            </p>
-          </div>
-        </div>
-      </section>
+      <HelpSection title="Before you start">
+        <HelpChecklist>
+          <li>
+            An Instagram professional account (Business or Creator) connected in{" "}
+            <Link className={s.vlink} href="/app/settings">
+              Settings
+            </Link>{" "}
+            through Meta&apos;s official login. The{" "}
+            <Link className={s.vlink} href="/help/getting-started">
+              getting started guide
+            </Link>{" "}
+            walks you through it.
+          </li>
+          <li>The link you want to send, such as a checklist, a discount page or a sign-up form.</li>
+        </HelpChecklist>
+      </HelpSection>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>Before you start</h2>
-            <ul>
-              <li>
-                An Instagram professional account (Business or Creator) connected in{" "}
-                <Link className={s.vlink} href="/app/settings">
-                  Settings
-                </Link>{" "}
-                through Meta&apos;s official login. The{" "}
-                <Link className={s.vlink} href="/help/getting-started">
-                  getting started guide
-                </Link>{" "}
-                walks you through it.
-              </li>
-              <li>The link you want to send, such as a checklist, a discount page or a sign-up form.</li>
-            </ul>
-          </div>
-        </div>
-      </section>
+      <HelpSection title={<><span className={s.nowrap}>Step-by-step</span> setup</>}>
+        <HelpSteps steps={steps} />
+      </HelpSection>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2><span className={s.nowrap}>Step-by-step</span> setup</h2>
-            {steps.map((st, i) => (
-              <div key={st.name}>
-                <h3>
-                  Step {i + 1}: {st.name}
-                </h3>
-                <p>{st.body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <HelpSection title="Story ideas that get replies">
+        <p>People only reply with your keyword if the story tells them to. Make the ask clear and visible:</p>
+        <HelpCards>
+          <li>
+            Add large text or a sticker that says &ldquo;Reply FREE&rdquo; and say what they get, for example
+            &ldquo;Reply FREE for my checklist&rdquo;.
+          </li>
+          <li>
+            Show a preview of the freebie on the story, then end with &ldquo;Reply GUIDE and I&apos;ll send it&rdquo;.
+          </li>
+          <li>
+            Use the same keyword across a short series of stories so viewers who tap through still see the ask.
+          </li>
+        </HelpCards>
+      </HelpSection>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>Story ideas that get replies</h2>
-            <p>People only reply with your keyword if the story tells them to. Make the ask clear and visible:</p>
-            <ul>
-              <li>
-                Add large text or a sticker that says &ldquo;Reply FREE&rdquo; and say what they get, for example
-                &ldquo;Reply FREE for my checklist&rdquo;.
-              </li>
-              <li>
-                Show a preview of the freebie on the story, then end with &ldquo;Reply GUIDE and I&apos;ll send it&rdquo;.
-              </li>
-              <li>
-                Use the same keyword across a short series of stories so viewers who tap through still see the ask.
-              </li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>Troubleshooting</h2>
-            <p>
-              If replies are not getting a DM, check that the rule shows <strong>Active</strong>, that{" "}
-              <strong>Replies to my stories</strong> is ticked, and that the reply contains your keyword. For the full
-              checklist, read{" "}
-              <Link className={s.vlink} href="/help/instagram-auto-dm-not-working">
-                Instagram auto DM not working
-              </Link>
-              .
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Questions</p>
-            <h2>FAQ</h2>
-          </div>
-          <div className="faq">
-            {faqs.map((f) => (
-              <details key={f.q}>
-                <summary>{f.q}</summary>
-                <p>{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>Related guides</h2>
-            <ul>
-              {related.map((r) => (
-                <li key={r.href}>
-                  <Link className={s.vlink} href={r.href}>
-                    {r.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <p className="small" style={{ textAlign: "center", marginTop: "20px" }}>
-        New to {BRAND.name}?{" "}
-        <Link className={s.vlink} href="/signup">
-          Create a free account
-        </Link>{" "}
-        or email{" "}
-        <a className={s.vlink} href={`mailto:${BRAND.supportEmail}`}>
-          {BRAND.supportEmail}
-        </a>
-        .
-      </p>
-    </PublicShell>
+      <HelpSection title="Troubleshooting">
+        <p>
+          If replies are not getting a DM, check that the rule shows <strong>Active</strong>, that{" "}
+          <strong>Replies to my stories</strong> is ticked, and that the reply contains your keyword. For the full
+          checklist, read{" "}
+          <Link className={s.vlink} href="/help/instagram-auto-dm-not-working">
+            Instagram auto DM not working
+          </Link>
+          .
+        </p>
+      </HelpSection>
+    </HelpArticle>
   );
 }

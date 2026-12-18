@@ -1,13 +1,12 @@
 import type { CSSProperties } from "react";
-import { AnimArt } from "@/components/AnimArt";
 import type { Metadata } from "next";
 import { withSocial } from "@/lib/page-metadata";
-import Image from "next/image";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { publisherRef } from "@/lib/tool-schema";
-import HelpGuideIllustration from "@/components/HelpGuideIllustration";
-import PublicShell from "@/components/PublicShell";
+import { HelpArticle, HelpChecklist, HelpSection } from "@/components/help/HelpArticle";
+import { MockKeyword } from "@/components/home/HomeMocks";
+import { MEDIA } from "@/components/site/media";
 import s from "@/components/site.module.css";
 
 export const metadata: Metadata = withSocial({
@@ -85,157 +84,122 @@ const codeStyle: CSSProperties = {
 
 export default function InstagramAutoDmNotWorkingPage() {
   return (
-    <PublicShell
-      className={`${s.sched} ${s.pub}`}
+    <HelpArticle
       breadcrumbs={[
         { name: "Help center", path: "/help" },
         { name: "Instagram auto DM not working", path: "/help/instagram-auto-dm-not-working" },
       ]}
+      jsonLd={[faqJsonLd, articleJsonLd]}
+      eyebrow="Troubleshooting guide"
+      title={<>Instagram auto DM <em className="s">not working?</em></>}
+      lede={
+        <>
+          Walk through this checklist in order. Each step reflects how {BRAND.name} actually processes comments, gates,
+          and the send queue.
+        </>
+      }
+      media={MEDIA.handsReplying}
+      mock={<MockKeyword />}
+      faqs={faqs}
+      footnote={
+        <>
+          Still stuck?{" "}
+          <Link className={s.vlink} href="/app">
+            Open your dashboard
+          </Link>{" "}
+          to review rules, the calendar, and Settings.
+        </>
+      }
+      ctaId="help-auto-dm-not-working"
     >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd).replace(/</g, "\\u003c") }}
-      />
-      <header className="hero">
-        <div className={s.heroText}>
-          <p className="eyebrow">Troubleshooting guide</p>
-          <h1>
-              Instagram auto DM <em className="s">not working?</em>
-            </h1>
-          <p className="lede">
-            Walk through this checklist in order. Each step reflects how {BRAND.name} actually processes comments, gates,
-            and the send queue.
-          </p>
-        </div>
-        <HelpGuideIllustration variant="troubleshoot" className="hero-art" />
-      </header>
+      <p className="eyebrow">The checklist</p>
+      <HelpSection title="Seven checks, in order">
+        <HelpChecklist>
+          {checks.map((c, i) => (
+            <li key={c}>
+              <b>Check {i + 1}</b> {c}
+            </li>
+          ))}
+        </HelpChecklist>
+      </HelpSection>
 
-      <section style={{ paddingTop: 40 }}>
-        <div className="wrap">
-          <div className="band">
-            <div className="copy">
-              <p className="eyebrow">The checklist</p>
-              <h2>Seven checks, in order</h2>
-              <div className="pains">
-                {checks.map((c, i) => (
-                  <div key={c} className="pain">
-                    <b>Check {i + 1}</b>
-                    <span>{c}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="art">
-              <AnimArt name="card-dm" />
-            </div>
-          </div>
-        </div>
-      </section>
+      <HelpSection title="1. Instagram Business or Creator, connected in Settings">
+        <p>
+          Auto-DM only runs for a professional Instagram account linked to your user. In{" "}
+          <Link className={s.vlink} href="/app/settings">
+            Settings
+          </Link>
+          , use <strong>Connect Instagram</strong> and finish Meta&apos;s login. The account row should show Connected,
+          not Reconnect needed.
+        </p>
+      </HelpSection>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>1. Instagram Business or Creator, connected in Settings</h2>
-            <p>
-              Auto-DM only runs for a professional Instagram account linked to your user. In{" "}
-              <Link className={s.vlink} href="/app/settings">
-                Settings
-              </Link>
-              , use <strong>Connect Instagram</strong> and finish Meta&apos;s login. The account row should show Connected,
-              not Reconnect needed.
-            </p>
+      <HelpSection title="2. Allow access to messages in Instagram">
+        <p>
+          In the Instagram app, open your professional account settings, then message controls (Connected tools). Turn
+          on <strong>Allow access to messages</strong> for the connected app so Meta can deliver comment and DM
+          webhooks and send replies.
+        </p>
+      </HelpSection>
 
-            <h2>2. Allow access to messages in Instagram</h2>
-            <p>
-              In the Instagram app, open your professional account settings, then message controls (Connected tools). Turn
-              on <strong>Allow access to messages</strong> for the connected app so Meta can deliver comment and DM
-              webhooks and send replies.
-            </p>
+      <HelpSection title="3. Make sure the rule is Active">
+        <p>
+          In{" "}
+          <Link className={s.vlink} href="/app/auto-dm">
+            Auto-DM
+          </Link>
+          , the rule status must be <strong>Active</strong> (paused rules are skipped). Comment must be selected as a
+          trigger. If you paused a rule and attached it to a scheduled post in the calendar, it switches on
+          automatically when that post publishes.
+        </p>
+        <p>
+          Put the keyword in that post&apos;s caption so people comment the word you are listening for. If several
+          active rules share keywords, the oldest rule wins — use distinct keywords when you run multiple automations.
+        </p>
+      </HelpSection>
 
-            <h2>3. Make sure the rule is Active</h2>
-            <p>
-              In{" "}
-              <Link className={s.vlink} href="/app/auto-dm">
-                Auto-DM
-              </Link>
-              , the rule status must be <strong>Active</strong> (paused rules are skipped). Comment must be selected as a
-              trigger. If you paused a rule and attached it to a scheduled post in the calendar, it switches on
-              automatically when that post publishes.
-            </p>
-            <p>
-              Put the keyword in that post&apos;s caption so people comment the word you are listening for. If several
-              active rules share keywords, the oldest rule wins — use distinct keywords when you run multiple automations.
-            </p>
+      <HelpSection title="4. Match type: exact vs contains">
+        <p>
+          <strong>Exact</strong> — the whole comment (after normalizing mentions and punctuation) must equal the
+          keyword. Example: keyword <code style={codeStyle}>GUIDE</code> matches a comment that is only{" "}
+          <code style={codeStyle}>guide</code>, not <code style={codeStyle}>send me the guide</code>.
+        </p>
+        <p>
+          <strong>Contains</strong> — the keyword must appear as its own word. Example:{" "}
+          <code style={codeStyle}>GUIDE</code> matches <code style={codeStyle}>Need the GUIDE please</code> but not{" "}
+          <code style={codeStyle}>GUIDE123</code>.
+        </p>
+      </HelpSection>
 
-            <h2>4. Match type: exact vs contains</h2>
-            <p>
-              <strong>Exact</strong> — the whole comment (after normalizing mentions and punctuation) must equal the
-              keyword. Example: keyword <code style={codeStyle}>GUIDE</code> matches a comment that is only{" "}
-              <code style={codeStyle}>guide</code>, not <code style={codeStyle}>send me the guide</code>.
-            </p>
-            <p>
-              <strong>Contains</strong> — the keyword must appear as its own word. Example:{" "}
-              <code style={codeStyle}>GUIDE</code> matches <code style={codeStyle}>Need the GUIDE please</code> but not{" "}
-              <code style={codeStyle}>GUIDE123</code>.
-            </p>
+      <HelpSection title="5. Follow gate and email gate">
+        <p>
+          With <strong>follow gate</strong>, the first DM explains that they should follow you and reply{" "}
+          <code style={codeStyle}>done</code> (or reply with email if both gates are on). The link is queued only after{" "}
+          {BRAND.name} confirms they follow your account.
+        </p>
+        <p>
+          With <strong>email gate</strong>, they must reply in the DM thread with an email address. {BRAND.name}{" "}
+          extracts it from their message and then queues the link DM.
+        </p>
+      </HelpSection>
 
-            <h2>5. Follow gate and email gate</h2>
-            <p>
-              With <strong>follow gate</strong>, the first DM explains that they should follow you and reply{" "}
-              <code style={codeStyle}>done</code> (or reply with email if both gates are on). The link is queued only after{" "}
-              {BRAND.name} confirms they follow your account.
-            </p>
-            <p>
-              With <strong>email gate</strong>, they must reply in the DM thread with an email address. {BRAND.name}{" "}
-              extracts it from their message and then queues the link DM.
-            </p>
+      <HelpSection title={<>6. Queue timing and <span className={s.nowrap}>per-contact</span> limits</>}>
+        <p>
+          Matching comments enqueue a send job immediately, but delivery runs in the background with retries and
+          per-account send budgeting. Expect most messages within a few minutes, not the second the comment is posted.
+        </p>
+        <p>
+          Each comment is sent at most once. Gated links send once per contact and rule; follow reminders send at most
+          twice per contact and rule when someone still has not followed.
+        </p>
+      </HelpSection>
 
-            <h2>6. Queue timing and <span className={s.nowrap}>per-contact</span> limits</h2>
-            <p>
-              Matching comments enqueue a send job immediately, but delivery runs in the background with retries and
-              per-account send budgeting. Expect most messages within a few minutes, not the second the comment is posted.
-            </p>
-            <p>
-              Each comment is sent at most once. Gated links send once per contact and rule; follow reminders send at most
-              twice per contact and rule when someone still has not followed.
-            </p>
-
-            <h2>7. Expired token → Reconnect needed</h2>
-            <p>
-              If Settings shows <strong>Reconnect needed</strong>, Instagram stopped accepting the stored token. Tap
-              Reconnect and sign in through Meta before testing again.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Questions</p>
-            <h2>FAQ</h2>
-          </div>
-          <div className="faq">
-            {faqs.map((f) => (
-              <details key={f.q}>
-                <summary>{f.q}</summary>
-                <p>{f.a}</p>
-              </details>
-            ))}
-          </div>
-          <p className="small" style={{ textAlign: "center", marginTop: "20px" }}>
-            Still stuck?{" "}
-            <Link className={s.vlink} href="/app">
-              Open your dashboard
-            </Link>{" "}
-            to review rules, the calendar, and Settings.
-          </p>
-        </div>
-      </section>
-    </PublicShell>
+      <HelpSection title="7. Expired token → Reconnect needed">
+        <p>
+          If Settings shows <strong>Reconnect needed</strong>, Instagram stopped accepting the stored token. Tap
+          Reconnect and sign in through Meta before testing again.
+        </p>
+      </HelpSection>
+    </HelpArticle>
   );
 }

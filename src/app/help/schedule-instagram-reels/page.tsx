@@ -3,8 +3,9 @@ import { withSocial } from "@/lib/page-metadata";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { publisherRef } from "@/lib/tool-schema";
-import HelpGuideIllustration from "@/components/HelpGuideIllustration";
-import PublicShell from "@/components/PublicShell";
+import { HelpArticle, HelpChecklist, HelpSection, HelpSteps } from "@/components/help/HelpArticle";
+import { MockNetworkPost } from "@/components/home/HomeMocks";
+import { SITE } from "@/components/site/media";
 import s from "@/components/site.module.css";
 
 export const metadata: Metadata = withSocial({
@@ -137,174 +138,100 @@ const related = [
 
 export default function ScheduleInstagramReelsHelpPage() {
   return (
-    <PublicShell className={`${s.sched} ${s.pub}`}
+    <HelpArticle
       breadcrumbs={[
         { name: "Help center", path: "/help" },
         { name: "Schedule Instagram Reels", path: "/help/schedule-instagram-reels" },
       ]}
+      jsonLd={[articleJsonLd, faqJsonLd]}
+      title={<>How to schedule Instagram <em className="s">Reels</em></>}
+      lede={
+        <>
+          Paste one public .mp4 link, write a caption, choose a time and {BRAND.name} publishes your Reel for you. Here
+          is exactly what a scheduled Reel needs, step by step.
+        </>
+      }
+      media={SITE.instagramPhoneTripodShoot}
+      mock={<MockNetworkPost id="instagram" network="Instagram" kind="Reel" />}
+      faqs={faqs}
+      related={related}
+      footnote={
+        <>
+          New to {BRAND.name}?{" "}
+          <Link className={s.vlink} href="/signup">Create a free account</Link>{" "}
+          or email{" "}
+          <a className={s.vlink} href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>.
+        </>
+      }
+      ctaId="help-ig-reels"
     >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd).replace(/</g, "\\u003c") }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}
-      />
-      <header className="hero">
-        <div className={s.heroText}>
-          <p className="eyebrow">Guide</p>
-          <h1>
-              How to schedule Instagram <em className="s">Reels</em>
-            </h1>
-          <p className="lede">
-            Paste one public .mp4 link, write a caption, choose a time and {BRAND.name} publishes your Reel for you. Here
-            is exactly what a scheduled Reel needs, step by step.
-          </p>
-        </div>
-        <HelpGuideIllustration variant="schedule" className="hero-art" />
-      </header>
+      <HelpSection title="What you need">
+        <HelpChecklist>
+          <li>
+            An Instagram professional account (Business or Creator) connected to {BRAND.name} through Meta&apos;s
+            official login.
+          </li>
+          <li>
+            A public <code>https</code> link to a .mp4 video file — from your website, cloud storage or any public
+            host.
+          </li>
+        </HelpChecklist>
+      </HelpSection>
 
-      <section style={{ paddingTop: 40 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>What you need</h2>
-            <ul>
-              <li>
-                An Instagram professional account (Business or Creator) connected to {BRAND.name} through Meta&apos;s
-                official login.
-              </li>
-              <li>
-                A public <code>https</code> link to a .mp4 video file — from your website, cloud storage or any public
-                host.
-              </li>
-            </ul>
-          </div>
-        </div>
-      </section>
+      <HelpSection title="Step by step">
+        <HelpSteps steps={steps} />
+      </HelpSection>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>Step by step</h2>
-            {steps.map((st, i) => (
-              <div key={st.name}>
-                <h3>
-                  Step {i + 1}: {st.name}
-                </h3>
-                <p>{st.body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <HelpSection title="Reel video specs">
+        <p>
+          Use 9:16 vertical, 1080 × 1920 px recommended, encoded as MP4 with H.264. Keep your cover frame and any
+          on-screen text out of the top and bottom edges — check your layout with the{" "}
+          <Link className={s.vlink} href="/tools/instagram-safe-zone-checker">
+            Reel and Story safe zone checker
+          </Link>{" "}
+          so nothing important gets cut off.
+        </p>
+      </HelpSection>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>Reel video specs</h2>
-            <p>
-              Use 9:16 vertical, 1080 × 1920 px recommended, encoded as MP4 with H.264. Keep your cover frame and any
-              on-screen text out of the top and bottom edges — check your layout with the{" "}
-              <Link className={s.vlink} href="/tools/instagram-safe-zone-checker">
-                Reel and Story safe zone checker
-              </Link>{" "}
-              so nothing important gets cut off.
-            </p>
-          </div>
-        </div>
-      </section>
+      <HelpSection title="Tips for Reels that get comments">
+        <p>
+          Put your comment keyword on screen in the video and in the caption, then set up a{" "}
+          <Link className={s.vlink} href="/instagram-auto-dm">
+            comment-to-DM rule
+          </Link>{" "}
+          so everyone who comments the keyword automatically gets a DM with your link.
+        </p>
+      </HelpSection>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>Tips for Reels that get comments</h2>
-            <p>
-              Put your comment keyword on screen in the video and in the caption, then set up a{" "}
-              <Link className={s.vlink} href="/instagram-auto-dm">
-                comment-to-DM rule
-              </Link>{" "}
-              so everyone who comments the keyword automatically gets a DM with your link.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>If your Reel did not publish</h2>
-            <p>
-              If the post shows as <strong>failed</strong> in the Calendar, read the error message on the post first,
-              then check these common causes before you retry:
-            </p>
-            <ul>
-              <li>
-                The video link must be a public <code>https</code> link that opens the .mp4 file directly, without a
-                login or a download page.
-              </li>
-              <li>
-                If Instagram is still processing the video, wait a few minutes and press <strong>Retry</strong>.
-              </li>
-              <li>
-                If the error says your access expired, reconnect Instagram in{" "}
-                <Link className={s.vlink} href="/app/settings">
-                  Settings
-                </Link>
-                , then retry the post.
-              </li>
-            </ul>
-            <p>
-              Still stuck?{" "}
-              <Link className={s.vlink} href="/contact">
-                Contact support
-              </Link>{" "}
-              with the error message and we will help.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Questions</p>
-            <h2>FAQ</h2>
-          </div>
-          <div className="faq">
-            {faqs.map((f) => (
-              <details key={f.q}>
-                <summary>{f.q}</summary>
-                <p>{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>Related guides</h2>
-            <ul>
-              {related.map((r) => (
-                <li key={r.href}>
-                  <Link className={s.vlink} href={r.href}>
-                    {r.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <p className="small" style={{ textAlign: "center", marginTop: "20px" }}>
-        New to {BRAND.name}?{" "}
-        <Link className={s.vlink} href="/signup">Create a free account</Link>{" "}
-        or email{" "}
-        <a className={s.vlink} href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>.
-      </p>
-    </PublicShell>
+      <HelpSection title="If your Reel did not publish">
+        <p>
+          If the post shows as <strong>failed</strong> in the Calendar, read the error message on the post first,
+          then check these common causes before you retry:
+        </p>
+        <ul>
+          <li>
+            The video link must be a public <code>https</code> link that opens the .mp4 file directly, without a
+            login or a download page.
+          </li>
+          <li>
+            If Instagram is still processing the video, wait a few minutes and press <strong>Retry</strong>.
+          </li>
+          <li>
+            If the error says your access expired, reconnect Instagram in{" "}
+            <Link className={s.vlink} href="/app/settings">
+              Settings
+            </Link>
+            , then retry the post.
+          </li>
+        </ul>
+        <p>
+          Still stuck?{" "}
+          <Link className={s.vlink} href="/contact">
+            Contact support
+          </Link>{" "}
+          with the error message and we will help.
+        </p>
+      </HelpSection>
+    </HelpArticle>
   );
 }

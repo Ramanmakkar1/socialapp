@@ -4,8 +4,9 @@ import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { PLAN_LIMITS } from "@/lib/planLimits";
 import { publisherRef } from "@/lib/tool-schema";
-import HelpGuideIllustration from "@/components/HelpGuideIllustration";
-import PublicShell from "@/components/PublicShell";
+import { HelpArticle, HelpChecklist, HelpSection, HelpSteps, HelpTable } from "@/components/help/HelpArticle";
+import { MockBio } from "@/components/home/HomeMocks";
+import { MEDIA } from "@/components/site/media";
 import s from "@/components/site.module.css";
 
 export const metadata: Metadata = withSocial({
@@ -151,149 +152,79 @@ const faqJsonLd = {
   })),
 };
 
+const relatedLinks = [
+  { href: "/instagram-link-in-bio", label: "Instagram link-in-bio page" },
+  { href: "/tools/instagram-utm-builder", label: "UTM builder for bio links" },
+  { href: "/help", label: "All help guides" },
+];
+
 export default function InstagramLinkInBioSetupHelpPage() {
   return (
-    <PublicShell className={`${s.sched} ${s.pub}`}
+    <HelpArticle
       breadcrumbs={[
         { name: "Help center", path: "/help" },
         { name: "Link-in-Bio Setup", path: "/help/instagram-link-in-bio-setup" },
       ]}
+      jsonLd={[articleJsonLd, howToJsonLd, faqJsonLd]}
+      title={<>How to set up your Instagram <em className="s">link-in-bio page</em></>}
+      lede={
+        <>
+          A link-in-bio page is one page at poskoo.com/@yourname that holds all your links. You create it in{" "}
+          {BRAND.name}, add your links, pick a theme and paste its URL into your Instagram bio.
+        </>
+      }
+      media={MEDIA.baker}
+      mock={<MockBio />}
+      faqs={faqs}
+      related={relatedLinks}
+      footnote={
+        <>
+          New to {BRAND.name}?{" "}
+          <Link className={s.vlink} href="/signup">Create a free account</Link>{" "}
+          or email{" "}
+          <a className={s.vlink} href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>.
+        </>
+      }
+      ctaId="help-link-in-bio"
     >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd).replace(/</g, "\\u003c") }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(howToJsonLd).replace(/</g, "\\u003c") }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}
-      />
-      <header className="hero">
-        <div className={s.heroText}>
-          <p className="eyebrow">Guide</p>
-            <h1>
-              How to set up your Instagram <em className="s">link-in-bio page</em>
-            </h1>
-          <p className="lede">
-            A link-in-bio page is one page at poskoo.com/@yourname that holds all your links. You create it in{" "}
-            {BRAND.name}, add your links, pick a theme and paste its URL into your Instagram bio.
-          </p>
-        </div>
-        <HelpGuideIllustration variant="start" className="hero-art" />
-      </header>
+      <HelpSection title="What you need">
+        <HelpChecklist>
+          <li>A free {BRAND.name} account — no credit card needed.</li>
+          <li>Your Instagram profile open in the app so you can paste the page URL into your bio.</li>
+          <li>The links you want to share, each with a short label and a full <code>https://</code> address.</li>
+        </HelpChecklist>
+      </HelpSection>
 
-      <section style={{ paddingTop: 40 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>What you need</h2>
-            <ul>
-              <li>A free {BRAND.name} account — no credit card needed.</li>
-              <li>Your Instagram profile open in the app so you can paste the page URL into your bio.</li>
-              <li>The links you want to share, each with a short label and a full <code>https://</code> address.</li>
-            </ul>
-          </div>
-        </div>
-      </section>
+      <HelpSection title="Step by step">
+        <HelpSteps steps={steps} />
+      </HelpSection>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>Step by step</h2>
-            {steps.map((st, i) => (
-              <div key={st.name}>
-                <h3>
-                  Step {i + 1}: {st.name}
-                </h3>
-                <p>{st.body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap" style={{ maxWidth: 760 }}>
-          <div className={s.prose}>
-            <h2>How many links can I add?</h2>
-            <p>
-              The Free plan includes {freeLinks} links on your bio page. The Pro and Agency plans include {paidLinks}{" "}
-              links, so you can share more destinations from one page.
-            </p>
-          </div>
-          <div className={s.tableWrap}>
-            <table className={s.table}>
-              <thead>
-                <tr>
-                  <th className={s.th}>Plan</th>
-                  <th className={s.th}>Links</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr className={s.tr}>
-                  <td className={s.td}>Free</td>
-                  <td className={s.td} style={{ fontWeight: 700 }}>{freeLinks}</td>
-                </tr>
-                <tr className={s.tr}>
-                  <td className={s.td}>Pro and Agency</td>
-                  <td className={s.td} style={{ fontWeight: 700 }}>{paidLinks}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Questions</p>
-            <h2>FAQ</h2>
-          </div>
-          <div className="faq">
-            {faqs.map((f) => (
-              <details key={f.q}>
-                <summary>{f.q}</summary>
-                <p>{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>Related guides</h2>
-            <ul>
-              <li>
-                <Link className={s.vlink} href="/instagram-link-in-bio">
-                  Instagram link-in-bio page
-                </Link>
-              </li>
-              <li>
-                <Link className={s.vlink} href="/tools/instagram-utm-builder">
-                  UTM builder for bio links
-                </Link>
-              </li>
-              <li>
-                <Link className={s.vlink} href="/help">
-                  All help guides
-                </Link>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <p className="small" style={{ textAlign: "center", marginTop: "20px" }}>
-        New to {BRAND.name}?{" "}
-        <Link className={s.vlink} href="/signup">Create a free account</Link>{" "}
-        or email{" "}
-        <a className={s.vlink} href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>.
-      </p>
-    </PublicShell>
+      <HelpSection title="How many links can I add?">
+        <p>
+          The Free plan includes {freeLinks} links on your bio page. The Pro and Agency plans include {paidLinks}{" "}
+          links, so you can share more destinations from one page.
+        </p>
+        <HelpTable>
+          <table>
+            <thead>
+              <tr>
+                <th>Plan</th>
+                <th>Links</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Free</td>
+                <td style={{ fontWeight: 700 }}>{freeLinks}</td>
+              </tr>
+              <tr>
+                <td>Pro and Agency</td>
+                <td style={{ fontWeight: 700 }}>{paidLinks}</td>
+              </tr>
+            </tbody>
+          </table>
+        </HelpTable>
+      </HelpSection>
+    </HelpArticle>
   );
 }

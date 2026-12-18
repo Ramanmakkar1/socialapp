@@ -3,8 +3,9 @@ import { withSocial } from "@/lib/page-metadata";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { helpArticleJsonLd } from "@/lib/help-schema";
-import HelpGuideIllustration from "@/components/HelpGuideIllustration";
-import PublicShell from "@/components/PublicShell";
+import { HelpArticle, HelpCallout, HelpCards, HelpSection } from "@/components/help/HelpArticle";
+import { MockCommentToDm } from "@/components/home/HomeMocks";
+import { SITE } from "@/components/site/media";
 import s from "@/components/site.module.css";
 
 const description = `Send an automatic Instagram DM to everyone who comments a keyword. Set up a comment-to-DM rule in ${BRAND.name} with the official Meta API, step by step.`;
@@ -168,105 +169,57 @@ const faqJsonLd = {
 
 export default function AutoDmInstagramCommentsHelpPage() {
   return (
-    <PublicShell className={`${s.sched} ${s.pub}`}
+    <HelpArticle
       breadcrumbs={[
         { name: "Help center", path: "/help" },
         { name: "Auto-DM Instagram comments", path: "/help/auto-dm-instagram-comments" },
       ]}
+      jsonLd={[articleJsonLd, howToJsonLd, faqJsonLd]}
+      title={<>How to auto-DM people who comment on your <em className="s">Instagram posts</em></>}
+      lede={
+        <>
+          Send an automatic DM to everyone who comments a keyword. {BRAND.name} uses Meta&apos;s official Instagram
+          API, so you set one rule and every matching comment gets your message and link.
+        </>
+      }
+      media={SITE.replyingTypingCloseup}
+      mock={<MockCommentToDm />}
+      faqs={faqs}
+      footnote={
+        <>
+          New to {BRAND.name}?{" "}
+          <Link className={s.vlink} href="/signup">Create a free account</Link>{" "}
+          or email{" "}
+          <a className={s.vlink} href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>.
+        </>
+      }
+      ctaId="help-auto-dm-comments"
     >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd).replace(/</g, "\\u003c") }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(howToJsonLd).replace(/</g, "\\u003c") }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}
-      />
-      <header className="hero">
-        <div className={s.heroText}>
-          <p className="eyebrow">Guide</p>
-          <h1>
-              How to auto-DM people who comment on your <em className="s">Instagram posts</em>
-            </h1>
-          <p className="lede">
-            Send an automatic DM to everyone who comments a keyword. {BRAND.name} uses Meta&apos;s official Instagram
-            API, so you set one rule and every matching comment gets your message and link.
-          </p>
-        </div>
-        <HelpGuideIllustration variant="autodm" className="hero-art" />
-      </header>
-
       {steps.map((st, i) => (
-        <section key={st.name} style={{ paddingTop: i === 0 ? 40 : 20 }}>
-          <div className="wrap">
-            <div className={s.prose}>
-              <h2>
-                Step {i + 1}: {st.name}
-              </h2>
-              <p>{st.body}</p>
-            </div>
-          </div>
-        </section>
+        <HelpSection key={st.name} title={<>Step {i + 1}: {st.name}</>}>
+          <p>{st.body}</p>
+        </HelpSection>
       ))}
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>Tips for keywords that get comments</h2>
-            <ul>
-              {tips.map((t) => (
-                <li key={t}>{t}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
+      <HelpSection title="Tips for keywords that get comments">
+        <HelpCards>
+          {tips.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </HelpCards>
+      </HelpSection>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="pains" style={{ maxWidth: 760, margin: "0 auto" }}>
-            <div className="pain">
-              <b>Not sending?</b>
-              <span>
-                Work through the{" "}
-                <Link className={s.vlink} href="/help/instagram-auto-dm-not-working">
-                  auto-DM not working checklist
-                </Link>{" "}
-                or start from ready-made{" "}
-                <Link className={s.vlink} href="/instagram-auto-dm/templates">auto-DM templates</Link>.
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Questions</p>
-            <h2>FAQ</h2>
-          </div>
-          <div className="faq">
-            {faqs.map((f) => (
-              <details key={f.q}>
-                <summary>{f.q}</summary>
-                <p>{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <p className="small" style={{ textAlign: "center", marginTop: "20px" }}>
-        New to {BRAND.name}?{" "}
-        <Link className={s.vlink} href="/signup">Create a free account</Link>{" "}
-        or email{" "}
-        <a className={s.vlink} href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>.
-      </p>
-    </PublicShell>
+      <HelpCallout tone="warn">
+        <p>
+          <b>Not sending?</b>{" "}
+          Work through the{" "}
+          <Link className={s.vlink} href="/help/instagram-auto-dm-not-working">
+            auto-DM not working checklist
+          </Link>{" "}
+          or start from ready-made{" "}
+          <Link className={s.vlink} href="/instagram-auto-dm/templates">auto-DM templates</Link>.
+        </p>
+      </HelpCallout>
+    </HelpArticle>
   );
 }
