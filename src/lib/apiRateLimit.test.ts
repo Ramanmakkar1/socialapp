@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { apiTier } from "./apiRateLimit.ts";
 
 test("webhooks, jobs and health are exempt", () => {
-  for (const p of ["/api/health", "/api/jobs/send-dms", "/api/meta/webhook", "/api/stripe/webhook", "/api/stripe/billing-webhook", "/api/instagram/deauthorize"]) {
+  for (const p of ["/api/health", "/api/jobs/send-dms", "/api/meta/webhook", "/api/stripe/webhook", "/api/stripe/billing-webhook", "/api/instagram/deauthorize", "/api/threads/deauthorize", "/api/threads/data-deletion"]) {
     assert.equal(apiTier(p), null, p);
   }
 });

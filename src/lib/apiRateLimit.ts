@@ -15,6 +15,8 @@ const EXEMPT = [
   "/api/stripe/billing-webhook",
   "/api/instagram/deauthorize",
   "/api/instagram/data-deletion",
+  "/api/threads/deauthorize",
+  "/api/threads/data-deletion",
 ];
 
 /** Rate-limit tier for an API path, or null when the path is exempt. */

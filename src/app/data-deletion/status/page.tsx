@@ -12,9 +12,9 @@ export const metadata = { title: "Data deletion status", robots: { index: false,
 type Row = { status: string; requested_at: Date; completed_at: Date | null };
 
 const LABELS: Record<string, string> = {
-  received: "Received. We are deleting your data and will finish within 30 days.",
-  completed: "Completed. Your connected-account data (tokens, posts, messages and contacts) has been deleted.",
-  not_found: "Completed. We had no connected-account data for this Instagram account, so there was nothing to delete.",
+  received: "Received. We are deleting your data. If the first attempt failed we retry automatically every day.",
+  completed: "Completed. Your connected-account data (tokens, posts, messages, contacts and webhook data) has been deleted.",
+  not_found: `Finished. We found no connected Instagram, Facebook or Threads account linked to this request. If you think we still hold data about you, email ${BRAND.supportEmail} with this code and we will check by hand.`,
 };
 
 function fmt(d: Date | null): string {
@@ -94,7 +94,7 @@ async function DeletionStatus({ searchParams }: StatusPageProps) {
             </div>
           </form>
           {!code ? (
-            <p>Enter the confirmation code you received when you removed {BRAND.name} from Instagram.</p>
+            <p>Enter the confirmation code you received when you removed {BRAND.name} from Instagram, Facebook or Threads.</p>
           ) : row ? (
             <div style={{ ...noticeCard, background: "var(--poskoo-mint)" }}>
               <p className="small">Confirmation code</p>

@@ -6,8 +6,9 @@ import {
   extractMessageEvents,
   processMessageEvents,
 } from "@/lib/messages";
-import { isDbConfigured, query } from "@/lib/db";
+import { isDbConfigured } from "@/lib/db";
 import { metaConfig, verifyAnySignature } from "@/lib/meta";
+import { storeMetaEvent } from "@/lib/metaEvents";
 
 function serviceUnavailable(): Response {
   return Response.json({ error: "Service unavailable" }, { status: 503 });
@@ -54,17 +55,8 @@ export async function POST(request: Request) {
   }
 
   try {
-    const object =
-      typeof body === "object" &&
-      body !== null &&
-      "object" in body &&
-      typeof (body as { object?: unknown }).object === "string"
-        ? (body as { object: string }).object
-        : null;
-    await query(
-      "insert into socialapp.events (source, type, payload) values ($1, $2, $3::jsonb)",
-      ["meta", object, JSON.stringify(body)],
-    );
+    // Owner user_id set when the account is known; purged after 30 days by the refresh-tokens job.
+    await storeMetaEvent(body);
   } catch (err) {
     console.error("meta webhook db insert failed", err);
     return serviceUnavailable();
