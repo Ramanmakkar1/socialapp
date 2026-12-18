@@ -51,7 +51,7 @@ const config: ToolPageConfig = {
     {
       title: "Private by design",
       text: "The picker does not use the Instagram API or scrape anything. Your pasted comments are processed only in your browser.",
-      art: "card-leads",
+      art: "analytics",
     },
   ],
   guide: {

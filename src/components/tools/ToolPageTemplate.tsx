@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { isValidElement, type CSSProperties, type ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, BookOpen } from "lucide-react";
 import PublicShell from "@/components/PublicShell";
@@ -6,10 +7,13 @@ import { AnimArt, type AnimName } from "@/components/AnimArt";
 import { BRAND } from "@/lib/brand";
 import { LIVE_PLATFORMS_TEXT } from "@/lib/platform-support";
 import { networkAvailability, availabilityPhrase } from "@/components/ChannelStatusNote";
-import { TOOLS, toolByHref, toolPlatform, type ToolEntry, type ToolIconName, type ToolPlatform } from "./registry";
+import { LoopVideo } from "@/components/home/LoopVideo";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { StackTables } from "@/components/site/StackTables";
+import { TOOLS, categoryLabel, toolByHref, toolPlatform, type ToolEntry, type ToolIconName, type ToolPlatform } from "./registry";
 import { ToolIcon } from "./ToolIcon";
-import { RelatedToolsCarousel } from "./RelatedToolsCarousel";
-import { StepVisual, ToolHeroTile, bentoMocks, bentoVisuals, pickStepKinds } from "./ToolVisuals";
+import { HeroMock, StepVisual, pickStepKinds, spareKinds, type VisualCtx } from "./ToolVisuals";
+import { toolKind, toolMedia, toolNet } from "./toolKind";
 import { faqJsonLd, howToJsonLd, ldJson, webAppJsonLd, webPageJsonLd, type AppCategory, type ToolFaq } from "./seo";
 import t from "./tools.module.css";
 
@@ -113,9 +117,22 @@ const ok = (
 
 /* ---------- Subcomponents (exported so pages with unusual needs can compose them) ---------- */
 
+/** What the page's visuals are built from: the tool's kind and network, its icon and media. */
+function visualCtx(path: string, fallbackName: string): VisualCtx & { media: ReturnType<typeof toolMedia> } {
+  const tool = toolByHref(path);
+  return {
+    kind: toolKind(path),
+    net: toolNet(path),
+    icon: tool?.icon ?? "sparkles",
+    name: tool?.name ?? fallbackName,
+    media: toolMedia(path, tool?.category),
+  };
+}
+
+/** Title, lede and a real photo with the tool's own output floating over it. */
 export function ToolHero({ config }: { config: ToolPageConfig }) {
   const { h1 } = config;
-  const tool = toolByHref(config.path);
+  const ctx = visualCtx(config.path, config.name);
   return (
     <header className={`hero ${t.hero}`}>
       <span className="pill">{config.pill}</span>
@@ -124,7 +141,7 @@ export function ToolHero({ config }: { config: ToolPageConfig }) {
         <em className="s mark">{h1.mark}</em>
         {h1.after ? ` ${h1.after}` : null}
       </h1>
-      {config.answer && <p className={t.prose}>{config.answer}</p>}
+      {config.answer && <p className={t.answer}>{config.answer}</p>}
       <p className="lede">{config.lede}</p>
       {config.heroPoints && config.heroPoints.length > 0 && (
         <ul className={t.points}>
@@ -142,7 +159,7 @@ export function ToolHero({ config }: { config: ToolPageConfig }) {
         </Link>
       </div>
       <div className={`hero-art ${t.heroArt}`}>
-        {tool ? <ToolHeroTile tool={tool} label={`${config.name}: the tool's icon with its network and category`} /> : <AnimArt hero name={config.art} label={config.artLabel} />}
+        <MediaBlock media={ctx.media.hero} mock={<HeroMock ctx={ctx} />} priority ratio="4 / 3" />
       </div>
     </header>
   );
@@ -183,77 +200,173 @@ export function ToolCard({
   );
 }
 
-export function HowItWorks({ title, steps, path, features = [] }: { title: string; steps: ToolPageConfig["steps"]; path: string; features?: ToolPageConfig["features"] }) {
-  const tool = toolByHref(path);
-  const kinds = pickStepKinds(steps, bentoMocks(features));
+/** "How to use it": the homepage steps panel, each step showing the tool in that state. */
+export function HowItWorks({ title, steps, path }: { title: string; steps: ToolPageConfig["steps"]; path: string; features?: ToolPageConfig["features"] }) {
+  const ctx = visualCtx(path, title);
+  const kinds = pickStepKinds(steps);
   return (
-    <section id="how-to" className={`howSection ${t.section}`}>
-      <div className="head">
-        <p className="eyebrow">How to use it</p>
-        <h2>{title}</h2>
+    <section id="how-to" className={`howSection ipPanel ipGrad ${t.how}`}>
+      <div className="wrap">
+        <div className="head">
+          <p className="eyebrow">How to use it</p>
+          <h2>{title}</h2>
+        </div>
+        <ol className={`howGrid ${t.howGrid}`}>
+          {steps.map((st, i) => (
+            <li key={st.title} className="howStep">
+              <div className={`howArt ${t.howArt}`}>
+                <StepVisual kind={kinds[i]} ctx={ctx} />
+              </div>
+              <span className="howHead">
+                <span className="howNum" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                <span className="howNo">Step {i + 1}</span>
+              </span>
+              <h3>{st.title}</h3>
+              <p>{st.text}</p>
+            </li>
+          ))}
+        </ol>
       </div>
-      <ol className={`howGrid ${t.howGrid}`}>
-        {steps.map((st, i) => (
-          <li key={st.title} className="howStep">
-            <div className={`howArt ${t.howArt}`}>
-              <StepVisual kind={kinds[i]} tool={tool} />
-            </div>
-            <span className="howNo">Step {i + 1}</span>
-            <h3>{st.title}</h3>
-            <p>{st.text}</p>
-          </li>
-        ))}
-      </ol>
     </section>
   );
 }
 
+/** Grid spans for the bento: one or two footage tiles, then rows of tiles that always fill the row. */
+function bentoSpans(n: number): number[] {
+  const bigs = n >= 6 ? 2 : n >= 2 ? 1 : 0;
+  const spans: number[] = Array(bigs).fill(6);
+  let left = n - bigs;
+  if (bigs === 1) {
+    const first = Math.min(2, left);
+    spans.push(...Array(first).fill(first === 2 ? 3 : 6));
+    left -= first;
+  }
+  while (left > 0) {
+    const row = left >= 4 ? 4 : left;
+    spans.push(...Array(row).fill(12 / row));
+    left -= row;
+  }
+  return spans;
+}
+
+const TILE_TONES = ["ipTileDark", "ipTileMint", "", "ipTileSoft"];
+
+/** "Why use it": the homepage bento. Footage tiles carry a floating mock-up; the rest show the tool's UI. */
 export function ToolFeatures({ title, features, path, steps = [] }: { title: string; features: ToolPageConfig["features"]; path?: string; steps?: ToolPageConfig["steps"] }) {
-  const tool = path ? toolByHref(path) : undefined;
-  const arts = bentoVisuals(features, tool, pickStepKinds(steps, bentoMocks(features)));
+  const ctx = visualCtx(path ?? "", title);
+  const spare = spareKinds(pickStepKinds(steps));
+  const spans = bentoSpans(features.length);
+  let small = 0;
   return (
-    <section className={t.section}>
+    <section className={`${t.section} ${t.features}`}>
       <div className="head">
         <p className="eyebrow">Why use it</p>
         <h2>{title}</h2>
       </div>
-      <div className="bento">
-        {features.map((f, i) => (
-          <article key={f.title} className="bentoCard">
-            <div className={`bentoArt ${t.bentoArt}`}>{arts[i]}</div>
-            <h3>{f.title}</h3>
-            <p>{f.text}</p>
-          </article>
-        ))}
+      <div className={`ipBento ${t.bento}`}>
+        {features.map((f, i) => {
+          const kind = spare[i % spare.length];
+          const style = { ["--span" as string]: spans[i] } as CSSProperties;
+          if (spans[i] === 6 && i < 2 && features.length >= 2 && (i === 0 || features.length >= 6)) {
+            const clip = ctx.media.clips[i];
+            return (
+              <article key={f.title} className="ipTile ipTileBig" style={style}>
+                {clip.kind === "clip" ? (
+                  <LoopVideo name={clip.name} width={clip.w} height={clip.h} />
+                ) : (
+                  <div className="ipVid"><Image src={`/landing/photos/${clip.name}.webp`} width={clip.w} height={clip.h} sizes="(max-width: 1100px) 94vw, 50vw" alt="" loading="lazy" /></div>
+                )}
+                <div className="ipTileMock"><StepVisual kind={kind} ctx={ctx} /></div>
+                <div className="ipTileCap"><h3>{f.title}</h3><p>{f.text}</p></div>
+              </article>
+            );
+          }
+          const tone = TILE_TONES[small++ % TILE_TONES.length];
+          return (
+            <article key={f.title} className={`ipTile${tone ? ` ${tone}` : ""}`} style={style}>
+              <div className="ipTileArt"><StepVisual kind={kind} ctx={ctx} /></div>
+              <h3>{f.title}</h3>
+              <p>{f.text}</p>
+            </article>
+          );
+        })}
       </div>
     </section>
   );
 }
 
-export function ToolGuide({ guide }: { guide: ToolPageConfig["guide"] }) {
-  const items = guide.sections.map((s) => ({ ...s, id: slug(s.title) }));
+/** True when a guide body contains a table (those chapters get the full width). */
+function hasTable(node: ReactNode): boolean {
+  if (Array.isArray(node)) return node.some(hasTable);
+  if (!isValidElement(node)) return false;
+  const props = node.props as { className?: string; children?: ReactNode };
+  if (node.type === "table" || (typeof props.className === "string" && props.className.includes(t.tableWrap))) return true;
+  return hasTable(props.children);
+}
+
+/** The SEO guide, broken up: an "On this page" chip row, photo-and-text rows and numbered chapter cards. */
+export function ToolGuide({ guide, path }: { guide: ToolPageConfig["guide"]; path?: string }) {
+  const items = guide.sections.map((s, i) => ({ ...s, id: slug(s.title), no: String(i + 1).padStart(2, "0"), wide: hasTable(s.body) }));
+  const ctx = path ? visualCtx(path, guide.title) : null;
+  // Rows: the first chapter without a table, and a second one halfway down on long guides.
+  const rowIdx: number[] = [];
+  const first = items.findIndex((s) => !s.wide);
+  if (ctx && first >= 0) rowIdx.push(first);
+  if (ctx && items.length >= 6) {
+    const mid = items.findIndex((s, i) => i >= Math.floor(items.length / 2) && !s.wide);
+    if (mid > first + 1) rowIdx.push(mid);
+  }
+  const blocks: ReactNode[] = [];
+  let cards: typeof items = [];
+  const flush = () => {
+    if (!cards.length) return;
+    blocks.push(
+      <div key={`c${cards[0].id}`} className={t.gCards}>
+        {cards.map((s) => (
+          <article key={s.id} className={`${t.gCard}${s.wide ? ` ${t.gWide}` : ""}`}>
+            <span className={t.gNo} aria-hidden="true">{s.no}</span>
+            <h3 id={s.id}>{s.title}</h3>
+            {typeof s.body === "string" ? <p>{s.body}</p> : s.body}
+          </article>
+        ))}
+      </div>,
+    );
+    cards = [];
+  };
+  items.forEach((s, i) => {
+    const r = rowIdx.indexOf(i);
+    if (r < 0 || !ctx) {
+      cards.push(s);
+      return;
+    }
+    flush();
+    blocks.push(
+      <div key={s.id} className={`split ipRow ${t.gRow}${r === 1 ? ` rev ${t.gRowRev}` : ""}`}>
+        <MediaBlock media={ctx.media.rows[r]} ratio="4 / 3" />
+        <div className={`copy ${t.gCopy}`}>
+          <span className={t.gNo} aria-hidden="true">{s.no}</span>
+          <h3 id={s.id}>{s.title}</h3>
+          {typeof s.body === "string" ? <p>{s.body}</p> : s.body}
+        </div>
+      </div>,
+    );
+  });
+  flush();
   return (
-    <section id="guide" className={t.section} aria-labelledby="guide-title">
-      <div className={t.guide}>
-        <aside className={t.toc} aria-label="On this page">
-          <p className="eyebrow">Guide</p>
-          <ol>
-            {items.map((s) => (
-              <li key={s.id}><a href={`#${s.id}`}>{s.title}</a></li>
-            ))}
-          </ol>
-        </aside>
-        <article className={t.prose}>
-          <h2 id="guide-title">{guide.title}</h2>
-          {guide.intro && <div className={t.intro}>{typeof guide.intro === "string" ? <p>{guide.intro}</p> : guide.intro}</div>}
-          {items.map((s) => (
-            <div key={s.id} className={t.chapter}>
-              <h3 id={s.id}>{s.title}</h3>
-              {typeof s.body === "string" ? <p>{s.body}</p> : s.body}
-            </div>
-          ))}
-        </article>
+    <section id="guide" className={`${t.section} ${t.guideSec}`} aria-labelledby="guide-title">
+      <div className={`head ${t.guideHead}`}>
+        <p className="eyebrow">Guide</p>
+        <h2 id="guide-title">{guide.title}</h2>
+        {guide.intro && <div className={t.intro}>{typeof guide.intro === "string" ? <p>{guide.intro}</p> : guide.intro}</div>}
       </div>
+      <nav className={t.toc} aria-label="On this page">
+        <ol>
+          {items.map((s) => (
+            <li key={s.id}><a href={`#${s.id}`}><span aria-hidden="true">{s.no}</span>{s.title}</a></li>
+          ))}
+        </ol>
+      </nav>
+      <div className={t.prose}>{blocks}</div>
     </section>
   );
 }
@@ -283,9 +396,29 @@ export function ToolFaqSection({ title, faqs }: { title: string; faqs: ToolFaq[]
   );
 }
 
+/** Related tools as icon-tile cards, like the hub. */
+export function ToolCardGrid({ tools, label }: { tools: ToolEntry[]; label: string }) {
+  return (
+    <ul className={t.relGrid} aria-label={label}>
+      {tools.map((tool) => (
+        <li key={tool.href}>
+          <Link href={tool.href} className={t.relCard}>
+            <span className={t.relTop}>
+              <span className={`${t.relIcon} ${t[`cat_${tool.category}`]}`} aria-hidden="true"><ToolIcon name={tool.icon} size={22} /></span>
+              <span className={t.carChip}>{categoryLabel(tool.category)}</span>
+            </span>
+            <b>{tool.name}</b>
+            <small>{tool.summary}</small>
+            <span className={t.carGo}>Open tool <span aria-hidden="true">→</span></span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function RelatedTools({ hrefs, self }: { hrefs: string[]; self: string }) {
-  // Dedupe by href so a repeated entry in a page's related list can never render
-  // the same tool twice in the carousel.
+  // Dedupe by href so a repeated entry in a page's related list can never render the same tool twice.
   const seen = new Set<string>([self]);
   const picked: ToolEntry[] = [];
   for (const href of hrefs) {
@@ -295,10 +428,11 @@ export function RelatedTools({ hrefs, self }: { hrefs: string[]; self: string })
     seen.add(href);
     picked.push(tool);
   }
-  // Top up with tools from the same category so the carousel always has a full row.
+  // Top up with tools from the same category so the grid always has full rows of four.
   const own = toolByHref(self);
   const fill = TOOLS.filter((x) => !seen.has(x.href) && x.category === own?.category);
-  const tools = [...picked, ...fill].slice(0, Math.max(picked.length, 8));
+  const count = Math.max(8, Math.ceil(picked.length / 4) * 4);
+  const tools = [...picked, ...fill].slice(0, count);
   return (
     <section className={`${t.section} ${t.related}`} aria-labelledby="related-title">
       <div className={t.relHead}>
@@ -308,7 +442,7 @@ export function RelatedTools({ hrefs, self }: { hrefs: string[]; self: string })
         </div>
         <Link href="/tools" className={t.textLink}>See all tools <span aria-hidden="true">→</span></Link>
       </div>
-      <RelatedToolsCarousel tools={tools} />
+      <ToolCardGrid tools={tools} label="Related free tools" />
       <nav className="relChips" aria-label="Keep exploring">
         <span>Ready to post?</span>
         <Link href="/instagram-scheduler">Instagram scheduler</Link>
@@ -340,17 +474,21 @@ export function ToolCta({ cta }: { cta?: ToolPageConfig["cta"] }) {
             <input id="tool-cta-email" name="email" type="email" placeholder="Enter your email..." autoComplete="email" required />
             <button type="submit">Get started free <ArrowRight size={18} aria-hidden="true" /></button>
           </form>
+          <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
+            <defs>
+              <symbol id="tool-cta-ok" viewBox="0 0 18 18">
+                <circle cx="9" cy="9" r="9" fill="var(--poskoo-green)" />
+                <path d="M5 9.3l2.6 2.5L13 6.4" stroke="#fff" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+              </symbol>
+            </defs>
+          </svg>
           <ul className="ctaChecks">
-            <li><svg width="18" height="18" aria-hidden="true"><use href="#tool-ok" /></svg>Free plan</li>
-            <li><svg width="18" height="18" aria-hidden="true"><use href="#tool-ok" /></svg>No credit card</li>
-            <li><svg width="18" height="18" aria-hidden="true"><use href="#tool-ok" /></svg>Official Meta API</li>
+            <li><svg width="18" height="18" aria-hidden="true"><use href="#tool-cta-ok" /></svg>Free plan</li>
+            <li><svg width="18" height="18" aria-hidden="true"><use href="#tool-cta-ok" /></svg>No credit card</li>
+            <li><svg width="18" height="18" aria-hidden="true"><use href="#tool-cta-ok" /></svg>Official Meta API</li>
           </ul>
         </div>
-        {c.art ? (
-          <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
-        ) : (
-          <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
-        )}
+        <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
       </div>
     </section>
   );
@@ -361,22 +499,33 @@ export function ToolCta({ cta }: { cta?: ToolPageConfig["cta"] }) {
 export function ToolPageTemplate({
   config,
   children,
+  beforeTool,
   afterTool,
-  signupCta,
   afterGuide,
+  breadcrumbs,
+  jsonLd: jsonLdOverride,
+  related,
+  cta,
 }: {
   config: ToolPageConfig;
   /** The interactive tool. */
   children: ReactNode;
+  /** Optional short note between the hero and the tool card (inside the hero panel). */
+  beforeTool?: ReactNode;
   /** Optional block right after the tool card (e.g. a reference table). */
   afterTool?: ReactNode;
-  /** Optional branded sign-up CTA, rendered immediately after the tool result content. */
-  signupCta?: ReactNode;
   /** Optional block after the guide. */
   afterGuide?: ReactNode;
+  /** Pages with their own breadcrumb trail or structured data keep them. */
+  breadcrumbs?: { name: string; path: string }[];
+  jsonLd?: object[];
+  /** Replaces the related-tools grid (same position, at the end). */
+  related?: ReactNode;
+  /** Replaces the final call-to-action panel. */
+  cta?: ReactNode;
 }) {
   const crumb = config.crumb ?? toolByHref(config.path)?.name ?? config.name;
-  const jsonLd: object[] = [
+  const jsonLd: object[] = jsonLdOverride ?? [
     webAppJsonLd({
       name: config.name,
       description: config.description,
@@ -391,12 +540,12 @@ export function ToolPageTemplate({
     }),
     faqJsonLd(config.faqs),
   ];
-  if (config.schema?.howTo !== false) {
+  if (!jsonLdOverride && config.schema?.howTo !== false) {
     jsonLd.push(howToJsonLd({ name: config.stepsTitle, path: config.path, steps: config.steps }));
   }
   return (
     <PublicShell
-      breadcrumbs={toolBreadcrumbs(config.path, crumb)}
+      breadcrumbs={breadcrumbs ?? toolBreadcrumbs(config.path, crumb)}
     >
       {jsonLd.map((data, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(data) }} />
@@ -409,20 +558,23 @@ export function ToolPageTemplate({
           </symbol>
         </defs>
       </svg>
+      <StackTables />
       <div className={`${t.page} ${t.toolFirst}`}>
-        <ToolHero config={config} />
-        <ToolCard title={config.toolTitle} note={config.toolNote} icon={toolByHref(config.path)?.icon}>
-          {children}
-        </ToolCard>
+        <div className={t.heroPanel}>
+          <ToolHero config={config} />
+          {beforeTool}
+          <ToolCard title={config.toolTitle} note={config.toolNote} icon={toolByHref(config.path)?.icon}>
+            {children}
+          </ToolCard>
+        </div>
         {afterTool}
-        {signupCta}
         <HowItWorks title={config.stepsTitle} steps={config.steps} path={config.path} features={config.features} />
         <ToolFeatures title={config.featuresTitle} features={config.features} path={config.path} steps={config.steps} />
-        <ToolGuide guide={config.guide} />
+        <ToolGuide guide={config.guide} path={config.path} />
         {afterGuide}
         <ToolFaqSection title={config.faqTitle ?? `${config.name} FAQ`} faqs={config.faqs} />
-        <RelatedTools hrefs={config.related} self={config.path} />
-        <ToolCta cta={ctaForPlatform(config)} />
+        {related ?? <RelatedTools hrefs={config.related} self={config.path} />}
+        {cta ?? <ToolCta cta={ctaForPlatform(config)} />}
       </div>
     </PublicShell>
   );

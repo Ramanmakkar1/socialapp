@@ -51,7 +51,7 @@ const config: ToolPageConfig = {
     {
       title: "Private by design",
       text: "The calculator does the arithmetic in your browser. It does not connect to Threads and your numbers are not uploaded.",
-      art: "card-leads",
+      art: "analytics",
     },
   ],
   guide: {

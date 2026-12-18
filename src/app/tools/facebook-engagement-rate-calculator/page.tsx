@@ -51,7 +51,7 @@ const config: ToolPageConfig = {
     {
       title: "Private by design",
       text: "The calculator does the arithmetic in your browser. It does not connect to Facebook and your numbers are not uploaded.",
-      art: "card-leads",
+      art: "analytics",
     },
   ],
   guide: {
@@ -222,7 +222,7 @@ export default function FacebookEngagementRateCalculatorPage() {
     <ToolPageTemplate
       config={config}
       afterTool={
-        <p className={t.prose}>
+        <p className={t.toolNote}>
           Also post on Instagram? Run the same numbers through the{" "}
           <Link href="/tools/instagram-engagement-rate-calculator">Instagram engagement rate calculator</Link>{" "}
           or plan your posts with the{" "}

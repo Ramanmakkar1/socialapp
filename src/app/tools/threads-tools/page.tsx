@@ -2,11 +2,11 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 import PublicShell from "@/components/PublicShell";
-import { AnimArt } from "@/components/AnimArt";
+import { TOOL_HUB_MEDIA } from "@/components/site/media";
+import { HubGrid, HubHeroArt } from "@/components/tools/HubParts";
 import { ToolCta, ToolFaqSection, toolMetadata } from "@/components/tools/ToolPageTemplate";
 import { faqJsonLd, ldJson } from "@/components/tools/seo";
 import t from "@/components/tools/tools.module.css";
-import { hubGridStyle } from "@/components/tools/hubGrid";
 
 const PATH = "/tools/threads-tools";
 
@@ -110,12 +110,7 @@ export default function ThreadsToolsPage() {
               Create a free {BRAND.name} account <span aria-hidden="true">→</span>
             </Link>
           </div>
-          <div className="hero-art">
-            <AnimArt hero
-              name="features"
-              label="A creator writes a Threads post next to a calendar, chat bubbles and a character counter"
-            />
-          </div>
+          <HubHeroArt media={TOOL_HUB_MEDIA.threads} logo="threads" title="Threads tools" tools={tools} />
         </header>
 
         <section className={t.section} aria-labelledby="threads-tools-list">
@@ -123,21 +118,7 @@ export default function ThreadsToolsPage() {
             <p className="eyebrow">All seven tools</p>
             <h2 id="threads-tools-list">Threads tools for writing, checking and planning posts</h2>
           </div>
-          <ul className={t.grid} style={hubGridStyle(tools.length)}>
-            {tools.map((tool) => (
-              <li key={tool.href}>
-                <Link className={t.card} href={tool.href}>
-                  <span className={t.cardTop}>
-                    <b>{tool.name}</b>
-                  </span>
-                  <p>{tool.text}</p>
-                  <span className={t.go}>
-                    Open the free tool <span aria-hidden="true">→</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <HubGrid tools={tools} />
         </section>
 
         <ToolFaqSection title="Threads tools questions" faqs={faqs} />

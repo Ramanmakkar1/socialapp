@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { AnimArt } from "@/components/AnimArt";
+import { MockChart } from "@/components/home/HomeMocks";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { MEDIA } from "@/components/site/media";
 import { ToolPageTemplate, toolMetadata, type ToolPageConfig } from "@/components/tools/ToolPageTemplate";
 import { networkAvailability, availabilityPhrase } from "@/components/ChannelStatusNote";
 import t from "@/components/tools/tools.module.css";
@@ -56,7 +58,7 @@ const config: ToolPageConfig = {
     {
       title: "Optional Creator Rewards estimate",
       text: "Add average views and an editable $0.40-$1.00 RPM to estimate rewards from qualifying views on videos over 1 minute. It is an estimate, not data from TikTok.",
-      art: "card-leads",
+      art: "analytics",
     },
   ],
   guide: {
@@ -245,8 +247,8 @@ const payoutFactors = (
       <p className="eyebrow">Creator Rewards</p>
       <h2 id="payout-factors">What affects TikTok Creator Rewards payouts</h2>
     </div>
-    <div className={t.prose}>
-      <ul>
+    <div className={t.factors}>
+      <ul className={t.checkGrid}>
         <li>
           <b>Eligible views over 1 minute.</b> Creator Rewards only pays on views of videos longer than 1 minute, so
           views on short clips earn nothing from the program.
@@ -260,7 +262,7 @@ const payoutFactors = (
           the same number of views can pay very differently.
         </li>
       </ul>
-      <p>
+      <p className={t.factorsNote}>
         Poskoo&apos;s <Link href="/features">scheduling and comment-to-DM features</Link> help you publish longer videos
         consistently, and the <Link href="/pricing">free plan on the pricing page</Link> shows what you get before you
         pay.
@@ -269,11 +271,13 @@ const payoutFactors = (
   </section>
 );
 
+// The sign-up panel sits near the end as a photo-and-text row (one dark call-to-action panel per page, at the end).
 const signupCta = (
   <section className={t.section} aria-labelledby="signup-cta-title">
-    <div className="cta">
-      <div className="ctaCopy">
-        <p className="ctaEyebrow">Free plan · no credit card</p>
+    <div className={`split ipRow ${t.gRow}`}>
+      <MediaBlock media={MEDIA.creatorRingLight} mock={<MockChart />} ratio="4 / 3" />
+      <div className={`copy ${t.signupRow}`}>
+        <p className="eyebrow">Free plan · no credit card</p>
         <h2 id="signup-cta-title">
           Know your worth, <em className="s">then grow it with Poskoo</em>
         </h2>
@@ -281,16 +285,15 @@ const signupCta = (
           Turn this estimate into a posting plan: schedule your sponsored videos, auto-DM
           everyone who comments your keyword on Instagram.
         </p>
-        <Link className="btn btn-dark" href="/signup">
-          Start free on Poskoo <span aria-hidden="true">→</span>
-        </Link>
-        <ul className="ctaChecks">
+        <ul className="ipChecks">
           <li><svg width="18" height="18" aria-hidden="true"><use href="#tool-ok" /></svg>Schedule posts on your calendar</li>
           <li><svg width="18" height="18" aria-hidden="true"><use href="#tool-ok" /></svg>Instagram comment-to-DM automation</li>
           <li><svg width="18" height="18" aria-hidden="true"><use href="#tool-ok" /></svg>Email capture in the DM</li>
         </ul>
+        <Link className="btn" href="/signup">
+          Start free on Poskoo <span aria-hidden="true">→</span>
+        </Link>
       </div>
-      <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
     </div>
   </section>
 );
@@ -335,7 +338,7 @@ export default function TikTokMoneyCalculatorPage() {
           },
         };
   return (
-    <ToolPageTemplate config={pageConfig} afterTool={payoutFactors} signupCta={signupCta}>
+    <ToolPageTemplate config={pageConfig} afterTool={payoutFactors} afterGuide={signupCta}>
       <MoneyCalculator platform="tiktok" />
     </ToolPageTemplate>
   );

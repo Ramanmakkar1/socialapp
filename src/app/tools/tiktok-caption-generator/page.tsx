@@ -299,7 +299,7 @@ export default function TikTokCaptionGeneratorPage() {
       config={pageConfig}
       afterTool={
         <section className={`${t.section} ${t.related}`}>
-          <p className={t.prose}>
+          <p className={t.toolNote}>
             Schedule the captions you generate with the{" "}
             <Link href="/social-media-scheduler">Poskoo social media scheduler</Link>.
           </p>

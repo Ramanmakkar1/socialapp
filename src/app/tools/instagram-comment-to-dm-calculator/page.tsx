@@ -33,7 +33,7 @@ const config: ToolPageConfig = {
     {
       title: "Read the estimate",
       text: "The Comments, DMs delivered and Link clicks boxes update instantly, with the three formulas listed underneath.",
-      art: "card-leads",
+      art: "analytics",
     },
   ],
   featuresTitle: "Plan a keyword campaign with numbers you trust",

@@ -2,12 +2,12 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 import PublicShell from "@/components/PublicShell";
-import { AnimArt } from "@/components/AnimArt";
+import { TOOL_HUB_MEDIA } from "@/components/site/media";
+import { HubGroup, HubHeroArt } from "@/components/tools/HubParts";
 import { ToolCta, ToolFaqSection, toolMetadata } from "@/components/tools/ToolPageTemplate";
 import { faqJsonLd, ldJson } from "@/components/tools/seo";
 import { toolSoftwareJsonLd } from "@/lib/tool-schema";
 import t from "@/components/tools/tools.module.css";
-import { hubGridStyle } from "@/components/tools/hubGrid";
 
 const PATH = "/tools/youtube-tools";
 
@@ -211,12 +211,7 @@ export default function YouTubeToolsPage() {
               Create a free {BRAND.name} account <span aria-hidden="true">→</span>
             </Link>
           </div>
-          <div className="hero-art">
-            <AnimArt hero
-              name="features"
-              label="A creator writes a YouTube title next to a calendar, a video thumbnail and Shorts size guides"
-            />
-          </div>
+          <HubHeroArt media={TOOL_HUB_MEDIA.youtube} logo="youtube" title="YouTube tools" tools={allTools} />
         </header>
 
         <section className={t.section} aria-labelledby="youtube-tools-list">
@@ -224,28 +219,8 @@ export default function YouTubeToolsPage() {
             <p className="eyebrow">All {allTools.length} tools</p>
             <h2 id="youtube-tools-list">YouTube tools grouped by what you need to do</h2>
           </div>
-          {groups.map((group) => (
-            <div key={group.id} id={group.id} className={t.section}>
-              <div className="head">
-                <h3>{group.title}</h3>
-                <p>{group.intro}</p>
-              </div>
-              <ul className={t.grid} style={hubGridStyle(group.tools.length)}>
-                {group.tools.map((tool) => (
-                  <li key={tool.href}>
-                    <Link className={t.card} href={tool.href}>
-                      <span className={t.cardTop}>
-                        <b>{tool.name}</b>
-                      </span>
-                      <p>{tool.text}</p>
-                      <span className={t.go}>
-                        Open the free tool <span aria-hidden="true">→</span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
+          {groups.map((group, i) => (
+            <HubGroup key={group.id} {...group} index={i} seed={PATH} hero={TOOL_HUB_MEDIA.youtube} />
           ))}
         </section>
 

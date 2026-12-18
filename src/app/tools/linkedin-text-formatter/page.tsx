@@ -1,21 +1,16 @@
 import Link from "next/link";
 import { AnimArt } from "@/components/AnimArt";
-import PublicShell from "@/components/PublicShell";
 import {
-  HowItWorks,
-  ToolCard,
-  ToolFaqSection,
-  ToolFeatures,
-  ToolGuide,
-  ToolHero,
+  ToolCardGrid,
+  ToolPageTemplate,
   toolMetadata,
   type ToolPageConfig,
 } from "@/components/tools/ToolPageTemplate";
-import { toolByHref } from "@/components/tools/registry";
+import { toolByHref, type ToolCategory, type ToolIconName } from "@/components/tools/registry";
 import { ToolIcon } from "@/components/tools/ToolIcon";
 import t from "@/components/tools/tools.module.css";
 import { BRAND } from "@/lib/brand";
-import { faqJsonLd, ldJson, toolSoftwareJsonLd } from "@/lib/tool-schema";
+import { faqJsonLd, toolSoftwareJsonLd } from "@/lib/tool-schema";
 import { convert } from "@/lib/igFonts";
 import FormatterTool from "./FormatterTool";
 
@@ -189,215 +184,128 @@ const appJsonLd = {
   featureList: config.schema?.features,
 };
 
+// Hand-picked next steps (tools and product pages) with their own one-line descriptions and link text.
+const nextSteps: { href: string; name: string; text: string; go: string; icon: ToolIconName; cat: ToolCategory }[] = [
+  { href: "/tools/linkedin-post-generator", name: "LinkedIn post generator", text: "Write a full LinkedIn post with a scroll-stopping hook and call to action, then format it here.", go: "Generate a post", icon: "sparkles", cat: "create" },
+  { href: "/tools/instagram-image-resizer", name: "Instagram image resizer", text: "Resize a photo to 1080×1080, 1080×1350 or 1080×1920 and download it for your post.", go: "Resize an image", icon: "image", cat: "media" },
+  { href: "/tools/youtube-thumbnail-size-checker", name: "YouTube thumbnail checker", text: "Test a thumbnail against YouTube's 1280×720, 16:9 and 2 MB rules before you upload.", go: "Check a thumbnail", icon: "smartphone", cat: "media" },
+  { href: "/tools/tiktok-caption-generator", name: "TikTok caption generator", text: "Turn a short idea into a TikTok caption with hashtags and a hook, ready to post.", go: "Generate a TikTok caption", icon: "clapperboard", cat: "create" },
+  { href: "/social-media-scheduler", name: "Social media scheduler", text: "Plan, queue and publish posts across Instagram, Facebook, LinkedIn and more from one calendar.", go: "Explore the social media scheduler", icon: "calendar", cat: "plan" },
+  { href: "/buffer-alternative", name: "Buffer alternative for scheduling", text: "Compare Poskoo, a Buffer alternative that schedules posts and automates comments and replies.", go: "See the Buffer alternative", icon: "layers", cat: "plan" },
+  { href: "/ai-social-media-manager", name: "AI social media manager", text: "Let AI draft replies, answer comments and capture leads from your social inbox.", go: "Meet the AI social media manager", icon: "message", cat: "dm" },
+  { href: "/signup", name: `Try ${BRAND.name} free`, text: "Schedule this post on a calendar and publish it through LinkedIn's official API with Poskoo.", go: "Create a free account", icon: "sparkles", cat: "plan" },
+];
+
+const styles: [string, Parameters<typeof convert>[1], string][] = [
+  ["Bold", "bold", "Key takeaway"],
+  ["Italic", "italic", "Short aside or title"],
+  ["Bold italic", "bold-italic", "Section heading"],
+  ["Sans bold", "sans-bold", "Headline highlight"],
+  ["Monospace", "monospace", "Code or data"],
+];
+
 export default function LinkedInTextFormatterPage() {
   return (
-    <PublicShell breadcrumbs={[{ name: "Free tools", path: "/tools" }, { name: config.crumb ?? config.name, path: PATH }]}>
-      {[appJsonLd, faqJsonLd(config.faqs)].map((data) => (
-        <script key={data["@type"]} type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(data) }} />
-      ))}
-      <div className={t.page}>
-        <ToolHero config={config} />
-        <p className="small" style={{ maxWidth: 720, margin: "0 auto 20px", textAlign: "center" }}>
+    <ToolPageTemplate
+      config={config}
+      breadcrumbs={[{ name: "Free tools", path: "/tools" }, { name: config.crumb ?? config.name, path: PATH }]}
+      jsonLd={[appJsonLd, faqJsonLd(config.faqs)]}
+      beforeTool={
+        <p className={t.toolNote}>
           This free LinkedIn text formatter turns plain text into bold, italic, bulleted and other Unicode styles you can
           copy and paste into LinkedIn posts, headlines and About sections. It runs in your browser with no sign-up, and
           nothing you type is uploaded.
         </p>
-        <ToolCard title={config.toolTitle} note={config.toolNote}><FormatterTool /></ToolCard>
-        <p className="small" style={{ marginTop: 14, textAlign: "center" }}>
-          Screen readers may read Unicode styled letters poorly, so use them only for a few key words. When your post is
-          ready, plan and queue it with the{" "}
-          <Link href="/social-media-scheduler" className={t.textLink}>social media scheduler</Link>.
-        </p>
-        <section className={t.section} aria-labelledby="style-examples-title">
-          <h2 id="style-examples-title">LinkedIn text style examples</h2>
-          <p>Each style below is plain Unicode text, so it pastes into LinkedIn posts, headlines and About sections.</p>
-          <table className={t.table} style={{ width: "100%", borderCollapse: "collapse", marginTop: 16 }}>
-            <thead>
-              <tr>
-                <th scope="col" style={{ textAlign: "left", padding: "8px 12px", borderBottom: "2px solid var(--poskoo-line)" }}>Style</th>
-                <th scope="col" style={{ textAlign: "left", padding: "8px 12px", borderBottom: "2px solid var(--poskoo-line)" }}>Example</th>
-                <th scope="col" style={{ textAlign: "left", padding: "8px 12px", borderBottom: "2px solid var(--poskoo-line)" }}>Best for</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row" style={{ padding: "8px 12px", borderBottom: "1px solid var(--poskoo-line)", fontWeight: 600 }}>Bold</th>
-                <td style={{ padding: "8px 12px", borderBottom: "1px solid var(--poskoo-line)", fontFamily: "monospace" }}>{convert("Grow on LinkedIn", "bold")}</td>
-                <td style={{ padding: "8px 12px", borderBottom: "1px solid var(--poskoo-line)" }}>Key takeaway</td>
-              </tr>
-              <tr>
-                <th scope="row" style={{ padding: "8px 12px", borderBottom: "1px solid var(--poskoo-line)", fontWeight: 600 }}>Italic</th>
-                <td style={{ padding: "8px 12px", borderBottom: "1px solid var(--poskoo-line)", fontFamily: "monospace" }}>{convert("Grow on LinkedIn", "italic")}</td>
-                <td style={{ padding: "8px 12px", borderBottom: "1px solid var(--poskoo-line)" }}>Short aside or title</td>
-              </tr>
-              <tr>
-                <th scope="row" style={{ padding: "8px 12px", borderBottom: "1px solid var(--poskoo-line)", fontWeight: 600 }}>Bold italic</th>
-                <td style={{ padding: "8px 12px", borderBottom: "1px solid var(--poskoo-line)", fontFamily: "monospace" }}>{convert("Grow on LinkedIn", "bold-italic")}</td>
-                <td style={{ padding: "8px 12px", borderBottom: "1px solid var(--poskoo-line)" }}>Section heading</td>
-              </tr>
-              <tr>
-                <th scope="row" style={{ padding: "8px 12px", borderBottom: "1px solid var(--poskoo-line)", fontWeight: 600 }}>Sans bold</th>
-                <td style={{ padding: "8px 12px", borderBottom: "1px solid var(--poskoo-line)", fontFamily: "monospace" }}>{convert("Grow on LinkedIn", "sans-bold")}</td>
-                <td style={{ padding: "8px 12px", borderBottom: "1px solid var(--poskoo-line)" }}>Headline highlight</td>
-              </tr>
-              <tr>
-                <th scope="row" style={{ padding: "8px 12px", borderBottom: "1px solid var(--poskoo-line)", fontWeight: 600 }}>Monospace</th>
-                <td style={{ padding: "8px 12px", borderBottom: "1px solid var(--poskoo-line)", fontFamily: "monospace" }}>{convert("Grow on LinkedIn", "monospace")}</td>
-                <td style={{ padding: "8px 12px", borderBottom: "1px solid var(--poskoo-line)" }}>Code or data</td>
-              </tr>
-            </tbody>
-          </table>
-        </section>
-        <section className={t.section} aria-labelledby="related-tools-title" style={{ paddingTop: 24 }}>
-          <div className={t.relHead}>
-            <div>
-              <p className="eyebrow">Related tools</p>
-              <h2 id="related-tools-title" style={{ fontSize: "1.4rem" }}>Take your post further</h2>
+      }
+      afterTool={
+        <>
+          <p className={t.toolNote}>
+            Screen readers may read Unicode styled letters poorly, so use them only for a few key words. When your post is
+            ready, plan and queue it with the{" "}
+            <Link href="/social-media-scheduler" className={t.textLink}>social media scheduler</Link>.
+          </p>
+          <section className={t.section} aria-labelledby="style-examples-title">
+            <div className="head">
+              <h2 id="style-examples-title">LinkedIn text style examples</h2>
+              <p>Each style below is plain Unicode text, so it pastes into LinkedIn posts, headlines and About sections.</p>
             </div>
-          </div>
-          <ul className={t.grid}>
-            <li>
-              <Link href="/tools/linkedin-post-generator" className={`${t.card} ${t.acc_create}`}>
-                <span className={t.cardTop}>
-                  <span className={`${t.cardIcon} ${t.cat_create}`}>
-                    <ToolIcon name="sparkles" />
-                  </span>
-                  <b>LinkedIn post generator</b>
-                </span>
-                <p>Write a full LinkedIn post with a scroll-stopping hook and call to action, then format it here.</p>
-                <span className={t.go}>Generate a post <span aria-hidden="true">→</span></span>
-              </Link>
-            </li>
-            <li>
-              <Link href="/tools/instagram-image-resizer" className={`${t.card} ${t.acc_media}`}>
-                <span className={t.cardTop}>
-                  <span className={`${t.cardIcon} ${t.cat_media}`}>
-                    <ToolIcon name="image" />
-                  </span>
-                  <b>Instagram image resizer</b>
-                </span>
-                <p>Resize a photo to 1080×1080, 1080×1350 or 1080×1920 and download it for your post.</p>
-                <span className={t.go}>Resize an image <span aria-hidden="true">→</span></span>
-              </Link>
-            </li>
-            <li>
-              <Link href="/tools/youtube-thumbnail-size-checker" className={`${t.card} ${t.acc_media}`}>
-                <span className={t.cardTop}>
-                  <span className={`${t.cardIcon} ${t.cat_media}`}>
-                    <ToolIcon name="smartphone" />
-                  </span>
-                  <b>YouTube thumbnail checker</b>
-                </span>
-                <p>Test a thumbnail against YouTube&apos;s 1280×720, 16:9 and 2 MB rules before you upload.</p>
-                <span className={t.go}>Check a thumbnail <span aria-hidden="true">→</span></span>
-              </Link>
-            </li>
-            <li>
-              <Link href="/tools/tiktok-caption-generator" className={`${t.card} ${t.acc_create}`}>
-                <span className={t.cardTop}>
-                  <span className={`${t.cardIcon} ${t.cat_create}`}>
-                    <ToolIcon name="clapperboard" />
-                  </span>
-                  <b>TikTok caption generator</b>
-                </span>
-                <p>Turn a short idea into a TikTok caption with hashtags and a hook, ready to post.</p>
-                <span className={t.go}>Generate a TikTok caption <span aria-hidden="true">→</span></span>
-              </Link>
-            </li>
-            <li>
-              <Link href="/social-media-scheduler" className={`${t.card} ${t.acc_plan}`}>
-                <span className={t.cardTop}>
-                  <span className={`${t.cardIcon} ${t.cat_plan}`}>
-                    <ToolIcon name="calendar" />
-                  </span>
-                  <b>Social media scheduler</b>
-                </span>
-                <p>Plan, queue and publish posts across Instagram, Facebook, LinkedIn and more from one calendar.</p>
-                <span className={t.go}>Explore the social media scheduler <span aria-hidden="true">→</span></span>
-              </Link>
-            </li>
-            <li>
-              <Link href="/buffer-alternative" className={`${t.card} ${t.acc_plan}`}>
-                <span className={t.cardTop}>
-                  <span className={`${t.cardIcon} ${t.cat_plan}`}>
-                    <ToolIcon name="layers" />
-                  </span>
-                  <b>Buffer alternative for scheduling</b>
-                </span>
-                <p>Compare Poskoo, a Buffer alternative that schedules posts and automates comments and replies.</p>
-                <span className={t.go}>See the Buffer alternative <span aria-hidden="true">→</span></span>
-              </Link>
-            </li>
-            <li>
-              <Link href="/ai-social-media-manager" className={`${t.card} ${t.acc_dm}`}>
-                <span className={t.cardTop}>
-                  <span className={`${t.cardIcon} ${t.cat_dm}`}>
-                    <ToolIcon name="message" />
-                  </span>
-                  <b>AI social media manager</b>
-                </span>
-                <p>Let AI draft replies, answer comments and capture leads from your social inbox.</p>
-                <span className={t.go}>Meet the AI social media manager <span aria-hidden="true">→</span></span>
-              </Link>
-            </li>
-            <li>
-              <Link href="/signup" className={`${t.card} ${t.acc_plan}`}>
-                <span className={t.cardTop}>
-                  <span className={`${t.cardIcon} ${t.cat_plan}`}>
-                    <ToolIcon name="sparkles" />
-                  </span>
-                  <b>Try {BRAND.name} free</b>
-                </span>
-                <p>Schedule this post on a calendar and publish it through LinkedIn&apos;s official API with Poskoo.</p>
-                <span className={t.go}>Create a free account <span aria-hidden="true">→</span></span>
-              </Link>
-            </li>
-          </ul>
-        </section>
-        <HowItWorks title={config.stepsTitle} steps={config.steps} path={config.path} features={config.features} />
-        <ToolFeatures title={config.featuresTitle} features={config.features} path={config.path} steps={config.steps} />
-        <ToolGuide guide={config.guide} />
-        <ToolFaqSection title={config.faqTitle ?? `${config.name} FAQ`} faqs={config.faqs} />
-        <section className={t.section} aria-labelledby="more-tools-title">
-          <div className={t.relHead}>
-            <div>
-              <p className="eyebrow">Keep going</p>
-              <h2 id="more-tools-title">More free tools</h2>
+            <div className={`${t.tableWrap} ${t.narrowTable}`}>
+              <table className={t.table}>
+                <thead>
+                  <tr>
+                    <th scope="col">Style</th>
+                    <th scope="col">Example</th>
+                    <th scope="col">Best for</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {styles.map(([name, style, use]) => (
+                    <tr key={name}>
+                      <th scope="row">{name}</th>
+                      <td className={t.styledCell}>{convert("Grow on LinkedIn", style)}</td>
+                      <td>{use}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-            <Link href="/tools" className={t.textLink}>See all tools <span aria-hidden="true">→</span></Link>
-          </div>
-          <ul className={t.grid}>
-            {moreTools.map((tool) => (
-              <li key={tool.href}>
-                <Link href={tool.href} className={`${t.card} ${t[`acc_${tool.category}`]}`}>
-                  <span className={t.cardTop}>
-                    <span className={`${t.cardIcon} ${t[`cat_${tool.category}`]}`}>
-                      <ToolIcon name={tool.icon} />
+          </section>
+        </>
+      }
+      related={
+        <>
+          <section className={`${t.section} ${t.related}`} aria-labelledby="related-tools-title">
+            <div className={t.relHead}>
+              <div>
+                <p className="eyebrow">Related tools</p>
+                <h2 id="related-tools-title">Take your post further</h2>
+              </div>
+            </div>
+            <ul className={t.relGrid}>
+              {nextSteps.map((n) => (
+                <li key={n.href}>
+                  <Link href={n.href} className={t.relCard}>
+                    <span className={t.relTop}>
+                      <span className={`${t.relIcon} ${t[`cat_${n.cat}`]}`} aria-hidden="true"><ToolIcon name={n.icon} size={22} /></span>
                     </span>
-                    <b>{tool.name}</b>
-                  </span>
-                  <p>{tool.summary}</p>
-                  <span className={t.go}>Open tool <span aria-hidden="true">→</span></span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+                    <b>{n.name}</b>
+                    <small>{n.text}</small>
+                    <span className={t.carGo}>{n.go} <span aria-hidden="true">→</span></span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section className={`${t.section} ${t.related}`} aria-labelledby="more-tools-title">
+            <div className={t.relHead}>
+              <div>
+                <p className="eyebrow">Keep going</p>
+                <h2 id="more-tools-title">More free tools</h2>
+              </div>
+              <Link href="/tools" className={t.textLink}>See all tools <span aria-hidden="true">→</span></Link>
+            </div>
+            <ToolCardGrid tools={moreTools} label="More free tools" />
+          </section>
+        </>
+      }
+      cta={
         <section className={t.section}>
           <div className="cta">
             <div className="ctaCopy">
               <p className="ctaEyebrow">Free plan · no credit card</p>
               <h2>Formatted your post? <em className="s">Put it on the calendar.</em></h2>
               <p>Copy your finished text, choose a time and let Poskoo publish through LinkedIn&apos;s official API.</p>
-              <div className="ctas">
+              <div className={t.ctaBtns}>
                 <Link className="btn" href="/linkedin-scheduler">schedule LinkedIn posts with Poskoo <span aria-hidden="true">→</span></Link>
-                <Link className="btn" href="/signup">Sign up free</Link>
+                <Link className={`btn ${t.ctaGhost}`} href="/signup">Sign up free</Link>
               </div>
             </div>
             <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
           </div>
         </section>
-      </div>
-    </PublicShell>
+      }
+    >
+      <FormatterTool />
+    </ToolPageTemplate>
   );
 }

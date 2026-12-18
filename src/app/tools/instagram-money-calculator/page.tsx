@@ -51,7 +51,7 @@ const config: ToolPageConfig = {
     {
       title: "Monthly planning",
       text: "Set how many sponsored posts you take a month and see an estimated monthly range you can use when talking to brands.",
-      art: "card-leads",
+      art: "analytics",
     },
   ],
   guide: {

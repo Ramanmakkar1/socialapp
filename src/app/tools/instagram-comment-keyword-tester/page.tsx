@@ -51,7 +51,7 @@ const config: ToolPageConfig = {
     {
       title: "Strict where it matters",
       text: "Keywords match as whole words, so GUIDE does not fire on guidebook. Exact mode rejects longer sentences entirely.",
-      art: "card-leads",
+      art: "analytics",
     },
   ],
   guide: {

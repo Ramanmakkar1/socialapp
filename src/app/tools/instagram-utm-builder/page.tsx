@@ -51,7 +51,7 @@ const config: ToolPageConfig = {
     {
       title: "Checks before you share",
       text: "The builder rejects non-web links, links with a username or password in them, and incomplete domains, and tells you what to fix.",
-      art: "card-leads",
+      art: "analytics",
     },
   ],
   guide: {

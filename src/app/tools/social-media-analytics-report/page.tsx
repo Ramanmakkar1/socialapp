@@ -51,7 +51,7 @@ const config: ToolPageConfig = {
     {
       title: "Private and platform-neutral",
       text: "Works for Instagram, Facebook, Threads, TikTok, LinkedIn, YouTube, Pinterest and X. Numbers stay in your browser.",
-      art: "card-leads",
+      art: "analytics",
     },
   ],
   guide: {

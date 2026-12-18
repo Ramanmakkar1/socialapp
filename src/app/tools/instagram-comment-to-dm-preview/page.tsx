@@ -51,7 +51,7 @@ const config: ToolPageConfig = {
     {
       title: "Nothing leaves the tab",
       text: "No login, no Instagram connection and no saving. The sample email field is never submitted or stored.",
-      art: "card-leads",
+      art: "analytics",
     },
   ],
   guide: {

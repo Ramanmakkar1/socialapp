@@ -56,7 +56,7 @@ const config: ToolPageConfig = {
     {
       title: "Built-in approval checklist",
       text: "Six checks cover copy, media, links, formatting, approver and publish time, with a plain-text summary to copy or print.",
-      art: "card-leads",
+      art: "analytics",
     },
   ],
   guide: {

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandLogo } from "@/components/BrandLogo";
 import { ToolPageTemplate, toolMetadata, type ToolPageConfig } from "@/components/tools/ToolPageTemplate";
 import t from "@/components/tools/tools.module.css";
 import { platforms, type SizeRow } from "./sizes";
@@ -56,17 +57,25 @@ const quickAnswer = (
   </>
 );
 
-const platformTables = platforms.map((platform) => (
-  <section key={platform.name} className={t.section} aria-labelledby={`${platform.name.toLowerCase()}-sizes`}>
-    <div className="head">
-      <p className="eyebrow">Platform cheat sheet</p>
-      <h2 id={`${platform.name.toLowerCase()}-sizes`}>{platform.name} image sizes</h2>
-      <p>{platform.note}</p>
-      <p><Link href={platform.scheduler}>{platform.name} scheduler</Link></p>
-    </div>
-    <SizeTable rows={platform.rows} label={`${platform.name} image sizes in pixels and aspect ratios`} />
-  </section>
-));
+// Nine cheat sheets as a grid of platform cards (phones: one column, tables become cards).
+const platformTables = (
+  <div className={t.platGrid}>
+    {platforms.map((platform) => (
+      <section key={platform.name} className={t.platCard} aria-labelledby={`${platform.name.toLowerCase()}-sizes`}>
+        <div className={t.platHead}>
+          <span className={t.platLogo} aria-hidden="true"><BrandLogo id={platform.name.toLowerCase()} size={22} /></span>
+          <div>
+            <p className="eyebrow">Platform cheat sheet</p>
+            <h2 id={`${platform.name.toLowerCase()}-sizes`}>{platform.name} image sizes</h2>
+          </div>
+        </div>
+        <p>{platform.note}</p>
+        <SizeTable rows={platform.rows} label={`${platform.name} image sizes in pixels and aspect ratios`} />
+        <p className={t.platLink}><Link href={platform.scheduler}>{platform.name} scheduler</Link></p>
+      </section>
+    ))}
+  </div>
+);
 
 const config: ToolPageConfig = {
   path: "/tools/social-media-image-sizes",

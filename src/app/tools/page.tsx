@@ -2,7 +2,8 @@ import Link from "next/link";
 import { ArrowDown } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 import PublicShell from "@/components/PublicShell";
-import { AnimArt } from "@/components/AnimArt";
+import { MEDIA } from "@/components/site/media";
+import { HubHeroArt } from "@/components/tools/HubParts";
 import { TOOLS, TOOL_CATEGORIES } from "@/components/tools/registry";
 import { ToolsDirectory } from "@/components/tools/ToolsDirectory";
 import { CategoryIcon } from "@/components/tools/ToolIcon";
@@ -98,9 +99,7 @@ export default function ToolsPage() {
               Schedule posts with {BRAND.name} <span aria-hidden="true">→</span>
             </Link>
           </div>
-          <div className="hero-art">
-            <AnimArt hero name="features" label="A creator points at an open toolbox of calendar, chat, mail, chart and link tools" />
-          </div>
+          <HubHeroArt media={MEDIA.creatorRingLight} title="Free social media tools" tools={TOOL_CATEGORIES.map((c) => TOOLS.find((x) => x.category === c.id)!).map((x) => ({ href: x.href, name: x.name, text: x.summary }))} />
         </header>
 
         <section id="all-tools" className={t.toolSection} aria-label="All free tools">
