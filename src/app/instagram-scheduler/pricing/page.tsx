@@ -7,9 +7,11 @@ import { publisherRef } from "@/lib/tool-schema";
 import { PLANS, plansFor, plansNote, softwareOffers, type Plan, type PlanReadiness } from "@/lib/plans";
 import { planReadinessNow } from "@/lib/featureReadinessNow";
 import PublicShell from "@/components/PublicShell";
-import { SoonBadge } from "@/components/PlanCta";
+import { PlanCards, SoonBadge } from "@/components/PlanCta";
 import s from "@/components/site.module.css";
-import { AnimArt } from "@/components/AnimArt";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { SITE } from "@/components/site/media";
+import { NetStatus } from "@/components/scheduler/SchedulerMocks";
 
 const PATH = "/instagram-scheduler/pricing";
 // The upgrade FAQ follows the RUNTIME env (src/lib/featureReadiness.ts); regenerate every 10 minutes.
@@ -123,6 +125,7 @@ export default async function InstagramSchedulerPricingPage() {
   const plans = plansFor(r);
   return (
     <PublicShell
+      className={s.sched}
       breadcrumbs={[
         { name: "Instagram scheduler", path: "/instagram-scheduler" },
         { name: "Pricing and plan limits", path: PATH },
@@ -133,6 +136,7 @@ export default async function InstagramSchedulerPricingPage() {
       ))}
 
       <header className="hero">
+        <div className={s.heroText}>
         <span className="pill">Free plan · no credit card · official Meta API</span>
         <p className="eyebrow">Instagram scheduler pricing</p>
         <h1>
@@ -150,23 +154,25 @@ export default async function InstagramSchedulerPricingPage() {
             Compare plan limits
           </a>
         </div>
-        <div className="hero-art"><AnimArt hero name="pricing" label="A happy creator in an armchair holds one membership card while app cards and bills fly away" /></div>
+        </div>
+        <div className="hero-art"><MediaBlock priority media={SITE.instagramMountingPhoneOnTripod} mock={<NetStatus net={{ id: "instagram", name: "Instagram", kind: "Reel" }} />} /></div>
       </header>
 
-      <section id="plans" style={{ paddingTop: 20 }}>
+      <section id="plans">
         <div className="wrap">
           <div className="head">
             <p className="eyebrow">Plan comparison</p>
             <h2>Compare Poskoo Instagram scheduler <em className="s">plan limits</em></h2>
             <p>A dash means that feature is not listed in the current plan details for that plan.</p>
           </div>
-          <div className={s.tableWrap} style={{ maxWidth: 980, marginInline: "auto" }}>
-            <table className={s.table}>
+          <PlanCards plans={plans} />
+          <div className="cmpWrap" style={{ marginTop: "clamp(28px, 3vw, 48px)" }}>
+            <table className="cmpTable">
               <thead>
-                <tr className={s.tr}>
-                  <th scope="col" className={s.th}>Feature</th>
+                <tr>
+                  <th scope="col">Feature</th>
                   {plans.map((plan) => (
-                    <th key={plan.name} scope="col" className={`${s.th} ${plan.name === "Pro" ? s.oursCol : ""}`}>
+                    <th key={plan.name} scope="col" className={plan.name === "Pro" ? "cmpPop" : undefined}>
                       {plan.name}
                     </th>
                   ))}
@@ -174,14 +180,10 @@ export default async function InstagramSchedulerPricingPage() {
               </thead>
               <tbody>
                 {rows.map((row) => (
-                  <tr key={row.label} className={s.tr}>
-                    <td className={s.td} style={{ fontWeight: 600 }}>{row.label}</td>
+                  <tr key={row.label}>
+                    <th scope="row">{row.label}</th>
                     {plans.map((plan) => (
-                      <td
-                        key={plan.name}
-                        className={`${s.td} ${plan.name === "Pro" ? s.oursCol : ""}`}
-                        style={plan.name === "Pro" ? { fontWeight: 600 } : undefined}
-                      >
+                      <td key={plan.name} className={plan.name === "Pro" ? "cmpPop" : undefined}>
                         {cellFor(plan, row.value)}
                       </td>
                     ))}
@@ -199,15 +201,15 @@ export default async function InstagramSchedulerPricingPage() {
         </div>
       </section>
 
-      <section style={{ paddingTop: 20 }}>
+      <section>
         <div className="wrap">
           <div className="head">
             <p className="eyebrow">Questions</p>
             <h2>Instagram scheduler pricing questions</h2>
           </div>
           <div className="faq">
-            {faqs.map((faq) => (
-              <details key={faq.q}>
+            {faqs.map((faq, index) => (
+              <details key={faq.q} open={index === 0}>
                 <summary>{faq.q}</summary>
                 <p>{faq.a}</p>
               </details>
@@ -216,10 +218,10 @@ export default async function InstagramSchedulerPricingPage() {
         </div>
       </section>
 
-      <section style={{ paddingTop: 20 }}>
+      <section>
         <div className="wrap">
           <div className="cta">
-            <div>
+            <div className="ctaCopy">
               <h2>Start free and see your <em className="s">plan limits</em></h2>
               <p>No credit card needed. Schedule your first Instagram post and auto-DM today.</p>
               <Link className="btn" href="/signup">
@@ -235,13 +237,11 @@ export default async function InstagramSchedulerPricingPage() {
               alt="Two friends high-five next to a board of new leads"
             />
           </div>
-          <p className="small" style={{ textAlign: "center", marginTop: 24 }}>
-            <Link className={s.vlink} href="/instagram-scheduler">Instagram scheduler features</Link>
-            {" · "}
-            <Link className={s.vlink} href="/pricing">All Poskoo pricing</Link>
-            {" · "}
-            <Link className={s.vlink} href="/instagram-auto-dm">Instagram auto DM</Link>
-          </p>
+          <nav className="relChips" aria-label="Related pages" style={{ marginTop: 28 }}>
+            <Link href="/instagram-scheduler">Instagram scheduler features</Link>
+            <Link href="/pricing">All Poskoo pricing</Link>
+            <Link href="/instagram-auto-dm">Instagram auto DM</Link>
+          </nav>
         </div>
       </section>
     </PublicShell>
