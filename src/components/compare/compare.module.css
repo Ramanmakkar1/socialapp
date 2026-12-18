@@ -118,3 +118,41 @@
 
 .page .rowMedia { width: 100%; }
 .page .stayCard { margin-top: 20px; text-align: left; }
+
+/* ---------- Scheduler comparison hub ---------- */
+.page .tableLinks { margin-top: 22px; }
+.page .wf { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--sp-gap); align-items: stretch; }
+.page .wfMedia { position: relative; min-height: 420px; border-radius: 28px; overflow: hidden; background: #14110f; }
+.page .wfMedia :global(.ipVid) { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 0; }
+.page .wfMedia video, .page .wfMedia img { width: 100%; height: 100%; object-fit: cover; }
+.page .wfGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-gap); margin: 0; padding: 0; list-style: none; }
+.page .wfCard {
+  display: flex; flex-direction: column; gap: 8px; min-width: 0;
+  padding: var(--sp-card); border-radius: 24px;
+  border: 1px solid var(--line); background: #fff; box-shadow: var(--ip-card-shadow);
+}
+.page .wfCard:nth-child(1) { background: var(--ip-mint-soft); border-color: transparent; }
+.page .wfCard:nth-child(4) { background: var(--ip-beige); border-color: transparent; }
+.page .wfNo {
+  display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-bottom: 6px;
+  border-radius: 12px; background: #fde3e1; color: var(--ip-accent-text); font: 500 .95rem/1 var(--ip-head);
+}
+.page .wfCard h3 { margin: 0; font: 500 var(--ip-fs-card)/1.18 var(--ip-head); letter-spacing: -.015em; }
+.page .wfCard p { margin: 0; color: var(--muted); font-size: 1rem; line-height: 1.6; }
+.page .wfCard .wfLinks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 12px; }
+.page .wfLinks a {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: .35rem .9rem;
+  border: 1.5px solid var(--line); border-radius: 999px; background: #fff;
+  color: var(--ink); font-size: .9rem; font-weight: 600; text-decoration: none; transition: border-color .2s;
+}
+.page .wfLinks a:hover { border-color: var(--ink); }
+@media (max-width: 1100px) {
+  .page .wf { grid-template-columns: minmax(0, 1fr); }
+  .page .wfMedia { min-height: 0; aspect-ratio: 16 / 10; }
+}
+@media (max-width: 640px) {
+  .page .wfGrid { grid-template-columns: minmax(0, 1fr); }
+}
+.page .before { max-width: 70ch; margin: 0 auto 26px; text-align: center; }
+.page .before h3 { margin: 0 0 8px; font: 500 var(--ip-fs-card)/1.2 var(--ip-head); }
+.page .before p { margin: 0; color: var(--muted); }

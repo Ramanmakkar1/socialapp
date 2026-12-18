@@ -15,8 +15,8 @@ import c from "./compare.module.css";
 // page-specific rows (photo + steps, honest take, switch steps) passed as children, related comparisons as
 // pills and cards, the homepage FAQ and the dark final panel. Pages keep their own words, ids and JSON-LD.
 
-export type Faq = { q: string; a: string };
-type Card = { no: string; title: string; text: string };
+export type Faq = { q: string; a: ReactNode };
+type Card = { no: string; title: string; text: ReactNode };
 
 const Tick = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -28,7 +28,7 @@ const Tick = () => (
 export function CompareCell({ v }: { v: ReactNode }) {
   if (v === "Yes") return <span className={c.yes}><span className={c.yesMark}><Tick /></span>Yes</span>;
   if (v === "No") return <span className={c.no}><span className={c.noMark} aria-hidden="true">–</span>No</span>;
-  if (typeof v === "string" && /^(Check their site|Not listed|Check Meta|See their site)/i.test(v)) return <span className={c.muted}>{v}</span>;
+  if (typeof v === "string" && /^(Check their site|Check the provider|Not listed|Not available|Check Meta|See their site)/i.test(v)) return <span className={c.muted}>{v}</span>;
   if (typeof v === "string" && /launching soon|coming soon/i.test(v)) return <span className={c.soon}>{v}</span>;
   return <>{v}</>;
 }
@@ -37,8 +37,10 @@ export function CompareCell({ v }: { v: ReactNode }) {
  * Comparison table in the site's table style: the Poskoo column highlighted, a header that sticks under the
  * nav while you scroll, and (through StackTables) one card per row on phones.
  */
-export function CompareTable({ head, rows, oursCol = 1, oursRow, plain }: {
-  head: string[];
+export function CompareTable({ head, labels, rows, oursCol = 1, oursRow, plain }: {
+  head: ReactNode[];
+  /** Phone-card labels for headers that are not plain text (links). */
+  labels?: string[];
   rows: ReactNode[][];
   /** Column index of Poskoo (-1 for none). */
   oursCol?: number;
@@ -47,13 +49,14 @@ export function CompareTable({ head, rows, oursCol = 1, oursRow, plain }: {
   /** Show values as they are (no Yes/No marks). */
   plain?: boolean;
 }) {
+  const lab = head.map((h, i) => labels?.[i] ?? (typeof h === "string" ? h : undefined));
   return (
     <div className={c.tableCard}>
       <table className={`${c.table} ${s.stack}`}>
         <thead>
           <tr>
             {head.map((h, i) => (
-              <th key={h} scope="col" className={i === oursCol ? `${c.ours} ${s.oursCol}` : undefined}>{h}</th>
+              <th key={i} scope="col" className={i === oursCol ? `${c.ours} ${s.oursCol}` : undefined}>{h}</th>
             ))}
           </tr>
         </thead>
@@ -65,7 +68,7 @@ export function CompareTable({ head, rows, oursCol = 1, oursRow, plain }: {
                 {row.map((v, i) => i === 0 ? (
                   <th key={i} scope="row" className={hl ? s.oursCol : undefined}>{v}</th>
                 ) : (
-                  <td key={i} data-label={head[i]} className={i === oursCol ? `${c.ours} ${s.oursCol}` : undefined}>{plain ? v : <CompareCell v={v} />}</td>
+                  <td key={i} data-label={lab[i]} className={i === oursCol ? `${c.ours} ${s.oursCol}` : undefined}>{plain ? v : <CompareCell v={v} />}</td>
                 ))}
               </tr>
             );
@@ -223,7 +226,7 @@ export function ComparePage({ slug, nav, versus, media, breadcrumbs, jsonLd, her
   jsonLd: string[];
   hero: { pill: ReactNode; title: ReactNode; lede: ReactNode };
   why: { eyebrow?: string; title: ReactNode; cards: Card[]; after?: ReactNode };
-  compare: { title: ReactNode; intro?: ReactNode; head: string[]; rows: ReactNode[][]; after?: ReactNode };
+  compare: { title: ReactNode; intro?: ReactNode; before?: ReactNode; head: ReactNode[]; rows: ReactNode[][]; after?: ReactNode };
   faq: { title: ReactNode; items: Faq[]; after?: ReactNode };
   cta: { title: ReactNode; text: ReactNode };
   /** The page's own related links (shown as pills). */
@@ -262,6 +265,7 @@ export function ComparePage({ slug, nav, versus, media, breadcrumbs, jsonLd, her
             <h2>{compare.title}</h2>
             {compare.intro ? <p>{compare.intro}</p> : null}
           </div>
+          {compare.before ? <div className={c.before}>{compare.before}</div> : null}
           <CompareTable head={compare.head} rows={compare.rows} />
           <div className={c.note}>
             <CompareNote />

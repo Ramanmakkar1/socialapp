@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { withSocial } from "@/lib/page-metadata";
-import Image from "next/image";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { getPlatformCopy, listText, LIVE_PLATFORMS_TEXT } from "@/lib/platform-support";
@@ -9,12 +8,10 @@ import { PLANS } from "@/lib/plans";
 import { featureReadiness, planReadiness } from "@/lib/featureReadiness";
 import { isFeatureReadyNow } from "@/lib/featureReadinessNow";
 import { faqJsonLd, ldJson, toolSoftwareJsonLd } from "@/lib/tool-schema";
-import PublicShell from "@/components/PublicShell";
-import { CompareAlternativesNav } from "@/components/CompareAlternativesNav";
-import { CompareNote } from "@/components/CompareNote";
 import { StaySection, SwitchSteps } from "@/components/CompareSections";
+import { ComparePage, CompareTable } from "@/components/compare/ComparePage";
+import { SITE } from "@/components/site/media";
 import s from "@/components/site.module.css";
-import { AnimArt } from "@/components/AnimArt";
 
 const PATH = "/influence-alternative";
 const title = `Influence.so Alternative with a Free Plan | ${BRAND.name}`;
@@ -114,91 +111,55 @@ const appJsonLd = {
   ],
 };
 
-function Cell({ v }: { v: string }) {
-  if (v === "Yes") return <span className={s.yes}>Yes</span>;
-  if (v === "No" || v === "Not listed") return <span style={{ color: "var(--poskoo-muted)" }}>{v}</span>;
-  return <span>{v}</span>;
-}
-
 export default async function InfluenceAlternative() {
   const ai = await isFeatureReadyNow("ai");
   const compareRows = compare.map((row): [string, string, string] => (row[0] === AI_ROW && ai ? [row[0], "AI caption and DM message ideas, campaigns from a brief", row[2]] : row));
   return (
-    <PublicShell className={`${s.sched} ${s.pub}`} breadcrumbs={[{ name: "Social media scheduler comparison", path: "/social-media-scheduler-comparison" }, { name: "Influence.so alternative", path: PATH }]}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(faqJsonLd(faqs)) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(appJsonLd) }} />
-
-      <header className="hero">
-        <div className={s.heroText}>
-          <span className="pill">Free plan · no credit card · official APIs</span>
-          <h1>
-            Influence.so alternative with a <em className="s">free plan</em> and auto-DM
-          </h1>
-          <p className="lede">
+    <ComparePage
+      slug="influence"
+      nav="influence"
+      versus="Influence.so"
+      breadcrumbs={[{ name: "Social media scheduler comparison", path: "/social-media-scheduler-comparison" }, { name: "Influence.so alternative", path: PATH }]}
+      jsonLd={[ldJson(faqJsonLd(faqs)), ldJson(appJsonLd)]}
+      hero={{
+        pill: "Free plan · no credit card · official APIs",
+        title: <>Influence.so alternative with a <em className="s">free plan</em> and auto-DM</>,
+        lede: (
+          <>
             influence.so is an AI-first scheduler. {BRAND.name} schedules posts to {LIVE_PLATFORMS_TEXT}, and adds Instagram
             comment-to-DM, lead capture, Stories and a link-in-bio page, starting on a $0 plan. Here is where each tool is stronger.
+          </>
+        ),
+      }}
+      why={{ title: "Why people look for an influence.so alternative", cards: whyLook }}
+      compare={{
+        title: <>{BRAND.name} vs influence.so</>,
+        intro: (
+          <>
+            influence.so details come from its public website on {CHECKED_ON}. “Not listed” means we did not find the feature
+            there, not that it can never exist.
+          </>
+        ),
+        head: ["Feature", BRAND.name, "influence.so"],
+        rows: compareRows,
+      }}
+      faq={{
+        title: "influence.so alternative questions",
+        items: faqs,
+        after: (
+          <p className="small">
+            Using an AI assistant? See how to{" "}
+            <Link className={s.vlink} href="/schedule-posts-with-chatgpt">schedule posts with ChatGPT</Link> or{" "}
+            <Link className={s.vlink} href="/schedule-posts-with-claude">with Claude</Link>, read about{" "}
+            <Link className={s.vlink} href="/instagram-auto-dm">Instagram auto-DM</Link>, or see the{" "}
+            <Link className={s.vlink} href="/free-social-media-scheduler">free social media scheduler</Link>.
           </p>
-          <div className="ctas">
-            <Link className="btn btn-dark" href="/signup">Start free <span aria-hidden="true">→</span></Link>
-            <a className="btn btn-line" href="#compare">Compare features</a>
-          </div>
-        </div>
-        <div className="hero-art"><AnimArt hero name="compare" label="Someone tips a pile of messy app windows into a recycling bin and holds up one phone that does it all" /></div>
-      </header>
-
-      <section>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Why switch</p>
-            <h2>Why people look for an influence.so alternative</h2>
-          </div>
-          <div className="cards">
-            {whyLook.map((c) => (
-              <article key={c.title} className="pcard">
-                <span className="no">{c.no}</span>
-                <h3>{c.title.replace(/-/g, "‑")}</h3>
-                <p>{c.text}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="compare" style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Comparison</p>
-            <h2>{BRAND.name} vs influence.so</h2>
-            <p>
-              influence.so details come from its public website on {CHECKED_ON}. “Not listed” means we did not find the feature
-              there, not that it can never exist.
-            </p>
-          </div>
-          <div className={s.tableWrap}>
-            <table className={`${s.table} ${s.stack}`}>
-              <thead>
-                <tr className={s.tr}>
-                  <th scope="col" className={s.th}>Feature</th>
-                  <th scope="col" className={`${s.th} ${s.oursCol}`}>{BRAND.name}</th>
-                  <th scope="col" className={s.th}>influence.so</th>
-                </tr>
-              </thead>
-              <tbody>
-                {compareRows.map(([label, ours, theirs]) => (
-                  <tr key={label} className={s.tr}>
-                    <td className={s.td}>{label}</td>
-                    <td data-label={BRAND.name} className={`${s.td} ${s.oursCol}`} style={{ fontWeight: 700, textAlign: "center" }}><Cell v={ours} /></td>
-                    <td data-label="influence.so" className={s.td} style={{ textAlign: "center" }}><Cell v={theirs} /></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <CompareNote />
-        </div>
-      </section>
-
-      <section id="pricing" style={{ paddingTop: 20 }}>
+        ),
+      }}
+      cta={{ title: <>Schedule free. <em className="s">Auto-DM every commenter</em></>, text: "Start on the Free plan. No credit card, no trial clock." }}
+      links={[{ href: "/social-media-scheduler-comparison", label: "See every comparison" }]}
+    >
+      <section id="pricing">
         <div className="wrap">
           <div className="head">
             <p className="eyebrow">Pricing</p>
@@ -211,32 +172,17 @@ export default async function InfluenceAlternative() {
               for current prices.
             </p>
           </div>
-          <div className={s.tableWrap}>
-            <table className={`${s.table} ${s.stack}`}>
-              <thead>
-                <tr className={s.tr}>
-                  <th scope="col" className={s.th}>Tool</th>
-                  <th scope="col" className={s.th}>Plan</th>
-                  <th scope="col" className={s.th}>Price</th>
-                  <th scope="col" className={s.th}>Includes</th>
-                </tr>
-              </thead>
-              <tbody>
-                {pricing.map((row) => (
-                  <tr key={`${row.tool}-${row.plan}`} className={s.tr}>
-                    <td className={`${s.td}${row.tool === BRAND.name ? ` ${s.oursCol}` : ""}`} style={{ fontWeight: 700 }}>{row.tool}</td>
-                    <td data-label="Plan" className={s.td}>{row.plan}</td>
-                    <td data-label="Price" className={s.td}>{row.price}</td>
-                    <td data-label="Includes" className={s.td}>{row.includes}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <CompareTable
+            head={["Tool", "Plan", "Price", "Includes"]}
+            rows={pricing.map((row) => [row.tool, row.plan, row.price, row.includes])}
+            oursCol={-1}
+            oursRow={(row) => row[0] === BRAND.name}
+            plain
+          />
         </div>
       </section>
 
-      <StaySection name="influence.so" title="Where influence.so is stronger today">
+      <StaySection name="influence.so" title="Where influence.so is stronger today" media={SITE.youtubeCreatorMicRingLight}>
         Stay on influence.so if you publish to networks {BRAND.name} does not support yet (it says it reaches 32 destinations),
         if you plan campaigns with a separate version for each channel, if you rely on its AI credits for drafting, or if your team
         needs an interface in one of its 27 languages. Branded links and QR codes are built in there too. {BRAND.name} is the better
@@ -244,47 +190,6 @@ export default async function InfluenceAlternative() {
       </StaySection>
 
       <SwitchSteps steps={switchSteps} />
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Questions</p>
-            <h2>influence.so alternative questions</h2>
-          </div>
-          <div className="faq">
-            {faqs.map((f) => (
-              <details key={f.q}>
-                <summary>{f.q}</summary>
-                <p>{f.a}</p>
-              </details>
-            ))}
-          </div>
-          <p className="small" style={{ textAlign: "center", marginTop: 20 }}>
-            Using an AI assistant? See how to{" "}
-            <Link className={s.vlink} href="/schedule-posts-with-chatgpt">schedule posts with ChatGPT</Link> or{" "}
-            <Link className={s.vlink} href="/schedule-posts-with-claude">with Claude</Link>, read about{" "}
-            <Link className={s.vlink} href="/instagram-auto-dm">Instagram auto-DM</Link>, or see the{" "}
-            <Link className={s.vlink} href="/free-social-media-scheduler">free social media scheduler</Link>.
-          </p>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="cta">
-            <div>
-              <h2>Schedule free. <em className="s">Auto-DM every commenter</em></h2>
-              <p>Start on the Free plan. No credit card, no trial clock.</p>
-              <Link className="btn" href="/signup">Start free <span aria-hidden="true">→</span></Link>
-            </div>
-            <Image sizes="(max-width: 960px) 100vw, 50vw" src="/landing/card-leads.webp" width={900} height={900} loading="lazy" alt="Two friends high-five next to a board of new leads" />
-          </div>
-          <p className="small" style={{ textAlign: "center", marginTop: 24 }}>
-            <Link className={s.vlink} href="/social-media-scheduler-comparison">See every comparison</Link>
-          </p>
-          <CompareAlternativesNav current="influence" />
-        </div>
-      </section>
-    </PublicShell>
+    </ComparePage>
   );
 }

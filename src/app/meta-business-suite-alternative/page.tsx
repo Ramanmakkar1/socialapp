@@ -1,16 +1,13 @@
 import type { Metadata } from "next";
 import { withSocial } from "@/lib/page-metadata";
-import Image from "next/image";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
-import PublicShell from "@/components/PublicShell";
-import { CompareAlternativesNav } from "@/components/CompareAlternativesNav";
-import { CompareNote } from "@/components/CompareNote";
 import { StaySection } from "@/components/CompareSections";
 import s from "@/components/site.module.css";
-import { AnimArt } from "@/components/AnimArt";
 import { toolSoftwareJsonLd, ldJson } from "@/lib/tool-schema";
 import { isFeatureReadyNow } from "@/lib/featureReadinessNow";
+import { ComparePage } from "@/components/compare/ComparePage";
+import { SITE } from "@/components/site/media";
 import { withoutAiClaims } from "@/lib/aiClaims";
 
 export const metadata: Metadata = withSocial({
@@ -65,12 +62,6 @@ const appJsonLd = {
   "@id": `${BRAND.canonicalUrl}/meta-business-suite-alternative#software`,
 };
 
-function Cell({ v }: { v: string }) {
-  if (v === "Yes") return <span style={{ color: "var(--poskoo-green)", fontWeight: 700 }}>Yes</span>;
-  if (v === "No") return <span style={{ color: "var(--poskoo-muted)" }}>No</span>;
-  return <span>{v}</span>;
-}
-
 export default async function MetaBusinessSuiteAlternative() {
   const ai = await isFeatureReadyNow("ai");
   const faqItems = ai ? faqs : faqs.map((f) => ({ ...f, a: withoutAiClaims(f.a) }));
@@ -81,126 +72,45 @@ export default async function MetaBusinessSuiteAlternative() {
   };
   const compareRows = compare.map((row): [string, string, string] => (row[0] === "AI caption ideas" && ai ? [row[0], "Yes", row[2]] : row));
   return (
-    <PublicShell className={`${s.sched} ${s.pub}`} breadcrumbs={[{ name: "Meta Business Suite alternative", path: "/meta-business-suite-alternative" }]}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(appJsonLd) }} />
-
-      {/* Hero */}
-      <header className="hero">
-        <div className={s.heroText}>
-          <span className="pill">Official Meta API · no password needed</span>
-          <h1>
-            Meta Business Suite alternative with Instagram <em className="s">auto-DM</em> built in
-          </h1>
-          <p className="lede">
-            Tired of posts that fail or get stuck in Meta Business Suite? {BRAND.name} schedules your Instagram and Facebook Page posts on a clear calendar and auto-DMs every keyword commenter, so you can {ai ? "capture emails, write captions with AI and export leads" : "capture emails and export leads"} in one place.
-          </p>
-          <div className="ctas">
-            <Link className="btn btn-dark" href="/signup">Start free <span aria-hidden="true">→</span></Link>
-            <a className="btn btn-line" href="#compare">Compare features</a>
-          </div>
-        </div>
-        <div className="hero-art"><AnimArt hero name="compare" label="Someone tips a pile of messy app windows into a recycling bin and holds up one phone that does it all" /></div>
-      </header>
-
-      {/* Why people look for a Meta Business Suite alternative */}
-      <section>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Why switch</p>
-            <h2>Why people look for a Meta Business Suite alternative</h2>
-          </div>
-          <div className="cards">
-            {whyLook.map((c) => (
-              <article key={c.title} className="pcard">
-                <span className="no">{c.no}</span>
-                <h3>{c.title.replace(/-/g, "\u2011")}</h3>
-                <p>{"body" in c && c.body ? c.body : c.text}</p>
-              </article>
-            ))}
-          </div>
-          <p className="small" style={{ textAlign: "center", marginTop: 16 }}>
+    <ComparePage
+      slug="meta-business-suite"
+      nav="meta"
+      versus="Meta Business Suite"
+      breadcrumbs={[{ name: "Meta Business Suite alternative", path: "/meta-business-suite-alternative" }]}
+      jsonLd={[JSON.stringify(faqJsonLd).replace(/</g, "\\u003c"), ldJson(appJsonLd)]}
+      hero={{
+        pill: "Official Meta API · no password needed",
+        title: <>Meta Business Suite alternative with Instagram <em className="s">auto-DM</em> built in</>,
+        lede: <>Tired of posts that fail or get stuck in Meta Business Suite? {BRAND.name} schedules your Instagram and Facebook Page posts on a clear calendar and auto-DMs every keyword commenter, so you can {ai ? "capture emails, write captions with AI and export leads" : "capture emails and export leads"} in one place.</>,
+      }}
+      why={{
+        title: "Why people look for a Meta Business Suite alternative",
+        // Cards with a `body` show the linked version of their text (ComparePage renders `text` as-is).
+        cards: whyLook.map((c) => ({ no: c.no, title: c.title, text: ("body" in c && c.body ? c.body : c.text) })),
+        after: (
+          <p className="small">
             See how the{" "}
             <Link className={s.vlink} href="/instagram-scheduler">Instagram scheduler</Link>
             {" "}and{" "}
             <Link className={s.vlink} href="/instagram-auto-dm">Instagram auto-DM</Link>
             {" "}work in {BRAND.name}.
           </p>
-        </div>
-      </section>
-
-      {/* Comparison */}
-      <section id="compare" style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Comparison</p>
-            <h2>{BRAND.name} vs Meta Business Suite</h2>
-            <p>Meta Business Suite is Meta&apos;s free tool for scheduling Facebook and Instagram posts, with an inbox that has basic automated replies. {BRAND.name} keeps Instagram scheduling and adds keyword comment-to-DM automation and lead capture. Here is an honest side-by-side.</p>
-          </div>
-          <div className={s.tableWrap}>
-            <table className={s.table}>
-              <thead>
-                <tr className={s.tr}>
-                  <th scope="col" className={s.th}>Feature</th>
-                  <th scope="col" className={`${s.th} ${s.oursCol}`}>{BRAND.name}</th>
-                  <th scope="col" className={s.th}>Meta Business Suite</th>
-                </tr>
-              </thead>
-              <tbody>
-                {compareRows.map(([label, ours, theirs]) => (
-                  <tr key={label} className={s.tr}>
-                    <td className={s.td}>{label}</td>
-                    <td className={`${s.td} ${s.oursCol}`} style={{ fontWeight: 700, textAlign: "center" }}><Cell v={ours} /></td>
-                    <td className={s.td} style={{ textAlign: "center" }}><Cell v={theirs} /></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <CompareNote />
-          <p className="small" style={{ textAlign: "center", marginTop: 16 }}>Meta Business Suite features change over time. Check Meta&apos;s site for the current feature list.</p>
-        </div>
-      </section>
-
-      <StaySection name="Meta Business Suite" title="When Meta Business Suite is enough">
+        ),
+      }}
+      compare={{
+        title: <>{BRAND.name} vs Meta Business Suite</>,
+        intro: <>Meta Business Suite is Meta&apos;s free tool for scheduling Facebook and Instagram posts, with an inbox that has basic automated replies. {BRAND.name} keeps Instagram scheduling and adds keyword comment-to-DM automation and lead capture. Here is an honest side-by-side.</>,
+        head: ["Feature", BRAND.name, "Meta Business Suite"],
+        rows: compareRows,
+        after: <p className="small">Meta Business Suite features change over time. Check Meta&apos;s site for the current feature list.</p>,
+      }}
+      faq={{ title: "Meta Business Suite alternative questions", items: faqItems }}
+      cta={{ title: <>Schedule without the stuck posts. <em className="s">Auto-DM every commenter</em></>, text: "Start free. No credit card. Connect Instagram in one tap." }}
+      links={[{ href: "/", label: "See the full product" }]}
+    >
+      <StaySection name="Meta Business Suite" title="When Meta Business Suite is enough" media={SITE.restaurantsChefPlating}>
         Stay on Meta Business Suite if your posts publish without problems, you also run Meta ads from the same place, and you do not need comments turned into DMs with a link or an email list. It is free, made by Meta and covers basic Facebook and Instagram scheduling well. Switch when you want keyword comment-to-DM{ai ? ", lead capture and AI caption ideas" : " and lead capture"} in one tool.
       </StaySection>
-
-      {/* FAQ */}
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Questions</p>
-            <h2>Meta Business Suite alternative questions</h2>
-          </div>
-          <div className="faq">
-            {faqItems.map((f) => (
-              <details key={f.q}>
-                <summary>{f.q}</summary>
-                <p>{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="cta">
-            <div>
-              <h2>Schedule without the stuck posts. <em className="s">Auto-DM every commenter</em></h2>
-              <p>Start free. No credit card. Connect Instagram in one tap.</p>
-              <Link className="btn" href="/signup">Start free <span aria-hidden="true">→</span></Link>
-            </div>
-            <Image sizes="(max-width: 960px) 100vw, 50vw" src="/landing/card-leads.webp" width={900} height={900} loading="lazy" alt="Two friends high-five next to a board of new leads" />
-          </div>
-          <p className="small" style={{ textAlign: "center", marginTop: 24 }}>
-            <Link className={s.vlink} href="/">See the full product</Link>
-          </p>
-          <CompareAlternativesNav current="meta" />
-        </div>
-      </section>
-    </PublicShell>
+    </ComparePage>
   );
 }

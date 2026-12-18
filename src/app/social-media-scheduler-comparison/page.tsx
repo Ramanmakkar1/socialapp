@@ -7,7 +7,13 @@ import { BRAND } from "@/lib/brand";
 import { softwareOffers } from "@/lib/plans";
 import { planReadiness } from "@/lib/featureReadiness";
 import { faqJsonLd, ldJson, publisherRef } from "@/lib/tool-schema";
-import { AnimArt } from "@/components/AnimArt";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { FinalCta } from "@/components/site/FinalCta";
+import { MEDIA, SITE } from "@/components/site/media";
+import { MockConnect } from "@/components/home/HomeMocks";
+import { LoopVideo } from "@/components/home/LoopVideo";
+import { CompareFaq, CompareTable } from "@/components/compare/ComparePage";
+import c from "@/components/compare/compare.module.css";
 import { CompareNote } from "@/components/CompareNote";
 import { CompareAlternativesNav } from "@/components/CompareAlternativesNav";
 import { LIVE_PLATFORMS_TEXT, PLATFORMS_ANSWER } from "@/lib/platform-support";
@@ -186,19 +192,9 @@ const itemListJsonLd = {
   })),
 };
 
-function Cell({ value }: { value: string }) {
-  if (value === "Yes") {
-    return <span style={{ color: "var(--poskoo-green)", fontWeight: 700 }}>Yes</span>;
-  }
-  if (value === "Not available") {
-    return <span style={{ color: "var(--poskoo-muted)" }}>Not available</span>;
-  }
-  return <>{value}</>;
-}
-
 export default function SocialMediaSchedulerComparisonPage() {
   return (
-    <PublicShell className={`${s.sched} ${s.pub}`} breadcrumbs={[{ name: "Social media scheduler comparison", path: PATH }]}>
+    <PublicShell className={`${s.sched} ${s.pub} ${c.page}`} breadcrumbs={[{ name: "Social media scheduler comparison", path: PATH }]}>
       {[appJsonLd, faqJsonLd(faqs), itemListJsonLd].map((data) => (
         <script
           key={data["@type"]}
@@ -226,7 +222,7 @@ export default function SocialMediaSchedulerComparisonPage() {
           </div>
 
         </div>
-        <div className="hero-art"><AnimArt hero name="compare" label="Someone tips a pile of messy app windows into a recycling bin and holds up one phone that does it all" /></div>
+        <div className="hero-art"><MediaBlock priority media={MEDIA.postingFromSofa} mock={<MockConnect />} /></div>
       </header>
 
       <section id="platforms">
@@ -235,48 +231,25 @@ export default function SocialMediaSchedulerComparisonPage() {
             <p className="eyebrow">Platform support</p>
             <h2>What Poskoo supports on <em className="s">each platform</em></h2>
           </div>
-          <div className={s.tableWrap}>
-            <table className={s.table}>
-              <thead>
-                <tr>
-                  <th className={s.th} scope="col">Capability</th>
-                  <th className={s.th} scope="col">Instagram</th>
-                  <th className={s.th} scope="col">Facebook Pages</th>
-                  <th className={s.th} scope="col">Threads</th>
-                </tr>
-              </thead>
-              <tbody>
-                {platformRows.map((row) => (
-                  <tr key={row.feature}>
-                    <td className={s.td} style={{ fontWeight: 600 }}>{row.feature}</td>
-                    <td className={s.td}><Cell value={row.instagram} /></td>
-                    <td className={s.td}><Cell value={row.facebook} /></td>
-                    <td className={s.td}><Cell value={row.threads} /></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="small" style={{ marginTop: 16, textAlign: "center" }}>
-            Read the platform pages:{" "}
-            <Link className={s.vlink} href="/instagram-scheduler">Instagram scheduler</Link>
-            {" · "}
-            <Link className={s.vlink} href="/facebook-scheduler">Facebook Page scheduler</Link>
-            {" · "}
-            <Link className={s.vlink} href="/threads-scheduler">Threads scheduler</Link>
-            {" · "}
-            <Link className={s.vlink} href="/youtube-scheduler">YouTube scheduler</Link>
-            {" · "}
-            <Link className={s.vlink} href="/linkedin-scheduler">LinkedIn scheduler</Link>
-            {" · "}
-            <Link className={s.vlink} href="/bluesky-scheduler">Bluesky scheduler</Link>
-            {" · "}
-            <Link className={s.vlink} href="/mastodon-scheduler">Mastodon scheduler</Link>
-          </p>
+          <CompareTable
+            head={["Capability", "Instagram", "Facebook Pages", "Threads"]}
+            oursCol={-1}
+            rows={platformRows.map((row) => [row.feature, row.instagram, row.facebook, row.threads])}
+          />
+          <nav className={`relChips ${c.tableLinks}`} aria-label="Platform pages">
+            <span>Read the platform pages:</span>
+            <Link href="/instagram-scheduler">Instagram scheduler</Link>
+            <Link href="/facebook-scheduler">Facebook Page scheduler</Link>
+            <Link href="/threads-scheduler">Threads scheduler</Link>
+            <Link href="/youtube-scheduler">YouTube scheduler</Link>
+            <Link href="/linkedin-scheduler">LinkedIn scheduler</Link>
+            <Link href="/bluesky-scheduler">Bluesky scheduler</Link>
+            <Link href="/mastodon-scheduler">Mastodon scheduler</Link>
+          </nav>
         </div>
       </section>
 
-      <section id="workflows" style={{ paddingTop: 20 }}>
+      <section id="workflows">
         <div className="wrap">
           <div className="head">
             <p className="eyebrow">Choose by workflow</p>
@@ -285,26 +258,27 @@ export default function SocialMediaSchedulerComparisonPage() {
               Start from the job you need done, then open the page that compares Poskoo with the tool built for it.
             </p>
           </div>
-          <div className="cards">
-            {workflows.map((workflow) => (
-              <article key={workflow.title} className="pcard">
-                <h3>{workflow.title}</h3>
-                <p>{workflow.text}</p>
-                <p>
-                  {workflow.links.map((link, i) => (
-                    <span key={link.href}>
-                      {i > 0 ? " · " : null}
-                      <Link className={s.vlink} href={link.href}>{link.label}</Link>
-                    </span>
-                  ))}
-                </p>
-              </article>
-            ))}
+          <div className={c.wf}>
+            <div className={c.wfMedia}><LoopVideo name={SITE.planningAtDeskTall.name} width={SITE.planningAtDeskTall.w} height={SITE.planningAtDeskTall.h} /></div>
+            <ul className={c.wfGrid}>
+              {workflows.map((workflow, i) => (
+                <li key={workflow.title} className={c.wfCard}>
+                  <span className={c.wfNo} aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                  <h3>{workflow.title}</h3>
+                  <p>{workflow.text}</p>
+                  <p className={c.wfLinks}>
+                    {workflow.links.map((link) => (
+                      <Link key={link.href} href={link.href}>{link.label}</Link>
+                    ))}
+                  </p>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
 
-      <section id="alternatives" style={{ paddingTop: 20 }}>
+      <section id="alternatives">
         <div className="wrap">
           <div className="head">
             <p className="eyebrow">Switching tools?</p>
@@ -318,7 +292,7 @@ export default function SocialMediaSchedulerComparisonPage() {
         </div>
       </section>
 
-      <section id="compare" style={{ paddingTop: 20 }}>
+      <section id="compare">
         <div className="wrap">
           <div className="head">
             <p className="eyebrow">Scheduler comparison</p>
@@ -328,71 +302,37 @@ export default function SocialMediaSchedulerComparisonPage() {
               table says “Check the provider” instead of guessing.
             </p>
           </div>
-          <div className={s.tableWrap}>
-            <table className={s.table}>
-              <thead>
-                <tr>
-                  <th className={s.th} scope="col">Feature</th>
-                  <th className={`${s.th} ${s.oursCol}`} scope="col">{BRAND.name}</th>
-                  <th className={s.th} scope="col"><Link className={s.vlink} href="/buffer-alternative">Buffer</Link></th>
-                  <th className={s.th} scope="col"><Link className={s.vlink} href="/later-alternative">Later</Link></th>
-                  <th className={s.th} scope="col"><Link className={s.vlink} href="/hootsuite-alternative">Hootsuite</Link></th>
-                </tr>
-              </thead>
-              <tbody>
-                {competitorRows.map((row) => (
-                  <tr key={row.feature}>
-                    <td className={s.td} style={{ fontWeight: 600 }}>{row.feature}</td>
-                    <td className={`${s.td} ${s.oursCol}`} style={{ fontWeight: 700 }}><Cell value={row.poskoo} /></td>
-                    <td className={s.td}>{row.buffer}</td>
-                    <td className={s.td}>{row.later}</td>
-                    <td className={s.td}>{row.hootsuite}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="small" style={{ marginTop: 16, textAlign: "center" }}>
-            Compare plans on the <Link className={s.vlink} href="/pricing">Poskoo pricing page</Link>. Or read the full comparisons:{" "}
-            <Link className={s.vlink} href="/buffer-alternative">Poskoo vs Buffer</Link>
-            {" · "}
-            <Link className={s.vlink} href="/later-alternative">Poskoo vs Later</Link>
-            {" · "}
-            <Link className={s.vlink} href="/hootsuite-alternative">Poskoo vs Hootsuite</Link>
-          </p>
-          <CompareNote />
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Questions</p>
-            <h2>Social media scheduler questions</h2>
-          </div>
-          <div className="faq">
-            {faqs.map((faq) => (
-              <details key={faq.q}>
-                <summary>{faq.q}</summary>
-                <p>{faq.a}</p>
-              </details>
-            ))}
+          <CompareTable
+            head={[
+              "Feature",
+              BRAND.name,
+              <Link key="b" className={s.vlink} href="/buffer-alternative">Buffer</Link>,
+              <Link key="l" className={s.vlink} href="/later-alternative">Later</Link>,
+              <Link key="h" className={s.vlink} href="/hootsuite-alternative">Hootsuite</Link>,
+            ]}
+            labels={["Feature", BRAND.name, "Buffer", "Later", "Hootsuite"]}
+            rows={competitorRows.map((row) => [row.feature, row.poskoo, row.buffer, row.later, row.hootsuite])}
+          />
+          <div className={c.note}>
+            <p className="small">
+              Compare plans on the <Link className={s.vlink} href="/pricing">Poskoo pricing page</Link>. Or read the full comparisons:{" "}
+              <Link className={s.vlink} href="/buffer-alternative">Poskoo vs Buffer</Link>
+              {" · "}
+              <Link className={s.vlink} href="/later-alternative">Poskoo vs Later</Link>
+              {" · "}
+              <Link className={s.vlink} href="/hootsuite-alternative">Poskoo vs Hootsuite</Link>
+            </p>
+            <CompareNote />
           </div>
         </div>
       </section>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="cta">
-            <div>
-              <h2>Schedule every network <em className="s">in one place</em></h2>
-              <p>Start free. No credit card. Connect through Meta&apos;s official login.</p>
-              <Link className="btn" href="/signup">Start free <span aria-hidden="true">→</span></Link>
-            </div>
-            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
-          </div>
-        </div>
-      </section>
+      <CompareFaq title="Social media scheduler questions" items={faqs} />
+
+      <FinalCta
+        title={<>Schedule every network <em className="s">in one place</em></>}
+        text={<>Start free. No credit card. Connect through Meta&apos;s official login.</>}
+      />
     </PublicShell>
   );
 }
