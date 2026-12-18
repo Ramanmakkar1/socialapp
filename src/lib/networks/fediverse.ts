@@ -38,6 +38,7 @@ export async function connectMisskey(f: Fields, fetchImpl: Fetch = safeFetch): P
   };
 }
 
+/** notes/create; with input.reply the note answers the parent (replyId): a thread part / reply. */
 export async function publishToMisskey(input: PublishInput): Promise<PublishOutcome> {
   const fetchImpl = input.fetchImpl ?? safeFetch;
   const token = input.account.accessToken;
@@ -63,7 +64,13 @@ export async function publishToMisskey(input: PublishInput): Promise<PublishOutc
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ i: token, visibility: "public", text: text || null, ...(fileIds.length > 0 ? { fileIds } : {}) }),
+      body: JSON.stringify({
+        i: token,
+        visibility: "public",
+        text: text || null,
+        ...(fileIds.length > 0 ? { fileIds } : {}),
+        ...(input.reply ? { replyId: input.reply.parentId } : {}),
+      }),
     },
     fetchImpl,
     60_000,
@@ -71,6 +78,30 @@ export async function publishToMisskey(input: PublishInput): Promise<PublishOutc
   if (!r.ok) return failed("Misskey", "post", r, token);
   const id = str(obj(r.json.createdNote).id);
   return { ok: true, id, url: id ? `${base}/notes/${id}` : undefined };
+}
+
+export function replyToMisskey(input: PublishInput): Promise<PublishOutcome> {
+  if (!input.reply) return Promise.resolve({ ok: false, error: "Misskey reply has no parent post." });
+  return publishToMisskey(input);
+}
+
+/**
+ * NetworkAdapter.insights: reactions (all emoji summed), replies and renotes of one note (notes/show).
+ * null = the note is gone; throws (redacted) on other errors so the caller backs off.
+ */
+export async function misskeyInsights(account: NetAccount, externalId: string, fetchImpl: Fetch = safeFetch): Promise<Record<string, number> | null> {
+  const base = str(account.meta.base);
+  if (!base || !externalId) return null;
+  const token = account.accessToken;
+  const r = await call(`${base}/api/notes/show`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ i: token, noteId: externalId }) }, fetchImpl, 30_000);
+  if (!r.ok) {
+    const code = str(obj(obj(r.body).error).code);
+    if (r.status === 404 || code === "NO_SUCH_NOTE") return null;
+    throw Object.assign(new Error(redact(`Misskey insights failed (${r.status}): ${r.error}`, token)), { status: r.status });
+  }
+  const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+  const reactions = Object.values(obj(r.json.reactions)).reduce<number>((sum, v) => sum + n(v), 0);
+  return { likes: reactions || n(r.json.reactionCount), comments: n(r.json.repliesCount), shares: n(r.json.renoteCount) };
 }
 
 // ---- Pixelfed (Mastodon-compatible API) -----------------------------------------------------------
@@ -94,11 +125,16 @@ export async function connectPixelfed(f: Fields, fetchImpl: Fetch = safeFetch): 
   };
 }
 
-/** Same calls as Mastodon; the network name in errors is swapped. */
+/** Same calls as Mastodon; the network name in errors is swapped. Replies (comments) may be text only. */
 export async function publishToPixelfed(input: PublishInput): Promise<PublishOutcome> {
-  if (!input.media.some((m) => m.type === "image")) return { ok: false, error: "Pixelfed posts need at least one image." };
+  if (!input.reply && !input.media.some((m) => m.type === "image")) return { ok: false, error: "Pixelfed posts need at least one image." };
   const out = await publishToMastodon(input);
   return out.ok ? out : { ...out, error: out.error.replace(/Mastodon/g, "Pixelfed") };
+}
+
+export function replyToPixelfed(input: PublishInput): Promise<PublishOutcome> {
+  if (!input.reply) return Promise.resolve({ ok: false, error: "Pixelfed reply has no parent post." });
+  return publishToPixelfed(input);
 }
 
 // ---- PeerTube -------------------------------------------------------------------------------------

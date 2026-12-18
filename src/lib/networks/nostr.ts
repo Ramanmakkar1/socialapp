@@ -109,9 +109,19 @@ export function verifyEvent(e: NostrEvent): boolean {
   }
 }
 
-/** Kind-1 note; #hashtags become "t" tags so they are searchable. */
-export function noteTemplate(text: string, nowSec = Math.floor(Date.now() / 1000)): UnsignedEvent {
+/**
+ * Kind-1 note; #hashtags become "t" tags so they are searchable. A reply carries NIP-10 marked
+ * e-tags: ["e", root, "", "root"] and, when the parent is not the root, ["e", parent, "", "reply"],
+ * plus a p-tag for the author being answered (our own key in a thread).
+ */
+export function noteTemplate(text: string, nowSec = Math.floor(Date.now() / 1000), reply?: NonNullable<PublishInput["reply"]> & { pubkey?: string }): UnsignedEvent {
   const tags = [...new Set([...text.matchAll(/(?:^|\s)#([\p{L}\p{N}_]{1,64})/gu)].map((m) => m[1].toLowerCase()))].map((t) => ["t", t]);
+  if (reply) {
+    const replyTags = [["e", reply.rootId, "", "root"]];
+    if (reply.parentId !== reply.rootId) replyTags.push(["e", reply.parentId, "", "reply"]);
+    if (reply.pubkey && isHex32(reply.pubkey)) replyTags.push(["p", reply.pubkey]);
+    tags.unshift(...replyTags);
+  }
   return { kind: 1, created_at: nowSec, tags, content: text };
 }
 
@@ -419,7 +429,10 @@ export async function publishToNostr(input: PublishInput, wsf: WsFactory = defau
   const meta = input.account.meta;
   const pubkey = str(meta.pubkey);
   const relays = Array.isArray(meta.relays) ? (meta.relays as unknown[]).map(String) : NOSTR_DEFAULT_RELAYS;
-  const template = noteTemplate(input.text.trim());
+  if (input.reply && !(isHex32(input.reply.parentId) && isHex32(input.reply.rootId))) {
+    return { ok: false, error: "Nostr reply: the parent note id is unreadable." };
+  }
+  const template = noteTemplate(input.text.trim(), undefined, input.reply ? { ...input.reply, pubkey } : undefined);
   let event: NostrEvent;
   if (meta.mode === "bunker") {
     const session = {
@@ -434,7 +447,7 @@ export async function publishToNostr(input: PublishInput, wsf: WsFactory = defau
       const dead = err instanceof NetworkAuthError && err.reason === "signer_refused";
       return { ok: false, error: err instanceof Error ? err.message : "Nostr signer error", tokenDead: dead };
     }
-    if (!verifyEvent(event) || event.pubkey !== pubkey || event.content !== template.content) {
+    if (!verifyEvent(event) || event.pubkey !== pubkey || event.content !== template.content || !hasAllTags(event, template.tags)) {
       return { ok: false, error: "Your Nostr signer returned an invalid signature." };
     }
   } else {
@@ -444,5 +457,17 @@ export async function publishToNostr(input: PublishInput, wsf: WsFactory = defau
   }
   const r = await publishToRelays(event, relays, wsf);
   if (r.accepted.length === 0) return { ok: false, error: `No Nostr relay accepted the note: ${r.rejected.join(", ").slice(0, 400)}` };
-  return { ok: true, id: event.id, url: `https://njump.me/${bech32Encode("note", event.id)}` };
+  return { ok: true, id: event.id, url: `https://njump.me/${bech32Encode("note", event.id)}`, meta: { eventId: event.id } };
+}
+
+/** The signer may add tags (e.g. "client") but must keep ours, so a reply can't lose its thread. */
+function hasAllTags(event: NostrEvent, tags: string[][]): boolean {
+  const have = new Set((Array.isArray(event.tags) ? event.tags : []).map((t) => JSON.stringify(t)));
+  return tags.every((t) => have.has(JSON.stringify(t)));
+}
+
+/** NetworkAdapter.reply: a NIP-10 reply under input.reply (ids are the hex event ids we stored). */
+export function replyToNostr(input: PublishInput, wsf: WsFactory = defaultWs): Promise<PublishOutcome> {
+  if (!input.reply) return Promise.resolve({ ok: false, error: "Nostr reply has no parent note." });
+  return publishToNostr(input, wsf);
 }

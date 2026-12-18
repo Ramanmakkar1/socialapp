@@ -58,12 +58,23 @@ export async function connectTelegram(f: Fields, fetchImpl: Fetch = safeFetch): 
   };
 }
 
+/** "chatId/messageId" (our stored id) or a bare message id -> the message id. */
+export function telegramMessageId(externalId: string): number | null {
+  const n = Number(externalId.split("/").pop());
+  return Number.isInteger(n) && n > 0 ? n : null;
+}
+
+/** sendMessage / sendPhoto / sendMediaGroup; with input.reply every message answers the parent (reply_parameters). */
 export async function publishToTelegram(input: PublishInput): Promise<PublishOutcome> {
   const fetchImpl = input.fetchImpl ?? safeFetch;
   const token = input.account.accessToken;
   const chatId = str(input.account.meta.chatId);
   if (!chatId) return { ok: false, error: "This Telegram channel has no chat stored. Reconnect it in Settings.", tokenDead: true };
   const text = input.text.trim();
+  const replyTo = input.reply ? telegramMessageId(input.reply.parentId) : null;
+  if (input.reply && !replyTo) return { ok: false, error: "Telegram reply: the parent message id is unreadable." };
+  // allow_sending_without_reply: a parent deleted in the meantime doesn't block the thread part.
+  const replyParameters = replyTo ? { message_id: replyTo, allow_sending_without_reply: true } : null;
   const fail = (r: { status: number; error: string }, what: string) => failed("Telegram", what, r, token);
   const post = async (method: string, body: FormData | Record<string, unknown>) =>
     call(
@@ -72,7 +83,7 @@ export async function publishToTelegram(input: PublishInput): Promise<PublishOut
       fetchImpl,
       5 * 60_000,
     );
-  const sendText = () => post("sendMessage", { chat_id: chatId, text });
+  const sendText = () => post("sendMessage", { chat_id: chatId, text, ...(replyParameters ? { reply_parameters: replyParameters } : {}) });
   const link = (messageId: string) => {
     const handle = str(input.account.meta.chatUsername);
     return handle ? `https://t.me/${handle}/${messageId}` : undefined;
@@ -102,12 +113,14 @@ export async function publishToTelegram(input: PublishInput): Promise<PublishOut
     const field = file.kind === "video" ? "video" : file.contentType === "image/gif" ? "animation" : "photo";
     const form = new FormData();
     form.set("chat_id", chatId);
+    if (replyParameters) form.set("reply_parameters", JSON.stringify(replyParameters));
     if (caption) form.set("caption", caption);
     form.set(field, blobOf(file), file.filename);
     r = await post(field === "video" ? "sendVideo" : field === "animation" ? "sendAnimation" : "sendPhoto", form);
   } else {
     const form = new FormData();
     form.set("chat_id", chatId);
+    if (replyParameters) form.set("reply_parameters", JSON.stringify(replyParameters));
     const items = dl.files.map((file, i) => ({
       type: file.kind === "video" ? "video" : "photo",
       media: `attach://f${i}`,
@@ -162,7 +175,8 @@ export async function publishToDiscord(input: PublishInput): Promise<PublishOutc
     init = { method: "POST", body: form };
   }
   const r = await call(`${url}?wait=true`, init, fetchImpl, 5 * 60_000);
-  if (!r.ok) return { ...failed("Discord", "post", r, url), tokenDead: r.status === 401 || r.status === 404 };
+  // 401/403 bad or revoked webhook token, 404 webhook deleted: reconnect.
+  if (!r.ok) return { ...failed("Discord", "post", r, url), tokenDead: r.status === 401 || r.status === 403 || r.status === 404 };
   const id = str(r.json.id);
   const guild = str(input.account.meta.guildId);
   const channel = str(r.json.channel_id) || str(input.account.meta.channelId);
@@ -194,8 +208,8 @@ export async function publishToSlack(input: PublishInput): Promise<PublishOutcom
   const url = input.account.accessToken;
   if (input.media.length > 0) return { ok: false, error: "Slack webhooks post text only. Remove the media or untick Slack." };
   const r = await call(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: slackEscape(input.text.trim()) }) }, fetchImpl, 30_000);
-  // 403 invalid_token, 404 no_service / no_team, 410 channel_is_archived: the webhook is gone.
-  if (!r.ok) return { ...failed("Slack", "post", r, url), tokenDead: [403, 404, 410].includes(r.status) };
+  // 401/403 invalid_token, 404 no_service / no_team, 410 channel_is_archived: the webhook is gone.
+  if (!r.ok) return { ...failed("Slack", "post", r, url), tokenDead: [401, 403, 404, 410].includes(r.status) };
   return { ok: true, id: `slack-${Date.now()}` };
 }
 
@@ -269,6 +283,10 @@ export async function connectMatrix(f: Fields, fetchImpl: Fetch = safeFetch): Pr
   };
 }
 
+/**
+ * Room messages; with input.reply each event joins the root's thread (m.thread) and answers the parent
+ * (m.in_reply_to, the fallback for clients without threads).
+ */
 export async function publishToMatrix(input: PublishInput): Promise<PublishOutcome> {
   const fetchImpl = input.fetchImpl ?? safeFetch;
   const token = input.account.accessToken;
@@ -278,10 +296,13 @@ export async function publishToMatrix(input: PublishInput): Promise<PublishOutco
   const auth = { Authorization: `Bearer ${token}` };
   // The transaction id makes a retried send idempotent on the homeserver.
   const txn = (suffix: string) => encodeURIComponent(`${input.idempotencyKey ?? Date.now()}-${suffix}`);
+  const relates = input.reply
+    ? { "m.relates_to": { rel_type: "m.thread", event_id: input.reply.rootId, is_falling_back: true, "m.in_reply_to": { event_id: input.reply.parentId } } }
+    : {};
   const send = (content: Record<string, unknown>, suffix: string) =>
     call(
       mx(base, `/rooms/${encodeURIComponent(roomId)}/send/m.room.message/${txn(suffix)}`),
-      { method: "PUT", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify(content) },
+      { method: "PUT", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ ...content, ...relates }) },
       fetchImpl,
       30_000,
     );
@@ -313,4 +334,14 @@ export async function publishToMatrix(input: PublishInput): Promise<PublishOutco
   }
   if (!firstId) return { ok: false, error: "Nothing to post: the caption and media are empty." };
   return { ok: true, id: firstId, url: `https://matrix.to/#/${encodeURIComponent(roomId)}/${encodeURIComponent(firstId)}` };
+}
+
+export function replyToTelegram(input: PublishInput): Promise<PublishOutcome> {
+  if (!input.reply) return Promise.resolve({ ok: false, error: "Telegram reply has no parent message." });
+  return publishToTelegram(input);
+}
+
+export function replyToMatrix(input: PublishInput): Promise<PublishOutcome> {
+  if (!input.reply) return Promise.resolve({ ok: false, error: "Matrix reply has no parent message." });
+  return publishToMatrix(input);
 }

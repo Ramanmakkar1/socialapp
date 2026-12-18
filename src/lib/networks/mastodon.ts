@@ -18,6 +18,7 @@ import {
   type PublishInput,
   type PublishOutcome,
   type TokenSet,
+  type NetAccount,
 } from "@/lib/networks/common";
 
 export const MASTODON_SCOPES = "read:accounts write:statuses write:media";
@@ -139,7 +140,7 @@ async function api(
       signal: AbortSignal.timeout(60_000),
     });
   } catch (err) {
-    return { ok: false, status: 0, error: err instanceof Error ? err.message : String(err) };
+    return { ok: false, status: 0, error: redact(err instanceof Error ? err.message : String(err), token) };
   }
   const json = obj(await readBody(res));
   if (!res.ok) return { ok: false, status: res.status, error: redact(str(json.error) || `HTTP ${res.status}`, token) };
@@ -189,7 +190,7 @@ async function uploadMedia(
   fetchImpl: Fetch,
   sleep: (ms: number) => Promise<void>,
   alt = "",
-): Promise<{ ok: true; id: string } | { ok: false; error: string; tokenDead?: boolean }> {
+): Promise<{ ok: true; id: string } | { ok: false; error: string; tokenDead?: boolean; status?: number }> {
   const file = await downloadMedia(url, fetchImpl, 200 * 1024 * 1024);
   if (!file.ok) return file;
   const type = file.contentType && file.contentType !== "application/octet-stream" ? file.contentType : guessMime(url);
@@ -204,7 +205,7 @@ async function uploadMedia(
   form.append("file", new Blob([new Uint8Array(file.bytes)], { type }), name);
   if (alt) form.append("description", alt.slice(0, 1500));
   const r = await api(instance, token, "/api/v2/media", { method: "POST", body: form }, fetchImpl);
-  if (!r.ok) return { ok: false, error: `Mastodon media upload failed: ${r.error}`, tokenDead: r.status === 401 };
+  if (!r.ok) return { ok: false, error: `Mastodon media upload failed: ${r.error}`, tokenDead: dead(r.status), status: r.status };
   const id = str(r.json.id);
   if (!id) return { ok: false, error: "Mastodon media upload returned no id" };
   // 202 = still processing (url is null until done).
@@ -213,14 +214,20 @@ async function uploadMedia(
       await sleep(2_000);
       const s = await api(instance, token, `/api/v1/media/${encodeURIComponent(id)}`, {}, fetchImpl);
       if (s.ok && s.status === 200 && s.json.url) return { ok: true, id };
-      if (!s.ok && s.status !== 206) return { ok: false, error: `Mastodon media processing failed: ${s.error}` };
+      if (!s.ok && s.status !== 206) return { ok: false, error: `Mastodon media processing failed: ${s.error}`, status: s.status };
     }
     return { ok: false, error: "Mastodon is still processing the media; retry in a few minutes." };
   }
   return { ok: true, id };
 }
 
-/** POST /api/v1/statuses with media attachments. Idempotency-Key makes a retried request safe. */
+/** 401 revoked / expired token, 403 missing scope or disabled login: both need a reconnect. */
+const dead = (status: number) => status === 401 || status === 403;
+
+/**
+ * POST /api/v1/statuses with media attachments. Idempotency-Key makes a retried request safe.
+ * With input.reply the status answers the parent (in_reply_to_id): a thread part / reply.
+ */
 export async function publishToMastodon(input: PublishInput): Promise<PublishOutcome> {
   const fetchImpl = input.fetchImpl ?? safeFetch;
   const sleep = input.sleep ?? defaultSleep;
@@ -240,6 +247,7 @@ export async function publishToMastodon(input: PublishInput): Promise<PublishOut
   }
   const body = new URLSearchParams({ status: input.text.trim(), visibility: "public" });
   for (const id of mediaIds) body.append("media_ids[]", id);
+  if (input.reply) body.set("in_reply_to_id", input.reply.parentId);
   const r = await api(
     instance,
     token,
@@ -254,8 +262,30 @@ export async function publishToMastodon(input: PublishInput): Promise<PublishOut
     },
     fetchImpl,
   );
-  if (!r.ok) return { ok: false, error: `Mastodon post failed: ${r.error}`, tokenDead: r.status === 401 };
+  if (!r.ok) return { ok: false, error: `Mastodon post failed: ${r.error}`, tokenDead: dead(r.status), status: r.status };
   const id = str(r.json.id);
   if (!id) return { ok: false, error: "Mastodon returned no post id" };
   return { ok: true, id, url: str(r.json.url) || undefined };
+}
+
+/** NetworkAdapter.reply: a thread part / reply under input.reply.parentId. */
+export function replyToMastodon(input: PublishInput): Promise<PublishOutcome> {
+  if (!input.reply) return Promise.resolve({ ok: false, error: "Mastodon reply has no parent post." });
+  return publishToMastodon(input);
+}
+
+/**
+ * NetworkAdapter.insights (Mastodon and Pixelfed): favourites, replies and boosts of one status.
+ * null = the status is gone (404); throws (redacted) on other errors so the caller backs off.
+ */
+export async function mastodonInsights(account: NetAccount, externalId: string, fetchImpl: Fetch = safeFetch): Promise<Record<string, number> | null> {
+  const instance = str(account.meta.instance);
+  if (!instance || !externalId) return null;
+  const r = await api(instance, account.accessToken, `/api/v1/statuses/${encodeURIComponent(externalId)}`, {}, fetchImpl);
+  if (!r.ok) {
+    if (r.status === 404) return null;
+    throw Object.assign(new Error(redact(`Mastodon insights failed (${r.status}): ${r.error}`, account.accessToken)), { status: r.status });
+  }
+  const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : Number(v) || 0);
+  return { likes: n(r.json.favourites_count), comments: n(r.json.replies_count), shares: n(r.json.reblogs_count) };
 }

@@ -13,6 +13,7 @@ import {
   type PublishInput,
   type PublishOutcome,
   type TokenSet,
+  type NetAccount,
 } from "@/lib/networks/common";
 
 export const BLUESKY_DEFAULT_SERVICE = "https://bsky.social";
@@ -243,7 +244,54 @@ async function fitImage(bytes: Buffer, contentType: string): Promise<{ bytes: Bu
   return null;
 }
 
-/** Post text + up to 4 images (or a link card) with facets. The account's accessToken is the accessJwt. */
+type StrongRef = { uri: string; cid: string };
+
+/** "at://did/collection/rkey" -> its parts, or null. */
+export function parseAtUri(uri: string): { repo: string; collection: string; rkey: string } | null {
+  const m = uri.match(/^at:\/\/([^/]+)\/([^/]+)\/([^/]+)$/);
+  return m ? { repo: m[1], collection: m[2], rkey: m[3] } : null;
+}
+
+/**
+ * The record's reply block: root and parent as {uri, cid}. A cid we already know (parentMeta.cid,
+ * parentMeta.rootCid, or the parent's cid when the parent is the root) is used as is; a missing one is
+ * read with com.atproto.repo.getRecord.
+ */
+async function blueskyReplyBlock(
+  service: string,
+  token: string,
+  reply: NonNullable<PublishInput["reply"]>,
+  fetchImpl: Fetch,
+): Promise<{ ok: true; root: StrongRef; parent: StrongRef } | { ok: false; status: number; error: string; message: string }> {
+  const meta = reply.parentMeta ?? {};
+  const known = new Map<string, string>();
+  if (str(meta.cid)) known.set(reply.parentId, str(meta.cid));
+  if (str(meta.rootCid)) known.set(reply.rootId, str(meta.rootCid));
+  const resolve = async (uri: string) => {
+    const cached = known.get(uri);
+    if (cached) return { ok: true as const, cid: cached };
+    const at = parseAtUri(uri);
+    if (!at) return { ok: false as const, status: 400, error: "InvalidUri", message: "the post this replies to has no at:// URI" };
+    const q = new URLSearchParams(at).toString();
+    const r = await xrpc(service, `com.atproto.repo.getRecord?${q}`, { token, get: true }, fetchImpl);
+    if (!r.ok) return r;
+    const cid = str(r.json.cid);
+    if (!cid) return { ok: false as const, status: 404, error: "RecordNotFound", message: "the post this replies to is gone" };
+    known.set(uri, cid);
+    return { ok: true as const, cid };
+  };
+  const parent = await resolve(reply.parentId);
+  if (!parent.ok) return parent;
+  const root = await resolve(reply.rootId);
+  if (!root.ok) return root;
+  return { ok: true, root: { uri: reply.rootId, cid: root.cid }, parent: { uri: reply.parentId, cid: parent.cid } };
+}
+
+/**
+ * Post text + up to 4 images (or a link card) with facets. The account's accessToken is the accessJwt.
+ * With input.reply the post answers the parent (thread part); meta returns the new post's cid (and
+ * the root's) so the next part needs no extra lookup.
+ */
 export async function publishToBluesky(input: PublishInput): Promise<PublishOutcome> {
   const fetchImpl = input.fetchImpl ?? safeFetch;
   const token = input.account.accessToken;
@@ -259,8 +307,16 @@ export async function publishToBluesky(input: PublishInput): Promise<PublishOutc
   const fail = (r: { status: number; error: string; message: string }, what: string): PublishOutcome => ({
     ok: false,
     error: redact(`Bluesky ${what} failed: ${r.error}${r.message ? ` ${r.message}` : ""}`, token),
-    tokenDead: r.status === 401 || r.error === "ExpiredToken" || r.error === "InvalidToken",
+    tokenDead: r.status === 401 || r.status === 403 || r.error === "ExpiredToken" || r.error === "InvalidToken",
+    status: r.status,
   });
+
+  let replyBlock: { root: StrongRef; parent: StrongRef } | undefined;
+  if (input.reply) {
+    const rb = await blueskyReplyBlock(service, token, input.reply, fetchImpl);
+    if (!rb.ok) return fail(rb, "reply");
+    replyBlock = { root: rb.root, parent: rb.parent };
+  }
 
   let embed: Record<string, unknown> | undefined;
   if (images.length > 0) {
@@ -290,6 +346,7 @@ export async function publishToBluesky(input: PublishInput): Promise<PublishOutc
     text,
     createdAt: new Date().toISOString(),
     ...(facets.length > 0 ? { facets } : {}),
+    ...(replyBlock ? { reply: replyBlock } : {}),
     ...(embed ? { embed } : {}),
   };
   const r = await xrpc(service, "com.atproto.repo.createRecord", { token, body: { repo: did, collection: "app.bsky.feed.post", record } }, fetchImpl);
@@ -297,5 +354,31 @@ export async function publishToBluesky(input: PublishInput): Promise<PublishOutc
   const uri = str(r.json.uri);
   const rkey = uri.split("/").pop() ?? "";
   const handle = input.account.username ?? did;
-  return { ok: true, id: uri, url: rkey ? `https://bsky.app/profile/${handle}/post/${rkey}` : undefined };
+  const cid = str(r.json.cid);
+  const meta: Record<string, unknown> = { cid, rootCid: replyBlock ? replyBlock.root.cid : cid };
+  return { ok: true, id: uri, url: rkey ? `https://bsky.app/profile/${handle}/post/${rkey}` : undefined, meta };
+}
+
+/** NetworkAdapter.reply: a thread part / reply under input.reply.parentId. */
+export function replyToBluesky(input: PublishInput): Promise<PublishOutcome> {
+  if (!input.reply) return Promise.resolve({ ok: false, error: "Bluesky reply has no parent post." });
+  return publishToBluesky(input);
+}
+
+/** Public AppView: counts for any public post, no session needed (an expired accessJwt doesn't matter). */
+export const BLUESKY_APPVIEW = "https://public.api.bsky.app";
+
+/**
+ * NetworkAdapter.insights: likes, replies and reposts + quotes of one post (app.bsky.feed.getPosts).
+ * null = the post is gone; throws (redacted) when the AppView can't be read so the caller backs off.
+ */
+export async function blueskyInsights(account: NetAccount, externalId: string, fetchImpl: Fetch = safeFetch): Promise<Record<string, number> | null> {
+  if (!externalId.startsWith("at://")) return null;
+  const r = await xrpc(BLUESKY_APPVIEW, `app.bsky.feed.getPosts?uris=${encodeURIComponent(externalId)}`, { get: true }, fetchImpl);
+  if (!r.ok) throw Object.assign(new Error(redact(`Bluesky insights failed (${r.status}): ${r.error}`, account.accessToken)), { status: r.status });
+  const posts = Array.isArray(r.json.posts) ? r.json.posts.map(obj) : [];
+  const post = posts.find((p) => str(p.uri) === externalId);
+  if (!post) return null;
+  const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+  return { likes: n(post.likeCount), comments: n(post.replyCount), shares: n(post.repostCount) + n(post.quoteCount) };
 }
