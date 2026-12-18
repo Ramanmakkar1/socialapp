@@ -15,6 +15,8 @@ import { scheduledMediaError } from "@/lib/mediaLifecycle";
 import { EXTRA_NETWORK_IDS } from "@/lib/networks/tokenNetworks";
 import { notifyApprovalRequested } from "@/lib/webhookDelivery";
 import { followupPlatforms, parseThread, threadError } from "@/lib/postChain";
+import { parseRepeatRule, repeatRuleError } from "@/lib/repeatPosts";
+import { parseShortenLinks } from "@/lib/captionLinks";
 
 export const ALLOWED_PLATFORMS: PlatformId[] = [
   "instagram", "facebook", "threads", "youtube", "tiktok", "bluesky", "mastodon", "linkedin", "pinterest", "x", "gbp",
@@ -58,6 +60,10 @@ export type SavePostInput = {
    * draft re-save is NOT supported: the parts are rewritten with the targets, so send them every time.
    */
   thread?: unknown;
+  /** Repeat rule ({every: day|week|month, interval, until, count}; null/undefined = no repeat). src/lib/repeatPosts.ts */
+  repeat?: unknown;
+  /** Shorten links in the caption for this post (null = follow the Settings default). src/lib/captionLinks.ts */
+  shortenLinks?: boolean | null;
 };
 
 export const YT_MADE_FOR_KIDS_ERROR = "Answer YouTube's question: is this video made for kids? (Required by YouTube before scheduling.)";
@@ -442,6 +448,14 @@ export async function savePostForUser(
 
   const status = input.mode === "draft" ? "draft" : saveAs.needsApproval ? "pending_approval" : "scheduled";
 
+  const repeatRule = parseRepeatRule(input.repeat);
+  if (input.repeat !== undefined && input.repeat !== null && !repeatRule) return { ok: false, error: "Invalid repeat setting." };
+  if (input.mode !== "draft") {
+    const repeatProblem = repeatRuleError(repeatRule, scheduledAt);
+    if (repeatProblem) return { ok: false, error: repeatProblem };
+  }
+  const shortenLinks = parseShortenLinks(input.shortenLinks);
+
   let pickedTargets: Partial<Record<string, TargetAccount[]>> = {};
   try {
     const resolved = await resolvePickedAccounts(userId, platforms, input.accounts, input.mode !== "draft");
@@ -581,6 +595,15 @@ export async function savePostForUser(
         await client.query("rollback");
         return { ok: false, error: "Could not save post." };
       }
+    }
+
+    // Repeat rule (migration 071) and per-post link shortening (085): only written when sent, so
+    // older callers keep working unchanged.
+    if (repeatRule || input.repeat !== undefined) {
+      await client.query("update scheduled_posts set repeat_rule=$2::jsonb where id=$1", [id, repeatRule ? JSON.stringify(repeatRule) : null]);
+    }
+    if (input.shortenLinks !== undefined) {
+      await client.query("update scheduled_posts set shorten_links=$2 where id=$1", [id, shortenLinks]);
     }
 
     // Thread parts (migration 070): kept on the post so a draft reopens with them.

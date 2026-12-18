@@ -340,16 +340,27 @@ export async function refreshPostStatus(postId: string): Promise<void> {
   // 'publishing' until it is marked as posted or its 7-day hold ends (src/lib/networks/reminderSend.ts).
   // A failed target only fails the post once no other target is still pending or publishing: the
   // claim only picks 'scheduled' posts, so failing the post early would strand its other networks.
-  const updated = await pool.query<{ status: string }>(
+  const updated = await pool.query<{ status: string; repeats?: boolean }>(
     `update socialapp.scheduled_posts p set status = case
       when exists(select 1 from socialapp.post_targets where post_id=p.id and status='publishing') then p.status
       when exists(select 1 from socialapp.post_targets where post_id=p.id and status in ('pending','retrying')) then 'scheduled'
       when exists(select 1 from socialapp.post_targets where post_id=p.id and status='failed') then 'failed'
       when exists(select 1 from socialapp.post_targets where post_id=p.id and status='reminded') then 'publishing'
       else 'published'
-    end, updated_at=now() where p.id=$1 returning p.status`,
+    end, updated_at=now() where p.id=$1 returning p.status, p.repeat_rule is not null as repeats`,
     [postId],
   );
+  // Repeating post (src/lib/repeatPosts.ts): this occurrence is done, insert the next one (once).
+  // Before the media release below, so the files the next occurrence needs are kept.
+  const done = updated.rows[0];
+  if (done?.repeats && (done.status === "published" || done.status === "failed")) {
+    try {
+      const { scheduleNextOccurrence } = await import("@/lib/repeatPosts");
+      await scheduleNextOccurrence(postId);
+    } catch (err) {
+      console.error("publisher: next repeat occurrence failed", postId, err instanceof Error ? err.message : err);
+    }
+  }
   // Every target published: delete the uploaded files now (posters stay). Never throws.
   if (updated.rows[0]?.status === "published") await releasePostMedia(postId);
 }
