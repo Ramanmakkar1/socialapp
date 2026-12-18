@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { createFakePool, installFakePool, type FakeHandler } from "../../test-utils/fakePool.ts";
 import { encryptToken } from "../crypto.ts";
 import { seedChannelSchedule } from "./routes.ts";
-import { loadActiveAccount, loadUserAccount } from "./store.ts";
+import { loadActiveAccount, loadUserAccount, turnedOffReason } from "./store.ts";
 
 async function withPool<T>(handlers: FakeHandler[], run: (calls: { sql: string; params: unknown[] }[]) => Promise<T>): Promise<T> {
   const { pool, calls } = createFakePool(handlers);
@@ -120,4 +120,22 @@ test("seeding still works before migration 080 and never throws into the connect
       assert.equal(calls.length, 1);
     },
   );
+});
+
+test("a switched-off channel is named as the reason, not 'No account connected'", async () => {
+  await withPool([{ match: /disabled_at is not null/, reply: () => [{ id: "acc-1" }] }], async (calls) => {
+    const reason = await turnedOffReason("The Bluesky channel", "user-1", { platform: "bluesky", accountId: null });
+    assert.match(reason ?? "", /^The Bluesky channel is turned off, so nothing was posted\. Turn the channel on/);
+    assert.match(calls[0].sql, /from socialapp\.social_accounts where user_id=\$1 and platform=\$2 and status='active' and disabled_at is not null/);
+    assert.deepEqual(calls[0].params, ["user-1", "bluesky", null]);
+    assert.ok(await turnedOffReason("The YouTube channel", "user-1", { youtubeChannelId: "ch-1" }));
+    assert.match(calls[1].sql, /from socialapp\.youtube_channels/);
+  });
+  // No such channel (really not connected), or a database without the column: the old reason stays.
+  await withPool([{ match: /disabled_at is not null/, reply: () => [] }], async () => {
+    assert.equal(await turnedOffReason("The X channel", "user-1", { platform: "x" }), null);
+  });
+  await withPool([{ match: /disabled_at/, reply: missingColumn }], async () => {
+    assert.equal(await turnedOffReason("The X channel", "user-1", { platform: "x" }), null);
+  });
 });

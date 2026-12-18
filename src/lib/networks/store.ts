@@ -121,6 +121,33 @@ export async function loadUserAccount(userId: string, platform: NetworkId, accou
   return rows[0] ? rowToAccount(rows[0]) : null;
 }
 
+/**
+ * Why no account was found, when the reason is that the channel is switched off in its preferences
+ * (connected, status 'active', disabled_at set): the reason to show instead of "No ... connected".
+ * Null when no such channel exists, or on a database without the column / any query error.
+ */
+export async function turnedOffReason(
+  label: string,
+  userId: string,
+  where: { platform: string; accountId?: string | null } | { youtubeChannelId: string | null },
+): Promise<string | null> {
+  try {
+    const rows =
+      "platform" in where
+        ? await query<{ id: string }>(
+            "select id from socialapp.social_accounts where user_id=$1 and platform=$2 and status='active' and disabled_at is not null and ($3::uuid is null or id=$3) limit 1",
+            [userId, where.platform, where.accountId ?? null],
+          )
+        : await query<{ id: string }>(
+            "select id from socialapp.youtube_channels where user_id=$1 and status='active' and disabled_at is not null and ($2::uuid is null or id=$2) limit 1",
+            [userId, where.youtubeChannelId],
+          );
+    return rows.length > 0 ? `${label} is turned off, so nothing was posted. Turn the channel on in its preferences (Channels), then retry.` : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function loadAccountById(id: string): Promise<NetAccount | null> {
   const rows = await query<AccountRow>(`select ${ACCOUNT_COLUMNS} from socialapp.social_accounts where id=$1 and status='active'`, [id]);
   return rows[0] ? rowToAccount(rows[0]) : null;
