@@ -1,19 +1,19 @@
 // Server only: one entry per new network: is it set up on this server, how to publish, how to refresh.
 import { safeFetch } from "@/lib/netGuard";
 import { NetworkAuthError, NETWORK_IDS, str, type Fetch, type NetAccount, type NetworkId, type PublishInput, type PublishOutcome, type TokenSet } from "@/lib/networks/common";
-import { BLUESKY_DEFAULT_SERVICE, createBlueskySession, jwtExpiresIn, publishToBluesky, refreshBlueskySession } from "@/lib/networks/bluesky";
+import { BLUESKY_DEFAULT_SERVICE, blueskyInsights, createBlueskySession, jwtExpiresIn, publishToBluesky, refreshBlueskySession, replyToBluesky } from "@/lib/networks/bluesky";
 import { isLinkedInConfigured, publishToLinkedIn, refreshLinkedInToken } from "@/lib/networks/linkedin";
-import { publishToMastodon } from "@/lib/networks/mastodon";
+import { mastodonInsights, publishToMastodon, replyToMastodon } from "@/lib/networks/mastodon";
 import { isPinterestConfigured, publishToPinterest, refreshPinterestToken } from "@/lib/networks/pinterest";
 import { isTikTokConfigured, publishToTikTok, refreshTikTokToken } from "@/lib/networks/tiktok";
 import { isXConfigured, publishToX, refreshXToken } from "@/lib/networks/x";
 import { isGbpConfigured, publishToGbp, refreshGbpToken } from "@/lib/networks/gbp";
 import { publishReminder } from "@/lib/networks/reminderSend";
 import { publishToDevto, publishToDiscourse, publishToGhost, publishToHashnode, publishToListmonk, publishToWordPress } from "@/lib/networks/blogs";
-import { publishToDiscord, publishToMatrix, publishToMattermost, publishToSlack, publishToTelegram } from "@/lib/networks/chat";
-import { publishToMisskey, publishToPeerTube, publishToPixelfed, refreshPeerTube } from "@/lib/networks/fediverse";
+import { publishToDiscord, publishToMatrix, publishToMattermost, publishToSlack, publishToTelegram, replyToMatrix, replyToTelegram } from "@/lib/networks/chat";
+import { misskeyInsights, publishToMisskey, publishToPeerTube, publishToPixelfed, refreshPeerTube, replyToMisskey, replyToPixelfed } from "@/lib/networks/fediverse";
 import { isTokenNetwork } from "@/lib/networks/tokenNetworks";
-import { publishToNostr } from "@/lib/networks/nostr";
+import { publishToNostr, replyToNostr } from "@/lib/networks/nostr";
 import {
   isFarcasterConfigured,
   isPlurkConfigured,
@@ -96,8 +96,8 @@ async function refreshVk(account: NetAccount, fetchImpl?: Fetch): Promise<TokenS
 
 export const NETWORKS: Record<NetworkId, NetworkAdapter> = {
   tiktok: { configured: isTikTokConfigured, publish: publishToTikTok, refresh: needsRefreshToken(refreshTikTokToken, "TikTok"), refreshSkewSec: 15 * 60 },
-  bluesky: { configured: () => true, publish: publishToBluesky, refresh: refreshBluesky, refreshSkewSec: 10 * 60 },
-  mastodon: { configured: () => true, publish: publishToMastodon, refreshSkewSec: 0 },
+  bluesky: { configured: () => true, publish: publishToBluesky, reply: replyToBluesky, insights: blueskyInsights, refresh: refreshBluesky, refreshSkewSec: 10 * 60 },
+  mastodon: { configured: () => true, publish: publishToMastodon, reply: replyToMastodon, insights: mastodonInsights, refreshSkewSec: 0 },
   linkedin: { configured: isLinkedInConfigured, publish: publishToLinkedIn, refresh: needsRefreshToken(refreshLinkedInToken, "LinkedIn"), refreshSkewSec: 60 * 60 },
   pinterest: { configured: isPinterestConfigured, publish: publishToPinterest, refresh: needsRefreshToken(refreshPinterestToken, "Pinterest"), refreshSkewSec: 60 * 60 },
   x: { configured: isXConfigured, publish: publishToX, refresh: needsRefreshToken(refreshXToken, "X"), refreshSkewSec: 10 * 60 },
@@ -107,13 +107,13 @@ export const NETWORKS: Record<NetworkId, NetworkAdapter> = {
   fb_group: { configured: () => true, publish: publishReminder, refreshSkewSec: 0 },
   // Token networks (src/lib/networks/tokenNetworks.ts): the user brings a token / key / webhook, so
   // they need no keys on this server. Only PeerTube tokens expire (1 day, refresh token 2 weeks).
-  telegram: { configured: () => true, publish: publishToTelegram, refreshSkewSec: 0 },
+  telegram: { configured: () => true, publish: publishToTelegram, reply: replyToTelegram, refreshSkewSec: 0 },
   discord: { configured: () => true, publish: publishToDiscord, refreshSkewSec: 0 },
   slack: { configured: () => true, publish: publishToSlack, refreshSkewSec: 0 },
   mattermost: { configured: () => true, publish: publishToMattermost, refreshSkewSec: 0 },
-  matrix: { configured: () => true, publish: publishToMatrix, refreshSkewSec: 0 },
-  misskey: { configured: () => true, publish: publishToMisskey, refreshSkewSec: 0 },
-  pixelfed: { configured: () => true, publish: publishToPixelfed, refreshSkewSec: 0 },
+  matrix: { configured: () => true, publish: publishToMatrix, reply: replyToMatrix, refreshSkewSec: 0 },
+  misskey: { configured: () => true, publish: publishToMisskey, reply: replyToMisskey, insights: misskeyInsights, refreshSkewSec: 0 },
+  pixelfed: { configured: () => true, publish: publishToPixelfed, reply: replyToPixelfed, insights: mastodonInsights, refreshSkewSec: 0 },
   peertube: { configured: () => true, publish: publishToPeerTube, refresh: refreshPeerTube, refreshSkewSec: 10 * 60 },
   devto: { configured: () => true, publish: publishToDevto, refreshSkewSec: 0 },
   hashnode: { configured: () => true, publish: publishToHashnode, refreshSkewSec: 0 },
@@ -121,7 +121,7 @@ export const NETWORKS: Record<NetworkId, NetworkAdapter> = {
   wordpress: { configured: () => true, publish: publishToWordPress, refreshSkewSec: 0 },
   discourse: { configured: () => true, publish: publishToDiscourse, refreshSkewSec: 0 },
   listmonk: { configured: () => true, publish: publishToListmonk, refreshSkewSec: 0 },
-  nostr: { configured: () => true, publish: (input) => publishToNostr(input), refreshSkewSec: 0 },
+  nostr: { configured: () => true, publish: (input) => publishToNostr(input), reply: (input) => replyToNostr(input), refreshSkewSec: 0 },
   // App networks (src/lib/networks/apps.ts): need the owner's client keys in env vars.
   tumblr: { configured: isTumblrConfigured, publish: publishToTumblr, refresh: needsRefreshToken(refreshTumblrToken, "Tumblr"), refreshSkewSec: 5 * 60 },
   wpcom: { configured: isWpcomConfigured, publish: publishToWpcom, refreshSkewSec: 0 },

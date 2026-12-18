@@ -20,9 +20,10 @@ const CAPS: Partial<Record<PlatformId, Capability>> = {
   bluesky: { ...THREAD(24), insights: true },
   mastodon: { ...THREAD(24), insights: true },
   misskey: { ...THREAD(24), insights: true },
-  pixelfed: COMMENT(10),
+  pixelfed: { ...COMMENT(10), insights: true },
   nostr: THREAD(24),
   telegram: THREAD(10),
+  matrix: THREAD(24),
   linkedin: { ...COMMENT(10), insights: true },
   pinterest: { ...NONE, insights: true },
 };
