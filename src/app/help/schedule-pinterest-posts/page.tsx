@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { withSocial } from "@/lib/page-metadata";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
-import HelpGuideIllustration from "@/components/HelpGuideIllustration";
 import { networkAvailability, availabilityPhrase } from "@/components/ChannelStatusNote";
-import PublicShell from "@/components/PublicShell";
+import { HelpArticle, HelpCallout, HelpChecklist, HelpSection, HelpSteps, HelpTable } from "@/components/help/HelpArticle";
+import { MockNetworkPost } from "@/components/home/HomeMocks";
+import { SITE } from "@/components/site/media";
 import s from "@/components/site.module.css";
 
 // Readiness / platform copy follows the RUNTIME env (the Docker build has no env): regenerate at most every 10 minutes.
@@ -152,168 +153,106 @@ export default function SchedulePinterestPostsHelpPage() {
             : f
         );
   return (
-    <PublicShell className={`${s.sched} ${s.pub}`}
+    <HelpArticle
       breadcrumbs={[
         { name: "Help center", path: "/help" },
         { name: "Schedule Pinterest Pins", path: "/help/schedule-pinterest-posts" },
       ]}
+      jsonLd={[howToJsonLd, faqJsonLdFor(pageFaqs)]}
+      title={<>How to schedule Pinterest <em className="s">Pins</em></>}
+      lede={
+        <>
+          To schedule a Pinterest Pin, connect Pinterest with its official login in {BRAND.name}, pick a destination
+          board, add an image, title and link, then choose a date and time. {state === "live" ? (
+            <>
+              {BRAND.name} creates the Pin through the official Pinterest API at that moment.
+            </>
+          ) : (
+            <>
+              Pinterest publishing in {BRAND.name} is {availabilityPhrase(state, "Pinterest")}, so these steps work
+              once it is switched on.
+            </>
+          )} Here is exactly how it works, step by step.
+        </>
+      }
+      media={SITE.pinterestPhotographingBreakfast}
+      mock={<MockNetworkPost id="pinterest" network="Pinterest" kind="Pin" />}
+      faqs={pageFaqs}
+      related={related}
+      footnote={
+        <>
+          New to {BRAND.name}?{" "}
+          <Link className={s.vlink} href="/signup">Create a free account</Link>{" "}
+          or email{" "}
+          <a className={s.vlink} href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>.
+        </>
+      }
+      ctaId="help-pinterest"
     >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(howToJsonLd).replace(/</g, "\\u003c") }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLdFor(pageFaqs)).replace(/</g, "\\u003c") }}
-      />
-      <header className="hero">
-        <div className={s.heroText}>
-          <p className="eyebrow">Guide</p>
-            <h1>
-              How to schedule Pinterest <em className="s">Pins</em>
-            </h1>
-          <p className="lede">
-            To schedule a Pinterest Pin, connect Pinterest with its official login in {BRAND.name}, pick a destination
-            board, add an image, title and link, then choose a date and time. {state === "live" ? (
-              <>
-                {BRAND.name} creates the Pin through the official Pinterest API at that moment.
-              </>
-            ) : (
-              <>
-                Pinterest publishing in {BRAND.name} is {availabilityPhrase(state, "Pinterest")}, so these steps work
-                once it is switched on.
-              </>
-            )} Here is exactly how it works, step by step.
+      <HelpSection title="What you need">
+        <HelpChecklist>
+          <li>
+            A Pinterest account connected to {BRAND.name} through Pinterest&apos;s official login with permission to
+            read your boards and create Pins.
+          </li>
+          <li>
+            A destination board, plus one JPG or PNG image of up to 20 MB (or up to five images for a carousel).
+          </li>
+          <li>A Pin title and description, and an optional destination link for the page behind the image.</li>
+        </HelpChecklist>
+        <HelpCallout tone="note">
+          <p>
+            Prefer the product page? See the{" "}
+            <Link className={s.vlink} href="/pinterest-scheduler">
+              Pinterest scheduler
+            </Link>{" "}
+            for boards, image limits and publishing on one calendar.
           </p>
-        </div>
-        <HelpGuideIllustration variant="schedule" className="hero-art" />
-      </header>
+        </HelpCallout>
+      </HelpSection>
 
-      <section style={{ paddingTop: 40 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>What you need</h2>
-            <ul>
-              <li>
-                A Pinterest account connected to {BRAND.name} through Pinterest&apos;s official login with permission to
-                read your boards and create Pins.
-              </li>
-              <li>
-                A destination board, plus one JPG or PNG image of up to 20 MB (or up to five images for a carousel).
-              </li>
-              <li>A Pin title and description, and an optional destination link for the page behind the image.</li>
-            </ul>
-            <p>
-              Prefer the product page? See the{" "}
-              <Link className={s.vlink} href="/pinterest-scheduler">
-                Pinterest scheduler
-              </Link>{" "}
-              for boards, image limits and publishing on one calendar.
-            </p>
-          </div>
-        </div>
-      </section>
+      <HelpSection title="Step by step">
+        <HelpSteps steps={steps} />
+      </HelpSection>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>Step by step</h2>
-            {steps.map((st, i) => (
-              <div key={st.name} id={`step-${i + 1}`}>
-                <h3>
-                  Step {i + 1}: {st.name}
-                </h3>
-                <p>{st.body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>What you can schedule on Pinterest</h2>
-            <div className={s.tableWrap}>
-              <table className={s.table}>
-                <thead>
-                  <tr>
-                    <th className={s.th} scope="col">Type</th>
-                    <th className={s.th} scope="col">Limit</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td className={s.td}>Image format</td>
-                    <td className={s.td}>JPG or PNG</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Image size</td>
-                    <td className={s.td}>up to 20 MB per file</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Images per Pin</td>
-                    <td className={s.td}>one image, or a carousel of up to five</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Pin types</td>
-                    <td className={s.td}>image Pins only, no video Pins yet</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Pin details</td>
-                    <td className={s.td}>title, description and optional destination link</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Scheduling</td>
-                    <td className={s.td}>date, time and time zone in one queue</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Questions</p>
-            <h2>FAQ</h2>
-          </div>
-          <div className="faq">
-            {pageFaqs.map((f) => (
-              <details key={f.q}>
-                <summary>{f.q}</summary>
-                <p>{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>Related guides</h2>
-            <ul>
-              {related.map((r) => (
-                <li key={r.href}>
-                  <Link className={s.vlink} href={r.href}>
-                    {r.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <p className="small" style={{ textAlign: "center", marginTop: "20px" }}>
-        New to {BRAND.name}?{" "}
-        <Link className={s.vlink} href="/signup">Create a free account</Link>{" "}
-        or email{" "}
-        <a className={s.vlink} href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>.
-      </p>
-    </PublicShell>
+      <HelpSection title="What you can schedule on Pinterest">
+        <HelpTable>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Type</th>
+                <th scope="col">Limit</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Image format</td>
+                <td>JPG or PNG</td>
+              </tr>
+              <tr>
+                <td>Image size</td>
+                <td>up to 20 MB per file</td>
+              </tr>
+              <tr>
+                <td>Images per Pin</td>
+                <td>one image, or a carousel of up to five</td>
+              </tr>
+              <tr>
+                <td>Pin types</td>
+                <td>image Pins only, no video Pins yet</td>
+              </tr>
+              <tr>
+                <td>Pin details</td>
+                <td>title, description and optional destination link</td>
+              </tr>
+              <tr>
+                <td>Scheduling</td>
+                <td>date, time and time zone in one queue</td>
+              </tr>
+            </tbody>
+          </table>
+        </HelpTable>
+      </HelpSection>
+    </HelpArticle>
   );
 }

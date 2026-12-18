@@ -3,8 +3,9 @@ import { withSocial } from "@/lib/page-metadata";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { publisherRef } from "@/lib/tool-schema";
-import HelpGuideIllustration from "@/components/HelpGuideIllustration";
-import PublicShell from "@/components/PublicShell";
+import { HelpArticle, HelpChecklist, HelpSection, HelpSteps, HelpTable } from "@/components/help/HelpArticle";
+import { MockNetworkPost } from "@/components/home/HomeMocks";
+import { SITE } from "@/components/site/media";
 import s from "@/components/site.module.css";
 
 export const metadata: Metadata = withSocial({
@@ -125,142 +126,78 @@ const related = [
 
 export default function ScheduleThreadsPostsHelpPage() {
   return (
-    <PublicShell className={`${s.sched} ${s.pub}`}
+    <HelpArticle
       breadcrumbs={[
         { name: "Help center", path: "/help" },
         { name: "Schedule Threads Posts", path: "/help/schedule-threads-posts" },
       ]}
+      jsonLd={[articleJsonLd, faqJsonLd]}
+      title={<>How to schedule Threads <em className="s">posts</em></>}
+      lede={
+        <>
+          Connect Threads, open the Calendar, write your post, pick Threads and a time, and {BRAND.name} publishes it
+          automatically. Here is exactly what a scheduled Threads post needs, step by step.
+        </>
+      }
+      media={SITE.threadsPhoneOnBalcony}
+      mock={<MockNetworkPost id="threads" network="Threads" kind="Thread" />}
+      faqs={faqs}
+      related={related}
+      footnote={
+        <>
+          New to {BRAND.name}?{" "}
+          <Link className={s.vlink} href="/signup">Create a free account</Link>{" "}
+          or email{" "}
+          <a className={s.vlink} href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>.
+        </>
+      }
+      ctaId="help-threads"
     >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd).replace(/</g, "\\u003c") }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}
-      />
-      <header className="hero">
-        <div className={s.heroText}>
-          <p className="eyebrow">Guide</p>
-            <h1>
-              How to schedule Threads <em className="s">posts</em>
-            </h1>
-          <p className="lede">
-            Connect Threads, open the Calendar, write your post, pick Threads and a time, and {BRAND.name} publishes it
-            automatically. Here is exactly what a scheduled Threads post needs, step by step.
-          </p>
-        </div>
-        <HelpGuideIllustration variant="schedule" className="hero-art" />
-      </header>
+      <HelpSection title="What you need">
+        <HelpChecklist>
+          <li>
+            A Threads account connected to {BRAND.name} through Meta&apos;s official login.
+          </li>
+          <li>
+            Your post text, up to 500 characters, and optionally one public image or video link.
+          </li>
+        </HelpChecklist>
+      </HelpSection>
 
-      <section style={{ paddingTop: 40 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>What you need</h2>
-            <ul>
-              <li>
-                A Threads account connected to {BRAND.name} through Meta&apos;s official login.
-              </li>
-              <li>
-                Your post text, up to 500 characters, and optionally one public image or video link.
-              </li>
-            </ul>
-          </div>
-        </div>
-      </section>
+      <HelpSection title="Step by step">
+        <HelpSteps steps={steps} />
+      </HelpSection>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>Step by step</h2>
-            {steps.map((st, i) => (
-              <div key={st.name}>
-                <h3>
-                  Step {i + 1}: {st.name}
-                </h3>
-                <p>{st.body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>What you can post to Threads</h2>
-            <div className={s.tableWrap}>
-              <table className={s.table}>
-                <thead>
-                  <tr>
-                    <th className={s.th} scope="col">Type</th>
-                    <th className={s.th} scope="col">Limit</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td className={s.td}>Text</td>
-                    <td className={s.td}>up to 500 characters</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Image</td>
-                    <td className={s.td}>one public image link</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Video</td>
-                    <td className={s.td}>one public video link</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Image + video together</td>
-                    <td className={s.td}>not supported</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Questions</p>
-            <h2>FAQ</h2>
-          </div>
-          <div className="faq">
-            {faqs.map((f) => (
-              <details key={f.q}>
-                <summary>{f.q}</summary>
-                <p>{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>Related guides</h2>
-            <ul>
-              {related.map((r) => (
-                <li key={r.href}>
-                  <Link className={s.vlink} href={r.href}>
-                    {r.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <p className="small" style={{ textAlign: "center", marginTop: "20px" }}>
-        New to {BRAND.name}?{" "}
-        <Link className={s.vlink} href="/signup">Create a free account</Link>{" "}
-        or email{" "}
-        <a className={s.vlink} href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>.
-      </p>
-    </PublicShell>
+      <HelpSection title="What you can post to Threads">
+        <HelpTable>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Type</th>
+                <th scope="col">Limit</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Text</td>
+                <td>up to 500 characters</td>
+              </tr>
+              <tr>
+                <td>Image</td>
+                <td>one public image link</td>
+              </tr>
+              <tr>
+                <td>Video</td>
+                <td>one public video link</td>
+              </tr>
+              <tr>
+                <td>Image + video together</td>
+                <td>not supported</td>
+              </tr>
+            </tbody>
+          </table>
+        </HelpTable>
+      </HelpSection>
+    </HelpArticle>
   );
 }

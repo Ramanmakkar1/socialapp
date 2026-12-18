@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { withSocial } from "@/lib/page-metadata";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
-import HelpGuideIllustration from "@/components/HelpGuideIllustration";
 import { networkAvailability, availabilityPhrase } from "@/components/ChannelStatusNote";
-import PublicShell from "@/components/PublicShell";
+import { HelpArticle, HelpChecklist, HelpSection, HelpSteps, HelpTable } from "@/components/help/HelpArticle";
+import { MockNetworkPost } from "@/components/home/HomeMocks";
+import { SITE } from "@/components/site/media";
 import s from "@/components/site.module.css";
 
 export const revalidate = 600;
@@ -154,162 +155,98 @@ export default function ScheduleTikTokPostsHelpPage() {
             : f
         );
   return (
-    <PublicShell className={`${s.sched} ${s.pub}`}
+    <HelpArticle
       breadcrumbs={[
         { name: "Help center", path: "/help" },
         { name: "Schedule TikTok Videos", path: "/help/schedule-tiktok-posts" },
       ]}
+      jsonLd={[howToJsonLdFor(state), faqJsonLdFor(pageFaqs)]}
+      title={<>How to schedule TikTok <em className="s">videos</em></>}
+      lede={
+        <>
+          To schedule a TikTok video, connect TikTok in {BRAND.name} with TikTok&apos;s official login, upload a
+          vertical video, write a caption and pick a date and time.{" "}
+          {state !== "live" ? (
+            <>
+              TikTok publishing is {availabilityPhrase(state, "TikTok")}; once it is on, {BRAND.name} publishes it or
+              sends it to your TikTok inbox at that moment.
+            </>
+          ) : (
+            <>
+              {BRAND.name} then publishes it, or sends it to your TikTok inbox, at that moment.
+            </>
+          )}{" "}
+          Here is exactly how it works, step by step.
+        </>
+      }
+      media={SITE.tiktokCreatorNeonTripod}
+      mock={<MockNetworkPost id="tiktok" network="TikTok" kind="Video" />}
+      faqs={pageFaqs}
+      related={related}
+      footnote={
+        <>
+          New to {BRAND.name}?{" "}
+          <Link className={s.vlink} href="/signup">Create a free account</Link>{" "}
+          or email{" "}
+          <a className={s.vlink} href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>.
+        </>
+      }
+      ctaId="help-tiktok"
     >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(howToJsonLdFor(state)).replace(/</g, "\\u003c") }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLdFor(pageFaqs)).replace(/</g, "\\u003c") }}
-      />
-      <header className="hero">
-        <div className={s.heroText}>
-          <p className="eyebrow">Guide</p>
-            <h1>
-              How to schedule TikTok <em className="s">videos</em>
-            </h1>
-          <p className="lede">
-            To schedule a TikTok video, connect TikTok in {BRAND.name} with TikTok&apos;s official login, upload a
-            vertical video, write a caption and pick a date and time.{" "}
-            {state !== "live" ? (
-              <>
-                TikTok publishing is {availabilityPhrase(state, "TikTok")}; once it is on, {BRAND.name} publishes it or
-                sends it to your TikTok inbox at that moment.
-              </>
-            ) : (
-              <>
-                {BRAND.name} then publishes it, or sends it to your TikTok inbox, at that moment.
-              </>
-            )}{" "}
-            Here is exactly how it works, step by step.
-          </p>
-        </div>
-        <HelpGuideIllustration variant="schedule" className="hero-art" />
-      </header>
+      <HelpSection title="What you need">
+        <HelpChecklist>
+          <li>
+            A TikTok account connected to {BRAND.name} through TikTok&apos;s official Login Kit with permission to
+            post videos.
+          </li>
+          <li>
+            A vertical MP4 or MOV video from 3 seconds to 10 minutes, up to 1 GB, plus a caption for the post.
+          </li>
+        </HelpChecklist>
+      </HelpSection>
 
-      <section style={{ paddingTop: 40 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>What you need</h2>
-            <ul>
-              <li>
-                A TikTok account connected to {BRAND.name} through TikTok&apos;s official Login Kit with permission to
-                post videos.
-              </li>
-              <li>
-                A vertical MP4 or MOV video from 3 seconds to 10 minutes, up to 1 GB, plus a caption for the post.
-              </li>
-            </ul>
-          </div>
-        </div>
-      </section>
+      <HelpSection title="Step by step">
+        <HelpSteps steps={steps} />
+      </HelpSection>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>Step by step</h2>
-            {steps.map((st, i) => (
-              <div key={st.name} id={`step-${i + 1}`}>
-                <h3>
-                  Step {i + 1}: {st.name}
-                </h3>
-                <p>{st.body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>What you can post to TikTok</h2>
-            <div className={s.tableWrap}>
-              <table className={s.table}>
-                <thead>
-                  <tr>
-                    <th className={s.th} scope="col">Type</th>
-                    <th className={s.th} scope="col">Limit</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td className={s.td}>Video format</td>
-                    <td className={s.td}>MP4 or MOV</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Video length</td>
-                    <td className={s.td}>3 seconds to 10 minutes</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Video size</td>
-                    <td className={s.td}>up to 1 GB (250 MB on Free)</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Best aspect ratio</td>
-                    <td className={s.td}>9:16, for example 1080×1920</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Publishing</td>
-                    <td className={s.td}>direct post or send to TikTok inbox</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Scheduling</td>
-                    <td className={s.td}>date, time and time zone in one queue</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Questions</p>
-            <h2>FAQ</h2>
-          </div>
-          <div className="faq">
-            {pageFaqs.map((f) => (
-              <details key={f.q}>
-                <summary>{f.q}</summary>
-                <p>{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>Related guides</h2>
-            <ul>
-              {related.map((r) => (
-                <li key={r.href}>
-                  <Link className={s.vlink} href={r.href}>
-                    {r.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <p className="small" style={{ textAlign: "center", marginTop: "20px" }}>
-        New to {BRAND.name}?{" "}
-        <Link className={s.vlink} href="/signup">Create a free account</Link>{" "}
-        or email{" "}
-        <a className={s.vlink} href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>.
-      </p>
-    </PublicShell>
+      <HelpSection title="What you can post to TikTok">
+        <HelpTable>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Type</th>
+                <th scope="col">Limit</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Video format</td>
+                <td>MP4 or MOV</td>
+              </tr>
+              <tr>
+                <td>Video length</td>
+                <td>3 seconds to 10 minutes</td>
+              </tr>
+              <tr>
+                <td>Video size</td>
+                <td>up to 1 GB (250 MB on Free)</td>
+              </tr>
+              <tr>
+                <td>Best aspect ratio</td>
+                <td>9:16, for example 1080×1920</td>
+              </tr>
+              <tr>
+                <td>Publishing</td>
+                <td>direct post or send to TikTok inbox</td>
+              </tr>
+              <tr>
+                <td>Scheduling</td>
+                <td>date, time and time zone in one queue</td>
+              </tr>
+            </tbody>
+          </table>
+        </HelpTable>
+      </HelpSection>
+    </HelpArticle>
   );
 }

@@ -3,8 +3,9 @@ import { withSocial } from "@/lib/page-metadata";
 import { networkAvailability } from "@/components/ChannelStatusNote";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
-import HelpGuideIllustration from "@/components/HelpGuideIllustration";
-import PublicShell from "@/components/PublicShell";
+import { HelpArticle, HelpCallout, HelpChecklist, HelpSection, HelpSteps, HelpTable } from "@/components/help/HelpArticle";
+import { MockNetworkPost } from "@/components/home/HomeMocks";
+import { SITE } from "@/components/site/media";
 import s from "@/components/site.module.css";
 
 const PATH = "/help/schedule-x-posts";
@@ -172,155 +173,93 @@ const related = [
 
 export default function ScheduleXPostsHelpPage() {
   return (
-    <PublicShell className={`${s.sched} ${s.pub}`}
+    <HelpArticle
       breadcrumbs={[
         { name: "Help center", path: "/help" },
         { name: "Schedule X Posts", path: PATH },
       ]}
+      jsonLd={[howToJsonLd, faqJsonLd]}
+      title={<>How to schedule X (Twitter) <em className="s">posts</em></>}
+      lede={
+        <>
+          To schedule an X post, connect your X account through its official OAuth screen in {BRAND.name}, write the
+          post, add images or one video, then choose a date and time. {BRAND.name} publishes it through X&apos;s
+          official API at that moment. Here is exactly how it works, step by step.
+        </>
+      }
+      media={SITE.threadsPhoneAndCoffee}
+      mock={<MockNetworkPost id="x" network="X" kind="Post" />}
+      faqs={faqs}
+      related={related}
+      footnote={
+        <>
+          New to {BRAND.name}?{" "}
+          <Link className={s.vlink} href="/signup">Create a free account</Link>{" "}
+          or email{" "}
+          <a className={s.vlink} href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>.
+        </>
+      }
+      ctaId="help-x"
     >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(howToJsonLd).replace(/</g, "\\u003c") }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}
-      />
-      <header className="hero">
-        <div className={s.heroText}>
-          <p className="eyebrow">Guide</p>
-            <h1>
-              How to schedule X (Twitter) <em className="s">posts</em>
-            </h1>
-          <p className="lede">
-            To schedule an X post, connect your X account through its official OAuth screen in {BRAND.name}, write the
-            post, add images or one video, then choose a date and time. {BRAND.name} publishes it through X&apos;s
-            official API at that moment. Here is exactly how it works, step by step.
+      <HelpSection title="What you need">
+        <HelpChecklist>
+          <li>An X account connected to {BRAND.name} through X&apos;s official OAuth sign-in.</li>
+          <li>Your post text, up to{" "}<Link className={s.vlink} href="/tools/x-character-counter">280 characters</Link>{" "}for standard X accounts.</li>
+          <li>Optionally, up to 4 images of 5 MB each or one video of up to 512 MB.</li>
+        </HelpChecklist>
+        <HelpCallout tone="note">
+          <p>
+            Prefer the product page? See the{" "}
+            <Link className={s.vlink} href="/x-scheduler">
+              X scheduler features and media limits
+            </Link>{" "}
+            for publishing through the official X API on one calendar.
           </p>
-        </div>
-        <HelpGuideIllustration variant="schedule" className="hero-art" />
-      </header>
+        </HelpCallout>
+      </HelpSection>
 
-      <section style={{ paddingTop: 40 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>What you need</h2>
-            <ul>
-              <li>An X account connected to {BRAND.name} through X&apos;s official OAuth sign-in.</li>
-              <li>Your post text, up to{" "}<Link className={s.vlink} href="/tools/x-character-counter">280 characters</Link>{" "}for standard X accounts.</li>
-              <li>Optionally, up to 4 images of 5 MB each or one video of up to 512 MB.</li>
-            </ul>
-            <p>
-              Prefer the product page? See the{" "}
-              <Link className={s.vlink} href="/x-scheduler">
-                X scheduler features and media limits
-              </Link>{" "}
-              for publishing through the official X API on one calendar.
-            </p>
-          </div>
-        </div>
-      </section>
+      <HelpSection title="Step by step">
+        <HelpSteps steps={steps} />
+      </HelpSection>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>Step by step</h2>
-            {steps.map((st, i) => (
-              <div key={st.name} id={`step-${i + 1}`}>
-                <h3>
-                  Step {i + 1}: {st.name}
-                </h3>
-                <p>{st.body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>What you can schedule on X</h2>
-            <div className={s.tableWrap}>
-              <table className={s.table}>
-                <thead>
-                  <tr>
-                    <th className={s.th} scope="col">Type</th>
-                    <th className={s.th} scope="col">Limit</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td className={s.td}>Post text</td>
-                    <td className={s.td}>up to 280 characters for standard accounts</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Images</td>
-                    <td className={s.td}>up to 4 images, each up to 5 MB</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Video</td>
-                    <td className={s.td}>one video up to 512 MB instead of images</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Media upload</td>
-                    <td className={s.td}>official X v2 chunked upload</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Scheduling</td>
-                    <td className={s.td}>week and month calendar with one publishing queue</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Publishing status</td>
-                    <td className={s.td}>published or failed, with retries</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Questions</p>
-            <h2>FAQ</h2>
-          </div>
-          <div className="faq">
-            {faqs.map((f) => (
-              <details key={f.q}>
-                <summary>{f.q}</summary>
-                <p>{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>Related guides</h2>
-            <ul>
-              {related.map((r) => (
-                <li key={r.href}>
-                  <Link className={s.vlink} href={r.href}>
-                    {r.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <p className="small" style={{ textAlign: "center", marginTop: "20px" }}>
-        New to {BRAND.name}?{" "}
-        <Link className={s.vlink} href="/signup">Create a free account</Link>{" "}
-        or email{" "}
-        <a className={s.vlink} href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>.
-      </p>
-    </PublicShell>
+      <HelpSection title="What you can schedule on X">
+        <HelpTable>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Type</th>
+                <th scope="col">Limit</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Post text</td>
+                <td>up to 280 characters for standard accounts</td>
+              </tr>
+              <tr>
+                <td>Images</td>
+                <td>up to 4 images, each up to 5 MB</td>
+              </tr>
+              <tr>
+                <td>Video</td>
+                <td>one video up to 512 MB instead of images</td>
+              </tr>
+              <tr>
+                <td>Media upload</td>
+                <td>official X v2 chunked upload</td>
+              </tr>
+              <tr>
+                <td>Scheduling</td>
+                <td>week and month calendar with one publishing queue</td>
+              </tr>
+              <tr>
+                <td>Publishing status</td>
+                <td>published or failed, with retries</td>
+              </tr>
+            </tbody>
+          </table>
+        </HelpTable>
+      </HelpSection>
+    </HelpArticle>
   );
 }

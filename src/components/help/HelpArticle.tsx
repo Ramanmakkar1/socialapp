@@ -139,9 +139,9 @@ export function HelpFaq({ faqs, title = "FAQ", eyebrow = "Questions" }: { faqs: 
   );
 }
 
-type TocItem = { id: string; label: string };
+export type TocItem = { id: string; label: string };
 
-function Toc({ items }: { items: TocItem[] }) {
+export function Toc({ items }: { items: TocItem[] }) {
   if (items.length < 2) return null;
   const list = (
     <ol>

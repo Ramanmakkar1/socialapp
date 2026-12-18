@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { withSocial } from "@/lib/page-metadata";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
-import HelpGuideIllustration from "@/components/HelpGuideIllustration";
-import PublicShell from "@/components/PublicShell";
+import { HelpArticle, HelpCallout, HelpChecklist, HelpSection, HelpSteps, HelpTable } from "@/components/help/HelpArticle";
+import { MockNetworkPost } from "@/components/home/HomeMocks";
+import { SITE } from "@/components/site/media";
 import s from "@/components/site.module.css";
 
 export const metadata: Metadata = withSocial({
@@ -153,181 +154,114 @@ const related = [
 
 export default function ScheduleYouTubeVideosHelpPage() {
   return (
-    <PublicShell className={`${s.sched} ${s.pub}`}
+    <HelpArticle
       breadcrumbs={[
         { name: "Help center", path: "/help" },
         { name: "Schedule YouTube Videos", path: "/help/schedule-youtube-videos" },
       ]}
+      jsonLd={[howToJsonLd, faqJsonLd]}
+      title={<>How to schedule YouTube <em className="s">videos and Shorts</em></>}
+      lede={
+        <>
+          To schedule a YouTube video or Short, connect your channel with Google sign-in in {BRAND.name}, attach the
+          video, add its title, description and tags, choose privacy, then pick a date and time. {BRAND.name} uploads it
+          through the official YouTube Data API and shows the result in your queue. Here is exactly how it works, step by
+          step.
+        </>
+      }
+      media={SITE.youtubeCreatorTalkingToCamera}
+      mock={<MockNetworkPost id="youtube" network="YouTube" kind="Video" />}
+      faqs={faqs}
+      related={related}
+      footnote={
+        <>
+          New to {BRAND.name}?{" "}
+          <Link className={s.vlink} href="/signup">Create a free account</Link>{" "}
+          or email{" "}
+          <a className={s.vlink} href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>.
+        </>
+      }
+      ctaId="help-youtube"
     >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(howToJsonLd).replace(/</g, "\\u003c") }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}
-      />
-      <header className="hero">
-        <div className={s.heroText}>
-          <p className="eyebrow">Guide</p>
-            <h1>
-              How to schedule YouTube <em className="s">videos and Shorts</em>
-            </h1>
-          <p className="lede">
-            To schedule a YouTube video or Short, connect your channel with Google sign-in in {BRAND.name}, attach the
-            video, add its title, description and tags, choose privacy, then pick a date and time. {BRAND.name} uploads it
-            through the official YouTube Data API and shows the result in your queue. Here is exactly how it works, step by
-            step.
+      <HelpSection title="What you need">
+        <HelpChecklist>
+          <li>
+            A YouTube channel connected in Settings &gt; Channels through Google&apos;s official sign-in, with
+            permission to upload videos.
+          </li>
+          <li>One MP4 or MOV video within your plan&apos;s file-size limit and the 2 GB YouTube limit.</li>
+          <li>A video title of up to 100 characters, plus a description and any tags you want to include.</li>
+        </HelpChecklist>
+        <HelpCallout tone="note">
+          <p>
+            Prefer the product page? See the{" "}
+            <Link className={s.vlink} href="/youtube-scheduler">
+              YouTube scheduler
+            </Link>{" "}
+            for videos, Shorts, privacy settings and publishing on one calendar.
           </p>
-        </div>
-        <HelpGuideIllustration variant="schedule" className="hero-art" />
-      </header>
+        </HelpCallout>
+      </HelpSection>
 
-      <section style={{ paddingTop: 40 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>What you need</h2>
-            <ul>
-              <li>
-                A YouTube channel connected in Settings &gt; Channels through Google&apos;s official sign-in, with
-                permission to upload videos.
-              </li>
-              <li>One MP4 or MOV video within your plan&apos;s file-size limit and the 2 GB YouTube limit.</li>
-              <li>A video title of up to 100 characters, plus a description and any tags you want to include.</li>
-            </ul>
-            <p>
-              Prefer the product page? See the{" "}
-              <Link className={s.vlink} href="/youtube-scheduler">
-                YouTube scheduler
-              </Link>{" "}
-              for videos, Shorts, privacy settings and publishing on one calendar.
-            </p>
-          </div>
-        </div>
-      </section>
+      <HelpSection title="Step by step">
+        <HelpSteps steps={steps} />
+      </HelpSection>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>Step by step</h2>
-            {steps.map((st, i) => (
-              <div key={st.name} id={`step-${i + 1}`}>
-                <h3>
-                  Step {i + 1}: {st.name}
-                </h3>
-                <p>{st.body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <HelpSection title="What you can schedule on YouTube">
+        <HelpTable>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Setting</th>
+                <th scope="col">What Poskoo supports</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Video format</td>
+                <td>MP4 or MOV</td>
+              </tr>
+              <tr>
+                <td>Video size</td>
+                <td>up to 2 GB, with a lower limit on some plans</td>
+              </tr>
+              <tr>
+                <td>Video title</td>
+                <td>required, up to 100 characters</td>
+              </tr>
+              <tr>
+                <td>Video details</td>
+                <td>description and optional comma-separated tags</td>
+              </tr>
+              <tr>
+                <td>Privacy</td>
+                <td>public, unlisted or private</td>
+              </tr>
+              <tr>
+                <td>Shorts</td>
+                <td>Short option for vertical videos under 60 seconds</td>
+              </tr>
+              <tr>
+                <td>Scheduling</td>
+                <td>date and time in your time zone, with calendar and queue status</td>
+              </tr>
+            </tbody>
+          </table>
+        </HelpTable>
+      </HelpSection>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>What you can schedule on YouTube</h2>
-            <div className={s.tableWrap}>
-              <table className={s.table}>
-                <thead>
-                  <tr>
-                    <th className={s.th} scope="col">Setting</th>
-                    <th className={s.th} scope="col">What Poskoo supports</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td className={s.td}>Video format</td>
-                    <td className={s.td}>MP4 or MOV</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Video size</td>
-                    <td className={s.td}>up to 2 GB, with a lower limit on some plans</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Video title</td>
-                    <td className={s.td}>required, up to 100 characters</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Video details</td>
-                    <td className={s.td}>description and optional comma-separated tags</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Privacy</td>
-                    <td className={s.td}>public, unlisted or private</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Shorts</td>
-                    <td className={s.td}>Short option for vertical videos under 60 seconds</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Scheduling</td>
-                    <td className={s.td}>date and time in your time zone, with calendar and queue status</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>What should I do if the YouTube upload fails?</h2>
-            <p>
-              Open the failed post in the queue and read the error. {BRAND.name} retries an interrupted upload with a new
-              resumable session; if it still fails, fix the cause and retry the post.
-            </p>
-            <ul>
-              <li>If Google access has expired, reconnect the YouTube channel in Settings &gt; Channels.</li>
-              <li>Check that the file is MP4 or MOV and within both your plan limit and the 2 GB YouTube limit.</li>
-              <li>Check that the required title is present and is no longer than 100 characters.</li>
-              <li>Return to the calendar or queue, retry the post and check its publishing status again.</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Questions</p>
-            <h2>FAQ</h2>
-          </div>
-          <div className="faq">
-            {faqs.map((f) => (
-              <details key={f.q}>
-                <summary>{f.q}</summary>
-                <p>{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>Related guides</h2>
-            <ul>
-              {related.map((r) => (
-                <li key={r.href}>
-                  <Link className={s.vlink} href={r.href}>
-                    {r.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <p className="small" style={{ textAlign: "center", marginTop: "20px" }}>
-        New to {BRAND.name}?{" "}
-        <Link className={s.vlink} href="/signup">Create a free account</Link>{" "}
-        or email{" "}
-        <a className={s.vlink} href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>.
-      </p>
-    </PublicShell>
+      <HelpSection title="What should I do if the YouTube upload fails?">
+        <p>
+          Open the failed post in the queue and read the error. {BRAND.name} retries an interrupted upload with a new
+          resumable session; if it still fails, fix the cause and retry the post.
+        </p>
+        <ul>
+          <li>If Google access has expired, reconnect the YouTube channel in Settings &gt; Channels.</li>
+          <li>Check that the file is MP4 or MOV and within both your plan limit and the 2 GB YouTube limit.</li>
+          <li>Check that the required title is present and is no longer than 100 characters.</li>
+          <li>Return to the calendar or queue, retry the post and check its publishing status again.</li>
+        </ul>
+      </HelpSection>
+    </HelpArticle>
   );
 }

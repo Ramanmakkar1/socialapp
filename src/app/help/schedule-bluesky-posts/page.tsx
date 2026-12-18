@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { withSocial } from "@/lib/page-metadata";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
-import HelpGuideIllustration from "@/components/HelpGuideIllustration";
-import PublicShell from "@/components/PublicShell";
+import { HelpArticle, HelpCallout, HelpChecklist, HelpSection, HelpSteps, HelpTable } from "@/components/help/HelpArticle";
+import { MockNetworkPost } from "@/components/home/HomeMocks";
+import { SITE } from "@/components/site/media";
 import s from "@/components/site.module.css";
 
 export const metadata: Metadata = withSocial({
@@ -144,158 +145,96 @@ const related = [
 
 export default function ScheduleBlueskyPostsHelpPage() {
   return (
-    <PublicShell className={`${s.sched} ${s.pub}`}
+    <HelpArticle
       breadcrumbs={[
         { name: "Help center", path: "/help" },
         { name: "Schedule Bluesky Posts", path: "/help/schedule-bluesky-posts" },
       ]}
+      jsonLd={[howToJsonLd, faqJsonLd]}
+      title={<>How to schedule Bluesky <em className="s">posts</em></>}
+      lede={
+        <>
+          To schedule a Bluesky post, create an app password, connect your handle in {BRAND.name} Settings → Channels,
+          write up to 300 characters, add up to 4 images if needed and pick a time. {BRAND.name} publishes the post and
+          shows its status; you never need to share your main Bluesky password.
+        </>
+      }
+      media={SITE.blueskyLaptopAtOutdoorCafe}
+      mock={<MockNetworkPost id="bluesky" network="Bluesky" kind="Post" />}
+      faqs={faqs}
+      related={related}
+      footnote={
+        <>
+          New to {BRAND.name}?{" "}
+          <Link className={s.vlink} href="/signup">Create a free account</Link>{" "}
+          or email{" "}
+          <a className={s.vlink} href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>.
+        </>
+      }
+      ctaId="help-bluesky"
     >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(howToJsonLd).replace(/</g, "\\u003c") }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}
-      />
-      <header className="hero">
-        <div className={s.heroText}>
-          <p className="eyebrow">Guide</p>
-            <h1>
-              How to schedule Bluesky <em className="s">posts</em>
-            </h1>
-          <p className="lede">
-            To schedule a Bluesky post, create an app password, connect your handle in {BRAND.name} Settings → Channels,
-            write up to 300 characters, add up to 4 images if needed and pick a time. {BRAND.name} publishes the post and
-            shows its status; you never need to share your main Bluesky password.
+      <HelpSection title="What you need">
+        <HelpChecklist>
+          <li>A Bluesky account and an app password created in Bluesky&apos;s App passwords settings.</li>
+          <li>
+            Your Bluesky handle and app password connected in {BRAND.name} Settings → Channels, never your main
+            password.
+          </li>
+          <li>Post text of up to 300 characters, with optional images, links and @mentions.</li>
+        </HelpChecklist>
+        <HelpCallout tone="note">
+          <p>
+            Prefer the product page? See the{" "}
+            <Link className={s.vlink} href="/bluesky-scheduler">
+              Bluesky scheduler
+            </Link>{" "}
+            for app passwords, image limits and publishing on one calendar.
           </p>
-        </div>
-        <HelpGuideIllustration variant="schedule" className="hero-art" />
-      </header>
+        </HelpCallout>
+      </HelpSection>
 
-      <section style={{ paddingTop: 40 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>What you need</h2>
-            <ul>
-              <li>A Bluesky account and an app password created in Bluesky&apos;s App passwords settings.</li>
-              <li>
-                Your Bluesky handle and app password connected in {BRAND.name} Settings → Channels, never your main
-                password.
-              </li>
-              <li>Post text of up to 300 characters, with optional images, links and @mentions.</li>
-            </ul>
-            <p>
-              Prefer the product page? See the{" "}
-              <Link className={s.vlink} href="/bluesky-scheduler">
-                Bluesky scheduler
-              </Link>{" "}
-              for app passwords, image limits and publishing on one calendar.
-            </p>
-          </div>
-        </div>
-      </section>
+      <HelpSection title="Step by step">
+        <HelpSteps steps={steps} />
+      </HelpSection>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>Step by step</h2>
-            {steps.map((st, i) => (
-              <div key={st.name} id={`step-${i + 1}`}>
-                <h3>
-                  Step {i + 1}: {st.name}
-                </h3>
-                <p>{st.body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>What you can schedule on Bluesky</h2>
-            <div className={s.tableWrap}>
-              <table className={s.table}>
-                <thead>
-                  <tr>
-                    <th className={s.th} scope="col">Type</th>
-                    <th className={s.th} scope="col">Limit or behaviour</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td className={s.td}>Post text</td>
-                    <td className={s.td}>up to 300 characters</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Images per post</td>
-                    <td className={s.td}>up to 4</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Image size</td>
-                    <td className={s.td}>1 MB or smaller after processing; larger images are shrunk when possible</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Post types</td>
-                    <td className={s.td}>text and image posts; no video yet</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Links and mentions</td>
-                    <td className={s.td}>clickable facets, with a preview card for the first link when no images are attached</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Scheduling</td>
-                    <td className={s.td}>date, time and time zone in one queue with published or failed status</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Questions</p>
-            <h2>FAQ</h2>
-          </div>
-          <div className="faq">
-            {faqs.map((f) => (
-              <details key={f.q}>
-                <summary>{f.q}</summary>
-                <p>{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>Related guides</h2>
-            <ul>
-              {related.map((r) => (
-                <li key={r.href}>
-                  <Link className={s.vlink} href={r.href}>
-                    {r.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <p className="small" style={{ textAlign: "center", marginTop: "20px" }}>
-        New to {BRAND.name}?{" "}
-        <Link className={s.vlink} href="/signup">Create a free account</Link>{" "}
-        or email{" "}
-        <a className={s.vlink} href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>.
-      </p>
-    </PublicShell>
+      <HelpSection title="What you can schedule on Bluesky">
+        <HelpTable>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Type</th>
+                <th scope="col">Limit or behaviour</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Post text</td>
+                <td>up to 300 characters</td>
+              </tr>
+              <tr>
+                <td>Images per post</td>
+                <td>up to 4</td>
+              </tr>
+              <tr>
+                <td>Image size</td>
+                <td>1 MB or smaller after processing; larger images are shrunk when possible</td>
+              </tr>
+              <tr>
+                <td>Post types</td>
+                <td>text and image posts; no video yet</td>
+              </tr>
+              <tr>
+                <td>Links and mentions</td>
+                <td>clickable facets, with a preview card for the first link when no images are attached</td>
+              </tr>
+              <tr>
+                <td>Scheduling</td>
+                <td>date, time and time zone in one queue with published or failed status</td>
+              </tr>
+            </tbody>
+          </table>
+        </HelpTable>
+      </HelpSection>
+    </HelpArticle>
   );
 }

@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { withSocial } from "@/lib/page-metadata";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
-import HelpGuideIllustration from "@/components/HelpGuideIllustration";
-import PublicShell from "@/components/PublicShell";
+import { HelpArticle, HelpChecklist, HelpSection, HelpSteps, HelpTable } from "@/components/help/HelpArticle";
+import { MockNetworkPost } from "@/components/home/HomeMocks";
+import { SITE } from "@/components/site/media";
 import s from "@/components/site.module.css";
 
 export const metadata: Metadata = withSocial({
@@ -129,145 +130,81 @@ const related = [
 
 export default function ScheduleLinkedInPostsHelpPage() {
   return (
-    <PublicShell className={`${s.sched} ${s.pub}`}
+    <HelpArticle
       breadcrumbs={[
         { name: "Help center", path: "/help" },
         { name: "Schedule LinkedIn Posts", path: "/help/schedule-linkedin-posts" },
       ]}
+      jsonLd={[howToJsonLd, faqJsonLd]}
+      title={<>How to schedule LinkedIn <em className="s">posts</em></>}
+      lede={
+        <>
+          To schedule a LinkedIn post, connect your profile in {BRAND.name} with LinkedIn&apos;s official sign-in,
+          write the post, add an image, and pick a date and time. {BRAND.name} then publishes it to your personal
+          profile at that moment. Here is exactly how it works, step by step.
+        </>
+      }
+      media={SITE.linkedinPresentingToTeam}
+      mock={<MockNetworkPost id="linkedin" network="LinkedIn" kind="Post" />}
+      faqs={faqs}
+      related={related}
+      footnote={
+        <>
+          New to {BRAND.name}?{" "}
+          <Link className={s.vlink} href="/signup">Create a free account</Link>{" "}
+          or email{" "}
+          <a className={s.vlink} href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>.
+        </>
+      }
+      ctaId="help-linkedin"
     >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(howToJsonLd).replace(/</g, "\\u003c") }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}
-      />
-      <header className="hero">
-        <div className={s.heroText}>
-          <p className="eyebrow">Guide</p>
-            <h1>
-              How to schedule LinkedIn <em className="s">posts</em>
-            </h1>
-          <p className="lede">
-            To schedule a LinkedIn post, connect your profile in {BRAND.name} with LinkedIn&apos;s official sign-in,
-            write the post, add an image, and pick a date and time. {BRAND.name} then publishes it to your personal
-            profile at that moment. Here is exactly how it works, step by step.
-          </p>
-        </div>
-        <HelpGuideIllustration variant="schedule" className="hero-art" />
-      </header>
+      <HelpSection title="What you need">
+        <HelpChecklist>
+          <li>
+            A LinkedIn profile connected to {BRAND.name} through LinkedIn&apos;s official sign-in with the
+            &quot;Sign In with LinkedIn&quot; and &quot;Share on LinkedIn&quot; permissions.
+          </li>
+          <li>
+            Your post text, and optionally <Link className={s.vlink} href="/tools/linkedin-post-image-size-checker">JPEG or PNG images</Link> up to 10 MB each. {BRAND.name} publishes text and
+            images to LinkedIn today.
+          </li>
+        </HelpChecklist>
+      </HelpSection>
 
-      <section style={{ paddingTop: 40 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>What you need</h2>
-            <ul>
-              <li>
-                A LinkedIn profile connected to {BRAND.name} through LinkedIn&apos;s official sign-in with the
-                &quot;Sign In with LinkedIn&quot; and &quot;Share on LinkedIn&quot; permissions.
-              </li>
-              <li>
-                Your post text, and optionally <Link className={s.vlink} href="/tools/linkedin-post-image-size-checker">JPEG or PNG images</Link> up to 10 MB each. {BRAND.name} publishes text and
-                images to LinkedIn today.
-              </li>
-            </ul>
-          </div>
-        </div>
-      </section>
+      <HelpSection title="Step by step">
+        <HelpSteps steps={steps} />
+      </HelpSection>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>Step by step</h2>
-            {steps.map((st, i) => (
-              <div key={st.name} id={`step-${i + 1}`}>
-                <h3>
-                  Step {i + 1}: {st.name}
-                </h3>
-                <p>{st.body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>What you can post to LinkedIn</h2>
-            <div className={s.tableWrap}>
-              <table className={s.table}>
-                <thead>
-                  <tr>
-                    <th className={s.th} scope="col">Type</th>
-                    <th className={s.th} scope="col">Limit</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td className={s.td}>Text</td>
-                    <td className={s.td}>a post on its own</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Image</td>
-                    <td className={s.td}>JPEG or PNG, up to 10 MB each</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Video</td>
-                    <td className={s.td}>MP4 or MOV, 3 seconds to 30 minutes, up to 200 MB (LinkedIn&apos;s limit)</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>LinkedIn company page</td>
-                    <td className={s.td}>not supported yet</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Questions</p>
-            <h2>FAQ</h2>
-          </div>
-          <div className="faq">
-            {faqs.map((f) => (
-              <details key={f.q}>
-                <summary>{f.q}</summary>
-                <p>{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>Related guides</h2>
-            <ul>
-              {related.map((r) => (
-                <li key={r.href}>
-                  <Link className={s.vlink} href={r.href}>
-                    {r.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <p className="small" style={{ textAlign: "center", marginTop: "20px" }}>
-        New to {BRAND.name}?{" "}
-        <Link className={s.vlink} href="/signup">Create a free account</Link>{" "}
-        or email{" "}
-        <a className={s.vlink} href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>.
-      </p>
-    </PublicShell>
+      <HelpSection title="What you can post to LinkedIn">
+        <HelpTable>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Type</th>
+                <th scope="col">Limit</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Text</td>
+                <td>a post on its own</td>
+              </tr>
+              <tr>
+                <td>Image</td>
+                <td>JPEG or PNG, up to 10 MB each</td>
+              </tr>
+              <tr>
+                <td>Video</td>
+                <td>MP4 or MOV, 3 seconds to 30 minutes, up to 200 MB (LinkedIn&apos;s limit)</td>
+              </tr>
+              <tr>
+                <td>LinkedIn company page</td>
+                <td>not supported yet</td>
+              </tr>
+            </tbody>
+          </table>
+        </HelpTable>
+      </HelpSection>
+    </HelpArticle>
   );
 }

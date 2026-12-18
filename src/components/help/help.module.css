@@ -119,3 +119,63 @@
 
 :global(.ipSite) p.footnote { margin: 0 auto; max-width: 62ch; text-align: center; color: var(--poskoo-muted); font-size: .95rem; }
 @media (max-width: 640px) { :global(.ipSite) .relCard { min-height: 0; padding: 18px 60px 18px 18px; } .relGo { top: 50%; bottom: auto; transform: translateY(-50%); } }
+
+/* ---------- Docs variant (/developers): wider reading column, no right spacer ---------- */
+@media (min-width: 1100px) {
+  .layoutWide { grid-template-columns: 240px minmax(0, 980px); }
+}
+.lead { font-size: 1.08rem; }
+
+/* Dark code card with copy button */
+.code { min-width: 0; border-radius: 18px; background: #151312; color: #f4f0e9; box-shadow: var(--ip-card-shadow); overflow: hidden; }
+.codeBar { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; border-bottom: 1px solid rgba(255,255,255,.08); font-size: .8rem; color: rgba(244,240,233,.6); }
+.codeDots { display: inline-flex; gap: 6px; }
+.codeDots i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.18); }
+.codeDots i:first-child { background: #ff6f69; }
+.codeDots i:nth-child(2) { background: #fbe9a6; }
+.codeDots i:nth-child(3) { background: var(--ip-mint); }
+.codeTitle { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:global(.ipSite) .codeCopy { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.16); background: transparent; color: #f4f0e9; font: 500 .78rem/1 var(--sans); cursor: pointer; transition: background .2s, border-color .2s; }
+:global(.ipSite) .codeCopy:hover { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.32); }
+:global(.ipSite) .code pre { margin: 0; padding: 16px 18px; overflow-x: auto; background: none; color: inherit; font: 13px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; }
+
+/* Endpoint and tool cards */
+.endpoints { display: flex; flex-direction: column; gap: 12px; }
+.endpoint { display: flex; flex-direction: column; gap: 10px; padding: clamp(16px, 1.4vw, 22px); border-radius: 20px; background: #fff; border: 1px solid var(--poskoo-line); box-shadow: var(--ip-card-shadow); min-width: 0; }
+:global(.ipSite) .endpoint h3 { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 1rem/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.method { display: inline-grid; place-items: center; min-width: 64px; padding: 5px 8px; border-radius: 8px; font: 600 .74rem/1 var(--sans); letter-spacing: .04em; background: var(--ip-mint-soft); color: #0b5c4f; }
+.method[data-m="POST"] { background: #fbe9a6; color: #6a5300; }
+.method[data-m="PATCH"] { background: #e8e2f8; color: #47348a; }
+.method[data-m="DELETE"] { background: #fde3e1; color: var(--ip-accent-text); }
+:global(.ipSite) .endpoint > p { font-size: .98rem; }
+.more > summary { cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font: 500 .9rem/1.2 var(--sans); color: var(--poskoo-ink); list-style: none; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--poskoo-line); background: var(--ip-fill); }
+.more > summary::-webkit-details-marker { display: none; }
+.more > summary::after { content: "+"; font-size: 1.05rem; line-height: 1; color: var(--poskoo-muted); }
+.more[open] > summary::after { content: "\2212"; }
+.more[open] > summary { margin-bottom: 12px; }
+.moreBody { display: flex; flex-direction: column; gap: 10px; }
+.toolGrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; }
+.toolGrid > li, .toolGrid > article { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; border-radius: 20px; background: #fff; border: 1px solid var(--poskoo-line); box-shadow: var(--ip-card-shadow); }
+:global(.ipSite) .toolGrid h3 { margin: 0; font: 500 .98rem/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--poskoo-ink); overflow-wrap: anywhere; }
+:global(.ipSite) .toolGrid p { font-size: .95rem; line-height: 1.55; }
+.toolGrid :global(.small) { color: var(--poskoo-muted); }
+.factGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.fact { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; border-radius: 20px; background: var(--ip-fill); border: 1px solid var(--poskoo-line); }
+:global(.ipSite) .fact p { font-size: .97rem; line-height: 1.6; }
+
+/* Terminal mock */
+.term { width: min(400px, 100%); border-radius: 18px; background: #151312; color: #f4f0e9; overflow: hidden; box-shadow: 0 24px 48px -26px rgba(0,0,0,.6); font: 12px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.termBar { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid rgba(255,255,255,.08); color: rgba(244,240,233,.55); font-size: 11px; }
+.termBody { padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+.termBody p { margin: 0; overflow-wrap: anywhere; }
+.termBody b { color: #ff6f69; font-weight: 600; }
+.termDim { color: rgba(244,240,233,.55); padding-left: 14px; }
+.termOk { display: flex; align-items: center; gap: 6px; color: var(--ip-mint); }
+.termKey { display: flex; align-items: center; gap: 10px; margin: 0 10px 10px; padding: 9px 10px; border-radius: 12px; background: #fff; color: #151312; font-family: var(--sans); font-size: 12px; }
+.termKeyIcon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: var(--ip-beige); }
+.termKeyName { display: flex; flex-direction: column; line-height: 1.25; font-weight: 500; }
+.termKeyName small { font: 400 11px/1.2 ui-monospace, Menlo, monospace; color: var(--poskoo-muted); }
+.termKeyPill { margin-left: auto; padding: 4px 8px; border-radius: 999px; background: var(--ip-mint-soft); color: #0b5c4f; font-size: 11px; font-weight: 500; }
+:global(.ipSite) .article details.more { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+@media (min-width: 1400px) { .endpoints { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+.relGrid.flat { max-width: none; margin: 0; }

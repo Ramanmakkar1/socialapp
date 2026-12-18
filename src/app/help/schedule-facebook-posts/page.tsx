@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { withSocial } from "@/lib/page-metadata";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
-import HelpGuideIllustration from "@/components/HelpGuideIllustration";
-import PublicShell from "@/components/PublicShell";
+import { HelpArticle, HelpChecklist, HelpSection, HelpSteps, HelpTable } from "@/components/help/HelpArticle";
+import { MockNetworkPost } from "@/components/home/HomeMocks";
+import { SITE } from "@/components/site/media";
 import s from "@/components/site.module.css";
 
 export const metadata: Metadata = withSocial({
@@ -125,153 +126,89 @@ const related = [
 
 export default function ScheduleFacebookPostsHelpPage() {
   return (
-    <PublicShell className={`${s.sched} ${s.pub}`}
+    <HelpArticle
       breadcrumbs={[
         { name: "Help center", path: "/help" },
         { name: "Schedule Facebook Posts", path: "/help/schedule-facebook-posts" },
       ]}
+      jsonLd={[howToJsonLd, faqJsonLd]}
+      title={<>How to schedule Facebook Page <em className="s">posts</em></>}
+      lede={
+        <>
+          Connect your Facebook Page through Meta&apos;s official login in {BRAND.name}, write the post, add an image or
+          video link, pick a date and time, and {BRAND.name} publishes it to the Page at that time. Here is exactly how
+          it works, step by step.
+        </>
+      }
+      media={SITE.facebookFloristOnPhone}
+      mock={<MockNetworkPost id="facebook" network="Facebook Pages" kind="Post" />}
+      faqs={faqs}
+      related={related}
+      footnote={
+        <>
+          New to {BRAND.name}?{" "}
+          <Link className={s.vlink} href="/signup">Create a free account</Link>{" "}
+          or email{" "}
+          <a className={s.vlink} href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>.
+        </>
+      }
+      ctaId="help-fb"
     >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(howToJsonLd).replace(/</g, "\\u003c") }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}
-      />
-      <header className="hero">
-        <div className={s.heroText}>
-          <p className="eyebrow">Guide</p>
-            <h1>
-              How to schedule Facebook Page <em className="s">posts</em>
-            </h1>
-          <p className="lede">
-            Connect your Facebook Page through Meta&apos;s official login in {BRAND.name}, write the post, add an image or
-            video link, pick a date and time, and {BRAND.name} publishes it to the Page at that time. Here is exactly how
-            it works, step by step.
-          </p>
-        </div>
-        <HelpGuideIllustration variant="schedule" className="hero-art" />
-      </header>
+      <HelpSection title="What you need">
+        <HelpChecklist>
+          <li>
+            A Facebook Page you are an admin of, connected to {BRAND.name} through Meta&apos;s official login with
+            the &quot;Manage Page posts&quot; permission.
+          </li>
+          <li>
+            Your post text, and optionally <Link className={s.vlink} href="/tools/facebook-post-size-checker">one public image link</Link>, up to 10 public image links, or one public video
+            link.
+          </li>
+        </HelpChecklist>
+      </HelpSection>
 
-      <section style={{ paddingTop: 40 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>What you need</h2>
-            <ul>
-              <li>
-                A Facebook Page you are an admin of, connected to {BRAND.name} through Meta&apos;s official login with
-                the &quot;Manage Page posts&quot; permission.
-              </li>
-              <li>
-                Your post text, and optionally <Link className={s.vlink} href="/tools/facebook-post-size-checker">one public image link</Link>, up to 10 public image links, or one public video
-                link.
-              </li>
-            </ul>
-          </div>
-        </div>
-      </section>
+      <HelpSection title="Step by step">
+        <HelpSteps steps={steps} />
+      </HelpSection>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>Step by step</h2>
-            {steps.map((st, i) => (
-              <div key={st.name} id={`step-${i + 1}`}>
-                <h3>
-                  Step {i + 1}: {st.name}
-                </h3>
-                <p>{st.body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>What you can post to a Facebook Page</h2>
-            <div className={s.tableWrap}>
-              <table className={s.table}>
-                <thead>
-                  <tr>
-                    <th className={s.th} scope="col">Type</th>
-                    <th className={s.th} scope="col">Limit</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td className={s.td}>Text</td>
-                    <td className={s.td}>a caption on its own</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Photo</td>
-                    <td className={s.td}>one public image link</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Album</td>
-                    <td className={s.td}>2 to 10 public image links</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Video</td>
-                    <td className={s.td}>one public video link</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Photos + video together</td>
-                    <td className={s.td}>not supported</td>
-                  </tr>
-                  <tr>
-                    <td className={s.td}>Personal profile or group</td>
-                    <td className={s.td}>not supported</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Questions</p>
-            <h2>FAQ</h2>
-          </div>
-          <div className="faq">
-            {faqs.map((f) => (
-              <details key={f.q}>
-                <summary>{f.q}</summary>
-                <p>{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className={s.prose}>
-            <h2>Related guides</h2>
-            <ul>
-              {related.map((r) => (
-                <li key={r.href}>
-                  <Link className={s.vlink} href={r.href}>
-                    {r.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <p className="small" style={{ textAlign: "center", marginTop: "20px" }}>
-        New to {BRAND.name}?{" "}
-        <Link className={s.vlink} href="/signup">Create a free account</Link>{" "}
-        or email{" "}
-        <a className={s.vlink} href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>.
-      </p>
-    </PublicShell>
+      <HelpSection title="What you can post to a Facebook Page">
+        <HelpTable>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Type</th>
+                <th scope="col">Limit</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Text</td>
+                <td>a caption on its own</td>
+              </tr>
+              <tr>
+                <td>Photo</td>
+                <td>one public image link</td>
+              </tr>
+              <tr>
+                <td>Album</td>
+                <td>2 to 10 public image links</td>
+              </tr>
+              <tr>
+                <td>Video</td>
+                <td>one public video link</td>
+              </tr>
+              <tr>
+                <td>Photos + video together</td>
+                <td>not supported</td>
+              </tr>
+              <tr>
+                <td>Personal profile or group</td>
+                <td>not supported</td>
+              </tr>
+            </tbody>
+          </table>
+        </HelpTable>
+      </HelpSection>
+    </HelpArticle>
   );
 }

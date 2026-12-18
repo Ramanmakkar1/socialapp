@@ -5,7 +5,13 @@ import { BRAND } from "@/lib/brand";
 import { ldJson } from "@/lib/tool-schema";
 import PublicShell from "@/components/PublicShell";
 import s from "@/components/site.module.css";
-import { AnimArt } from "@/components/AnimArt";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { SITE } from "@/components/site/media";
+import { Toc, type TocItem } from "@/components/help/HelpArticle";
+import { CodeCard } from "@/components/help/CodeCard";
+import { MockTerminal } from "@/components/help/DevMocks";
+import { SiteCta } from "@/components/help/SiteCta";
+import h from "@/components/help/help.module.css";
 import { isFeatureReadyNow } from "@/lib/featureReadinessNow";
 import { IDEMPOTENCY_TTL_MS, JSON_BODY_MAX_BYTES, PAGE_DEFAULT_LIMIT, PAGE_MAX_LIMIT, REST_IP_LIMIT_PER_MINUTE, REST_KEY_LIMIT_PER_MINUTE } from "@/lib/restApi";
 
@@ -71,16 +77,6 @@ const tools = [
     text: "Reach, likes, comments and saves for your published posts over the last 7, 30 or 90 days.",
   },
 ];
-
-const codeStyle: React.CSSProperties = {
-  background: "var(--ink)",
-  color: "var(--paper)",
-  borderRadius: 12,
-  padding: "16px 18px",
-  overflowX: "auto",
-  font: "13px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
-  margin: "14px 0 0",
-};
 
 const webhookEvents = [
   { name: "post.published", text: "A post went live on one network. One event per network and account." },
@@ -316,12 +312,44 @@ const collectionJsonLd = {
   description,
 };
 
+const toc: TocItem[] = [
+  { id: "api-key", label: "Get your API key" },
+  { id: "connect", label: "Connect to Claude / ChatGPT" },
+  { id: "tools", label: "What the assistant can do" },
+  { id: "rest-api", label: "REST API" },
+  { id: "endpoints", label: "Endpoints" },
+  { id: "webhooks", label: "Webhooks" },
+  { id: "your-data", label: "Your data" },
+  { id: "guides", label: "Setup for your assistant" },
+  { id: "source-code", label: "Open source" },
+];
+
+const mcpConfig = JSON.stringify(
+  {
+    mcpServers: {
+      poskoo: {
+        url: MCP_URL,
+        headers: { Authorization: "Bearer poskoo_YOUR_API_KEY" },
+      },
+    },
+  },
+  null,
+  2,
+);
+
+const assistantGuides = [
+  { href: "/schedule-posts-with-chatgpt", label: "Schedule posts with ChatGPT" },
+  { href: "/schedule-posts-with-claude", label: "Schedule posts with Claude" },
+  { href: "/schedule-posts-with-claude-code", label: "Schedule posts with Claude Code" },
+  { href: "/schedule-posts-with-cursor", label: "Schedule posts with Cursor" },
+];
+
 export default async function DevelopersPage() {
   const aiReady = await isFeatureReadyNow("ai");
   return (
-    <PublicShell className={`${s.sched} ${s.pub}`} breadcrumbs={[{ name: "Developers", path: "/developers" }]}>
+    <PublicShell className={s.sched} breadcrumbs={[{ name: "Developers", path: "/developers" }]}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(collectionJsonLd) }} />
-      <header className="hero">
+      <header className={`hero ${h.hero}`}>
         <div className={s.heroText}>
           <span className="pill">MCP server · API keys · for builders</span>
           <h1>
@@ -338,257 +366,249 @@ export default async function DevelopersPage() {
           </div>
           <p className="small">API keys work on every plan, including Free. No credit card needed.</p>
         </div>
-        <div className="hero-art"><AnimArt hero name="developers" label="A developer types code on a laptop while a plug connects to a socket and gears turn" /></div>
+        <div className="hero-art">
+          <MediaBlock priority media={SITE.linkedinLaptopBrightOffice} mock={<MockTerminal url={MCP_URL} />} />
+        </div>
       </header>
 
-      <section style={{ paddingTop: 40 }}>
+      <section className={h.body}>
         <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Step 1</p>
-            <h2>Get your API key</h2>
-          </div>
-          <p className="lede" style={{ maxWidth: 720 }}>
-            Open <Link href="/app/settings" style={{ color: "inherit" }}>Poskoo Settings</Link> and go to the “API
-            keys” section. Create a key, name it (for example “Claude”) and copy it right away — Poskoo stores only a
-            hash, so the full key is shown once. You can revoke a key any time.
-          </p>
-          <p className="lede" style={{ maxWidth: 720 }}>
-            New keys are <strong>draft-only</strong>: the assistant can prepare posts and Auto-DMs, and you approve
-            them in Poskoo. Tick “Allow publishing” when you create a key if you want the assistant to schedule posts
-            and switch Auto-DMs on by itself.
-          </p>
-        </div>
-      </section>
+          <div className={`${h.layout} ${h.layoutWide}`}>
+            <aside className={h.rail}><Toc items={toc} /></aside>
+            <article className={h.article}>
+              <section className={h.section} id="api-key">
+                <p className="eyebrow">Step 1</p>
+                <h2>Get your API key</h2>
+                <p className={h.lead}>
+                  Open <Link href="/app/settings">Poskoo Settings</Link> and go to the “API
+                  keys” section. Create a key, name it (for example “Claude”) and copy it right away — Poskoo stores only a
+                  hash, so the full key is shown once. You can revoke a key any time.
+                </p>
+                <div className={`${h.callout} ${h.tip}`}>
+                  <span className={h.calloutIcon} aria-hidden="true">✓</span>
+                  <div className={h.calloutBody}>
+                    <p>
+                      New keys are <strong>draft-only</strong>: the assistant can prepare posts and Auto-DMs, and you approve
+                      them in Poskoo. Tick “Allow publishing” when you create a key if you want the assistant to schedule posts
+                      and switch Auto-DMs on by itself.
+                    </p>
+                  </div>
+                </div>
+              </section>
 
-      <section style={{ paddingTop: 24 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Step 2</p>
-            <h2>Connect to Claude / ChatGPT</h2>
-          </div>
-          <p className="lede" style={{ maxWidth: 720 }}>
-            The MCP server lives at <strong>{MCP_URL}</strong>. Add it to your assistant with your API key as a
-            Bearer token:
-          </p>
-          <pre style={codeStyle} aria-label="MCP server URL">
-            {MCP_URL}
-          </pre>
-          <p className="lede" style={{ maxWidth: 720, marginTop: 20 }}>
-            Claude (claude.ai and Claude Code):
-          </p>
-          <pre style={codeStyle} aria-label="Claude Code MCP setup">
-            {`claude mcp add --transport http poskoo ${MCP_URL} \\
-  --header "Authorization: Bearer poskoo_YOUR_API_KEY"`}
-          </pre>
-          <p className="lede" style={{ maxWidth: 720, marginTop: 20 }}>
-            ChatGPT (and other MCP clients) — custom connector:
-          </p>
-          <pre style={codeStyle} aria-label="Generic MCP client config">
-            {JSON.stringify(
-              {
-                mcpServers: {
-                  poskoo: {
-                    url: MCP_URL,
-                    headers: { Authorization: "Bearer poskoo_YOUR_API_KEY" },
-                  },
-                },
-              },
-              null,
-              2,
-            )}
-          </pre>
-          <p className="lede" style={{ maxWidth: 720, marginTop: 20 }}>
-            Then ask your assistant things like “draft a post for Instagram and LinkedIn tomorrow at 9am with this
-            caption”, “did yesterday’s post publish everywhere?” or “what did my last 30 days of posts perform like?”
-          </p>
-        </div>
-      </section>
+              <section className={h.section} id="connect">
+                <p className="eyebrow">Step 2</p>
+                <h2>Connect to Claude / ChatGPT</h2>
+                <p className={h.lead}>
+                  The MCP server lives at <strong>{MCP_URL}</strong>. Add it to your assistant with your API key as a
+                  Bearer token:
+                </p>
+                <CodeCard label="MCP server URL" title="MCP server">{MCP_URL}</CodeCard>
+                <p>Claude (claude.ai and Claude Code):</p>
+                <CodeCard label="Claude Code MCP setup" title="shell">{`claude mcp add --transport http poskoo ${MCP_URL} \\
+  --header "Authorization: Bearer poskoo_YOUR_API_KEY"`}</CodeCard>
+                <p>ChatGPT (and other MCP clients) — custom connector:</p>
+                <CodeCard label="Generic MCP client config" title="mcp.json">{mcpConfig}</CodeCard>
+                <p>
+                  Then ask your assistant things like “draft a post for Instagram and LinkedIn tomorrow at 9am with this
+                  caption”, “did yesterday’s post publish everywhere?” or “what did my last 30 days of posts perform like?”
+                </p>
+              </section>
 
-      <section style={{ paddingTop: 24 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">What the assistant can do</p>
-            <h2>{tools.length} tools</h2>
-          </div>
-          <div className="cards">
-            {tools.map((t) => (
-              <article key={t.name} className="pcard">
-                <h3 style={{ fontFamily: "ui-monospace, monospace", fontSize: "1rem" }}>{t.name}</h3>
-                <p>{t.text}</p>
-                {t.ai && !aiReady && <p className="small">Not available yet: AI isn&apos;t switched on in Poskoo. The tool replies with a short explanation until it is.</p>}
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+              <section className={h.section} id="tools">
+                <p className="eyebrow">What the assistant can do</p>
+                <h2>{tools.length} tools</h2>
+                <div className={h.toolGrid}>
+                  {tools.map((t) => (
+                    <article key={t.name}>
+                      <h3>{t.name}</h3>
+                      <p>{t.text}</p>
+                      {t.ai && !aiReady && <p className="small">Not available yet: AI isn&apos;t switched on in Poskoo. The tool replies with a short explanation until it is.</p>}
+                    </article>
+                  ))}
+                </div>
+              </section>
 
-      <section style={{ paddingTop: 24 }} id="rest-api">
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">REST API</p>
-            <h2>Use Poskoo from your own code</h2>
-          </div>
-          <p className="lede" style={{ maxWidth: 720 }}>
-            The same API keys work with a plain JSON API for scripts, back-ends and tools like Zapier, Make and n8n.
-            Every request runs the same checks as the Poskoo app, and a draft-only key only ever saves drafts for you
-            to approve. The base URL is:
-          </p>
-          <pre style={codeStyle} aria-label="REST API base URL">{REST_URL}</pre>
-          <p className="lede" style={{ maxWidth: 720, marginTop: 20 }}>
-            <strong>Authentication.</strong> Send your key as a Bearer token on every request. The API is made for
-            servers: it sends no CORS headers, so browsers can&apos;t call it from another website (which also keeps
-            your key out of web pages).
-          </p>
-          <pre style={codeStyle} aria-label="REST API authentication example">{`curl ${REST_URL}/me \\\n  ${AUTH}`}</pre>
-          <p className="lede" style={{ maxWidth: 720, marginTop: 20 }}>
-            <strong>Rate limits.</strong> {REST_KEY_LIMIT_PER_MINUTE} requests per minute per API key and{" "}
-            {REST_IP_LIMIT_PER_MINUTE} per IP address. Over the limit you get status 429 with a{" "}
-            <code>Retry-After</code> header saying how many seconds to wait.
-          </p>
-          <p className="lede" style={{ maxWidth: 720, marginTop: 20 }}>
-            <strong>Pages.</strong> Lists take <code>limit</code> (1 to {PAGE_MAX_LIMIT}, default {PAGE_DEFAULT_LIMIT})
-            and <code>offset</code>, and answer with <code>data</code> and <code>pagination</code>. Pass{" "}
-            <code>pagination.nextOffset</code> as the next <code>offset</code> until <code>hasMore</code> is false.
-            JSON bodies can be up to {Math.round(JSON_BODY_MAX_BYTES / 1024)} KB.
-          </p>
-          <p className="lede" style={{ maxWidth: 720, marginTop: 20 }}>
-            <strong>Errors.</strong> Every error has the same shape, with a stable <code>code</code> for your program
-            and a <code>message</code> for people:
-          </p>
-          <pre style={codeStyle} aria-label="REST API error example">{restErrorExample}</pre>
-          <div className="cards">
-            {restErrorCodes.map((e) => (
-              <article key={e.status} className="pcard">
-                <h3 style={{ fontFamily: "ui-monospace, monospace", fontSize: "1rem" }}>{e.status} · {e.code}</h3>
-                <p>{e.text}</p>
-              </article>
-            ))}
-          </div>
-          <p className="lede" style={{ maxWidth: 720, marginTop: 20 }}>
-            <strong>Safe retries.</strong> Add an <code>Idempotency-Key</code> header (any unique text, up to 128
-            characters) when you create a post. If your request times out and you send it again with the same key and
-            body, you get the first reply back (with <code>Idempotent-Replayed: true</code>) instead of a second post.
-            Keys are remembered for {Math.round(IDEMPOTENCY_TTL_MS / 60_000)} minutes in the server&apos;s memory and are
-            forgotten if Poskoo restarts, so use them for quick retries, not as a permanent record.
-          </p>
-          <p className="lede" style={{ maxWidth: 720, marginTop: 20 }}>
-            A machine-readable description (OpenAPI 3.1) is at{" "}
-            <a className={s.vlink} href="/api/v1/openapi.json">{REST_URL}/openapi.json</a>.
-          </p>
+              <section className={h.section} id="rest-api">
+                <p className="eyebrow">REST API</p>
+                <h2>Use Poskoo from your own code</h2>
+                <p className={h.lead}>
+                  The same API keys work with a plain JSON API for scripts, back-ends and tools like Zapier, Make and n8n.
+                  Every request runs the same checks as the Poskoo app, and a draft-only key only ever saves drafts for you
+                  to approve. The base URL is:
+                </p>
+                <CodeCard label="REST API base URL" title="Base URL">{REST_URL}</CodeCard>
+                <div className={h.factGrid}>
+                  <div className={h.fact}>
+                    <p>
+                      <strong>Authentication.</strong> Send your key as a Bearer token on every request. The API is made for
+                      servers: it sends no CORS headers, so browsers can&apos;t call it from another website (which also keeps
+                      your key out of web pages).
+                    </p>
+                  </div>
+                  <div className={h.fact}>
+                    <p>
+                      <strong>Rate limits.</strong> {REST_KEY_LIMIT_PER_MINUTE} requests per minute per API key and{" "}
+                      {REST_IP_LIMIT_PER_MINUTE} per IP address. Over the limit you get status 429 with a{" "}
+                      <code>Retry-After</code> header saying how many seconds to wait.
+                    </p>
+                  </div>
+                  <div className={h.fact}>
+                    <p>
+                      <strong>Pages.</strong> Lists take <code>limit</code> (1 to {PAGE_MAX_LIMIT}, default {PAGE_DEFAULT_LIMIT})
+                      and <code>offset</code>, and answer with <code>data</code> and <code>pagination</code>. Pass{" "}
+                      <code>pagination.nextOffset</code> as the next <code>offset</code> until <code>hasMore</code> is false.
+                      JSON bodies can be up to {Math.round(JSON_BODY_MAX_BYTES / 1024)} KB.
+                    </p>
+                  </div>
+                  <div className={h.fact}>
+                    <p>
+                      <strong>Safe retries.</strong> Add an <code>Idempotency-Key</code> header (any unique text, up to 128
+                      characters) when you create a post. If your request times out and you send it again with the same key and
+                      body, you get the first reply back (with <code>Idempotent-Replayed: true</code>) instead of a second post.
+                      Keys are remembered for {Math.round(IDEMPOTENCY_TTL_MS / 60_000)} minutes in the server&apos;s memory and are
+                      forgotten if Poskoo restarts, so use them for quick retries, not as a permanent record.
+                    </p>
+                  </div>
+                </div>
+                <CodeCard label="REST API authentication example" title="Authentication">{`curl ${REST_URL}/me \\\n  ${AUTH}`}</CodeCard>
+                <p>
+                  <strong>Errors.</strong> Every error has the same shape, with a stable <code>code</code> for your program
+                  and a <code>message</code> for people:
+                </p>
+                <CodeCard label="REST API error example" title="Error">{restErrorExample}</CodeCard>
+                <div className={h.toolGrid}>
+                  {restErrorCodes.map((e) => (
+                    <article key={e.status}>
+                      <h3>{e.status} · {e.code}</h3>
+                      <p>{e.text}</p>
+                    </article>
+                  ))}
+                </div>
+                <p>
+                  A machine-readable description (OpenAPI 3.1) is at{" "}
+                  <a className={s.vlink} href="/api/v1/openapi.json">{REST_URL}/openapi.json</a>.
+                </p>
+              </section>
 
-          {restEndpoints.map((e) => (
-            <article key={`${e.method} ${e.path}`} style={{ marginTop: 36, maxWidth: 820 }}>
-              <h3 style={{ fontFamily: "ui-monospace, monospace", fontSize: "1.05rem", overflowWrap: "anywhere" }}>
-                {e.method} /api/v1{e.path}
-              </h3>
-              <p className="lede" style={{ maxWidth: 720 }}>{e.text}</p>
-              <pre style={codeStyle} aria-label={`Example request: ${e.method} ${e.path}`}>{e.curl}</pre>
-              <pre style={codeStyle} aria-label={`Example response: ${e.method} ${e.path}`}>{e.response}</pre>
+              <section className={h.section} id="endpoints" aria-label="Endpoints">
+                <div className={h.endpoints}>
+                  {restEndpoints.map((e) => (
+                    <article key={`${e.method} ${e.path}`} className={h.endpoint}>
+                      <h3>
+                        <span className={h.method} data-m={e.method}>{e.method}</span> /api/v1{e.path}
+                      </h3>
+                      <p>{e.text}</p>
+                      <details className={h.more}>
+                        <summary>Example request and response</summary>
+                        <div className={h.moreBody}>
+                          <CodeCard label={`Example request: ${e.method} ${e.path}`} title="Request">{e.curl}</CodeCard>
+                          <CodeCard label={`Example response: ${e.method} ${e.path}`} title="Response">{e.response}</CodeCard>
+                        </div>
+                      </details>
+                    </article>
+                  ))}
+                </div>
+              </section>
+
+              <section className={h.section} id="webhooks">
+                <p className="eyebrow">Webhooks</p>
+                <h2>Get told when things happen</h2>
+                <p className={h.lead}>
+                  Add an HTTPS URL in <Link href="/app/settings#webhooks">Settings → Webhooks</Link> and
+                  pick events. Poskoo sends a JSON POST to it. Zapier, Make and n8n &ldquo;catch hook&rdquo; URLs work as they are.
+                  Free includes 1 endpoint, Pro 5 and Agency 20.
+                </p>
+                <div className={h.toolGrid}>
+                  {webhookEvents.map((e) => (
+                    <article key={e.name}>
+                      <h3>{e.name}</h3>
+                      <p>{e.text}</p>
+                    </article>
+                  ))}
+                </div>
+                <p>
+                  Every event has the same envelope. <code>data</code> depends on the event type, and fields are only ever added,
+                  never renamed. Tokens and secrets are never included.
+                </p>
+                <details className={h.more}>
+                  <summary>Example webhook payload</summary>
+                  <CodeCard label="Example webhook payload" title="post.published">{webhookExample}</CodeCard>
+                </details>
+                <p>
+                  Headers: <code>Poskoo-Event</code> (the event type), <code>Poskoo-Delivery</code> (a unique id, the same on
+                  retries), <code>User-Agent: Poskoo-Webhooks/1.0</code> and <code>Poskoo-Signature: t=&lt;unix time&gt;,v1=&lt;hex&gt;</code>,
+                  where <code>v1</code> is the HMAC-SHA256 of <code>&lt;t&gt;.&lt;raw body&gt;</code> with your endpoint&apos;s signing secret.
+                </p>
+                <details className={h.more}>
+                  <summary>Verify a webhook signature in Node.js</summary>
+                  <CodeCard label="Verify a webhook signature in Node.js" title="verify.js">{verifySnippet}</CodeCard>
+                </details>
+                <div className={`${h.callout} ${h.note}`}>
+                  <span className={h.calloutIcon} aria-hidden="true">↻</span>
+                  <div className={h.calloutBody}>
+                    <p>
+                      Reply with any 2xx status within 8 seconds. Anything else is retried up to 6 times (after about 1 minute,
+                      5 minutes, 30 minutes, 2 hours and 12 hours). Redirects are not followed. After 15 failed deliveries in a row
+                      the endpoint is switched off, and Settings shows why. Use <code>id</code> to ignore an event you already handled.
+                    </p>
+                  </div>
+                </div>
+              </section>
+
+              <section className={h.section} id="your-data">
+                <p className="eyebrow">Your data</p>
+                <h2>Only yours, only what you allow</h2>
+                <ul className={h.checks}>
+                  {[
+                    ["Scoped to your account", "Every request runs as the owner of the API key. One key can never read or change another user's posts, channels or ideas."],
+                    ["Same rules as the app", "Posts created through MCP pass the exact same checks as the Poskoo calendar: caption limits, media links, connected channels and plan limits."],
+                    ["Drafts until you approve", "With a draft-only key, everything the assistant makes lands as a draft or a paused Auto-DM. Nothing is posted or sent until you schedule it or switch it on."],
+                    ["Revoke any time", "Keys are stored hashed and can be revoked in Settings the moment you no longer need them."],
+                  ].map(([b, t]) => (
+                    <li key={b} className={h.checkItem}>
+                      <span className={h.checkIcon} aria-hidden="true">✓</span>
+                      <span><strong>{b}</strong><br />{t}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              <section className={h.section} id="guides">
+                <p className="eyebrow">Step-by-step guides</p>
+                <h2>Setup for your assistant</h2>
+                <ul className={`${h.relGrid} ${h.flat}`} style={{ ["--cols" as string]: 2 }}>
+                  {assistantGuides.map((g) => (
+                    <li key={g.href}>
+                      <Link className={h.relCard} href={g.href}>
+                        <span className={h.relKind}>Guide</span>
+                        <span className={h.relLabel}>{g.label}</span>
+                        <span className={h.relGo} aria-hidden="true">→</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              <section className={h.section} id="source-code">
+                <p className="eyebrow">Open source</p>
+                <h2>Poskoo is open source</h2>
+                <p>
+                  Poskoo&apos;s code is free software under the GNU Affero General Public License v3.0. Read it, run it
+                  yourself or contribute:{" "}
+                  <a className={s.vlink} href="https://github.com/Ramanmakkar1/socialapp" rel="noopener">source code on GitHub</a>.
+                </p>
+              </section>
+
+              <p className={h.footnote}>
+                Questions? Email {BRAND.supportEmail} and we will help you connect your assistant.
+              </p>
             </article>
-          ))}
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 24 }} id="webhooks">
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Webhooks</p>
-            <h2>Get told when things happen</h2>
-          </div>
-          <p className="lede" style={{ maxWidth: 720 }}>
-            Add an HTTPS URL in <Link href="/app/settings#webhooks" style={{ color: "inherit" }}>Settings → Webhooks</Link> and
-            pick events. Poskoo sends a JSON POST to it. Zapier, Make and n8n &ldquo;catch hook&rdquo; URLs work as they are.
-            Free includes 1 endpoint, Pro 5 and Agency 20.
-          </p>
-          <div className="cards">
-            {webhookEvents.map((e) => (
-              <article key={e.name} className="pcard">
-                <h3 style={{ fontFamily: "ui-monospace, monospace", fontSize: "1rem" }}>{e.name}</h3>
-                <p>{e.text}</p>
-              </article>
-            ))}
-          </div>
-          <p className="lede" style={{ maxWidth: 720, marginTop: 20 }}>
-            Every event has the same envelope. <code>data</code> depends on the event type, and fields are only ever added,
-            never renamed. Tokens and secrets are never included.
-          </p>
-          <pre style={codeStyle} aria-label="Example webhook payload">{webhookExample}</pre>
-          <p className="lede" style={{ maxWidth: 720, marginTop: 20 }}>
-            Headers: <code>Poskoo-Event</code> (the event type), <code>Poskoo-Delivery</code> (a unique id, the same on
-            retries), <code>User-Agent: Poskoo-Webhooks/1.0</code> and <code>Poskoo-Signature: t=&lt;unix time&gt;,v1=&lt;hex&gt;</code>,
-            where <code>v1</code> is the HMAC-SHA256 of <code>&lt;t&gt;.&lt;raw body&gt;</code> with your endpoint&apos;s signing secret.
-          </p>
-          <pre style={codeStyle} aria-label="Verify a webhook signature in Node.js">{verifySnippet}</pre>
-          <p className="lede" style={{ maxWidth: 720, marginTop: 20 }}>
-            Reply with any 2xx status within 8 seconds. Anything else is retried up to 6 times (after about 1 minute,
-            5 minutes, 30 minutes, 2 hours and 12 hours). Redirects are not followed. After 15 failed deliveries in a row
-            the endpoint is switched off, and Settings shows why. Use <code>id</code> to ignore an event you already handled.
-          </p>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 24 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Your data</p>
-            <h2>Only yours, only what you allow</h2>
-          </div>
-          <div className="pains">
-            <div className="pain">
-              <b>Scoped to your account</b>
-              <span>Every request runs as the owner of the API key. One key can never read or change another user&apos;s posts, channels or ideas.</span>
-            </div>
-            <div className="pain">
-              <b>Same rules as the app</b>
-              <span>Posts created through MCP pass the exact same checks as the Poskoo calendar: caption limits, media links, connected channels and plan limits.</span>
-            </div>
-            <div className="pain">
-              <b>Drafts until you approve</b>
-              <span>With a draft-only key, everything the assistant makes lands as a draft or a paused Auto-DM. Nothing is posted or sent until you schedule it or switch it on.</span>
-            </div>
-            <div className="pain">
-              <b>Revoke any time</b>
-              <span>Keys are stored hashed and can be revoked in Settings the moment you no longer need them.</span>
-            </div>
           </div>
         </div>
       </section>
 
-      <section style={{ paddingTop: 24 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Step-by-step guides</p>
-            <h2>Setup for your assistant</h2>
-          </div>
-          <p className="lede" style={{ maxWidth: 720 }}>
-            <Link className={s.vlink} href="/schedule-posts-with-chatgpt">Schedule posts with ChatGPT</Link>
-            {" · "}
-            <Link className={s.vlink} href="/schedule-posts-with-claude">Schedule posts with Claude</Link>
-            {" · "}
-            <Link className={s.vlink} href="/schedule-posts-with-claude-code">Schedule posts with Claude Code</Link>
-            {" · "}
-            <Link className={s.vlink} href="/schedule-posts-with-cursor">Schedule posts with Cursor</Link>
-          </p>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 24 }} id="source-code">
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Open source</p>
-            <h2>Poskoo is open source</h2>
-          </div>
-          <p className="lede" style={{ maxWidth: 720 }}>
-            Poskoo&apos;s code is free software under the GNU Affero General Public License v3.0. Read it, run it
-            yourself or contribute:{" "}
-            <a className={s.vlink} href="https://github.com/Ramanmakkar1/socialapp" rel="noopener">source code on GitHub</a>.
-          </p>
-        </div>
-      </section>
-
-      <p className="small" style={{ textAlign: "center", marginTop: 24 }}>
-        Questions? Email {BRAND.supportEmail} and we will help you connect your assistant.
-      </p>
+      <SiteCta id="dev-cta" title={<>Let your AI <em className="s">schedule posts</em></>} text="Create a free account, make an API key in Settings and connect Claude, ChatGPT or your own code in minutes." />
     </PublicShell>
   );
 }
