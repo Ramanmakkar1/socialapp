@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { withSocial } from "@/lib/page-metadata";
 import Link from "next/link";
-import PublicShell from "@/components/PublicShell";
 import s from "@/components/site.module.css";
 import { BRAND } from "@/lib/brand";
 import { softwareOffers } from "@/lib/plans";
 import { planReadiness } from "@/lib/featureReadiness";
-import { faqJsonLd, ldJson, toolSoftwareJsonLd } from "@/lib/tool-schema";
-import { AnimArt } from "@/components/AnimArt";
+import { faqJsonLd, toolSoftwareJsonLd } from "@/lib/tool-schema";
+import { NetworkSchedulerPage } from "@/components/scheduler/NetworkSchedulerPage";
 import { networkAvailability, availabilityPhrase } from "@/components/ChannelStatusNote";
 
 // Readiness / platform copy follows the RUNTIME env (the Docker build has no env): regenerate at most every 10 minutes.
@@ -131,99 +130,56 @@ export default function YouTubeSchedulerPage() {
   });
 
   return (
-    <PublicShell className={s.sched} breadcrumbs={[{ name: "YouTube scheduler", path: PATH }]}>  
-      {[appJsonLd, faqJsonLd(pageFaqs)].map((data) => (
-        <script
-          key={data["@type"]}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: ldJson(data) }}
-        />
-      ))}
-
-      <header className="hero">
-        <div className={s.heroText}>
-        <span className="pill">Official YouTube Data API · No password needed</span>
-        <p className="eyebrow">YouTube scheduler</p>
-        <h1>
-          Schedule YouTube videos and <em className="s mark">Shorts</em>
-        </h1>
-        <p className="lede">
-          Poskoo schedules YouTube videos and Shorts through Google&apos;s official YouTube Data API. Connect your channel,
-          add your video and details, choose a time, and Poskoo uploads it with a clear success or failure status. The Free
-          plan is $0 with no credit card and includes 2 social accounts and 10 scheduled posts a month.
-        </p>
-        <div className="ctas">
-          <Link className="btn btn-dark" href="/signup">Start scheduling YouTube videos <span aria-hidden="true">→</span></Link>
-          <Link className="btn btn-line" href="/signup">Create your free account</Link>
-        </div>
-        <p className="small">Free plan included. No credit card needed. <Link className={s.vlink} href="/pricing">Compare scheduler plans</Link>.</p>
-        </div>
-        <div className="hero-art"><AnimArt hero name="multichannel" label="A creator at a laptop sends a scheduled YouTube video to a calendar alongside posts for other social channels" /></div>
-      </header>
-
-      <section>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">YouTube scheduling features</p>
-            <h2>What you can <em className="s">schedule on YouTube.</em></h2>
-          </div>
-          <div className="cards">
-            {features.map((feature) => (
-              <article key={feature.title} className="pcard">
-                <span className="no">{feature.no}</span>
-                <h3>{feature.title.replace(/-/g, "\u2011")}</h3>
-                <p>{feature.text}</p>
-              </article>
-            ))}
-          </div>
-          <p className="small" style={{ marginTop: 20, textAlign: "center" }}>
-            Get title ideas with the <Link className={s.vlink} href="/tools/youtube-title-generator">free YouTube title generator</Link>, check the title, description and combined tag limits with the <Link className={s.vlink} href="/tools/youtube-title-counter">free YouTube title and description counter</Link>, then build tags with the <Link className={s.vlink} href="/tools/youtube-tag-generator">free YouTube tag generator</Link>, add hashtags with the <Link className={s.vlink} href="/tools/youtube-hashtag-generator">YouTube hashtag generator</Link>, then write the description with the <Link className={s.vlink} href="/tools/youtube-description-generator">free YouTube description generator</Link>. Not sure when to publish? Find the{" "}
-            <Link className={s.vlink} href="/tools/best-time-to-post-on-youtube">best time to post on YouTube</Link>. Starting a channel? Get @handle ideas with our{" "}<Link className={s.vlink} href="/tools/youtube-handle-generator">free YouTube handle generator</Link>. Check your cover image with the <Link className={s.vlink} href="/tools/youtube-thumbnail-size-checker">YouTube thumbnail size checker</Link> and your channel banner with the <Link className={s.vlink} href="/tools/youtube-banner-size-checker">YouTube banner size checker</Link>.
+    <NetworkSchedulerPage
+      network="youtube"
+      breadcrumbs={[{ name: "YouTube scheduler", path: PATH }]}
+      jsonLd={[appJsonLd, faqJsonLd(pageFaqs)]}
+      hero={{
+        pill: "Official YouTube Data API · No password needed",
+        eyebrow: "YouTube scheduler",
+        title: <>Schedule YouTube videos and <em className="s mark">Shorts</em></>,
+        lede: (
+          <p className="lede">
+            Poskoo schedules YouTube videos and Shorts through Google&apos;s official YouTube Data API. Connect your channel,
+            add your video and details, choose a time, and Poskoo uploads it with a clear success or failure status. The Free
+            plan is $0 with no credit card and includes 2 social accounts and 10 scheduled posts a month.
           </p>
-          <p className="small" style={{ marginTop: 20, textAlign: "center" }}>
-            Posting a Short? Check the file first with our free <Link className={s.vlink} href="/tools/youtube-shorts-size-checker">YouTube Shorts size checker</Link> so it fills the 9:16 screen, then keep text clear of the interface with the <Link className={s.vlink} href="/tools/youtube-shorts-safe-zone-checker">YouTube Shorts safe zone checker</Link>. Refreshing your channel? Check your channel photo with the <Link className={s.vlink} href="/tools/youtube-profile-picture-size-checker">YouTube profile picture size checker</Link> and your banner with the <Link className={s.vlink} href="/tools/youtube-banner-size-checker">YouTube banner size checker</Link>. Track how each upload performs with the <Link className={s.vlink} href="/tools/youtube-engagement-rate-calculator">free YouTube engagement rate calculator</Link>.
-          </p>
-          <p className="small" style={{ marginTop: 20, textAlign: "center" }}>
-            Browse all <Link className={s.vlink} href="/tools/youtube-tools">free YouTube tools</Link>.
-          </p>
-        </div>
-      </section>
-
-      <section id="how-it-works" style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="band">
-            <div className="copy">
-              <p className="eyebrow">How YouTube scheduling works</p>
-              <h2>Schedule your first <em className="s mark">YouTube video.</em></h2>
-              <ol className={s.steps}>
-                {steps.map((step) => (
-                  <li key={step.n}>
-                    <span className={s.stepNo} aria-hidden="true">{step.n}</span>
-                    <div>
-                      <h3>{step.title}</h3>
-                      <p>{step.text}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-              <p className="small" style={{ marginTop: 8 }}>
-                Want the full walkthrough? Read{" "}
-                <Link className={s.vlink} href="/help/schedule-youtube-videos">how to schedule YouTube videos and Shorts</Link>.
-              </p>
-            </div>
-            <div className="art">
-              <AnimArt name="card-schedule" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="band">
-            <div className="copy">
-              <p className="eyebrow">Official Google sign-in, never your password</p>
-              <h2>How do I connect my <em className="s">YouTube channel safely?</em></h2>
+        ),
+        actions: (
+          <>
+            <Link className="btn btn-dark" href="/signup">Start scheduling YouTube videos <span aria-hidden="true">→</span></Link>
+            <Link className="btn btn-line" href="/signup">Create your free account</Link>
+          </>
+        ),
+        fine: <>Free plan included. No credit card needed. <Link className={s.vlink} href="/pricing">Compare scheduler plans</Link>.</>,
+      }}
+      features={{
+        eyebrow: "YouTube scheduling features",
+        title: <>What you can <em className="s">schedule on YouTube.</em></>,
+        items: features,
+        links: [
+          <>Get title ideas with the <Link className={s.vlink} href="/tools/youtube-title-generator">free YouTube title generator</Link>, check the title, description and combined tag limits with the <Link className={s.vlink} href="/tools/youtube-title-counter">free YouTube title and description counter</Link>, then build tags with the <Link className={s.vlink} href="/tools/youtube-tag-generator">free YouTube tag generator</Link>, add hashtags with the <Link className={s.vlink} href="/tools/youtube-hashtag-generator">YouTube hashtag generator</Link>, then write the description with the <Link className={s.vlink} href="/tools/youtube-description-generator">free YouTube description generator</Link>.</>,
+          <>Not sure when to publish? Find the{" "}<Link className={s.vlink} href="/tools/best-time-to-post-on-youtube">best time to post on YouTube</Link>.</>,
+          <>Starting a channel? Get @handle ideas with our{" "}<Link className={s.vlink} href="/tools/youtube-handle-generator">free YouTube handle generator</Link>.</>,
+          <>Check your cover image with the <Link className={s.vlink} href="/tools/youtube-thumbnail-size-checker">YouTube thumbnail size checker</Link> and your channel banner with the <Link className={s.vlink} href="/tools/youtube-banner-size-checker">YouTube banner size checker</Link>.</>,
+          <>Posting a Short? Check the file first with our free <Link className={s.vlink} href="/tools/youtube-shorts-size-checker">YouTube Shorts size checker</Link> so it fills the 9:16 screen, then keep text clear of the interface with the <Link className={s.vlink} href="/tools/youtube-shorts-safe-zone-checker">YouTube Shorts safe zone checker</Link>.</>,
+          <>Refreshing your channel? Check your channel photo with the <Link className={s.vlink} href="/tools/youtube-profile-picture-size-checker">YouTube profile picture size checker</Link> and your banner with the <Link className={s.vlink} href="/tools/youtube-banner-size-checker">YouTube banner size checker</Link>.</>,
+          <>Track how each upload performs with the <Link className={s.vlink} href="/tools/youtube-engagement-rate-calculator">free YouTube engagement rate calculator</Link>.</>,
+          <>Browse all <Link className={s.vlink} href="/tools/youtube-tools">free YouTube tools</Link>.</>,
+        ],
+      }}
+      steps={{
+        eyebrow: "How YouTube scheduling works",
+        title: <>Schedule your first <em className="s mark">YouTube video.</em></>,
+        items: steps,
+        after: <>Want the full walkthrough? Read{" "}<Link className={s.vlink} href="/help/schedule-youtube-videos">how to schedule YouTube videos and Shorts</Link>.</>,
+      }}
+      rows={[
+        {
+          eyebrow: "Official Google sign-in, never your password",
+          title: <>How do I connect my <em className="s">YouTube channel safely?</em></>,
+          body: (
+            <>
               <p>
                 Connect your channel through Google&apos;s official OAuth sign-in and approve publishing access for the
                 YouTube Data API. You sign in with Google, so Poskoo never sees or asks for your Google password.
@@ -235,84 +191,51 @@ export default function YouTubeSchedulerPage() {
                 New to Poskoo? Follow the <Link className={s.vlink} href="/help/getting-started">step-by-step getting started guide</Link> to
                 set up your workspace and schedule your first post.
               </p>
-            </div>
-            <div className="art">
-              <AnimArt name="feat-leads" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">One content calendar</p>
-            <h2>Plan YouTube next to <em className="s">your other channels.</em></h2>
+            </>
+          ),
+        },
+        {
+          eyebrow: "One content calendar",
+          title: <>Plan YouTube next to <em className="s">your other channels.</em></>,
+          body: (
             <p>
               Select YouTube and your other channels in the same composer, tailor the details for each one, and review the
               week or month without switching between separate planning tools. Scheduled posts stay in one queue where
               you can edit, reschedule or delete them before they go live.
             </p>
-          </div>
-          <div className="cards">
-            <article className="pcard">
-              <span className="no">01 / Shorts</span>
-              <h3>Schedule videos and Shorts together</h3>
-              <p>Plan standard YouTube uploads and Shorts on the same calendar. Turn on the Short option for each Short you want to publish. Before you upload, check the file with the <Link className={s.vlink} href="/tools/youtube-shorts-size-checker">YouTube Shorts size checker</Link>.</p>
-            </article>
-            <article className="pcard">
-              <span className="no">02 / Privacy</span>
-              <h3>Control every upload&apos;s visibility</h3>
-              <p>Choose public for a launch, unlisted for anyone with the link, or private for a restricted audience before you schedule.</p>
-            </article>
-            <article className="pcard">
-              <span className="no">03 / More channels</span>
-              <h3>Reuse your video across social channels</h3>
-              <p>
-                {tiktokLive ? (
-                  <>Schedule the same idea with the <Link className={s.vlink} href="/tiktok-scheduler">TikTok video scheduler</Link> and <Link className={s.vlink} href="/instagram-scheduler">Instagram Reels scheduler</Link>, with details tailored to each channel.</>
-                ) : (
-                  <>Schedule the same idea with the <Link className={s.vlink} href="/instagram-scheduler">Instagram Reels scheduler</Link>, with details tailored to each channel. <Link className={s.vlink} href="/tiktok-scheduler">TikTok publishing</Link> is {availabilityPhrase(tiktok, "TikTok")}.</>
-                )}
-              </p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">YouTube scheduler FAQs</p>
-            <h2>Shorts, privacy and publishing</h2>
-          </div>
-          <div className="faq">
-            {pageFaqs.map((faq, index) => (
-              <details key={faq.q} open={index === 0}>
-                <summary>{faq.q}</summary>
-                <p>{faq.a}</p>
-              </details>
-            ))}
-          </div>
-          <p className="small" style={{ marginTop: 20, textAlign: "center" }}>
-            New to it? Read{" "}
-            <Link className={s.vlink} href="/help/schedule-youtube-videos">how to schedule YouTube videos and Shorts</Link>.
-          </p>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="cta">
-            <div>
-              <h2>Put your next YouTube video <em className="s">on the calendar.</em></h2>
-              <p>Start free, connect with Google sign-in, and schedule videos and Shorts beside your other channels.</p>
-              <Link className="btn" href="/signup">Start scheduling YouTube videos free <span aria-hidden="true">→</span></Link>
-            </div>
-            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
-          </div>
-        </div>
-      </section>
-    </PublicShell>
+          ),
+          items: [
+            { no: "01 / Shorts", title: "Schedule videos and Shorts together", text: <p>Plan standard YouTube uploads and Shorts on the same calendar. Turn on the Short option for each Short you want to publish. Before you upload, check the file with the <Link className={s.vlink} href="/tools/youtube-shorts-size-checker">YouTube Shorts size checker</Link>.</p> },
+            { no: "02 / Privacy", title: "Control every upload's visibility", text: <p>Choose public for a launch, unlisted for anyone with the link, or private for a restricted audience before you schedule.</p> },
+            {
+              no: "03 / More channels",
+              title: "Reuse your video across social channels",
+              text: (
+                <p>
+                  {tiktokLive ? (
+                    <>Schedule the same idea with the <Link className={s.vlink} href="/tiktok-scheduler">TikTok video scheduler</Link> and <Link className={s.vlink} href="/instagram-scheduler">Instagram Reels scheduler</Link>, with details tailored to each channel.</>
+                  ) : (
+                    <>Schedule the same idea with the <Link className={s.vlink} href="/instagram-scheduler">Instagram Reels scheduler</Link>, with details tailored to each channel. <Link className={s.vlink} href="/tiktok-scheduler">TikTok publishing</Link> is {availabilityPhrase(tiktok, "TikTok")}.</>
+                  )}
+                </p>
+              ),
+            },
+          ],
+        },
+      ]}
+      tall={["Video titles, descriptions and tags", "Public, unlisted and private privacy settings", "YouTube Shorts option"]}
+      faq={{
+        eyebrow: "YouTube scheduler FAQs",
+        title: "Shorts, privacy and publishing",
+        items: pageFaqs,
+        links: [<>New to it? Read{" "}<Link className={s.vlink} href="/help/schedule-youtube-videos">how to schedule YouTube videos and Shorts</Link>.</>],
+      }}
+      cta={{
+        title: <>Put your next YouTube video <em className="s">on the calendar.</em></>,
+        text: "Start free, connect with Google sign-in, and schedule videos and Shorts beside your other channels.",
+        actions: <Link className="btn" href="/signup">Start scheduling YouTube videos free <span aria-hidden="true">→</span></Link>,
+        alt: "Two friends high-five next to a board of new leads",
+      }}
+    />
   );
 }

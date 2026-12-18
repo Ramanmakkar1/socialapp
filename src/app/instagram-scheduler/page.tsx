@@ -16,6 +16,8 @@ import { LandingDemo } from "@/app/LandingDemo";
 import { LoopVideo } from "@/components/home/LoopVideo";
 import { MediaBlock } from "@/components/site/MediaBlock";
 import { SITE } from "@/components/site/media";
+import { KeepExploring } from "@/components/scheduler/NetworkSchedulerPage";
+import { NetDetails, NetFormats, NetPost, type NetMock } from "@/components/scheduler/SchedulerMocks";
 
 // Readiness / platform copy follows the RUNTIME env (the Docker build has no env): regenerate at most every 10 minutes.
 export const revalidate = 600;
@@ -29,6 +31,11 @@ export const metadata: Metadata = withSocial({
 });
 
 type Mark = boolean | string;
+
+// The hero card shows its own photo, so the creator photo is not repeated further down the page.
+const igNet: NetMock = { id: "instagram", name: "Instagram", kind: "Reel", photo: "site/instagram-creator-setting-up-tripod-card" };
+// Phone-frame photo per format card (feed post, reel, carousel, story), all different from the hero and tiles.
+const formatPhotos = ["site/instagram-mounting-phone-on-tripod-card", "net-tiktok", "net-pinterest", "photo-shop-owner"];
 
 // One card per Instagram format: shape preview + what Poskoo can do with it.
 const formats: { name: string; ratio: string; shape: [number, number]; media: string; rows: [string, Mark][]; guide?: string }[] = [
@@ -176,7 +183,7 @@ export default async function InstagramScheduler() {
         <p className="heroFine schedFine"><svg width="16" height="16" aria-hidden="true"><use href="#sched-ok" /></svg>Free plan · 10 scheduled posts a month · no credit card</p>
         </div>
         <div className="hero-art">
-          <AnimArt hero name="demo-schedule" label="A creator relaxes in a beanbag with a coffee while a weekly calendar of posts publishes on its own" />
+          <MediaBlock priority media={SITE.instagramPhoneTripodShoot} mock={<NetPost net={igNet} />} />
           <div className="demoChip chipA" aria-hidden="true"><span className="dot" style={{ background: "var(--violet)" }} />Scheduled · Thu 9:00 AM</div>
           <div className="demoChip chipB" aria-hidden="true"><svg width="15" height="15"><use href="#sched-ok" /></svg>Posted to Instagram</div>
         </div>
@@ -196,12 +203,12 @@ export default async function InstagramScheduler() {
             {shownBenefits.map((b, i) => i < 2 ? (
               <article key={b.title} className="ipTile ipTileBig">
                 <LoopVideo name={i === 0 ? "site/planning-notebook-and-laptop" : "site/orders-packing-together"} width={1280} height={720} />
-                <div className="ipTileMock">{i === 0 ? <MockQueue /> : <AnimArt name={b.art} label={ANIM_LABELS[b.art]} />}</div>
+                <div className="ipTileMock">{i === 0 ? <MockQueue /> : <NetFormats net={igNet} formats={[["Feed post", "Image"], ["Reel", "Video (.mp4)"], ["Carousel", "2–10 images"], ["Story", "Image or video"]]} />}</div>
                 <div className="ipTileCap"><h3>{b.title}{b.soon ? <> <SoonBadge /></> : null}</h3><p>{b.text}</p></div>
               </article>
             ) : (
               <article key={b.title} className={`ipTile${i === 2 ? " ipTileDark" : i === 3 ? " ipTileMint" : i === 5 ? " ipTileSoft" : ""}`}>
-                <div className="ipTileArt"><AnimArt name={b.art} label={ANIM_LABELS[b.art]} /></div>
+                <div className="ipTileArt">{i === 3 ? <NetDetails net={igNet} fields={[["Caption", "Spring drop lands Friday at 9 AM."], ["First comment", "#springdrop #softcotton #newin"]]} /> : <AnimArt name={b.art} label={ANIM_LABELS[b.art]} />}</div>
                 <h3>{b.title}{b.soon ? <> <SoonBadge /></> : null}</h3>
                 <p>{b.text}</p>
               </article>
@@ -233,10 +240,10 @@ export default async function InstagramScheduler() {
             <h2>What you can schedule for each <em className="s">Instagram format</em></h2>
           </div>
           <div className="formatGrid">
-            {shownFormats.map((f) => (
+            {shownFormats.map((f, fi) => (
               <article key={f.name} className="formatCard">
                 <div className="formatTop">
-                  <span className="formatShape" style={{ aspectRatio: `${f.shape[0]} / ${f.shape[1]}` }} aria-hidden="true"><i /></span>
+                  <span className="formatShape" style={{ aspectRatio: `${f.shape[0]} / ${f.shape[1]}`, backgroundImage: `url(/landing/photos/${formatPhotos[fi]}.webp)` }} aria-hidden="true"><i /></span>
                   <div><h3>{f.name}</h3><p>{f.media} · {f.ratio}</p></div>
                 </div>
                 <ul>
@@ -251,12 +258,11 @@ export default async function InstagramScheduler() {
               </article>
             ))}
           </div>
-          <p className="small" style={{ marginTop: 20, textAlign: "center" }}>
-            Check your files before you schedule: the free <Link className={s.vlink} href="/tools/instagram-reels-size-checker">Instagram Reels size checker</Link>, <Link className={s.vlink} href="/tools/instagram-story-size-checker">Instagram Story size checker</Link> and <Link className={s.vlink} href="/tools/instagram-image-size">Instagram image size guide</Link>. Write the post with the <Link className={s.vlink} href="/tools/instagram-caption-generator">free Instagram caption generator</Link> and <Link className={s.vlink} href="/tools/instagram-hashtag-generator">Instagram hashtag generator</Link>, split a wide image with the <Link className={s.vlink} href="/tools/instagram-carousel-splitter">carousel splitter</Link>, and pick a slot with the <Link className={s.vlink} href="/tools/best-time-to-post-on-instagram">best time to post on Instagram</Link> finder.
-          </p>
-          <p className="small" style={{ marginTop: 12, textAlign: "center" }}>
-            Polish your profile and grid with the free <Link className={s.vlink} href="/tools/instagram-font-generator">Instagram font generator</Link>, <Link className={s.vlink} href="/tools/instagram-bio-generator">Instagram bio generator</Link>, <Link className={s.vlink} href="/tools/instagram-grid-maker">Instagram grid maker</Link>, <Link className={s.vlink} href="/tools/instagram-carousel-maker">Instagram carousel maker</Link>, <Link className={s.vlink} href="/tools/instagram-post-preview">Instagram post preview</Link> and <Link className={s.vlink} href="/tools/instagram-line-break-generator">Instagram line break generator</Link>, browse <Link className={s.vlink} href="/tools/instagram-tools">all free Instagram tools</Link>, or see <Link className={s.vlink} href="/tools">all free social media tools</Link>.
-          </p>
+          <KeepExploring items={[
+            <>Check your files before you schedule: the free <Link className={s.vlink} href="/tools/instagram-reels-size-checker">Instagram Reels size checker</Link>, <Link className={s.vlink} href="/tools/instagram-story-size-checker">Instagram Story size checker</Link> and <Link className={s.vlink} href="/tools/instagram-image-size">Instagram image size guide</Link>.</>,
+            <>Write the post with the <Link className={s.vlink} href="/tools/instagram-caption-generator">free Instagram caption generator</Link> and <Link className={s.vlink} href="/tools/instagram-hashtag-generator">Instagram hashtag generator</Link>, split a wide image with the <Link className={s.vlink} href="/tools/instagram-carousel-splitter">carousel splitter</Link>, and pick a slot with the <Link className={s.vlink} href="/tools/best-time-to-post-on-instagram">best time to post on Instagram</Link> finder.</>,
+            <>Polish your profile and grid with the free <Link className={s.vlink} href="/tools/instagram-font-generator">Instagram font generator</Link>, <Link className={s.vlink} href="/tools/instagram-bio-generator">Instagram bio generator</Link>, <Link className={s.vlink} href="/tools/instagram-grid-maker">Instagram grid maker</Link>, <Link className={s.vlink} href="/tools/instagram-carousel-maker">Instagram carousel maker</Link>, <Link className={s.vlink} href="/tools/instagram-post-preview">Instagram post preview</Link> and <Link className={s.vlink} href="/tools/instagram-line-break-generator">Instagram line break generator</Link>, browse <Link className={s.vlink} href="/tools/instagram-tools">all free Instagram tools</Link>, or see <Link className={s.vlink} href="/tools">all free social media tools</Link>.</>,
+          ]} />
         </div>
       </section>
 
@@ -280,11 +286,11 @@ export default async function InstagramScheduler() {
 
       <section aria-label="Scheduling at work">
         <div className="wrap">
-          {/* Three tall footage tiles; the captions repeat the facts under the hero's signup field. */}
+          {/* Three tall footage tiles; the captions are lines from this page's feature list. */}
           <ul className="ipTall">
-            <li><LoopVideo name="site/creators-talking-to-camera-tall" width={720} height={960} /><p>Free plan</p></li>
-            <li><LoopVideo name="site/planning-at-desk-tall" width={720} height={960} /><p>10 scheduled posts a month</p></li>
-            <li><LoopVideo name="site/threads-texting-by-window-tall" width={720} height={960} /><p>No credit card</p></li>
+            <li><LoopVideo name="site/creators-talking-to-camera-tall" width={720} height={960} /><p>Instagram post, reel, carousel and story scheduling</p></li>
+            <li><LoopVideo name="site/planning-at-desk-tall" width={720} height={960} /><p>Suggested posting times</p></li>
+            <li><LoopVideo name="site/threads-texting-by-window-tall" width={720} height={960} /><p>Comment-to-DM automation on publish</p></li>
           </ul>
         </div>
       </section>

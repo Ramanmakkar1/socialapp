@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
 import { withSocial } from "@/lib/page-metadata";
-import Image from "next/image";
 import Link from "next/link";
-import PublicShell from "@/components/PublicShell";
 import s from "@/components/site.module.css";
 import { BRAND } from "@/lib/brand";
 import { softwareOffers } from "@/lib/plans";
 import { planReadiness } from "@/lib/featureReadiness";
 import { networkAvailability, availabilityPhrase } from "@/components/ChannelStatusNote";
-import { faqJsonLd, ldJson, publisherRef, toolSoftwareJsonLd } from "@/lib/tool-schema";
-import { AnimArt } from "@/components/AnimArt";
+import { faqJsonLd, publisherRef, toolSoftwareJsonLd } from "@/lib/tool-schema";
+import { NetworkSchedulerPage } from "@/components/scheduler/NetworkSchedulerPage";
 
 // Readiness / platform copy follows the RUNTIME env (the Docker build has no env): regenerate at most every 10 minutes.
 export const revalidate = 600;
@@ -158,174 +156,84 @@ export default function LinkedInSchedulerPage() {
   };
 
   return (
-    <PublicShell className={s.sched} breadcrumbs={[{ name: "LinkedIn scheduler", path: PATH }]}>
-      {[webPageJsonLd, appJsonLd, faqJsonLd(pageFaqs)].map((data) => (
-        <script
-          key={data["@type"]}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: ldJson(data) }}
-        />
-      ))}
-
-      <header className="hero">
-        <div className={s.heroText}>
-        <span className="pill">Official LinkedIn API · No password needed</span>
-        <p className="eyebrow">LinkedIn scheduler</p>
-        <h1>
-          Schedule LinkedIn posts and <em className="s mark">publish them on time</em>
-        </h1>
-        <p className="lede">
-          Yes, you can schedule LinkedIn posts on the $0 Free plan (no credit card): connect your profile with LinkedIn&apos;s official sign-in,
-          write a post of up to 3,000 characters with up to 20 images, pick a date and time, and Poskoo publishes it
-          automatically. LinkedIn sits on the same calendar as Instagram, Facebook and Threads.
-        </p>
-        <div className="ctas">
-          <Link className="btn btn-dark" href="/signup">Start free <span aria-hidden="true">→</span></Link>
-          <Link className="btn btn-line" href="/signup">Open the calendar</Link>
-        </div>
-        <p className="small">Free plan included. No credit card needed.</p>
-        </div>
-        <div className="hero-art"><AnimArt hero name="multichannel" label="A creator at a laptop sends one post that splits to several phones and screens" /></div>
-      </header>
-
-      <section>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">LinkedIn scheduling features</p>
-            <h2>What you can <em className="s">schedule on LinkedIn.</em></h2>
-            <p className="lede">
-              A LinkedIn scheduler is a tool that saves your posts and publishes them to LinkedIn at the date and time
-              you choose, so you do not have to be online. Poskoo does this through LinkedIn&apos;s official API, on the
-              same calendar as Instagram, Facebook and Threads.
-            </p>
-          </div>
-          <div className="cards">
-            {features.map((feature) => (
-              <article key={feature.title} className="pcard">
-                <span className="no">{feature.no}</span>
-                <h3>{feature.title.replace(/-/g, "\u2011")}</h3>
-                <p>{feature.text}</p>
-              </article>
-            ))}
-          </div>
-          <p className="small" style={{ marginTop: 20, textAlign: "center" }}>
-            Planning other channels too? See the{" "}
-            <Link className={s.vlink} href="/instagram-scheduler">Instagram scheduler</Link>, the{" "}
-            <Link className={s.vlink} href="/facebook-scheduler">Facebook Page scheduler</Link> and the{" "}
-            <Link className={s.vlink} href="/social-media-scheduler-comparison">social media scheduler comparison</Link>.
+    <NetworkSchedulerPage
+      network="linkedin"
+      breadcrumbs={[{ name: "LinkedIn scheduler", path: PATH }]}
+      jsonLd={[webPageJsonLd, appJsonLd, faqJsonLd(pageFaqs)]}
+      hero={{
+        pill: "Official LinkedIn API · No password needed",
+        eyebrow: "LinkedIn scheduler",
+        title: <>Schedule LinkedIn posts and <em className="s mark">publish them on time</em></>,
+        lede: (
+          <p className="lede">
+            Yes, you can schedule LinkedIn posts on the $0 Free plan (no credit card): connect your profile with LinkedIn&apos;s official sign-in,
+            write a post of up to 3,000 characters with up to 20 images, pick a date and time, and Poskoo publishes it
+            automatically. LinkedIn sits on the same calendar as Instagram, Facebook and Threads.
           </p>
-        </div>
-      </section>
-
-      <section id="how-it-works" style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="band">
-            <div className="copy">
-              <p className="eyebrow">How LinkedIn scheduling works</p>
-              <h2>Schedule your first <em className="s mark">LinkedIn post.</em></h2>
-              <ol className={s.steps}>
-                {steps.map((step) => (
-                  <li key={step.n}>
-                    <span className={s.stepNo} aria-hidden="true">{step.n}</span>
-                    <div>
-                      <h3>{step.title}</h3>
-                      <p>{step.text}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-              <p className="small" style={{ marginTop: 16 }}>
-                Need emphasis or bullets? Try our{" "}
-                <Link className={s.vlink} href="/tools/linkedin-text-formatter">free LinkedIn text formatter</Link>{" "}
-                before adding the post to your calendar.
-              </p>
-            </div>
-            <div className="art">
-              <AnimArt name="card-schedule" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">One calendar for every channel</p>
-            <h2>Plan LinkedIn with your <em className="s">other channels.</em></h2>
-          </div>
-          <div className={s.tableWrap}>
-            <table className={s.table}>
-              <thead>
-                <tr>
-                  <th className={s.th} scope="col">Task</th>
-                  <th className={s.th} scope="col">Manual posting</th>
-                  <th className={s.th} scope="col">Scheduling with {BRAND.name}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {comparison.map((row) => (
-                  <tr key={row.task}>
-                    <td className={s.td} style={{ fontWeight: 600 }}>{row.task}</td>
-                    <td className={s.td}>{row.manual}</td>
-                    <td className={s.td}>{row.scheduled}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">LinkedIn scheduler FAQs</p>
-            <h2>Accounts, formats and publishing</h2>
-          </div>
-          <div className="faq">
-            {pageFaqs.map((faq, index) => (
-              <details key={faq.q} open={index === 0}>
-                <summary>{faq.q}</summary>
-                <p>{faq.a}</p>
-              </details>
-            ))}
-          </div>
-          <p className="small" style={{ marginTop: 20, textAlign: "center" }}>
-            New to it? Follow our step-by-step guide:{" "}
-            <Link className={s.vlink} href="/help/schedule-linkedin-posts">how to schedule LinkedIn posts</Link>.
-            Draft it with the <Link className={s.vlink} href="/tools/linkedin-post-generator">free LinkedIn post generator</Link> or the <Link className={s.vlink} href="/tools/linkedin-caption-generator">free LinkedIn caption generator</Link>, win the first line with the <Link className={s.vlink} href="/tools/linkedin-hook-generator">free LinkedIn hook generator</Link>, check the length with the <Link className={s.vlink} href="/tools/linkedin-character-counter">LinkedIn character counter</Link>, then see how it looks with the <Link className={s.vlink} href="/tools/linkedin-post-preview">LinkedIn post preview</Link>.
-            Pick a starting slot with our <Link className={s.vlink} href="/tools/best-time-to-post-on-linkedin">best time to post on LinkedIn</Link> finder.
-            Build a short, relevant tag set with the <Link className={s.vlink} href="/tools/linkedin-hashtag-generator">LinkedIn hashtag generator</Link>.
-            Write a profile line with the <Link className={s.vlink} href="/tools/linkedin-headline-generator">LinkedIn headline generator</Link>.
-            Then write your About section with the <Link className={s.vlink} href="/tools/linkedin-summary-generator">LinkedIn summary generator</Link>.
-            Check your banner with the <Link className={s.vlink} href="/tools/linkedin-banner-size-checker">LinkedIn banner size checker</Link> and the <Link className={s.vlink} href="/tools/linkedin-profile-picture-size-checker">LinkedIn profile picture size checker</Link>.
-            Size a post image with the <Link className={s.vlink} href="/tools/linkedin-post-image-size-checker">LinkedIn post image size checker</Link>.
-            Measure a post with the <Link className={s.vlink} href="/tools/linkedin-engagement-rate-calculator">LinkedIn engagement rate calculator</Link>.
+        ),
+        actions: (
+          <>
+            <Link className="btn btn-dark" href="/signup">Start free <span aria-hidden="true">→</span></Link>
+            <Link className="btn btn-line" href="/signup">Open the calendar</Link>
+          </>
+        ),
+        fine: "Free plan included. No credit card needed.",
+      }}
+      features={{
+        eyebrow: "LinkedIn scheduling features",
+        title: <>What you can <em className="s">schedule on LinkedIn.</em></>,
+        intro: (
+          <p className="lede">
+            A LinkedIn scheduler is a tool that saves your posts and publishes them to LinkedIn at the date and time
+            you choose, so you do not have to be online. Poskoo does this through LinkedIn&apos;s official API, on the
+            same calendar as Instagram, Facebook and Threads.
           </p>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="cta">
-            <div>
-              <h2>Put your next LinkedIn post <em className="s">on the calendar.</em></h2>
-              <p>Start free, connect through LinkedIn, and manage LinkedIn, Instagram, Facebook and Threads in one queue.</p>
-              <Link className="btn" href="/signup">Start scheduling free <span aria-hidden="true">→</span></Link>
-              {" "}
-              <Link className="btn" href="/pricing">Compare plans</Link>
-            </div>
-            <Image
-              sizes="(max-width: 960px) 100vw, 50vw"
-              src="/landing/card-leads.webp"
-              width={900}
-              height={900}
-              loading="lazy"
-              alt="Two friends celebrate beside a task board and a rising chart after scheduling their posts"
-            />
-          </div>
-        </div>
-      </section>
-    </PublicShell>
+        ),
+        items: features,
+        links: [
+          <>Planning other channels too? See the{" "}<Link className={s.vlink} href="/instagram-scheduler">Instagram scheduler</Link>, the{" "}<Link className={s.vlink} href="/facebook-scheduler">Facebook Page scheduler</Link> and the{" "}<Link className={s.vlink} href="/social-media-scheduler-comparison">social media scheduler comparison</Link>.</>,
+        ],
+      }}
+      steps={{
+        eyebrow: "How LinkedIn scheduling works",
+        title: <>Schedule your first <em className="s mark">LinkedIn post.</em></>,
+        items: steps,
+        after: <>Need emphasis or bullets? Try our{" "}<Link className={s.vlink} href="/tools/linkedin-text-formatter">free LinkedIn text formatter</Link>{" "}before adding the post to your calendar.</>,
+      }}
+      table={{
+        eyebrow: "One calendar for every channel",
+        title: <>Plan LinkedIn with your <em className="s">other channels.</em></>,
+        head: ["Task", "Manual posting", <>Scheduling with {BRAND.name}</>],
+        rows: comparison.map((row) => [row.task, row.manual, row.scheduled]),
+      }}
+      tall={["LinkedIn text post scheduling", "Up to 20 images per post", "Week and month content calendar"]}
+      faq={{
+        eyebrow: "LinkedIn scheduler FAQs",
+        title: "Accounts, formats and publishing",
+        items: pageFaqs,
+        links: [
+          <>New to it? Follow our step-by-step guide:{" "}<Link className={s.vlink} href="/help/schedule-linkedin-posts">how to schedule LinkedIn posts</Link>.</>,
+          <>Draft it with the <Link className={s.vlink} href="/tools/linkedin-post-generator">free LinkedIn post generator</Link> or the <Link className={s.vlink} href="/tools/linkedin-caption-generator">free LinkedIn caption generator</Link>, win the first line with the <Link className={s.vlink} href="/tools/linkedin-hook-generator">free LinkedIn hook generator</Link>, check the length with the <Link className={s.vlink} href="/tools/linkedin-character-counter">LinkedIn character counter</Link>, then see how it looks with the <Link className={s.vlink} href="/tools/linkedin-post-preview">LinkedIn post preview</Link>.</>,
+          <>Pick a starting slot with our <Link className={s.vlink} href="/tools/best-time-to-post-on-linkedin">best time to post on LinkedIn</Link> finder.</>,
+          <>Build a short, relevant tag set with the <Link className={s.vlink} href="/tools/linkedin-hashtag-generator">LinkedIn hashtag generator</Link>.</>,
+          <>Write a profile line with the <Link className={s.vlink} href="/tools/linkedin-headline-generator">LinkedIn headline generator</Link>.</>,
+          <>Then write your About section with the <Link className={s.vlink} href="/tools/linkedin-summary-generator">LinkedIn summary generator</Link>.</>,
+          <>Check your banner with the <Link className={s.vlink} href="/tools/linkedin-banner-size-checker">LinkedIn banner size checker</Link> and the <Link className={s.vlink} href="/tools/linkedin-profile-picture-size-checker">LinkedIn profile picture size checker</Link>.</>,
+          <>Size a post image with the <Link className={s.vlink} href="/tools/linkedin-post-image-size-checker">LinkedIn post image size checker</Link>.</>,
+          <>Measure a post with the <Link className={s.vlink} href="/tools/linkedin-engagement-rate-calculator">LinkedIn engagement rate calculator</Link>.</>,
+        ],
+      }}
+      cta={{
+        title: <>Put your next LinkedIn post <em className="s">on the calendar.</em></>,
+        text: "Start free, connect through LinkedIn, and manage LinkedIn, Instagram, Facebook and Threads in one queue.",
+        actions: (
+          <>
+            <Link className="btn" href="/signup">Start scheduling free <span aria-hidden="true">→</span></Link>
+            <Link className="btn" href="/pricing">Compare plans</Link>
+          </>
+        ),
+        alt: "Two friends celebrate beside a task board and a rising chart after scheduling their posts",
+      }}
+    />
   );
 }

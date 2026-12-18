@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import { withSocial } from "@/lib/page-metadata";
 import Link from "next/link";
-import PublicShell from "@/components/PublicShell";
 import { ChannelStatusNote, networkAvailability } from "@/components/ChannelStatusNote";
 import s from "@/components/site.module.css";
 import { BRAND } from "@/lib/brand";
 import { softwareOffers } from "@/lib/plans";
 import { planReadiness } from "@/lib/featureReadiness";
-import { faqJsonLd, ldJson, toolSoftwareJsonLd } from "@/lib/tool-schema";
-import { AnimArt } from "@/components/AnimArt";
+import { faqJsonLd, toolSoftwareJsonLd } from "@/lib/tool-schema";
+import { NetworkSchedulerPage } from "@/components/scheduler/NetworkSchedulerPage";
 
 // Readiness / platform copy follows the RUNTIME env (the Docker build has no env): regenerate at most every 10 minutes.
 export const revalidate = 600;
@@ -126,92 +125,50 @@ export default function XSchedulerPage() {
   const appJsonLd = appJsonLdFor(availability === "live" ? description : SOON_DESCRIPTION);
   const faqs = faqsFor(isLive);
   return (
-    <PublicShell className={s.sched} breadcrumbs={[{ name: "X scheduler", path: PATH }]}>
-      {[appJsonLd, faqJsonLd(faqs)].map((data) => (
-        <script
-          key={data["@type"]}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: ldJson(data) }}
-        />
-      ))}
-
-      <header className="hero">
-        <div className={s.heroText}>
-        <span className="pill">{isLive ? "Official X API · No password needed" : "Official X API · Not live yet"}</span>
-        <p className="eyebrow">X scheduler</p>
-        <h1>
-          Schedule Tweets <em className="s mark">and posts on X</em>
-        </h1>
-        {isLive ? (
-        <p className="lede">
-          Yes, you can schedule tweets: connect your X account with X&apos;s official sign-in, write the post,
-          add up to 4 images or one video, pick a date and time, and Poskoo publishes it for you. Publishing to X is
-          included in the Agency plan (X bills per post); the Free plan covers Instagram, Facebook and Threads.
-        </p>
+    <NetworkSchedulerPage
+      network="x"
+      breadcrumbs={[{ name: "X scheduler", path: PATH }]}
+      jsonLd={[appJsonLd, faqJsonLd(faqs)]}
+      hero={{
+        pill: isLive ? "Official X API · No password needed" : "Official X API · Not live yet",
+        eyebrow: "X scheduler",
+        title: <>Schedule Tweets <em className="s mark">and posts on X</em></>,
+        lede: isLive ? (
+          <p className="lede">
+            Yes, you can schedule tweets: connect your X account with X&apos;s official sign-in, write the post,
+            add up to 4 images or one video, pick a date and time, and Poskoo publishes it for you. Publishing to X is
+            included in the Agency plan (X bills per post); the Free plan covers Instagram, Facebook and Threads.
+          </p>
         ) : (
-        <p className="lede">
-          X scheduling in Poskoo isn&apos;t switched on yet. When it is, you&apos;ll connect your X account with X&apos;s official sign-in, write the post, add up to 4 images or one video and pick a time, and Poskoo will publish it for you. Publishing to X is included in the Agency plan (X bills per post); the Free plan covers Instagram, Facebook and Threads.
-        </p>
-        )}
-        <div className="ctas">
-          <Link className="btn btn-dark" href="/signup">Start scheduling posts <span aria-hidden="true">→</span></Link>
-          <Link className="btn btn-line" href="/signup">Create your free account</Link>
-        </div>
-        <p className="small">Free plan for Instagram, Facebook and Threads. No credit card needed.</p>
-        <ChannelStatusNote state={availability} network="X" />
-        </div>
-        <div className="hero-art"><AnimArt hero name="multichannel" label="A creator at a laptop sends a scheduled post to X alongside posts for other social channels" /></div>
-      </header>
-
-      <section>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">X scheduling features</p>
-            <h2>What you can <em className="s">schedule on X.</em></h2>
-          </div>
-          <div className="cards">
-            {featureList.map((feature) => (
-              <article key={feature.title} className="pcard">
-                <span className="no">{feature.no}</span>
-                <h3>{feature.title.replace(/-/g, "\u2011")}</h3>
-                <p>{feature.text}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="how-it-works" style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="band">
-            <div className="copy">
-              <p className="eyebrow">How X scheduling works</p>
-              <h2>Schedule your first <em className="s mark">post on X.</em></h2>
-              <ol className={s.steps}>
-                {stepList.map((step) => (
-                  <li key={step.n}>
-                    <span className={s.stepNo} aria-hidden="true">{step.n}</span>
-                    <div>
-                      <h3>{step.title}</h3>
-                      <p>{step.text}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
-            <div className="art">
-              <AnimArt name="card-schedule" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="band">
-            <div className="copy">
-              <p className="eyebrow">Official API only</p>
-              <h2>Connect once and <em className="s">keep posting.</em></h2>
+          <p className="lede">
+            X scheduling in Poskoo isn&apos;t switched on yet. When it is, you&apos;ll connect your X account with X&apos;s official sign-in, write the post, add up to 4 images or one video and pick a time, and Poskoo will publish it for you. Publishing to X is included in the Agency plan (X bills per post); the Free plan covers Instagram, Facebook and Threads.
+          </p>
+        ),
+        actions: (
+          <>
+            <Link className="btn btn-dark" href="/signup">Start scheduling posts <span aria-hidden="true">→</span></Link>
+            <Link className="btn btn-line" href="/signup">Create your free account</Link>
+          </>
+        ),
+        fine: "Free plan for Instagram, Facebook and Threads. No credit card needed.",
+        note: <ChannelStatusNote state={availability} network="X" />,
+      }}
+      features={{
+        eyebrow: "X scheduling features",
+        title: <>What you can <em className="s">schedule on X.</em></>,
+        items: featureList,
+      }}
+      steps={{
+        eyebrow: "How X scheduling works",
+        title: <>Schedule your first <em className="s mark">post on X.</em></>,
+        items: stepList,
+      }}
+      rows={[
+        {
+          eyebrow: "Official API only",
+          title: <>Connect once and <em className="s">keep posting.</em></>,
+          body: (
+            <>
               <p>
                 Poskoo connects to X with X&apos;s official OAuth sign-in, so you approve access on X&apos;s own screen and
                 never share a password. Posts and media are sent through X&apos;s official API, not through scraping or
@@ -221,88 +178,48 @@ export default function XSchedulerPage() {
                 Because every scheduled post reports a published or failed status, you always know what went out. When X
                 rate-limits a post, the status says so and you can retry it later.
               </p>
-            </div>
-            <div className="art">
-              <AnimArt name="feat-leads" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">One content calendar</p>
-            <h2>Plan X next to <em className="s">Instagram on one calendar.</em></h2>
+            </>
+          ),
+        },
+        {
+          eyebrow: "One content calendar",
+          title: <>Plan X next to <em className="s">Instagram on one calendar.</em></>,
+          body: (
             <p>
               Select X and Instagram in the same composer, tailor the copy for each channel, and review the week or month
               without switching between separate planning tools. Scheduled posts stay in one queue where you can edit,
               reschedule or delete them before they go live.
             </p>
-          </div>
-          <div className="cards">
-            <article className="pcard">
-              <span className="no">01 / Instagram</span>
-              <h3>Publish Instagram content on schedule</h3>
-              <p>Use the <Link className={s.vlink} href="/instagram-scheduler">Instagram scheduler for feed posts, Reels and carousels</Link> alongside your X plan.</p>
-            </article>
-            <article className="pcard">
-              <span className="no">02 / Planning</span>
-              <h3>Turn an idea into a complete post</h3>
-              <p>Follow the <Link className={s.vlink} href="/instagram-content-planner">step-by-step Instagram content planner</Link> to prepare the copy and visuals for your calendar.</p>
-            </article>
-            <article className="pcard">
-              <span className="no">03 / Compare</span>
-              <h3>Choose the right scheduling setup</h3>
-              <p>Read the <Link className={s.vlink} href="/social-media-scheduler-comparison">social media scheduler comparison</Link> to review supported channels, publishing and planning features.</p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">X scheduler FAQs</p>
-            <h2>Media limits and publishing</h2>
-          </div>
-          <div className="faq">
-            {faqs.map((faq, index) => (
-              <details key={faq.q} open={index === 0}>
-                <summary>{faq.q}</summary>
-                <p>{faq.a}</p>
-              </details>
-            ))}
-          </div>
-          <p className="small" style={{ marginTop: 20, textAlign: "center" }}>
-            New to it? Read the{" "}
-            <Link className={s.vlink} href="/help/schedule-x-posts">step-by-step guide to scheduling X posts</Link>, or
-            check your post with the <Link className={s.vlink} href="/tools/x-character-counter">X character counter</Link>, preview it with the <Link className={s.vlink} href="/tools/x-post-preview">X post preview</Link> and pick tags with the <Link className={s.vlink} href="/tools/x-hashtag-generator">X hashtag generator</Link>.
-            Check your profile header with the <Link className={s.vlink} href="/tools/x-header-size-checker">X header size checker</Link>.
-            Style a post or bio with the <Link className={s.vlink} href="/tools/x-font-generator">X font generator</Link>.
-            Start from a draft with the <Link className={s.vlink} href="/tools/x-post-generator">free X post generator</Link>.
-            Split long posts with the <Link className={s.vlink} href="/tools/x-thread-maker">Twitter thread maker</Link>.
-            Measure results with the <Link className={s.vlink} href="/tools/x-engagement-rate-calculator">X engagement rate calculator</Link>.
-            Need a profile refresh? Try the <Link className={s.vlink} href="/tools/x-bio-generator">free X bio generator</Link>.
-            Not sure when to post? Find the{" "}
-            <Link className={s.vlink} href="/tools/best-time-to-post-on-x">best time to post on X</Link>. You can also{" "}
-            <Link className={s.vlink} href="/tools/x-tools">browse all free X tools</Link>.
-          </p>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="cta">
-            <div>
-              <h2>Put your next X post <em className="s">on the calendar.</em></h2>
-              <p>Start free with Instagram, Facebook and Threads, then add X on the Agency plan.</p>
-              <Link className="btn" href="/signup">Start scheduling posts <span aria-hidden="true">→</span></Link>
-            </div>
-            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
-          </div>
-        </div>
-      </section>
-    </PublicShell>
+          ),
+          items: [
+            { no: "01 / Instagram", title: "Publish Instagram content on schedule", text: <p>Use the <Link className={s.vlink} href="/instagram-scheduler">Instagram scheduler for feed posts, Reels and carousels</Link> alongside your X plan.</p> },
+            { no: "02 / Planning", title: "Turn an idea into a complete post", text: <p>Follow the <Link className={s.vlink} href="/instagram-content-planner">step-by-step Instagram content planner</Link> to prepare the copy and visuals for your calendar.</p> },
+            { no: "03 / Compare", title: "Choose the right scheduling setup", text: <p>Read the <Link className={s.vlink} href="/social-media-scheduler-comparison">social media scheduler comparison</Link> to review supported channels, publishing and planning features.</p> },
+          ],
+        },
+      ]}
+      tall={["X post text composer", "Up to 4 images or 1 video per post", "Published or failed status with retries"]}
+      faq={{
+        eyebrow: "X scheduler FAQs",
+        title: "Media limits and publishing",
+        items: faqs,
+        links: [
+          <>New to it? Read the{" "}<Link className={s.vlink} href="/help/schedule-x-posts">step-by-step guide to scheduling X posts</Link>, or check your post with the <Link className={s.vlink} href="/tools/x-character-counter">X character counter</Link>, preview it with the <Link className={s.vlink} href="/tools/x-post-preview">X post preview</Link> and pick tags with the <Link className={s.vlink} href="/tools/x-hashtag-generator">X hashtag generator</Link>.</>,
+          <>Check your profile header with the <Link className={s.vlink} href="/tools/x-header-size-checker">X header size checker</Link>.</>,
+          <>Style a post or bio with the <Link className={s.vlink} href="/tools/x-font-generator">X font generator</Link>.</>,
+          <>Start from a draft with the <Link className={s.vlink} href="/tools/x-post-generator">free X post generator</Link>.</>,
+          <>Split long posts with the <Link className={s.vlink} href="/tools/x-thread-maker">Twitter thread maker</Link>.</>,
+          <>Measure results with the <Link className={s.vlink} href="/tools/x-engagement-rate-calculator">X engagement rate calculator</Link>.</>,
+          <>Need a profile refresh? Try the <Link className={s.vlink} href="/tools/x-bio-generator">free X bio generator</Link>.</>,
+          <>Not sure when to post? Find the{" "}<Link className={s.vlink} href="/tools/best-time-to-post-on-x">best time to post on X</Link>. You can also{" "}<Link className={s.vlink} href="/tools/x-tools">browse all free X tools</Link>.</>,
+        ],
+      }}
+      cta={{
+        title: <>Put your next X post <em className="s">on the calendar.</em></>,
+        text: "Start free with Instagram, Facebook and Threads, then add X on the Agency plan.",
+        actions: <Link className="btn" href="/signup">Start scheduling posts <span aria-hidden="true">→</span></Link>,
+        alt: "Two friends high-five next to a board of new leads",
+      }}
+    />
   );
 }

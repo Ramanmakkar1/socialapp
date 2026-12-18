@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { withSocial } from "@/lib/page-metadata";
 import Link from "next/link";
-import PublicShell from "@/components/PublicShell";
 import { ChannelStatusNote, availabilityPhrase, networkAvailability, type NetworkAvailability } from "@/components/ChannelStatusNote";
 import { getPlatformCopy } from "@/lib/platform-support";
 import s from "@/components/site.module.css";
 import { BRAND } from "@/lib/brand";
 import { softwareOffers } from "@/lib/plans";
 import { planReadiness } from "@/lib/featureReadiness";
-import { faqJsonLd, ldJson, toolSoftwareJsonLd } from "@/lib/tool-schema";
-import { AnimArt } from "@/components/AnimArt";
+import { faqJsonLd, toolSoftwareJsonLd } from "@/lib/tool-schema";
+import { NetworkSchedulerPage } from "@/components/scheduler/NetworkSchedulerPage";
 
 // Readiness / platform copy follows the RUNTIME env (the Docker build has no env): regenerate at most every 10 minutes.
 export const revalidate = 600;
@@ -127,93 +126,51 @@ export default function PinterestSchedulerPage() {
   const stepList = isLive ? steps : steps.map((st) => st.n === "3" ? { ...st, text: "Pick the date and time. Once Pinterest approves Poskoo, the Pin will be created through the official Pinterest API when it is due, with a published or failed status so you can retry if needed." } : st);
   const faqs = faqsFor(availability);
   return (
-    <PublicShell className={s.sched} breadcrumbs={[{ name: "Pinterest scheduler", path: PATH }]}>
-      {[appJsonLd, faqJsonLd(faqs)].map((data) => (
-        <script
-          key={data["@type"]}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: ldJson(data) }}
-        />
-      ))}
-
-      <header className="hero">
-        <div className={s.heroText}>
-        <span className="pill">{isLive ? "Official Pinterest API · No password needed" : "Official Pinterest API · Not live yet"}</span>
-        <p className="eyebrow">Pinterest scheduler</p>
-        <h1>
-          Schedule Pinterest Pins <em className="s mark">to any board</em>
-        </h1>
-        {isLive ? (
-        <p className="lede">
-          Poskoo schedules Pinterest Pins through the official Pinterest API: connect your account, pick a board, add a
-          destination link and image, and choose the publishing time. Your Pin joins the same calendar and publishing
-          queue as your other social posts. The Free plan is $0 with no credit card and includes 2 social accounts and 10
-          scheduled posts a month.
-        </p>
+    <NetworkSchedulerPage
+      network="pinterest"
+      breadcrumbs={[{ name: "Pinterest scheduler", path: PATH }]}
+      jsonLd={[appJsonLd, faqJsonLd(faqs)]}
+      hero={{
+        pill: isLive ? "Official Pinterest API · No password needed" : "Official Pinterest API · Not live yet",
+        eyebrow: "Pinterest scheduler",
+        title: <>Schedule Pinterest Pins <em className="s mark">to any board</em></>,
+        lede: isLive ? (
+          <p className="lede">
+            Poskoo schedules Pinterest Pins through the official Pinterest API: connect your account, pick a board, add a
+            destination link and image, and choose the publishing time. Your Pin joins the same calendar and publishing
+            queue as your other social posts. The Free plan is $0 with no credit card and includes 2 social accounts and 10
+            scheduled posts a month.
+          </p>
         ) : (
-        <p className="lede">
-          Pinterest scheduling in Poskoo is built and waiting on Pinterest&apos;s platform approval. Once it&apos;s approved you&apos;ll connect your account, pick a board, add a destination link and image, and choose the publishing time, all on the same calendar as your other posts. The Free plan is $0 with no credit card.
-        </p>
-        )}
-        <div className="ctas">
-          <Link className="btn btn-dark" href="/signup">Start scheduling Pins <span aria-hidden="true">→</span></Link>
-          <Link className="btn btn-line" href="/signup">Create your free account</Link>
-        </div>
-        <p className="small">Free plan included. No credit card needed.</p>
-        <ChannelStatusNote state={availability} network="Pinterest" />
-        </div>
-        <div className="hero-art"><AnimArt hero name="multichannel" label="A creator at a laptop sends a scheduled Pin to a board alongside posts for other social channels" /></div>
-      </header>
-
-      <section>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Pinterest scheduling features</p>
-            <h2>What you can <em className="s">schedule on Pinterest.</em></h2>
-          </div>
-          <div className="cards">
-            {features.map((feature) => (
-              <article key={feature.title} className="pcard">
-                <span className="no">{feature.no}</span>
-                <h3>{feature.title.replace(/-/g, "\u2011")}</h3>
-                <p>{feature.text}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="how-it-works" style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="band">
-            <div className="copy">
-              <p className="eyebrow">How Pinterest scheduling works</p>
-              <h2>Schedule your first <em className="s mark">Pinterest Pin.</em></h2>
-              <ol className={s.steps}>
-                {stepList.map((step) => (
-                  <li key={step.n}>
-                    <span className={s.stepNo} aria-hidden="true">{step.n}</span>
-                    <div>
-                      <h3>{step.title}</h3>
-                      <p>{step.text}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
-            <div className="art">
-              <AnimArt name="card-schedule" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="band">
-            <div className="copy">
-              <p className="eyebrow">A destination for every idea</p>
-              <h2>Drive traffic with a <em className="s">link on every Pin.</em></h2>
+          <p className="lede">
+            Pinterest scheduling in Poskoo is built and waiting on Pinterest&apos;s platform approval. Once it&apos;s approved you&apos;ll connect your account, pick a board, add a destination link and image, and choose the publishing time, all on the same calendar as your other posts. The Free plan is $0 with no credit card.
+          </p>
+        ),
+        actions: (
+          <>
+            <Link className="btn btn-dark" href="/signup">Start scheduling Pins <span aria-hidden="true">→</span></Link>
+            <Link className="btn btn-line" href="/signup">Create your free account</Link>
+          </>
+        ),
+        fine: "Free plan included. No credit card needed.",
+        note: <ChannelStatusNote state={availability} network="Pinterest" />,
+      }}
+      features={{
+        eyebrow: "Pinterest scheduling features",
+        title: <>What you can <em className="s">schedule on Pinterest.</em></>,
+        items: features,
+      }}
+      steps={{
+        eyebrow: "How Pinterest scheduling works",
+        title: <>Schedule your first <em className="s mark">Pinterest Pin.</em></>,
+        items: stepList,
+      }}
+      rows={[
+        {
+          eyebrow: "A destination for every idea",
+          title: <>Drive traffic with a <em className="s">link on every Pin.</em></>,
+          body: (
+            <>
               <p>
                 Give each scheduled Pin a useful next step by adding the full web address of the page it represents.
                 Send readers to a product, recipe, article or landing page, then keep the title and description aligned
@@ -223,86 +180,45 @@ export default function PinterestSchedulerPage() {
                 The destination link is optional, but when you add one Poskoo validates that it is a complete http://
                 or https:// address before the Pin can be scheduled.
               </p>
-            </div>
-            <div className="art">
-              <AnimArt name="feat-leads" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">One content calendar</p>
-            <h2>Plan Pinterest next to <em className="s">Instagram on one calendar.</em></h2>
+            </>
+          ),
+        },
+        {
+          eyebrow: "One content calendar",
+          title: <>Plan Pinterest next to <em className="s">Instagram on one calendar.</em></>,
+          body: (
             <p>
               Select Pinterest and Instagram in the same composer, tailor the copy for each channel, and review the
               week or month without switching between separate planning tools such as <Link className={s.vlink} href="/tailwind-alternative">Tailwind</Link>. Scheduled posts stay in one queue where
               you can edit, reschedule or delete them before they go live.
             </p>
-          </div>
-          <div className="cards">
-            <article className="pcard">
-              <span className="no">01 / Instagram</span>
-              <h3>Publish Instagram content on schedule</h3>
-              <p>Use the <Link className={s.vlink} href="/instagram-scheduler">Instagram scheduler for feed posts, Reels and carousels</Link> alongside your Pinterest plan.</p>
-            </article>
-            <article className="pcard">
-              <span className="no">02 / Planning</span>
-              <h3>Turn an idea into a complete post</h3>
-              <p>Follow the <Link className={s.vlink} href="/instagram-content-planner">step-by-step Instagram content planner</Link> to prepare the copy and visuals for your calendar.</p>
-            </article>
-            <article className="pcard">
-              <span className="no">03 / Compare</span>
-              <h3>Choose the right scheduling setup</h3>
-              <p>Read the <Link className={s.vlink} href="/social-media-scheduler-comparison">social media scheduler comparison</Link> to review supported channels, publishing and planning features.</p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Pinterest scheduler FAQs</p>
-            <h2>Boards, image limits and publishing</h2>
-          </div>
-          <div className="faq">
-            {faqs.map((faq, index) => (
-              <details key={faq.q} open={index === 0}>
-                <summary>{faq.q}</summary>
-                <p>{faq.a}</p>
-              </details>
-            ))}
-          </div>
-          <p className="small" style={{ marginTop: 20, textAlign: "center" }}>
-            New to it? Read{" "}
-            <Link className={s.vlink} href="/help/schedule-pinterest-posts">how to schedule Pinterest Pins</Link> or check your{" "}
-            <Link className={s.vlink} href="/tools/pinterest-character-counter">free Pinterest character counter</Link> limits before you publish.
-            Check the image with the free <Link className={s.vlink} href="/tools/pinterest-pin-size-checker">Pinterest pin size checker</Link>.
-            Write the text with the free{" "}
-            <Link className={s.vlink} href="/tools/pinterest-description-generator">Pinterest description generator</Link>.
-            Add a few tags with the{" "}
-            <Link className={s.vlink} href="/tools/pinterest-hashtag-generator">free Pinterest hashtag generator</Link>.
-            Not sure when to pin? Try the free{" "}
-            <Link className={s.vlink} href="/tools/best-time-to-post-on-pinterest">best time to post on Pinterest</Link> finder.
-          </p>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="cta">
-            <div>
-              <h2>Put your next Pinterest Pin <em className="s">on the calendar.</em></h2>
-              <p>Start free, connect through Pinterest, and schedule image Pins beside your Instagram content.</p>
-              <Link className="btn" href="/signup">Start scheduling Pins free <span aria-hidden="true">→</span></Link>
-            </div>
-            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
-          </div>
-        </div>
-      </section>
-    </PublicShell>
+          ),
+          items: [
+            { no: "01 / Instagram", title: "Publish Instagram content on schedule", text: <p>Use the <Link className={s.vlink} href="/instagram-scheduler">Instagram scheduler for feed posts, Reels and carousels</Link> alongside your Pinterest plan.</p> },
+            { no: "02 / Planning", title: "Turn an idea into a complete post", text: <p>Follow the <Link className={s.vlink} href="/instagram-content-planner">step-by-step Instagram content planner</Link> to prepare the copy and visuals for your calendar.</p> },
+            { no: "03 / Compare", title: "Choose the right scheduling setup", text: <p>Read the <Link className={s.vlink} href="/social-media-scheduler-comparison">social media scheduler comparison</Link> to review supported channels, publishing and planning features.</p> },
+          ],
+        },
+      ]}
+      tall={["Pinterest board selection", "Optional destination links", "Week and month content calendar"]}
+      faq={{
+        eyebrow: "Pinterest scheduler FAQs",
+        title: "Boards, image limits and publishing",
+        items: faqs,
+        links: [
+          <>New to it? Read{" "}<Link className={s.vlink} href="/help/schedule-pinterest-posts">how to schedule Pinterest Pins</Link> or check your{" "}<Link className={s.vlink} href="/tools/pinterest-character-counter">free Pinterest character counter</Link> limits before you publish.</>,
+          <>Check the image with the free <Link className={s.vlink} href="/tools/pinterest-pin-size-checker">Pinterest pin size checker</Link>.</>,
+          <>Write the text with the free{" "}<Link className={s.vlink} href="/tools/pinterest-description-generator">Pinterest description generator</Link>.</>,
+          <>Add a few tags with the{" "}<Link className={s.vlink} href="/tools/pinterest-hashtag-generator">free Pinterest hashtag generator</Link>.</>,
+          <>Not sure when to pin? Try the free{" "}<Link className={s.vlink} href="/tools/best-time-to-post-on-pinterest">best time to post on Pinterest</Link> finder.</>,
+        ],
+      }}
+      cta={{
+        title: <>Put your next Pinterest Pin <em className="s">on the calendar.</em></>,
+        text: "Start free, connect through Pinterest, and schedule image Pins beside your Instagram content.",
+        actions: <Link className="btn" href="/signup">Start scheduling Pins free <span aria-hidden="true">→</span></Link>,
+        alt: "Two friends high-five next to a board of new leads",
+      }}
+    />
   );
 }

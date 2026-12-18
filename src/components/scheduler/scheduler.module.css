@@ -1,0 +1,60 @@
+/* Network scheduler pages (WP2, 2026-12-18): the few layout rules the shared landing classes do not cover.
+   Colours and type come from the homepage tokens on .landing.ipSite. Every selector starts with a local
+   class (CSS modules), and the bento overrides are specific enough to beat the shared tile spans. */
+
+/* Bento spans by tile count, so a row is always full (2 big tiles + 1-4 small ones). */
+@media (min-width: 1101px) {
+  .bento:global(.ipBento)[data-n="3"] > :global(.ipTile):not(:global(.ipTileBig)) { grid-column: span 3; }
+  .bento:global(.ipBento)[data-n="4"] > :global(.ipTile):not(:global(.ipTileBig)) { grid-column: span 6; }
+  .bento:global(.ipBento)[data-n="5"] > :global(.ipTile):not(:global(.ipTileBig)) { grid-column: span 4; }
+  .bento:global(.ipBento)[data-n="6"] > :global(.ipTile):not(:global(.ipTileBig)) { grid-column: span 3; }
+  /* Wide small tiles: mock-up beside the text instead of above it. */
+  .bento:global(.ipBento)[data-n="4"] > :global(.ipTile):not(:global(.ipTileBig)) {
+    display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto auto 1fr; column-gap: 28px; row-gap: 0; padding: 12px 28px 12px 12px;
+  }
+  .bento:global(.ipBento)[data-n="4"] > :global(.ipTile):not(:global(.ipTileBig)) > :global(.ipTileArt) { grid-column: 1; grid-row: 1 / -1; margin: 0; height: auto; min-height: 320px; }
+  .bento:global(.ipBento)[data-n="4"] > :global(.ipTile):not(:global(.ipTileBig)) > .no { grid-column: 2; grid-row: 2; margin: 0 0 10px; }
+  .bento:global(.ipBento)[data-n="4"] > :global(.ipTile):not(:global(.ipTileBig)) > h3 { grid-column: 2; grid-row: 3; margin: 0; }
+  .bento:global(.ipBento)[data-n="4"] > :global(.ipTile):not(:global(.ipTileBig)) > p { grid-column: 2; grid-row: 4; margin: 10px 0 0; }
+}
+
+/* Small number label above a tile title ("01 / Composer"). */
+.no { display: block; margin: 0 12px; font: 500 .74rem/1 var(--ip-head, inherit); letter-spacing: .12em; text-transform: uppercase; color: var(--ip-accent, #e5322d); }
+:global(.ipTileDark) > .no { color: #ff8f8a; }
+.capNo { display: block; margin-bottom: 8px; font: 500 .74rem/1 var(--ip-head, inherit); letter-spacing: .12em; text-transform: uppercase; color: rgba(255, 255, 255, .78); }
+
+/* Rows: photo on one side, copy with a checklist card on the other. */
+.rowCopy { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.rowCopy > p { margin: 0; color: var(--muted); }
+.rowCopy > h2 { margin: 0; }
+.checks { display: grid; gap: 0; margin: 6px 0 0; padding: 6px 22px; list-style: none; border: 1px solid var(--poskoo-line, var(--line)); border-radius: 22px; background: #fff; box-shadow: var(--ip-card-shadow, 0 18px 40px -30px rgba(20, 15, 10, .4)); }
+.checks li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; padding: 16px 0; color: var(--muted); font-size: .98rem; line-height: 1.5; }
+.checks li + li { border-top: 1px solid var(--poskoo-line, var(--line)); }
+.checks li > svg { margin-top: 2px; }
+.checks h3 { margin: 0 0 4px; font-size: 1.08rem; line-height: 1.3; color: var(--ink); }
+.checks .itemNo { display: block; margin-bottom: 4px; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ip-accent, #e5322d); }
+.rowFlip { direction: rtl; }
+.rowFlip > * { direction: ltr; }
+@media (max-width: 960px) { .rowFlip { direction: ltr; } }
+
+/* "Keep exploring" link list: each original sentence keeps its link, set as a tidy two-column list. */
+.links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 36px; margin: 0; padding: 8px 28px; list-style: none; border: 1px solid var(--poskoo-line, var(--line)); border-radius: 24px; background: #fff; box-shadow: var(--ip-card-shadow, 0 18px 40px -30px rgba(20, 15, 10, .4)); }
+.links li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--poskoo-line, var(--line)); color: var(--muted); font-size: .95rem; line-height: 1.5; }
+.links li > span:first-child { color: var(--ip-accent, #e5322d); font-weight: 600; }
+.linksOne { grid-template-columns: 1fr; }
+.linksHead { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0 0 14px; }
+.linksHead p { margin: 0; }
+.linksWrap { margin-top: clamp(28px, 3vw, 48px); }
+@media (min-width: 761px) {
+  .links:not(.linksOne) li:nth-last-child(-n + 2):nth-child(odd), .links:not(.linksOne) li:last-child { border-bottom: 0; }
+}
+.linksOne li:last-child { border-bottom: 0; }
+@media (max-width: 760px) {
+  .links { grid-template-columns: 1fr; padding: 4px 18px; }
+  .links li:last-child { border-bottom: 0; }
+}
+
+/* One-line note under a section (a guide link). */
+.note { grid-column: 1 / -1; display: flex; justify-content: center; margin-top: 28px; text-align: center; }
+.note > p { max-width: 62em; margin: 0; }
+.linksWrap { grid-column: 1 / -1; }

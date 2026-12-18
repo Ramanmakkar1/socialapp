@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { withSocial } from "@/lib/page-metadata";
 import Link from "next/link";
-import PublicShell from "@/components/PublicShell";
 import s from "@/components/site.module.css";
 import { BRAND } from "@/lib/brand";
 import { softwareOffers } from "@/lib/plans";
 import { planReadiness } from "@/lib/featureReadiness";
-import { faqJsonLd, ldJson, toolSoftwareJsonLd } from "@/lib/tool-schema";
-import { AnimArt } from "@/components/AnimArt";
+import { faqJsonLd, toolSoftwareJsonLd } from "@/lib/tool-schema";
+import { NetworkSchedulerPage } from "@/components/scheduler/NetworkSchedulerPage";
 
 // Readiness / platform copy follows the RUNTIME env (the Docker build has no env): regenerate at most every 10 minutes.
 export const revalidate = 600;
@@ -112,89 +111,49 @@ const appJsonLd = {
 
 export default function BlueskySchedulerPage() {
   return (
-    <PublicShell className={s.sched} breadcrumbs={[{ name: "Bluesky scheduler", path: PATH }]}>
-      {[appJsonLd, faqJsonLd(faqs)].map((data) => (
-        <script
-          key={data["@type"]}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: ldJson(data) }}
-        />
-      ))}
-
-      <header className="hero">
-        <div className={s.heroText}>
-        <span className="pill">Official Bluesky app password · No developer app</span>
-        <p className="eyebrow">Bluesky scheduler</p>
-        <h1>
-          Schedule Bluesky posts <em className="s mark">on your own calendar</em>
-        </h1>
-        <p className="lede">
-          Yes, you can schedule Bluesky posts: connect your handle with a Bluesky app password (never your main
-          password), write the post, add up to 4 images and pick a time, and Poskoo publishes it for you. The Free plan
-          is $0 with no credit card, and Bluesky shares one calendar with your other channels.
-        </p>
-        <div className="ctas">
-          <Link className="btn btn-dark" href="/signup">Start scheduling Bluesky posts <span aria-hidden="true">→</span></Link>
-          <Link className="btn btn-line" href="/signup">Create your free account</Link>
-        </div>
-        <p className="small">Free plan included. No credit card needed.</p>
-        </div>
-        <div className="hero-art"><AnimArt hero name="multichannel" label="A creator at a laptop sends a scheduled Bluesky post to a calendar alongside posts for other social channels" /></div>
-      </header>
-
-      <section>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Bluesky scheduling features</p>
-            <h2>What you can <em className="s">schedule on Bluesky.</em></h2>
-          </div>
-          <div className="cards">
-            {features.map((feature) => (
-              <article key={feature.title} className="pcard">
-                <span className="no">{feature.no}</span>
-                <h3>{feature.title.replace(/-/g, "\u2011")}</h3>
-                <p>{feature.text}</p>
-              </article>
-            ))}
-          </div>
-          <p className="small" style={{ marginTop: 20, textAlign: "center" }}>
-            Check your post against the 300-character limit with the <Link className={s.vlink} href="/tools/bluesky-character-counter">free Bluesky character counter</Link>.
-            {" "}Not sure when to post? Try the free <Link className={s.vlink} href="/tools/best-time-to-post-on-bluesky">best time to post on Bluesky</Link> finder.
+    <NetworkSchedulerPage
+      network="bluesky"
+      breadcrumbs={[{ name: "Bluesky scheduler", path: PATH }]}
+      jsonLd={[appJsonLd, faqJsonLd(faqs)]}
+      hero={{
+        pill: "Official Bluesky app password · No developer app",
+        eyebrow: "Bluesky scheduler",
+        title: <>Schedule Bluesky posts <em className="s mark">on your own calendar</em></>,
+        lede: (
+          <p className="lede">
+            Yes, you can schedule Bluesky posts: connect your handle with a Bluesky app password (never your main
+            password), write the post, add up to 4 images and pick a time, and Poskoo publishes it for you. The Free plan
+            is $0 with no credit card, and Bluesky shares one calendar with your other channels.
           </p>
-        </div>
-      </section>
-
-      <section id="how-it-works" style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="band">
-            <div className="copy">
-              <p className="eyebrow">How Bluesky scheduling works</p>
-              <h2>Schedule your first <em className="s mark">Bluesky post.</em></h2>
-              <ol className={s.steps}>
-                {steps.map((step) => (
-                  <li key={step.n}>
-                    <span className={s.stepNo} aria-hidden="true">{step.n}</span>
-                    <div>
-                      <h3>{step.title}</h3>
-                      <p>{step.text}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
-            <div className="art">
-              <AnimArt name="card-schedule" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="band">
-            <div className="copy">
-              <p className="eyebrow">App passwords, not your main password</p>
-              <h2>How do I create a <em className="s">Bluesky app password?</em></h2>
+        ),
+        actions: (
+          <>
+            <Link className="btn btn-dark" href="/signup">Start scheduling Bluesky posts <span aria-hidden="true">→</span></Link>
+            <Link className="btn btn-line" href="/signup">Create your free account</Link>
+          </>
+        ),
+        fine: "Free plan included. No credit card needed.",
+      }}
+      features={{
+        eyebrow: "Bluesky scheduling features",
+        title: <>What you can <em className="s">schedule on Bluesky.</em></>,
+        items: features,
+        links: [
+          <>Check your post against the 300-character limit with the <Link className={s.vlink} href="/tools/bluesky-character-counter">free Bluesky character counter</Link>.</>,
+          <>Not sure when to post? Try the free <Link className={s.vlink} href="/tools/best-time-to-post-on-bluesky">best time to post on Bluesky</Link> finder.</>,
+        ],
+      }}
+      steps={{
+        eyebrow: "How Bluesky scheduling works",
+        title: <>Schedule your first <em className="s mark">Bluesky post.</em></>,
+        items: steps,
+      }}
+      rows={[
+        {
+          eyebrow: "App passwords, not your main password",
+          title: <>How do I create a <em className="s">Bluesky app password?</em></>,
+          body: (
+            <>
               <p>
                 In Bluesky, open Settings → Privacy and security → App passwords and create a new app password. This is
                 Bluesky&apos;s official method for third-party apps, so you never give Poskoo your main password, and you
@@ -204,78 +163,39 @@ export default function BlueskySchedulerPage() {
                 No developer app is needed. Paste the app password into Poskoo with your handle, and you are ready to
                 schedule posts.
               </p>
-            </div>
-            <div className="art">
-              <AnimArt name="feat-leads" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">One content calendar</p>
-            <h2>Plan Bluesky next to <em className="s">your other channels.</em></h2>
+            </>
+          ),
+        },
+        {
+          eyebrow: "One content calendar",
+          title: <>Plan Bluesky next to <em className="s">your other channels.</em></>,
+          body: (
             <p>
               Select Bluesky and your other channels in the same composer, tailor the copy for each one, and review the
               week or month without switching between separate planning tools. Scheduled posts stay in one queue where
               you can edit, reschedule or delete them before they go live.
             </p>
-          </div>
-          <div className="cards">
-            <article className="pcard">
-              <span className="no">01 / Images</span>
-              <h3>Add up to 4 images per post</h3>
-              <p>Attach up to 4 images. Images over Bluesky&apos;s 1 MB limit are shrunk automatically when possible, so they fit within the limit.</p>
-            </article>
-            <article className="pcard">
-              <span className="no">02 / Links</span>
-              <h3>Link previews and real facets</h3>
-              <p>Add a link to get a link-preview card. Mentions and links in your text become real facets, so they are clickable.</p>
-            </article>
-            <article className="pcard">
-              <span className="no">03 / Compare</span>
-              <h3>Choose the right scheduling setup</h3>
-              <p>Read the <Link className={s.vlink} href="/social-media-scheduler-comparison">social media scheduler comparison</Link> to review supported channels, publishing and planning features.</p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Bluesky scheduler FAQs</p>
-            <h2>App passwords, images and publishing</h2>
-          </div>
-          <div className="faq">
-            {faqs.map((faq, index) => (
-              <details key={faq.q} open={index === 0}>
-                <summary>{faq.q}</summary>
-                <p>{faq.a}</p>
-              </details>
-            ))}
-          </div>
-          <p className="small" style={{ marginTop: 20, textAlign: "center" }}>
-            Need more detail? Read the{" "}
-            <Link className={s.vlink} href="/help/schedule-bluesky-posts">step-by-step guide to scheduling Bluesky posts</Link>.
-          </p>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="cta">
-            <div>
-              <h2>Put your next Bluesky post <em className="s">on the calendar.</em></h2>
-              <p>Start free, connect with an app password, and schedule text and image posts beside your other channels.</p>
-              <Link className="btn" href="/signup">Start scheduling Bluesky posts free <span aria-hidden="true">→</span></Link>
-            </div>
-            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
-          </div>
-        </div>
-      </section>
-    </PublicShell>
+          ),
+          items: [
+            { no: "01 / Images", title: "Add up to 4 images per post", text: <p>Attach up to 4 images. Images over Bluesky&apos;s 1 MB limit are shrunk automatically when possible, so they fit within the limit.</p> },
+            { no: "02 / Links", title: "Link previews and real facets", text: <p>Add a link to get a link-preview card. Mentions and links in your text become real facets, so they are clickable.</p> },
+            { no: "03 / Compare", title: "Choose the right scheduling setup", text: <p>Read the <Link className={s.vlink} href="/social-media-scheduler-comparison">social media scheduler comparison</Link> to review supported channels, publishing and planning features.</p> },
+          ],
+        },
+      ]}
+      tall={["Text posts with up to 4 images", "Link preview cards", "Published or failed status for each post"]}
+      faq={{
+        eyebrow: "Bluesky scheduler FAQs",
+        title: "App passwords, images and publishing",
+        items: faqs,
+        links: [<>Need more detail? Read the{" "}<Link className={s.vlink} href="/help/schedule-bluesky-posts">step-by-step guide to scheduling Bluesky posts</Link>.</>],
+      }}
+      cta={{
+        title: <>Put your next Bluesky post <em className="s">on the calendar.</em></>,
+        text: "Start free, connect with an app password, and schedule text and image posts beside your other channels.",
+        actions: <Link className="btn" href="/signup">Start scheduling Bluesky posts free <span aria-hidden="true">→</span></Link>,
+        alt: "Two friends high-five next to a board of new leads",
+      }}
+    />
   );
 }

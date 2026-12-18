@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { withSocial } from "@/lib/page-metadata";
 import Link from "next/link";
-import PublicShell from "@/components/PublicShell";
 import s from "@/components/site.module.css";
 import { BRAND } from "@/lib/brand";
 import { softwareOffers } from "@/lib/plans";
 import { planReadiness } from "@/lib/featureReadiness";
-import { faqJsonLd, ldJson, toolSoftwareJsonLd } from "@/lib/tool-schema";
-import { AnimArt } from "@/components/AnimArt";
+import { faqJsonLd, toolSoftwareJsonLd } from "@/lib/tool-schema";
+import { NetworkSchedulerPage } from "@/components/scheduler/NetworkSchedulerPage";
 
 // Readiness / platform copy follows the RUNTIME env (the Docker build has no env): regenerate at most every 10 minutes.
 export const revalidate = 600;
@@ -104,78 +103,43 @@ const appJsonLd = {
 
 export default function MastodonSchedulerPage() {
   return (
-    <PublicShell breadcrumbs={[{ name: "Mastodon scheduler", path: PATH }]}>
-      {[appJsonLd, faqJsonLd(faqs)].map((data) => (
-        <script
-          key={data["@type"]}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: ldJson(data) }}
-        />
-      ))}
-
-      <header className="hero">
-        <span className="pill">Official Mastodon OAuth · No app password</span>
-        <p className="eyebrow">Mastodon scheduler</p>
-        <h1>
-          Schedule Mastodon posts <em className="s mark">on any server</em>
-        </h1>
-        <p className="lede">
-          Yes, you can schedule Mastodon posts on any server: connect your account, write up to 500 characters (or your server&apos;s limit), add images or a video, pick a time, and Poskoo publishes it for you. The Free plan is $0 with no credit card, and Mastodon shares one calendar with your other channels.
-        </p>
-        <div className="ctas">
-          <Link className="btn btn-dark" href="/signup">Start scheduling Mastodon posts <span aria-hidden="true">→</span></Link>
-          <Link className="btn btn-line" href="/signup">Create your free account</Link>
-        </div>
-        <p className="small">Free plan included. No credit card needed.</p>
-        <div className="hero-art"><AnimArt hero name="multichannel" label="A creator at a laptop sends a scheduled Mastodon post to a calendar alongside posts for other social channels" /></div>
-      </header>
-
-      <section>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Mastodon scheduling features</p>
-            <h2>What you can <em className="s">schedule on Mastodon.</em></h2>
-          </div>
-          <div className="cards">
-            {features.map((feature) => (
-              <article key={feature.title} className="pcard">
-                <span className="no">{feature.no}</span>
-                <h3>{feature.title}</h3>
-                <p>{feature.text}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="how-it-works" style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="band">
-            <div className="copy">
-              <p className="eyebrow">How Mastodon scheduling works</p>
-              <h2>Schedule your first <em className="s mark">Mastodon post.</em></h2>
-              <div className="pains">
-                {steps.map((step) => (
-                  <div key={step.n} className="pain">
-                    <b>{step.n}. {step.title}</b>
-                    <span>{step.text}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="art">
-              <AnimArt name="card-schedule" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="band">
-            <div className="copy">
-              <p className="eyebrow">OAuth, not an app password</p>
-              <h2>How do I connect my <em className="s">Mastodon server?</em></h2>
+    <NetworkSchedulerPage
+      network="mastodon"
+      breadcrumbs={[{ name: "Mastodon scheduler", path: PATH }]}
+      jsonLd={[appJsonLd, faqJsonLd(faqs)]}
+      hero={{
+        pill: "Official Mastodon OAuth · No app password",
+        eyebrow: "Mastodon scheduler",
+        title: <>Schedule Mastodon posts <em className="s mark">on any server</em></>,
+        lede: (
+          <p className="lede">
+            Yes, you can schedule Mastodon posts on any server: connect your account, write up to 500 characters (or your server&apos;s limit), add images or a video, pick a time, and Poskoo publishes it for you. The Free plan is $0 with no credit card, and Mastodon shares one calendar with your other channels.
+          </p>
+        ),
+        actions: (
+          <>
+            <Link className="btn btn-dark" href="/signup">Start scheduling Mastodon posts <span aria-hidden="true">→</span></Link>
+            <Link className="btn btn-line" href="/signup">Create your free account</Link>
+          </>
+        ),
+        fine: "Free plan included. No credit card needed.",
+      }}
+      features={{
+        eyebrow: "Mastodon scheduling features",
+        title: <>What you can <em className="s">schedule on Mastodon.</em></>,
+        items: features,
+      }}
+      steps={{
+        eyebrow: "How Mastodon scheduling works",
+        title: <>Schedule your first <em className="s mark">Mastodon post.</em></>,
+        items: steps,
+      }}
+      rows={[
+        {
+          eyebrow: "OAuth, not an app password",
+          title: <>How do I connect my <em className="s">Mastodon server?</em></>,
+          body: (
+            <>
               <p>
                 Type your Mastodon server, for example mastodon.social, and approve Poskoo on your server. Poskoo uses
                 OAuth to connect your account, so you do not need to create an app password or a developer app.
@@ -184,78 +148,39 @@ export default function MastodonSchedulerPage() {
                 Your Mastodon password stays with your server. Once you approve the connection, return to Poskoo to write
                 your post, add media and choose a publishing time.
               </p>
-            </div>
-            <div className="art">
-              <AnimArt name="feat-leads" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">One content calendar</p>
-            <h2>Plan Mastodon next to <em className="s">your other channels.</em></h2>
+            </>
+          ),
+        },
+        {
+          eyebrow: "One content calendar",
+          title: <>Plan Mastodon next to <em className="s">your other channels.</em></>,
+          body: (
             <p>
               Select Mastodon and your other channels in the same composer, tailor the copy for each one, and review the
               week or month without switching between separate planning tools. Scheduled posts stay in one queue where
               you can edit, reschedule or delete them before they go live.
             </p>
-          </div>
-          <div className="cards">
-            <article className="pcard">
-              <span className="no">01 / Text</span>
-              <h3>Write to your server&apos;s character limit</h3>
-              <p>Use Mastodon&apos;s 500-character default or the higher limit set by your server, which Poskoo reads for your connected account. Check your draft with the <Link className={s.vlink} href="/tools/mastodon-character-counter">free Mastodon character counter</Link>.</p>
-            </article>
-            <article className="pcard">
-              <span className="no">02 / Media</span>
-              <h3>Schedule images and video</h3>
-              <p>Add up to 4 images of 16 MB each, or one MP4 or MOV video up to 99 MB, with your public Mastodon post.</p>
-            </article>
-            <article className="pcard">
-              <span className="no">03 / Compare</span>
-              <h3>Choose the right scheduling setup</h3>
-              <p>Read the <Link className={s.vlink} href="/social-media-scheduler-comparison">social media scheduler comparison</Link> to review supported channels, publishing and planning features.</p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Mastodon scheduler FAQs</p>
-            <h2>Servers, character limits and media</h2>
-          </div>
-          <div className="faq">
-            {faqs.map((faq, index) => (
-              <details key={faq.q} open={index === 0}>
-                <summary>{faq.q}</summary>
-                <p>{faq.a}</p>
-              </details>
-            ))}
-          </div>
-          <p className="small" style={{ marginTop: 20, textAlign: "center" }}>
-            Need more detail? Read the{" "}
-            <Link className={s.vlink} href="/help/schedule-mastodon-posts">step-by-step guide to scheduling Mastodon posts</Link>.
-          </p>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="cta">
-            <div>
-              <h2>Put your next Mastodon post <em className="s">on the calendar.</em></h2>
-              <p>Start free, connect your server with OAuth, and schedule public text, image and video posts beside your other channels.</p>
-              <Link className="btn" href="/signup">Start scheduling Mastodon posts free <span aria-hidden="true">→</span></Link>
-            </div>
-            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
-          </div>
-        </div>
-      </section>
-    </PublicShell>
+          ),
+          items: [
+            { no: "01 / Text", title: "Write to your server's character limit", text: <p>Use Mastodon&apos;s 500-character default or the higher limit set by your server, which Poskoo reads for your connected account. Check your draft with the <Link className={s.vlink} href="/tools/mastodon-character-counter">free Mastodon character counter</Link>.</p> },
+            { no: "02 / Media", title: "Schedule images and video", text: <p>Add up to 4 images of 16 MB each, or one MP4 or MOV video up to 99 MB, with your public Mastodon post.</p> },
+            { no: "03 / Compare", title: "Choose the right scheduling setup", text: <p>Read the <Link className={s.vlink} href="/social-media-scheduler-comparison">social media scheduler comparison</Link> to review supported channels, publishing and planning features.</p> },
+          ],
+        },
+      ]}
+      tall={["Mastodon OAuth connection on any server", "Account-specific server character limits", "Published or failed status for each post"]}
+      faq={{
+        eyebrow: "Mastodon scheduler FAQs",
+        title: "Servers, character limits and media",
+        items: faqs,
+        links: [<>Need more detail? Read the{" "}<Link className={s.vlink} href="/help/schedule-mastodon-posts">step-by-step guide to scheduling Mastodon posts</Link>.</>],
+      }}
+      cta={{
+        title: <>Put your next Mastodon post <em className="s">on the calendar.</em></>,
+        text: "Start free, connect your server with OAuth, and schedule public text, image and video posts beside your other channels.",
+        actions: <Link className="btn" href="/signup">Start scheduling Mastodon posts free <span aria-hidden="true">→</span></Link>,
+        alt: "Two friends high-five next to a board of new leads",
+      }}
+    />
   );
 }
