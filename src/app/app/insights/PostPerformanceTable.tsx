@@ -7,12 +7,13 @@ import LocalTime from "@/components/LocalTime";
 import {
   PERFORMANCE_CSV_HEADERS,
   performanceCsvRows,
+  platformName,
   toCsv,
   type PostPerformanceRow,
 } from "@/lib/analyticsCsv";
 import styles from "./analytics.module.css";
 
-type SortKey = "publishedAt" | "reach" | "impressions" | "likes" | "comments" | "saved" | "linkClicks";
+type SortKey = "publishedAt" | "reach" | "impressions" | "likes" | "comments" | "saved" | "shares" | "linkClicks";
 
 const COLUMNS: { key: SortKey; label: string; numeric?: boolean }[] = [
   { key: "reach", label: "Reach", numeric: true },
@@ -20,6 +21,7 @@ const COLUMNS: { key: SortKey; label: string; numeric?: boolean }[] = [
   { key: "likes", label: "Likes", numeric: true },
   { key: "comments", label: "Comments", numeric: true },
   { key: "saved", label: "Saves", numeric: true },
+  { key: "shares", label: "Shares", numeric: true },
   { key: "linkClicks", label: "Link clicks", numeric: true },
 ];
 
@@ -30,10 +32,6 @@ function metricValue(row: PostPerformanceRow, key: SortKey): number {
 
 function formatMetric(value: number | null): string {
   return value == null ? "—" : value.toLocaleString("en-US");
-}
-
-function platformLabel(p: string): string {
-  return p.charAt(0).toUpperCase() + p.slice(1);
 }
 
 export default function PostPerformanceTable({ rows, thumbs = {} }: { rows: PostPerformanceRow[]; thumbs?: Record<string, string> }) {
@@ -127,7 +125,7 @@ export default function PostPerformanceTable({ rows, thumbs = {} }: { rows: Post
                       <p className={styles.postMeta}>
                         <LocalTime value={row.publishedAt} style="medium" fallback="—" />
                         {row.platforms.map((p) => (
-                          <span key={p} className={styles.typeChip}>{platformLabel(p)}</span>
+                          <span key={p} className={styles.typeChip}>{platformName(p)}</span>
                         ))}
                       </p>
                     </div>
@@ -135,7 +133,7 @@ export default function PostPerformanceTable({ rows, thumbs = {} }: { rows: Post
                 </td>
                 {COLUMNS.map((col) => (
                   <td key={col.key} className={`${styles.num} tabular-nums`}>
-                    {col.key === "linkClicks" ? row.linkClicks.toLocaleString("en-US") : formatMetric(row[col.key as Exclude<SortKey, "publishedAt" | "linkClicks">])}
+                    {col.key === "linkClicks" ? row.linkClicks.toLocaleString("en-US") : formatMetric(row[col.key as Exclude<SortKey, "publishedAt" | "linkClicks">] ?? null)}
                   </td>
                 ))}
                 <td>

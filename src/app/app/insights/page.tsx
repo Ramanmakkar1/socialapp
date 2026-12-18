@@ -5,6 +5,7 @@ import { BarChart3, Download, Info, Instagram, MessageCircle, TrendingDown, Tren
 
 import { buildGrowthSeries, getGrowthSnapshots, getPostPerformance, parsePeriod, PERIOD_OPTIONS } from "@/lib/analytics";
 import { isDbConfigured, query } from "@/lib/db";
+import { platformName } from "@/lib/analyticsCsv";
 import { getDailyActivity, getDashboardStats, getRecentPosts, getRuleStats } from "@/lib/stats";
 import { filterComments, loadInbox } from "@/lib/inbox";
 import { DmActivity, DmAudience, DmPerformance } from "./DmAnalytics";
@@ -44,34 +45,47 @@ const TABS = [
 
 
 function formatPlatforms(platforms: string[]): string {
-  return platforms.map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(", ");
+  return platforms.map(platformName).join(", ");
 }
 
 
-export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<{ range?: string; tab?: string; sort?: string; account?: string }> }) {
+export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<{ range?: string; tab?: string; sort?: string; account?: string; platform?: string }> }) {
   const user = await requireWorkspaceUser();
-  const { range: rangeParam, tab: tabParam, sort: sortParam, account: accountParam } = await searchParams;
+  const { range: rangeParam, tab: tabParam, sort: sortParam, account: accountParam, platform: platformParam } = await searchParams;
   const tab = TABS.some((t) => t.id === tabParam) ? (tabParam as (typeof TABS)[number]["id"]) : "posts";
   const period = parsePeriod(rangeParam);
   const rangeKey = period.key;
   // Channel switcher: posts and follower growth can be split per connected account
   // (post_targets.social_account_id, account_snapshots.account_id).
+  // Platform filter: every network the workspace has published to (post_targets.platform).
   let channels: { id: string; platform: string; username: string | null }[] = [];
+  let platforms: string[] = [];
   if (isDbConfigured()) {
     try {
-      channels = await query<{ id: string; platform: string; username: string | null }>(
-        "select id::text, platform, username from socialapp.social_accounts where user_id=$1 and status in ('active','expired') and platform in ('instagram','facebook','threads') order by platform, created_at",
-        [user.id],
-      );
+      [channels, platforms] = await Promise.all([
+        query<{ id: string; platform: string; username: string | null }>(
+          "select id::text, platform, username from socialapp.social_accounts where user_id=$1 and status in ('active','expired') order by platform, created_at",
+          [user.id],
+        ),
+        query<{ platform: string }>(
+          `select distinct t.platform from socialapp.post_targets t join socialapp.scheduled_posts p on p.id = t.post_id
+           where p.user_id=$1 and t.status='published' order by 1`,
+          [user.id],
+        ).then((rows) => rows.map((r) => r.platform)),
+      ]);
     } catch {
       channels = [];
+      platforms = [];
     }
   }
-  const channel = channels.find((c) => c.id === accountParam) ?? null;
+  const platform = tab === "posts" && platformParam && platforms.includes(platformParam) ? platformParam : null;
+  // With a platform picked, only that platform's channels are offered.
+  const visibleChannels = platform ? channels.filter((c) => c.platform === platform) : channels;
+  const channel = visibleChannels.find((c) => c.id === accountParam) ?? null;
   const accountId = tab === "posts" ? channel?.id ?? null : null;
   const qs = (extra: Record<string, string | null | undefined>) => {
     const q = new URLSearchParams();
-    const merged: Record<string, string | null | undefined> = { tab, range: rangeKey, account: channel?.id, ...extra };
+    const merged: Record<string, string | null | undefined> = { tab, range: rangeKey, platform, account: channel?.id, ...extra };
     for (const [k, v] of Object.entries(merged)) if (v) q.set(k, v);
     return q.toString();
   };
@@ -84,9 +98,9 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
     getRecentPosts(user.id),
     getCommentTimeCells(user.id),
     getDailyActivity(user.id),
-    getPostPerformance(user.id, period.range, accountId),
+    getPostPerformance(user.id, period.range, accountId, platform),
     getGrowthSnapshots(user.id, period.range, accountId),
-    tab === "posts" ? getPostPerformance(user.id, prevRange, accountId).catch(() => []) : Promise.resolve([]),
+    tab === "posts" ? getPostPerformance(user.id, prevRange, accountId, platform).catch(() => []) : Promise.resolve([]),
   ]);
   let igHandle: string | null = null;
   let unanswered: number | null = null;
@@ -152,12 +166,11 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const totalReach = sum("reach");
   const totalLikes = sum("likes");
   const totalComments = sum("comments");
-  const totalSaved = sum("saved");
   const totalClicks = postPerformance.reduce((acc, p) => acc + p.linkClicks, 0);
-  const engRate =
-    totalReach && totalLikes != null && totalComments != null
-      ? `${(((totalLikes + totalComments + (totalSaved ?? 0)) / totalReach) * 100).toLocaleString("en-US", { maximumFractionDigits: 2 })}%`
-      : null;
+  // Engagement rate only over networks that report reach (Instagram), so other networks' likes don't inflate it.
+  const engagedOnReach = (rows: typeof postPerformance) => rows.reduce((acc, p) => acc + (p.reachEngagements ?? 0), 0);
+  const curEng = totalReach ? (engagedOnReach(postPerformance) / totalReach) * 100 : null;
+  const engRate = curEng == null ? null : `${curEng.toLocaleString("en-US", { maximumFractionDigits: 2 })}%`;
   const topPost = hasLikes
     ? [...postPerformance].sort((a, b) => (b.likes ?? 0) + (b.comments ?? 0) - ((a.likes ?? 0) + (a.comments ?? 0)))[0]
     : undefined;
@@ -169,8 +182,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const prevReach = prevSum("reach");
   const prevLikes = prevSum("likes");
   const prevComments = prevSum("comments");
-  const prevEng = prevReach && prevLikes != null && prevComments != null ? ((prevLikes + prevComments + (prevSum("saved") ?? 0)) / prevReach) * 100 : null;
-  const curEng = totalReach && totalLikes != null && totalComments != null ? ((totalLikes + totalComments + (totalSaved ?? 0)) / totalReach) * 100 : null;
+  const prevEng = prevReach ? (engagedOnReach(prevPerformance) / prevReach) * 100 : null;
   const pct = (cur: number | null, prev: number | null): string | undefined => {
     if (cur == null || prev == null || prev === 0) return undefined;
     const d = ((cur - prev) / prev) * 100;
@@ -182,13 +194,13 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const summary: { label: string; value: string; tip: string; change?: string }[] = [
     { label: "Followers", value: hasGrowth ? fmt(growthEnd) : "—", change: growthChange == null ? undefined : `${growthChange >= 0 ? "+" : ""}${growthChange.toLocaleString("en-US")}`, tip: "Followers on your connected Instagram accounts from daily snapshots; change over the selected period." },
     { label: "Posts", value: fmt(postPerformance.length), change: pct(postPerformance.length, prevPerformance.length), tip: "Posts published through Poskoo in the selected period." },
-    { label: "Likes", value: fmt(totalLikes), change: pct(totalLikes, prevLikes), tip: "Likes on those posts (Instagram insights)." },
-    { label: "Comments", value: fmt(totalComments), change: pct(totalComments, prevComments), tip: "Comments on those posts (Instagram insights)." },
-    { label: "Eng. rate", value: engRate ?? "—", change: pct(curEng, prevEng), tip: "(Likes + comments + saves) divided by reach, across those posts." },
-    { label: "Reach", value: fmt(totalReach), change: pct(totalReach, prevReach), tip: "Accounts that saw those posts (Instagram insights)." },
+    { label: "Likes", value: fmt(totalLikes), change: pct(totalLikes, prevLikes), tip: "Likes, reactions and favourites on those posts, from every network that reports them." },
+    { label: "Comments", value: fmt(totalComments), change: pct(totalComments, prevComments), tip: "Comments and replies on those posts, from every network that reports them." },
+    { label: "Eng. rate", value: engRate ?? "—", change: pct(curEng, prevEng), tip: "(Likes + comments + saves) divided by reach, on the networks that report reach (Instagram)." },
+    { label: "Reach", value: fmt(totalReach), change: pct(totalReach, prevReach), tip: "Accounts that saw those posts (Instagram reports reach; other networks report views)." },
     { label: "DMs sent", value: fmt(stats.dmsSent), tip: "Automated DMs sent in the last 7 days." },
     { label: "Leads", value: fmt(stats.leads), tip: "Contacts collected by your Auto-DMs (all time)." },
-    { label: "Link clicks", value: fmt(totalClicks), change: pct(totalClicks, prevClicks), tip: "Clicks on tracked DM links from rules attached to those posts." },
+    { label: "Link clicks", value: fmt(totalClicks), change: pct(totalClicks, prevClicks), tip: "Clicks on Poskoo short links: caption links (when link shortening is on) and DM links from rules attached to those posts." },
   ];
 
   return (
@@ -232,7 +244,31 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
             </Link>
           ))}
         </div>
-        {tab === "posts" && channels.length > 1 && (
+        {tab === "posts" && platforms.length > 1 && (
+          <>
+            <span className={styles.periodLabel}>Platform</span>
+            <div className={styles.rangePicker} role="group" aria-label="Platform">
+              <Link
+                href={`/app/insights?${qs({ platform: null, account: null })}`}
+                className={`${styles.rangeOption} ${!platform ? styles.rangeActive : ""}`}
+                aria-current={!platform ? "true" : undefined}
+              >
+                All platforms
+              </Link>
+              {platforms.map((p) => (
+                <Link
+                  key={p}
+                  href={`/app/insights?${qs({ platform: p, account: null })}`}
+                  className={`${styles.rangeOption} ${platform === p ? styles.rangeActive : ""}`}
+                  aria-current={platform === p ? "true" : undefined}
+                >
+                  {platformName(p)}
+                </Link>
+              ))}
+            </div>
+          </>
+        )}
+        {tab === "posts" && visibleChannels.length > 1 && (
           <>
             <span className={styles.periodLabel}>Channel</span>
             <div className={styles.rangePicker} role="group" aria-label="Channel">
@@ -243,14 +279,14 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
               >
                 All channels
               </Link>
-              {channels.map((c) => (
+              {visibleChannels.map((c) => (
                 <Link
                   key={c.id}
                   href={`/app/insights?${qs({ account: c.id })}`}
                   className={`${styles.rangeOption} ${channel?.id === c.id ? styles.rangeActive : ""}`}
                   aria-current={channel?.id === c.id ? "true" : undefined}
                 >
-                  {c.username ? `@${c.username} · ` : ""}{c.platform.charAt(0).toUpperCase() + c.platform.slice(1)}
+                  {c.username ? `@${c.username} · ` : ""}{platformName(c.platform)}
                 </Link>
               ))}
             </div>
@@ -302,7 +338,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           </section>
 
           <section className={`${styles.block} ${styles.summaryBox}`} aria-labelledby="summary-heading">
-            <h2 id="summary-heading" className={styles.blockTitle}>Summary{channel ? <span className={styles.blockSub}> · @{channel.username ?? channel.platform}</span> : null}</h2>
+            <h2 id="summary-heading" className={styles.blockTitle}>Summary{channel ? <span className={styles.blockSub}> · @{channel.username ?? channel.platform}</span> : platform ? <span className={styles.blockSub}> · {platformName(platform)}</span> : null}</h2>
             <p className={styles.compareLine}>{compareLine}</p>
             <div className={styles.summaryGrid}>
               {summary.map((t) => (

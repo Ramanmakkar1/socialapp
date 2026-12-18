@@ -47,11 +47,13 @@ test("performanceCsvRows maps post rows in column order", () => {
     likes: 10,
     comments: 2,
     saved: 3,
+    shares: 5,
     linkClicks: 4,
   };
   assert.deepEqual(performanceCsvRows([row]), [
-    ["Hello", "2026-11-01T10:00:00.000Z", "instagram facebook", 100, 150, 10, 2, 3, 4],
+    ["Hello", "2026-11-01T10:00:00.000Z", "Instagram, Facebook", 100, 150, 10, 2, 3, 5, 4],
   ]);
+  assert.deepEqual(performanceCsvRows([{ ...row, shares: undefined }])[0]![8], null, "rows without shares export an empty cell");
 });
 
 test("buildGrowthSeries sums accounts and forward-fills missing days", () => {
@@ -138,9 +140,41 @@ test("getPostPerformance / getGrowthSnapshots accept a day count or a range and 
   } finally {
     restore();
   }
-  assert.deepEqual(calls[0].params, ["u1", new Date("2026-10-01T00:00:00Z"), new Date("2026-11-01T00:00:00Z"), "acc-1"]);
+  assert.deepEqual(calls[0].params, ["u1", new Date("2026-10-01T00:00:00Z"), new Date("2026-11-01T00:00:00Z"), "acc-1", null]);
   assert.match(calls[0].sql, /t\.published_at >= \$2 and t\.published_at < \$3/);
   assert.equal(calls[1].params[3], null);
   assert.equal((calls[1].params[2] as Date).getTime() - (calls[1].params[1] as Date).getTime(), 30 * 86_400_000);
   assert.deepEqual(calls[2].params, ["u1", "2026-10-01", "2026-10-31", null]);
+});
+
+test("getPostPerformance sums every network's insights, filters by platform, counts caption link clicks", async () => {
+  const { createFakePool, installFakePool } = await import("../test-utils/fakePool.ts");
+  let attempt = 0;
+  const { pool, calls } = createFakePool([
+    {
+      match: /with rp as/,
+      reply: () => {
+        attempt += 1;
+        if (attempt === 1) throw new Error('column s.post_id does not exist');
+        return [];
+      },
+    },
+  ]);
+  const restore = installFakePool(pool);
+  try {
+    const { getPostPerformance } = await import("./analytics.ts");
+    await getPostPerformance("u1", 7, null, "bluesky");
+  } finally {
+    restore();
+  }
+  const [withCaption, fallback] = calls;
+  assert.equal(withCaption!.params[4], "bluesky");
+  assert.match(withCaption!.sql, /\$5::text is null or t\.platform = \$5::text/);
+  // No Instagram-only filter any more: every published target's insights are summed.
+  assert.doesNotMatch(withCaption!.sql, /platform = 'instagram'/);
+  assert.match(withCaption!.sql, /sum\(case when jsonb_typeof\(t\.insights->'likes'\) = 'number'/);
+  assert.match(withCaption!.sql, /t\.insights->'saves'/, "common shape 'saves' and Instagram 'saved' both count");
+  assert.match(withCaption!.sql, /t\.insights->'views'.*t\.insights->'impressions'/);
+  assert.match(withCaption!.sql, /where s\.post_id = rp\.id/);
+  assert.doesNotMatch(fallback!.sql, /s\.post_id/, "retries without caption clicks before migration 085");
 });

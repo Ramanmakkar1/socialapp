@@ -66,48 +66,83 @@ export function parseRangeDays(value: string | null | undefined): number {
   return 30;
 }
 
-// Per-post metrics (Instagram insights + link clicks) for the last `days` days or a {from,to} range,
-// optionally for one connected account (post_targets.social_account_id).
+// Per-post metrics for the last `days` days or a {from,to} range, summed across every network the
+// post was published to (post_targets.insights: Instagram's MediaInsights or the common shape in
+// src/lib/networkInsights.ts). Optional filters: one connected account, one platform.
+// Link clicks = tracked DM-rule links (since publishing) + the post's own caption short links (085).
 // Tolerates missing columns/tables: returns [] on any query error.
-export async function getPostPerformance(userId: string, period: RangeInput, accountId: string | null = null): Promise<PostPerformanceRow[]> {
+const metric = (key: string) =>
+  `sum(case when jsonb_typeof(t.insights->'${key}') = 'number' then (t.insights->>'${key}')::numeric end)`;
+
+export async function getPostPerformance(
+  userId: string,
+  period: RangeInput,
+  accountId: string | null = null,
+  platform: string | null = null,
+): Promise<PostPerformanceRow[]> {
   if (!isDbConfigured()) return [];
   const { from, to } = resolveRange(period);
-  try {
-    return await query<PostPerformanceRow>(
-      `with rp as (
+  const params = [userId, from, to, accountId, platform];
+  const rpSql = (captionClicks: boolean) => `with rp as (
         select p.id, p.caption, p.dm_rule_id,
           max(t.published_at) as published_ts,
           array_agg(distinct t.platform) as platforms,
-          (select t2.insights from socialapp.post_targets t2
-           where t2.post_id = p.id and t2.platform = 'instagram' and t2.status = 'published'
-           limit 1) as insights
+          ${metric("reach")}::bigint as reach,
+          sum(coalesce(
+            case when jsonb_typeof(t.insights->'views') = 'number' then (t.insights->>'views')::numeric end,
+            case when jsonb_typeof(t.insights->'impressions') = 'number' then (t.insights->>'impressions')::numeric end
+          ))::bigint as views,
+          ${metric("likes")}::bigint as likes,
+          ${metric("comments")}::bigint as comments,
+          sum(coalesce(
+            case when jsonb_typeof(t.insights->'saved') = 'number' then (t.insights->>'saved')::numeric end,
+            case when jsonb_typeof(t.insights->'saves') = 'number' then (t.insights->>'saves')::numeric end
+          ))::bigint as saved,
+          ${metric("shares")}::bigint as shares,
+          -- Likes + comments + saves on the targets that report reach (engagement rate = this / reach).
+          sum(case when jsonb_typeof(t.insights->'reach') = 'number' then
+            coalesce(case when jsonb_typeof(t.insights->'likes') = 'number' then (t.insights->>'likes')::numeric end, 0)
+            + coalesce(case when jsonb_typeof(t.insights->'comments') = 'number' then (t.insights->>'comments')::numeric end, 0)
+            + coalesce(case when jsonb_typeof(t.insights->'saved') = 'number' then (t.insights->>'saved')::numeric end, 0)
+          end)::bigint as reach_engaged
         from socialapp.scheduled_posts p
         join socialapp.post_targets t on t.post_id = p.id
         where p.user_id = $1
           and t.status = 'published'
           and t.published_at >= $2 and t.published_at < $3
-          and ($4::uuid is null or t.social_account_id = $4::uuid)
+          and ($4::uuid is null or t.social_account_id = $4::uuid or t.youtube_channel_id = $4::uuid)
+          and ($5::text is null or t.platform = $5::text)
         group by p.id
         )
         select rp.id, rp.caption,
           to_json(rp.published_ts) #>> '{}' as "publishedAt",
           rp.platforms,
-          (rp.insights->>'reach')::int as reach,
-          (rp.insights->>'impressions')::int as impressions,
-          (rp.insights->>'likes')::int as likes,
-          (rp.insights->>'comments')::int as comments,
-          (rp.insights->>'saved')::int as saved,
+          rp.reach::int as reach,
+          rp.views::int as impressions,
+          rp.likes::int as likes,
+          rp.comments::int as comments,
+          rp.saved::int as saved,
+          rp.shares::int as shares,
+          rp.reach_engaged::int as "reachEngagements",
           coalesce((select count(*)::int from socialapp.link_clicks c
             join socialapp.short_links s on s.code = c.code
             where s.user_id = $1 and s.rule_id = rp.dm_rule_id
-              and c.clicked_at >= rp.published_ts), 0) as "linkClicks"
+              and c.clicked_at >= rp.published_ts), 0)${captionClicks ? `
+          + coalesce((select count(*)::int from socialapp.link_clicks c
+            join socialapp.short_links s on s.code = c.code
+            where s.post_id = rp.id), 0)` : ""} as "linkClicks"
         from rp
         order by rp.published_ts desc
-        limit 200`,
-      [userId, from, to, accountId]
-    );
+        limit 200`;
+  try {
+    return await query<PostPerformanceRow>(rpSql(true), params);
   } catch {
-    return [];
+    // Before migration 085 (no short_links.post_id): the same numbers without caption link clicks.
+    try {
+      return await query<PostPerformanceRow>(rpSql(false), params);
+    } catch {
+      return [];
+    }
   }
 }
 
