@@ -1,8 +1,7 @@
-// Server only: caption link shortening. At publish time each http(s) link in a caption becomes a
+// Caption link shortening (the pure helpers are client-safe; db code is imported lazily). At publish time each http(s) link in a caption becomes a
 // Poskoo short link (/l/<code>, src/lib/links.ts) so clicks are counted per post in Insights.
 // The stored caption / draft is never changed: only the text sent to the network is rewritten.
 import { BRAND } from "@/lib/brand";
-import { shortLinkForPost } from "@/lib/links";
 
 /**
  * Networks where links are not shortened: Instagram captions do not make links clickable, YouTube
@@ -90,8 +89,8 @@ export type ShortenCaptionInput = {
 export async function shortenCaptionLinks(input: ShortenCaptionInput): Promise<string> {
   const { userId, postId, platform, text, enabled } = input;
   if (!enabled || !text || NO_SHORTEN_PLATFORMS.has(platform)) return text;
-  const shorten = input.shorten ?? shortLinkForPost;
   try {
+    const shorten = input.shorten ?? (await import("@/lib/links")).shortLinkForPost;
     return await replaceCaptionUrls(text, async (url) => (isOwnShortLink(url) ? null : shorten(userId, postId, url)));
   } catch {
     console.error("shortenCaptionLinks: shortening failed, sending the original caption");
