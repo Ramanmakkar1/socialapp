@@ -2,6 +2,8 @@
 // No React, no DB: safe to unit test.
 import { PLATFORM_IDS, type PlatformId } from "@/lib/platforms";
 import { EXTRA_NETWORK_IDS } from "@/lib/networks/tokenNetworks";
+import { parseRepeatRule, type RepeatRule } from "@/lib/repeatPosts";
+import { parseThread, type ThreadPart } from "@/lib/threadParts";
 
 export type ComposerDraftInitial = {
   id: string;
@@ -23,6 +25,12 @@ export type ComposerDraftInitial = {
   netOptions?: Partial<Record<string, unknown>>;
   /** Accounts picked per network (multi-account targeting); networks left out use the default account. */
   accounts?: Partial<Record<string, string[]>>;
+  /** Extra parts after the main post (scheduled_posts.thread): thread replies / follow-up comments. */
+  thread?: unknown;
+  /** Repeat rule (scheduled_posts.repeat_rule), null = does not repeat. */
+  repeat?: unknown;
+  /** Per-post link shortening (scheduled_posts.shorten_links): null = follow the Settings default. */
+  shortenLinks?: boolean | null;
 };
 
 export type ComposerState = {
@@ -36,6 +44,9 @@ export type ComposerState = {
   mediaUrls: string[];
   igFormat: "feed" | "story";
   selectedRuleId: string;
+  thread: ThreadPart[];
+  repeat: RepeatRule | null;
+  shortenLinks: boolean | null;
 };
 
 /** Networks added 2026-11-11: restored from a draft like YouTube (enabled + custom caption). */
@@ -60,6 +71,9 @@ export function blankComposerState(): ComposerState {
     mediaUrls: [""],
     igFormat: "feed",
     selectedRuleId: "",
+    thread: [],
+    repeat: null,
+    shortenLinks: null,
   };
 }
 
@@ -88,6 +102,10 @@ export function composerStateFromDraft(draft?: ComposerDraftInitial | null): Com
     mediaUrls: draft.mediaUrls.length ? [...draft.mediaUrls] : [""],
     igFormat: draft.igFormat === "story" ? "story" : "feed",
     selectedRuleId: draft.dmRuleId ?? "",
+    // Stored values are re-checked on the way in, so an old or hand-edited row never breaks the editor.
+    thread: parseThread(draft.thread),
+    repeat: parseRepeatRule(draft.repeat),
+    shortenLinks: typeof draft.shortenLinks === "boolean" ? draft.shortenLinks : null,
   };
 }
 

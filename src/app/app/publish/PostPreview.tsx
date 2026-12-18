@@ -7,6 +7,9 @@ import { mediaKindFromUrl } from "@/lib/mediaUpload";
 import { PLATFORMS, type PlatformId } from "@/lib/platforms";
 import { NEW_NETWORK_COLOR, NEW_NETWORK_ICON } from "@/components/brandIcons";
 import { GBP_CTA_LABEL, GBP_TYPE_LABEL, parseGbpOptions, type GbpOptions } from "@/lib/networks/options";
+import { capabilitiesOf } from "@/lib/networks/capabilities";
+import { describeRepeatRule, type RepeatRule } from "@/lib/repeatPosts";
+import { threadDelayLabel, type ThreadPart } from "@/lib/threadParts";
 import styles from "./postPreview.module.css";
 
 const ICON: Record<PlatformId, typeof Instagram> = { instagram: Instagram, facebook: Facebook, threads: AtSign, youtube: Youtube, ...NEW_NETWORK_ICON };
@@ -24,6 +27,10 @@ type Props = {
   netOptions?: Record<string, Record<string, unknown>>;
   /** Only the post mock, without the "Preview" title and network tabs (shared preview page). */
   bare?: boolean;
+  /** Extra parts after the main post, shown under the mock for the networks in `threadPlatforms`. */
+  thread?: ThreadPart[];
+  threadPlatforms?: PlatformId[];
+  repeat?: RepeatRule | null;
 };
 
 function Caption({ text, platform }: { text: string; platform: PlatformId }) {
@@ -232,7 +239,7 @@ function NetworkPost({ platform, text, media, account, when }: { platform: Platf
 }
 
 /** Composer preview: network tabs (when several are selected) over a realistic mock of the post. */
-export default function PostPreview({ selected, captions, mediaUrls, accountNames, whenLabel = "now", netOptions = {}, bare = false }: Props) {
+export default function PostPreview({ selected, captions, mediaUrls, accountNames, whenLabel = "now", netOptions = {}, bare = false, thread = [], threadPlatforms = [], repeat = null }: Props) {
   const [tab, setTab] = useState<PlatformId | null>(null);
   const active: PlatformId = tab && selected.includes(tab) ? tab : selected[0] ?? "instagram";
   const media = mediaUrls.map((u) => u.trim()).filter(Boolean);
@@ -268,6 +275,23 @@ export default function PostPreview({ selected, captions, mediaUrls, accountName
           <NetworkPost platform={active} text={captions[active] ?? ""} media={media} account={accountNames[active]} when={whenLabel} />
         )}
       </div>
+      {thread.length > 0 && selected.length > 0 && (
+        threadPlatforms.includes(active) ? (
+          <ol className={styles.thread} aria-label={capabilitiesOf(active).comment ? "Follow-up comments" : "Thread parts"}>
+            {thread.map((part, i) => (
+              <li key={i} className={styles.threadPart}>
+                <span className={styles.threadMeta}>
+                  {capabilitiesOf(active).comment ? `Comment ${i + 1}` : `${i + 2}/${thread.length + 1}`} · {threadDelayLabel(part.delayMinutes).toLowerCase()}
+                </span>
+                <span className={styles.threadText}><Caption text={part.text} platform={active} /></span>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className={styles.threadNote}>{PLATFORMS[active].label} gets the main post only (no thread).</p>
+        )
+      )}
+      {repeat && <p className={styles.threadNote}><Repeat2 width={13} height={13} aria-hidden="true" /> {describeRepeatRule(repeat)}</p>}
     </section>
   );
 }

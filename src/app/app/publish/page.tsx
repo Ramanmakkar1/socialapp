@@ -37,6 +37,8 @@ import { isExtraNetwork, EXTRA_NETWORK_IDS } from "@/lib/networks/tokenNetworks"
 import { requireWorkspaceUser, getWorkspaceContext, roleAtLeast } from "@/lib/workspace";
 import { countPendingApprovals, listPendingApprovals } from "@/lib/team";
 import ApprovalsPanel from "./ApprovalsPanel";
+import { followupPlatforms } from "@/lib/postChain";
+import { PLATFORM_IDS } from "@/lib/platforms";
 import approvalStyles from "./approvals.module.css";
 
 export const metadata = { title: "Publish" };
@@ -114,6 +116,9 @@ type DraftRow = Omit<ComposerDraftInitial, "scheduledAt" | "firstComment" | "med
   media: { url: string; alt?: string }[];
   dm_rule_id: string | null;
   ig_format: "feed" | "story";
+  thread: unknown;
+  repeat_rule: unknown;
+  shorten_links: boolean | null;
 };
 
 function mondayUtcStart(d: Date): Date {
@@ -232,6 +237,9 @@ export default async function CalendarPage({
   let hasTags = false;
   let accountNames: AccountNames = {};
   const previewAccountNames: AccountNames = {};
+  // Composer: networks whose thread parts are really sent, and the workspace's link-shortening default.
+  const threadNetworks = followupPlatforms([...PLATFORM_IDS]);
+  let shortenLinksDefault = false;
 
   const reloadHref =
     view === "month"
@@ -251,6 +259,9 @@ export default async function CalendarPage({
   if (isDbConfigured()) {
     const user = await requireWorkspaceUser();
     [scheduledUsage, mediaPlan] = await Promise.all([scheduledPostsUsage(user.id).catch(() => null), planForUser(user.id)]);
+    shortenLinksDefault = await query<{ on: boolean | null }>("select (to_jsonb(u)->>'shorten_links')::boolean as on from users u where id=$1", [user.id])
+      .then((rows) => rows[0]?.on === true)
+      .catch(() => false);
     try {
       const columnRows = await query<{ exists: boolean }>(
         "select exists (select 1 from information_schema.columns where table_schema='socialapp' and table_name='scheduled_posts' and column_name='tags') as exists",
@@ -263,6 +274,7 @@ export default async function CalendarPage({
       try {
         const [row] = await query<DraftRow>(
           `select p.id, p.caption, p.first_comment, ${hasTags ? "p.tags" : "'{}'::text[] as tags"}, p.scheduled_at, p.status, p.media, p.dm_rule_id, p.ig_format,
+           to_jsonb(p)->'thread' as thread, to_jsonb(p)->'repeat_rule' as repeat_rule, (to_jsonb(p)->>'shorten_links')::boolean as shorten_links,
            coalesce(array_agg(distinct t.platform) filter (where t.platform is not null), '{}') as platforms,
            coalesce(jsonb_object_agg(t.platform, t.caption_override) filter (where t.caption_override is not null), '{}'::jsonb) as overrides,
            (select coalesce(jsonb_object_agg(x.platform, x.ids), '{}'::jsonb) from (
@@ -290,6 +302,7 @@ export default async function CalendarPage({
               dmRuleId: row.dm_rule_id, igFormat: row.ig_format,
               status: row.status,
               accounts: row.accounts ?? {},
+              thread: row.thread, repeat: row.repeat_rule, shortenLinks: row.shorten_links,
             };
             draftFailed = false;
           }
@@ -606,7 +619,7 @@ export default async function CalendarPage({
         </section>
       ) : (
         <ComposerDialog title={initialIdea ? "Create post from idea" : initialDraft ? (initialDraft.status === "scheduled" ? "Edit scheduled post" : "Edit draft") : "Create post"}>
-          <Composer key={initialIdea ? `idea-${initialIdea.id}` : (initialDraft?.id ?? "new")} rules={rules} bestHoursUtc={bestHoursUtc} initialDraft={initialDraft} initialIdea={initialIdea} facebookReady={facebookReady} threadsReady={threadsReady} schedulePlatforms={schedulePlatforms} youtubeReady={youtubeReady} scheduledUsage={scheduledUsage} accountNames={previewAccountNames} networkReady={networkReady} captionMaxOverrides={captionMaxOverrides} networkData={networkData} mediaPlan={mediaPlan} accountChoices={accountChoices} needsApproval={wctx?.needsApproval ?? false} />
+          <Composer key={initialIdea ? `idea-${initialIdea.id}` : (initialDraft?.id ?? "new")} rules={rules} bestHoursUtc={bestHoursUtc} initialDraft={initialDraft} initialIdea={initialIdea} facebookReady={facebookReady} threadsReady={threadsReady} schedulePlatforms={schedulePlatforms} youtubeReady={youtubeReady} scheduledUsage={scheduledUsage} accountNames={previewAccountNames} networkReady={networkReady} captionMaxOverrides={captionMaxOverrides} networkData={networkData} mediaPlan={mediaPlan} accountChoices={accountChoices} needsApproval={wctx?.needsApproval ?? false} threadNetworks={threadNetworks} shortenLinksDefault={shortenLinksDefault} />
         </ComposerDialog>
       )}
       {view === "month" ? (

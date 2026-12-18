@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  blankComposerState,
   composerStateFromDraft,
   scheduleInstantForSave,
   scheduleOrigin,
@@ -114,4 +115,26 @@ test("a draft for the new networks reopens with them selected and their custom c
   assert.equal(state.enabled.tiktok, false);
   assert.equal(state.customize.x, true);
   assert.equal(state.customCaption.x, "short for X");
+});
+
+test("a draft reopens with its thread parts, repeat rule and link-shortening choice; junk is dropped", () => {
+  const state = composerStateFromDraft(draft({
+    thread: [{ text: " second ", delayMinutes: 5 }, { text: "" }, "third"],
+    repeat: { every: "week", interval: 2, count: 4 },
+    shortenLinks: false,
+  }));
+  assert.deepEqual(state.thread, [
+    { text: "second", media: [], delayMinutes: 5 },
+    { text: "third", media: [], delayMinutes: 0 },
+  ]);
+  assert.deepEqual(state.repeat, { every: "week", interval: 2, until: null, count: 4 });
+  assert.equal(state.shortenLinks, false);
+
+  const junk = composerStateFromDraft(draft({ thread: "nope", repeat: { every: "year" }, shortenLinks: undefined }));
+  assert.deepEqual(junk.thread, []);
+  assert.equal(junk.repeat, null);
+  assert.equal(junk.shortenLinks, null);
+
+  const blank = blankComposerState();
+  assert.deepEqual([blank.thread, blank.repeat, blank.shortenLinks], [[], null, null]);
 });

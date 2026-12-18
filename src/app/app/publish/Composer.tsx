@@ -44,6 +44,12 @@ import NetworkOptionsPanel, { type NetworkPanelData } from "./NetworkOptionsPane
 import { parseTikTokOptions, tiktokVideoTooLong } from "@/lib/networks/options";
 import { EXTRA_NETWORK_IDS } from "@/lib/networks/tokenNetworks";
 import { initialPicks, type AccountChoices } from "@/lib/accountChoices";
+import ThreadEditor from "./ThreadEditor";
+import RepeatControl from "./RepeatControl";
+import ShortenLinksToggle from "@/app/app/insights/ShortenLinksToggle";
+import { supportsFollowups } from "@/lib/networks/capabilities";
+import type { RepeatRule } from "@/lib/repeatPosts";
+import { threadPartsError, type ThreadPart } from "@/lib/threadParts";
 
 const PLATFORM_ORDER: PlatformId[] = ["instagram", "facebook", "threads", "youtube", "tiktok", "linkedin", "x", "bluesky", "mastodon", "pinterest", "gbp", "ig_personal", "fb_group", ...EXTRA_NETWORK_IDS];
 const NEW_NETWORKS = ["tiktok", "bluesky", "mastodon", "linkedin", "pinterest", "x", "gbp", "ig_personal", "fb_group", ...EXTRA_NETWORK_IDS] as const;
@@ -105,7 +111,7 @@ async function pngToJpeg(file: File): Promise<File> {
   }
 }
 
-export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, initialIdea, facebookReady = false, threadsReady = false, schedulePlatforms = [], youtubeReady = false, scheduledUsage = null, accountNames = {}, networkReady = {}, captionMaxOverrides = {}, networkData = {}, mediaPlan = "Free", accountChoices = {}, needsApproval = false }: { needsApproval?: boolean; accountChoices?: AccountChoices; mediaPlan?: PlanName; networkReady?: Partial<Record<string, boolean>>; captionMaxOverrides?: Partial<Record<string, number>>; networkData?: NetworkPanelData; rules?: RuleOption[]; bestHoursUtc?: number[]; initialDraft?: ComposerDraftInitial; initialIdea?: { id: string; caption: string; mediaUrls: string[] }; facebookReady?: boolean; threadsReady?: boolean; schedulePlatforms?: string[]; youtubeReady?: boolean; scheduledUsage?: { used: number; limit: number | null } | null; accountNames?: Record<string, string> }) {
+export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, initialIdea, facebookReady = false, threadsReady = false, schedulePlatforms = [], youtubeReady = false, scheduledUsage = null, accountNames = {}, networkReady = {}, captionMaxOverrides = {}, networkData = {}, mediaPlan = "Free", accountChoices = {}, needsApproval = false, threadNetworks, shortenLinksDefault = false }: { /** Networks whose thread parts are really sent (server list); default = every network that can take them. */ threadNetworks?: string[]; shortenLinksDefault?: boolean; needsApproval?: boolean; accountChoices?: AccountChoices; mediaPlan?: PlanName; networkReady?: Partial<Record<string, boolean>>; captionMaxOverrides?: Partial<Record<string, number>>; networkData?: NetworkPanelData; rules?: RuleOption[]; bestHoursUtc?: number[]; initialDraft?: ComposerDraftInitial; initialIdea?: { id: string; caption: string; mediaUrls: string[] }; facebookReady?: boolean; threadsReady?: boolean; schedulePlatforms?: string[]; youtubeReady?: boolean; scheduledUsage?: { used: number; limit: number | null } | null; accountNames?: Record<string, string> }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const livePlatforms: PlatformId[] = ["instagram"];
@@ -203,6 +209,10 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
     if (draft.ok && draft.caption.trim()) setMainCaption(draft.caption);
   }, [init.mainCaption]);
   const [firstComment, setFirstComment] = useState(init.firstComment);
+  // Thread parts, repeat rule and per-post link shortening (kept with the draft: src/lib/composerDraft.ts).
+  const [thread, setThread] = useState<ThreadPart[]>(init.thread);
+  const [repeatRule, setRepeatRule] = useState<RepeatRule | null>(init.repeat);
+  const [shortenLinks, setShortenLinks] = useState<boolean | null>(init.shortenLinks);
   const [postTags, setPostTags] = useState(init.tags.join(", "));
   const [templates, setTemplates] = useState<PostTemplate[]>([]);
   const [templateName, setTemplateName] = useState("");
@@ -299,6 +309,9 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
     setSetName("");
     setSetFormError("");
     setFirstComment(blank.firstComment);
+    setThread(blank.thread);
+    setRepeatRule(null);
+    setShortenLinks(blank.shortenLinks);
     setPostTags(blank.tags.join(", "));
     setTemplateName("");
     setHashtagGroupName("");
@@ -331,7 +344,8 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
     setAiIdeas([]);
     setAiError("");
     scheduleOriginRef.current = null;
-  }, [accountChoices]);
+    // setRepeatRule is a stable state setter; listed because the React Compiler lint asks for it.
+  }, [accountChoices, setRepeatRule]);
 
   const draftScheduledAt = initialDraft?.scheduledAt ?? null;
   useEffect(() => {
@@ -547,6 +561,15 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
   // "Add to queue" / "Next available" need at least one selected channel with a saved schedule.
   const queueReady = selected.some((p) => schedulePlatforms.includes(p));
   const selectedScheduleDate = scheduledAt ? new Date(scheduledAt) : null;
+  // Thread parts go to the selected networks that take follow-ups; the rest get the main post only.
+  const takesThread = (p: PlatformId) => (threadNetworks ? threadNetworks.includes(p) : supportsFollowups(p));
+  const threadPlatforms = selected.filter(takesThread);
+  const threadOthers = selected.filter((p) => !takesThread(p));
+  const filledThread = thread.filter((part) => part.text.trim() !== "");
+  const threadProblem = threadPartsError(threadPlatforms, filledThread.map((part) => ({ ...part, text: part.text.trim() })), captionMaxOverrides);
+  // Plain test, not findCaptionUrls: src/lib/captionLinks.ts pulls the database driver into the browser bundle.
+  const hasLink = (text: string) => /https?:\/\/\S/i.test(text);
+  const captionHasLink = selected.some((p) => hasLink(effectiveCaption(p, mainCaption, customize, customCaption))) || filledThread.some((part) => hasLink(part.text));
   const selectedScheduleLabel = selectedScheduleDate &&
     !Number.isNaN(selectedScheduleDate.getTime()) &&
     toLocalInputValue(selectedScheduleDate) === scheduledAt
@@ -593,6 +616,10 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
       ytMadeForKids: enabled.youtube ? ytMadeForKids : undefined,
       netOptions: Object.fromEntries(NEW_NETWORKS.filter((n) => enabled[n]).map((n) => [n, netOptions[n] ?? {}])),
       accounts: Object.fromEntries(platforms.filter((p) => (accountChoices[p]?.length ?? 0) > 1 && picked[p]?.length).map((p) => [p, picked[p]])),
+      // Always sent (also when empty / off), so removing them from a saved post really clears them.
+      thread: thread.filter((part) => part.text.trim() !== ""),
+      repeat: repeatRule,
+      shortenLinks,
     };
   }
 
@@ -1752,6 +1779,23 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
                 </p>
               </div>
             )}
+
+            <ThreadEditor
+              parts={thread}
+              onChange={setThread}
+              threadPlatforms={threadPlatforms}
+              otherPlatforms={threadOthers}
+              maxOverrides={captionMaxOverrides}
+              disabled={isPending}
+            />
+            {threadProblem && <p role="alert" className="text-xs font-medium text-[var(--poskoo-coral)]">{threadProblem}</p>}
+
+            {(captionHasLink || shortenLinks !== null) && (
+              <div>
+                <ShortenLinksToggle value={shortenLinks} onChange={setShortenLinks} workspaceDefault={shortenLinksDefault} />
+                <p className="mt-1 text-xs text-[var(--poskoo-muted)]">Short links count clicks in Insights. Instagram, YouTube and Pinterest keep the full link.</p>
+              </div>
+            )}
           </section>
 
           <section aria-label="Media" className="composerGroup space-y-4">
@@ -2356,6 +2400,12 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
                 <p className="mt-1 text-xs text-[var(--poskoo-muted)]">Timezone: {timeZone || "…"}</p>
               </div>
             </div>
+            <RepeatControl
+              value={repeatRule}
+              onChange={setRepeatRule}
+              firstAt={selectedScheduleDate && !Number.isNaN(selectedScheduleDate.getTime()) ? selectedScheduleDate : null}
+              disabled={isPending}
+            />
           </section>
 
         </div>
@@ -2368,6 +2418,9 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
               mediaUrls={mediaUrls}
               accountNames={accountNames}
               netOptions={netOptions}
+              thread={filledThread}
+              threadPlatforms={threadPlatforms}
+              repeat={repeatRule}
               whenLabel={selectedScheduleDate && !Number.isNaN(selectedScheduleDate.getTime())
                 ? selectedScheduleDate.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
                 : "now"}

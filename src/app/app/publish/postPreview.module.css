@@ -93,3 +93,10 @@
 }
 .mediaDark.mediaEmpty { background: linear-gradient(135deg, #26262c, #303037); color: #8b8b95; }
 .mediaEmptyInner { display: grid; justify-items: center; gap: 6px; font-size: .75rem; font-weight: 600; }
+
+/* Thread parts / follow-up comments and the repeat line under the mock. */
+.thread { display: grid; gap: 6px; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--poskoo-line); list-style: none; }
+.threadPart { display: grid; gap: 2px; border: 1px solid var(--poskoo-line); border-radius: 12px; background: #fff; padding: 8px 10px; color: #0f1419; font-size: .82rem; line-height: 1.4; }
+.threadMeta { color: #6b7280; font-size: .72rem; font-weight: 600; }
+.threadText { white-space: pre-wrap; overflow-wrap: anywhere; }
+.threadNote { display: flex; align-items: center; gap: 5px; margin: 0; color: var(--poskoo-muted); font-size: .78rem; }

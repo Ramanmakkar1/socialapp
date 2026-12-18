@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createFakePool, installFakePool } from "../test-utils/fakePool.ts";
-import { describeRepeatRule, nextOccurrenceAt, parseRepeatRule, repeatRuleError, scheduleNextOccurrence } from "./repeatPosts.ts";
+import { describeRepeatRule, nextOccurrenceAt, parseRepeatRule, repeatRuleError } from "./repeatPosts.ts";
+import { scheduleNextOccurrence } from "./repeatPostsDb.ts";
 
 test("parseRepeatRule: accepts day/week/month with interval, until and count; rejects junk", () => {
   assert.deepEqual(parseRepeatRule({ every: "week" }), { every: "week", interval: 1, until: null, count: null });

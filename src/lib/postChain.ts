@@ -14,34 +14,18 @@ import { decryptToken } from "@/lib/crypto";
 import { getPool } from "@/lib/db";
 import { FB_GRAPH, graphBaseFor } from "@/lib/graphHost";
 import { THREADS_GRAPH } from "@/lib/threadsPublish";
-import { capabilitiesOf, supportsFollowups } from "@/lib/networks/capabilities";
+import { supportsFollowups } from "@/lib/networks/capabilities";
 import { isNetworkId, mediaItems, obj, redact, str, type Fetch, type MediaItem, type NetAccount, type NetworkId, type PublishInput, type PublishOutcome } from "@/lib/networks/common";
 import { NETWORKS } from "@/lib/networks/registry";
 import { ensureFreshAccount } from "@/lib/networks/publish";
 import { loadUserAccount } from "@/lib/networks/store";
-import { checkCaption, type PlatformId } from "@/lib/platforms";
+import type { PlatformId } from "@/lib/platforms";
 import { captionForTarget } from "@/lib/captionLinks";
+import { threadPartsError, type ThreadPart } from "@/lib/threadParts";
 
-export type ThreadPart = { text: string; media: string[]; delayMinutes: number };
+export { MAX_PART_DELAY_MINUTES, MAX_THREAD_PARTS, parseThread, type ThreadPart } from "@/lib/threadParts";
 
-export const MAX_THREAD_PARTS = 25;
-export const MAX_PART_DELAY_MINUTES = 7 * 24 * 60;
 export const STUCK_FOLLOWUP_MS = 20 * 60 * 1000;
-
-/** Composer / API input -> clean parts (empty parts dropped, delay clamped to 0..7 days). */
-export function parseThread(raw: unknown): ThreadPart[] {
-  if (!Array.isArray(raw)) return [];
-  const out: ThreadPart[] = [];
-  for (const item of raw) {
-    const row = typeof item === "string" ? { text: item } : obj(item);
-    const text = typeof row.text === "string" ? row.text.trim() : "";
-    const media = Array.isArray(row.media) ? row.media.filter((u): u is string => typeof u === "string" && u.trim() !== "").map((u) => u.trim()).slice(0, 4) : [];
-    if (!text && media.length === 0) continue;
-    const delay = Math.round(Number(row.delayMinutes ?? row.delay_minutes ?? 0));
-    out.push({ text, media, delayMinutes: Number.isFinite(delay) ? Math.min(Math.max(delay, 0), MAX_PART_DELAY_MINUTES) : 0 });
-  }
-  return out;
-}
 
 /** Hand-written follow-up calls (Meta networks) plus registry networks that have a reply adapter. */
 export function followupsWired(platform: string): boolean {
@@ -60,25 +44,7 @@ export function followupPlatforms(platforms: string[]): string[] {
  * main caption). Only platforms that take follow-ups are checked; the others ignore the thread.
  */
 export function threadError(platforms: PlatformId[], parts: ThreadPart[], maxOverride: Partial<Record<string, number | null>> = {}): string | null {
-  if (parts.length === 0) return null;
-  if (parts.length > MAX_THREAD_PARTS) return `A thread can have up to ${MAX_THREAD_PARTS} extra parts.`;
-  for (const platform of followupPlatforms(platforms) as PlatformId[]) {
-    const cap = capabilitiesOf(platform);
-    const label = labelOf(platform);
-    if (parts.length > cap.maxFollowups) {
-      return `${label} takes up to ${cap.maxFollowups} ${cap.comment ? "follow-up comments" : "thread parts"} after the post. Remove some parts or untick ${label}.`;
-    }
-    for (let i = 0; i < parts.length; i += 1) {
-      if (!parts[i].text) return `Part ${i + 2} of the thread needs text for ${label}.`;
-      const check = checkCaption(platform, parts[i].text, maxOverride[platform] ?? null);
-      if (check.errors.length > 0) return `Part ${i + 2} of the thread: ${check.errors[0]}`;
-    }
-  }
-  return null;
-}
-
-function labelOf(platform: string): string {
-  return ({ instagram: "Instagram", facebook: "Facebook", threads: "Threads", x: "X", bluesky: "Bluesky", mastodon: "Mastodon" } as Record<string, string>)[platform] ?? platform;
+  return threadPartsError(followupPlatforms(platforms) as PlatformId[], parts, maxOverride);
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -350,12 +350,12 @@ export async function refreshPostStatus(postId: string): Promise<void> {
     end, updated_at=now() where p.id=$1 returning p.status, p.repeat_rule is not null as repeats`,
     [postId],
   );
-  // Repeating post (src/lib/repeatPosts.ts): this occurrence is done, insert the next one (once).
+  // Repeating post (src/lib/repeatPostsDb.ts): this occurrence is done, insert the next one (once).
   // Before the media release below, so the files the next occurrence needs are kept.
   const done = updated.rows[0];
   if (done?.repeats && (done.status === "published" || done.status === "failed")) {
     try {
-      const { scheduleNextOccurrence } = await import("@/lib/repeatPosts");
+      const { scheduleNextOccurrence } = await import("@/lib/repeatPostsDb");
       await scheduleNextOccurrence(postId);
     } catch (err) {
       console.error("publisher: next repeat occurrence failed", postId, err instanceof Error ? err.message : err);
