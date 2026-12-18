@@ -9,7 +9,13 @@ import type { PublishErrorKind } from "@/lib/publishErrorKinds";
 
 export { failureAction, KIND_SUMMARY, type FailureAction, type PublishErrorKind } from "@/lib/publishErrorKinds";
 
-export type ClassifiedError = { kind: PublishErrorKind; message: string; raw: string };
+export type ClassifiedError = {
+  kind: PublishErrorKind;
+  message: string;
+  raw: string;
+  /** When the network said its limit resets (X rate-limit headers): retry no earlier than this. */
+  retryAt?: Date;
+};
 
 type Rule = { m: string | RegExp; k: PublishErrorKind; msg: string };
 
@@ -27,6 +33,14 @@ const META_COMMON: Rule[] = [
   r("An unknown error occurred", "retry", "Meta returned an unknown temporary error."),
   r("(#200)", "bad_body", "Meta refused the post because a permission is missing. Make sure your account has full control of the linked Page, then reconnect."),
   r("Not enough permissions to post", "bad_body", "This account is missing permission to post. Reconnect it and allow every permission."),
+  // Graph error codes, as "(#code)" at the start of the message (facebookPublish / threadsPublish keep them).
+  r("(#190)", "refresh_token", "Your access to this account expired. Reconnect it in Settings."),
+  r(/\(#(4|17|32|613|80001|80002)\)/, "rate_limit", "Meta's rate limit was reached. It will be tried again later."),
+  r("(#368)", "bad_body", "Meta has temporarily blocked this account from posting. Check the account's notifications on Facebook/Instagram."),
+  r(/\(#506\)|Duplicate status message/i, "bad_body", "Meta refuses duplicate posts. Change the text."),
+  r(/\(#(10|2\d\d)\)/, "bad_body", "A permission is missing for this post. Reconnect the account and allow every permission."),
+  r("(#100)", "bad_body", "Meta rejected a value in this post. Check the text, link and media."),
+  r(/\(#[12]\)/, "retry", "Meta had a temporary problem."),
 ];
 
 const RULES: Partial<Record<string, Rule[]>> = {
@@ -130,6 +144,9 @@ const RULES: Partial<Record<string, Rule[]>> = {
   linkedin: [
     r(/Unable to obtain activity|resource is forbidden|Service Unavailable/, "retry", "LinkedIn is temporarily unavailable."),
     r(/REVOKED_ACCESS_TOKEN|EXPIRED_ACCESS_TOKEN|Invalid access token/i, "refresh_token", "Your LinkedIn access expired. Reconnect LinkedIn in Settings."),
+    r(/DUPLICATE_POST|Content is a duplicate/i, "bad_body", "LinkedIn refuses duplicate posts. Change the text."),
+    // 422 = LinkedIn's validation refused the post body (commentary, media, mentions): editing fixes it.
+    r(/\(422\b/, "bad_body", "LinkedIn rejected the post content. Check the text, mentions and images."),
   ],
   pinterest: [
     r("constraint: maxItems=5", "bad_body", "Pinterest allows at most 5 images per Pin."),
@@ -155,6 +172,10 @@ const RULES: Partial<Record<string, Rule[]>> = {
     r("NOT_FOUND", "bad_body", "The business location wasn't found. It may have been removed."),
     r("INVALID_ARGUMENT", "bad_body", "Google rejected the post content. Check the post details."),
     r("RESOURCE_EXHAUSTED", "rate_limit", "Google's rate limit was reached."),
+    r(/quota (exceeded|limit)|Quota exceeded|rateLimitExceeded/i, "rate_limit", "Google's Business Profile API quota was reached. It will be tried again later."),
+    // "unknown" on purpose: reconnecting or editing can't help, and "reconnect" would mark the member's
+    // (healthy) account expired in publishNetworkTargets. Shown as is, never retried automatically.
+    r(/waiting for Google's approval|SERVICE_DISABLED|has not been used in project/, "unknown", "Poskoo's Google Business Profile access is still waiting for Google's approval. Posts will work once Google grants it."),
   ],
   discord: [
     r("50001", "bad_body", "The bot can't see this Discord channel."),
@@ -216,6 +237,21 @@ const RULES: Partial<Record<string, Rule[]>> = {
   moltbook: [r(/rate.?limit|too many/i, "rate_limit", "Moltbook is limiting posts. It will be tried again later.")],
 };
 
+// Duplicate content is refused for good: never retried (a retry can't succeed and only repeats the refusal).
+const DUPLICATE: Rule = r(
+  /duplicate (content|post|status|tweet)|rejected a duplicate|DUPLICATE_POST|is a duplicate|already (been )?(posted|published)/i,
+  "bad_body",
+  "The network refuses duplicate posts. Change the text and try again.",
+);
+
+/** "(resets 2026-12-18T10:15:00.000Z)" written by the X adapter from its rate-limit headers. */
+export function resetTimeFromError(raw: string): Date | undefined {
+  const m = /\(resets (\d{4}-\d\d-\d\dT[\d:.]+Z)\)/.exec(raw ?? "");
+  if (!m) return undefined;
+  const d = new Date(m[1]);
+  return Number.isNaN(d.getTime()) ? undefined : d;
+}
+
 // Checked after the per-network rules, for every network.
 const GENERIC: Rule[] = [
   // Our own wrappers report a dropped connection as "network: …": the request may have landed.
@@ -245,10 +281,16 @@ function withLabel(platform: string, msg: string): string {
  * token): when nothing more specific matches it wins over the generic rules.
  */
 export function classifyPublishError(platform: string, raw: string, opts: { tokenDead?: boolean; status?: number } = {}): ClassifiedError {
-  const text = raw ?? "";
+  const c = classifyInner(platform, raw ?? "", opts);
+  const retryAt = c.kind === "rate_limit" ? resetTimeFromError(c.raw) : undefined;
+  return retryAt ? { ...c, retryAt } : c;
+}
+
+function classifyInner(platform: string, text: string, opts: { tokenDead?: boolean; status?: number }): ClassifiedError {
   for (const rule of RULES[platform] ?? []) {
     if (hit(rule, text)) return { kind: rule.k, message: withLabel(platform, rule.msg), raw: text };
   }
+  if (hit(DUPLICATE, text)) return { kind: DUPLICATE.k, message: withLabel(platform, DUPLICATE.msg), raw: text };
   if (opts.tokenDead) {
     return { kind: "refresh_token", message: `${label(platform)} access expired or was removed. Reconnect ${label(platform)} in Settings, then retry.`, raw: text };
   }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { classifyPublishError, failureAction } from "./publishErrors.ts";
+import { classifyPublishError, failureAction, resetTimeFromError } from "./publishErrors.ts";
 import { gaveUpNote, MAX_RETRY_ATTEMPTS, nextRetryDelayMs, RATE_LIMIT_MAX_MS, RETRY_DELAY_MS } from "./publishRetry.ts";
 
 test("known Instagram codes map to the right category with a plain reason, raw text kept", () => {
@@ -71,4 +71,71 @@ test("retry schedule: 10 minutes x6 for temporary errors, 1h doubling capped at 
   }
   assert.equal(gaveUpNote("retry", 0), "");
   assert.match(gaveUpNote("retry", 6), /tried 7 times/);
+});
+
+// ---- Per-network table (WP3, 2026-12-18) ----------------------------------------------------------
+
+test("duplicate content is refused for good on every network, whatever the HTTP status", () => {
+  const cases: [string, string, { status?: number }][] = [
+    ["x", "X rejected a duplicate post (the same text was posted recently).", { status: 403 }],
+    ["x", "You are not allowed to create a Tweet with duplicate content.", {}],
+    ["linkedin", "LinkedIn post failed (422: Content is a duplicate of urn:li:share:1)", { status: 422 }],
+    ["linkedin", "LinkedIn post failed (422: DUPLICATE_POST)", { status: 422 }],
+    ["facebook", "(#506) Duplicate status message", {}],
+    ["threads", "(#506) Duplicate status message", { status: 400 }],
+    ["mastodon", "Mastodon post failed: Validation failed: duplicate status", { status: 503 }],
+    ["bluesky", "This post was already posted", { status: 500 }],
+  ];
+  for (const [platform, raw, opts] of cases) {
+    const c = classifyPublishError(platform, raw, opts);
+    assert.equal(c.kind, "bad_body", `${platform}: ${raw}`);
+    assert.equal(failureAction(c.kind), "edit");
+  }
+});
+
+test("X 429 keeps the reset time from X's headers so the retry waits for it", () => {
+  const c = classifyPublishError("x", "X rate limit reached for this app or account. Retry later. (resets 2026-12-18T10:15:00.000Z)", { status: 429 });
+  assert.equal(c.kind, "rate_limit");
+  assert.equal(c.retryAt?.toISOString(), "2026-12-18T10:15:00.000Z");
+  assert.equal(classifyPublishError("x", "X rate limit reached for this app or account. Retry later.", { status: 429 }).retryAt, undefined);
+  assert.equal(resetTimeFromError("(resets not-a-date)"), undefined);
+  // Only rate limits carry a reset time.
+  assert.equal(classifyPublishError("x", "X error (HTTP 400) (resets 2026-12-18T10:15:00.000Z)", { status: 400 }).retryAt, undefined);
+});
+
+test("LinkedIn 422 is a content problem the user fixes; 5xx after the post call is ambiguous", () => {
+  assert.equal(classifyPublishError("linkedin", "LinkedIn post failed (422: /commentary: field too long)", { status: 422 }).kind, "bad_body");
+  assert.equal(classifyPublishError("linkedin", "LinkedIn post failed (500: Internal error)", { status: 500 }).kind, "ambiguous");
+  assert.equal(classifyPublishError("linkedin", "LinkedIn post failed (429: Too many requests)", { status: 429 }).kind, "rate_limit");
+  assert.equal(classifyPublishError("linkedin", "LinkedIn post failed (401: EXPIRED_ACCESS_TOKEN)", { status: 401, tokenDead: true }).kind, "refresh_token");
+});
+
+test("TikTok spam_risk codes: daily caps are rate limits, flagged content is edited", () => {
+  assert.equal(classifyPublishError("tiktok", "TikTok publish failed: spam_risk_too_many_posts").kind, "rate_limit");
+  assert.equal(classifyPublishError("tiktok", "TikTok publish failed: spam_risk_too_many_pending_share").kind, "rate_limit");
+  assert.equal(classifyPublishError("tiktok", "TikTok publish failed: spam_risk_text").kind, "bad_body");
+  assert.equal(classifyPublishError("tiktok", "TikTok publish failed: spam_risk_user_banned_from_posting").kind, "bad_body");
+  assert.equal(classifyPublishError("tiktok_business", "spam_risk_too_many_posts (code 1)").kind, "rate_limit");
+});
+
+test("Google Business Profile: quota is a rate limit, a pending API approval asks for no edit", () => {
+  assert.equal(classifyPublishError("gbp", "Google post failed: Quota exceeded for quota metric 'Requests'").kind, "rate_limit");
+  assert.equal(classifyPublishError("gbp", "RESOURCE_EXHAUSTED").kind, "rate_limit");
+  // Not the member's fault and not their token: never "reconnect" (that would expire a healthy account), never retried.
+  const pending = classifyPublishError("gbp", "Google Business Profile posting is waiting for Google's approval.", { status: 429 });
+  assert.equal(pending.kind, "unknown");
+  assert.match(pending.message, /waiting for Google's approval/);
+});
+
+test("Meta Graph codes kept as (#code) classify for Facebook, Instagram and Threads", () => {
+  for (const p of ["facebook", "instagram", "threads"]) {
+    assert.equal(classifyPublishError(p, "(#4) Application request limit reached").kind, "rate_limit", p);
+    assert.equal(classifyPublishError(p, "(#32) Page request limit reached").kind, "rate_limit", p);
+    assert.equal(classifyPublishError(p, "(#613) Calls to this api have exceeded the rate limit.").kind, "rate_limit", p);
+    assert.equal(classifyPublishError(p, "(#368) The action attempted has been deemed abusive").kind, "bad_body", p);
+    assert.equal(classifyPublishError(p, "(#100) Invalid parameter").kind, "bad_body", p);
+    assert.equal(classifyPublishError(p, "(#10) Application does not have permission for this action").kind, "bad_body", p);
+    assert.equal(classifyPublishError(p, "(#2) Service temporarily unavailable").kind, "retry", p);
+    assert.equal(classifyPublishError(p, "(#190) Malformed access token").kind, "refresh_token", p);
+  }
 });
