@@ -192,8 +192,9 @@ body {
   --poskoo-mint: #d3f7f0;
   --poskoo-lime: #a8f0e4;
   --poskoo-coral: #e0241f;
-  /* The logo mark keeps its own orange (it must not follow the red accent). */
-  --poskoo-logo: #ff6a3d;
+  /* Public site: the logo mark matches the red accent (owner decision 2026-12-18). The logged-in app,
+     which has no .ipSite, keeps the orange mark via PoskooMark's fallback. */
+  --poskoo-logo: #e0241f;
   --poskoo-violet: #151312;
   --poskoo-green: #0e8f7a;
   --poskoo-red: #e0241f;

@@ -1709,7 +1709,7 @@
 .landing:global(.ipSite) :global(.ipChecks){display:grid;grid-template-columns:repeat(auto-fit, minmax(230px, 1fr));gap:10px;max-width:none;padding:0;border:0;font-size:.98rem}
 .landing:global(.ipSite) :global(.ipChecks) li{align-items:center;gap:12px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:#fff;box-shadow:var(--ip-card-shadow);line-height:1.35}
 .landing:global(.ipSite) :global(.ipChecks) svg{box-sizing:content-box;margin:0;padding:8px;border-radius:11px;background:#fde3e1;color:var(--ip-accent-text)}
-.landing:global(.ipSite) footer:global(.rich){margin:28px 0 16px;padding:clamp(28px, 4vw, 64px);border-radius:28px;border-top:0;background:#1d1a18;color:rgba(255,255,255,.7);gap:clamp(20px, 2.4vw, 40px)}
+.landing:global(.ipSite) footer:global(.rich){margin:28px 0 16px;padding:clamp(28px, 4vw, 64px);border-radius:28px;border-top:0;background:#000;color:rgba(255,255,255,.7);gap:clamp(20px, 2.4vw, 40px)}
 .landing:global(.ipSite) footer:global(.rich) :global(.logo){color:#fff}
 .landing:global(.ipSite) footer:global(.rich) :global(.fbrand) > p{color:rgba(255,255,255,.7)}
 .landing:global(.ipSite) footer:global(.rich) :global(.fh){color:#fff;font-size:var(--ip-fs-eyebrow);font-weight:500;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
@@ -2807,7 +2807,7 @@
 
 /* Footer: a near-black panel in the new system (homepage only). A band of white separates it from the
    call-to-action above. */
-.landing:global(.ipHome) footer:global(.rich){margin:28px 0 16px;padding:clamp(28px, 4vw, 64px);border-radius:28px;border-top:0;background:#1d1a18;color:rgba(255,255,255,.7);gap:clamp(20px, 2.4vw, 40px)}
+.landing:global(.ipHome) footer:global(.rich){margin:28px 0 16px;padding:clamp(28px, 4vw, 64px);border-radius:28px;border-top:0;background:#000;color:rgba(255,255,255,.7);gap:clamp(20px, 2.4vw, 40px)}
 .landing:global(.ipHome) footer:global(.rich) :global(.logo){color:#fff}
 .landing:global(.ipHome) footer:global(.rich) :global(.fbrand) > p{color:rgba(255,255,255,.7)}
 .landing:global(.ipHome) footer:global(.rich) :global(.fh){color:#fff;font-size:var(--ip-fs-eyebrow);font-weight:500;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
