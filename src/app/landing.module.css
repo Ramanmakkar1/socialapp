@@ -2963,3 +2963,117 @@
 .landing:global(.ipSite) :global(.ipMediaMock) :global(.ipArt) > *{zoom:1 !important}
 /* Phones: the demo tabs keep their whole label (the second one was cut off). */
 @media (max-width:640px){ .landing:global(.ipSite) :global(.ipShowCard) :global(.demoTab){white-space:normal;font-size:.8rem;line-height:1.2;padding:4px 8px} }
+
+/* ================= Shared section components (src/components/site/sections, 2026-12-18) =================
+   Homepage patterns for inner pages. Scoped to the components' own marker classes (ipSec*, sec*), so the
+   homepage itself is unchanged. */
+/* MediaHero: the copy column. */
+.landing:global(.ipSite) :global(.ipSecHeroCopy){display:flex;flex-direction:column;align-items:flex-start;gap:16px;min-width:0;max-width:100%;text-align:left}
+.landing:global(.ipSite) :global(.ipSecHeroCopy) > *{margin:0}
+.landing:global(.ipSite) :global(.ipSecHeroCopy) :global(.ctas){display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-start}
+.landing:global(.ipSite) :global(.ipSecHeroCopy) :global(.schedBar){width:100%;max-width:520px;margin-top:4px}
+.landing:global(.ipSite) :global(.ipSecHeroCopy) :global(.ipSecFine){display:flex;flex-wrap:nowrap;align-items:flex-start;text-align:left;gap:.45rem;color:var(--muted);font-size:var(--ip-fs-small)}
+.landing:global(.ipSite) :global(.ipSecFine) svg{flex:none;margin-top:.2em;color:#0e8f7a}
+@media (max-width:560px){
+  .landing:global(.ipSite) :global(.ipSecHeroCopy) :global(.schedBar){flex-direction:column;align-items:stretch;border-radius:24px;padding:8px}
+  .landing:global(.ipSite) :global(.ipSecHeroCopy) :global(.schedBar) button{justify-content:center}
+}
+
+/* MediaRow: the homepage "three jobs" rows (copied from the .ipHome rules). */
+.landing:global(.ipSite) :global(.secRows){display:flex;flex-direction:column;gap:clamp(48px, 6vw, 104px)}
+.landing:global(.ipSite) :global(.secRows) > :global(.ipJob){display:grid;grid-template-columns:minmax(0, 1.08fr) minmax(0, 1fr);gap:clamp(40px, 6vw, 88px);align-items:center}
+.landing:global(.ipSite) :global(.secRows) > :global(.ipJob):nth-child(even),.landing:global(.ipSite) :global(.secRows):global(.secFlip) > :global(.ipJob):nth-child(odd){grid-template-columns:minmax(0, 1fr) minmax(0, 1.08fr)}
+.landing:global(.ipSite) :global(.secRows) > :global(.ipJob):nth-child(even) :global(.ipJobMedia),.landing:global(.ipSite) :global(.secRows):global(.secFlip) > :global(.ipJob):nth-child(odd) :global(.ipJobMedia){order:2}
+.landing:global(.ipSite) :global(.secRows):global(.secFlip) > :global(.ipJob):nth-child(even){grid-template-columns:minmax(0, 1.08fr) minmax(0, 1fr)}
+.landing:global(.ipSite) :global(.secRows):global(.secFlip) > :global(.ipJob):nth-child(even) :global(.ipJobMedia){order:0}
+.landing:global(.ipSite) :global(.secRows) :global(.ipJobMedia){position:relative}
+.landing:global(.ipSite) :global(.secRows) :global(.ipJobMock){position:absolute;z-index:2;right:-54px;bottom:-26px;width:min(310px, 58%);filter:drop-shadow(0 26px 30px rgba(40,30,20,.32));--line:var(--poskoo-line);--ink:var(--poskoo-ink)}
+.landing:global(.ipSite) :global(.secRows) > :global(.ipJob):nth-child(even) :global(.ipJobMock),.landing:global(.ipSite) :global(.secRows):global(.secFlip) > :global(.ipJob):nth-child(odd) :global(.ipJobMock){right:auto;left:-54px}
+.landing:global(.ipSite) :global(.secRows):global(.secFlip) > :global(.ipJob):nth-child(even) :global(.ipJobMock){left:auto;right:-54px}
+.landing:global(.ipSite) :global(.secRows) :global(.ipJobMock) :global(.ipArt){min-height:0;padding:0;background:none;border-radius:0}
+.landing:global(.ipSite) :global(.secRows) :global(.ipJobCopy){display:flex;flex-direction:column;align-items:flex-start;gap:16px;min-width:0;width:100%;max-width:36rem;justify-self:center}
+.landing:global(.ipSite) :global(.secRows) :global(.ipJobCopy) > *{margin:0}
+.landing:global(.ipSite) :global(.secRows) :global(.ipJobCopy) :global(.no){color:var(--ip-accent-text);font-size:var(--ip-fs-eyebrow);font-weight:500;letter-spacing:.08em;text-transform:uppercase}
+.landing:global(.ipSite) :global(.secRows) :global(.ipJobCopy) h3,.landing:global(.ipSite) :global(.secRows) :global(.ipJobCopy) h2{font-size:clamp(2rem, 2.2vw + 1rem, 3rem);line-height:1.06;max-width:16ch}
+.landing:global(.ipSite) :global(.secRows) :global(.ipJobCopy) > p{color:var(--muted);font-size:1.1rem;max-width:44ch}
+.landing:global(.ipSite) :global(.secRows) :global(.ipJobCta){display:inline-flex;align-items:center;gap:.5em;min-height:48px;margin-top:8px;padding:0 1.35rem;border-radius:999px;background:var(--ink);color:#fff;font-size:.97rem;font-weight:500;text-decoration:none;transition:transform .2s, background .2s}
+.landing:global(.ipSite) :global(.secRows) :global(.ipJobCta)::after{content:"\2192" / ""}
+.landing:global(.ipSite) :global(.secRows) :global(.ipJobCta):hover{transform:translateY(-2px);background:#000}
+.landing:global(.ipSite) :global(.secRows) :global(.secChecks){width:100%}
+@media (max-width:860px){
+  .landing:global(.ipSite) :global(.secRows) > :global(.ipJob),.landing:global(.ipSite) :global(.secRows) > :global(.ipJob):nth-child(n){grid-template-columns:1fr;gap:44px}
+  .landing:global(.ipSite) :global(.secRows) > :global(.ipJob):nth-child(n) :global(.ipJobMedia){order:0}
+  .landing:global(.ipSite) :global(.secRows) :global(.ipJobCopy) h3,.landing:global(.ipSite) :global(.secRows) :global(.ipJobCopy) h2{max-width:none}
+  .landing:global(.ipSite) :global(.secRows) > :global(.ipJob):nth-child(n) :global(.ipJobMock){right:12px;left:auto;bottom:-24px;width:min(280px, 72%)}
+}
+
+/* ChecklistCards. */
+.landing:global(.ipSite) :global(.secChecks) li > span{min-width:0}
+.landing:global(.ipSite) :global(.secCross) svg{background:var(--ip-fill);color:var(--muted)}
+.landing:global(.ipSite) :global(.secCheckBlock){display:flex;flex-direction:column;gap:14px}
+.landing:global(.ipSite) :global(.secCheckBlock) > h3{margin:0;font-size:var(--ip-fs-card)}
+
+/* PillLinks: one quiet row of pill links; the arrow is CSS so it is not part of the anchor text. */
+.landing:global(.ipSite) :global(.secPills){display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:22px}
+.landing:global(.ipSite) :global(.secPills):global(.secCenter){justify-content:center;max-width:980px;margin-inline:auto}
+.landing:global(.ipSite) :global(.secPills) :global(.go){display:inline-flex;align-items:center;min-height:40px;gap:.4em;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 1rem;font-size:var(--ip-fs-small);font-weight:400;color:var(--ink);text-decoration:none;box-shadow:var(--ip-card-shadow);transition:border-color .2s, transform .2s}
+.landing:global(.ipSite) :global(.secPills) :global(.go)::after{content:"\2192" / "";color:var(--ip-accent);transition:transform .2s}
+.landing:global(.ipSite) :global(.secPills) :global(.go):hover{border-color:var(--ink);transform:translateY(-1px)}
+.landing:global(.ipSite) :global(.secPills) :global(.go):hover::after{transform:translateX(3px)}
+.landing:global(.ipSite) :global(.secPillsTitle){margin-right:6px;color:var(--muted);font-size:var(--ip-fs-small);font-weight:500}
+@media (max-width:760px){
+  .landing:global(.ipSite) :global(.secPills):global(.secScroll){flex-wrap:nowrap;justify-content:flex-start;max-width:none;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:4px 16px 8px}
+  .landing:global(.ipSite) :global(.secPills):global(.secScroll)::-webkit-scrollbar{display:none}
+  .landing:global(.ipSite) :global(.secPills):global(.secScroll) > *{flex:none;white-space:nowrap}
+}
+
+/* ComparisonTable. */
+.landing:global(.ipSite) :global(.secTable){max-width:1100px;margin:0 auto}
+.landing:global(.ipSite) :global(.secTable) :global(.cmpTable){width:100%;font-size:1rem}
+.landing:global(.ipSite) :global(.secTable) :global(.cmpTable) th,.landing:global(.ipSite) :global(.secTable) :global(.cmpTable) td{padding:16px 20px}
+.landing:global(.ipSite) :global(.secNote){margin-top:16px;text-align:center;color:var(--muted)}
+
+/* FaqSection: the homepage FAQ (copied from the .ipHome rules). */
+.landing:global(.ipSite) :global(.secFaq){max-width:none;grid-template-columns:minmax(0, .36fr) minmax(0, .64fr);gap:clamp(28px, 4vw, 72px)}
+.landing:global(.ipSite) :global(.secFaq) :global(.faqIntro) :global(.head){text-align:left;align-items:flex-start}
+.landing:global(.ipSite) :global(.secFaq) :global(.faqIntro) :global(.head) h2{font-size:clamp(2.2rem, 2.4vw + 1rem, 3.5rem);line-height:1.04}
+.landing:global(.ipSite) :global(.secFaq) :global(.faqLede){text-align:left;font-size:1.15rem;max-width:26em}
+.landing:global(.ipSite) :global(.secFaq) :global(.faqHelp){padding:26px;background:var(--ip-beige);border-color:var(--line);border-radius:24px}
+.landing:global(.ipSite) :global(.secFaq) :global(.faqHelp) b{font:500 1.3rem/1.3 var(--ip-head)}
+.landing:global(.ipSite) :global(.secFaq) :global(.faqHelpIcon){background:var(--ip-accent);color:#fff}
+.landing:global(.ipSite) :global(.secFaq) :global(.faqHelp) > span:not(:global(.faqHelpIcon)){color:var(--muted)}
+.landing:global(.ipSite) :global(.secFaq) :global(.faqHelpLinks) a{min-height:44px;padding:0 18px;font-weight:500}
+.landing:global(.ipSite) :global(.secFaq) :global(.faqHelpLinks) a:first-child{background:var(--ink)}
+.landing:global(.ipSite) :global(.secFaq) :global(.faqHelpLinks) a:last-child{border-color:var(--line);color:var(--ink)}
+.landing:global(.ipSite) :global(.secFaq) :global(.faqLinks){display:flex;flex-direction:column;margin:18px 0 0;padding:0;list-style:none}
+.landing:global(.ipSite) :global(.secFaq) :global(.faqLinks) a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:1rem}
+.landing:global(.ipSite) :global(.secFaq) :global(.faqLinks) a span{color:var(--ip-accent);transition:transform .2s}
+.landing:global(.ipSite) :global(.secFaq) :global(.faqLinks) a:hover span{transform:translateX(4px)}
+.landing:global(.ipSite) :global(.secFaq) details{border-color:var(--line)}
+.landing:global(.ipSite) :global(.secFaq) details:hover{border-color:#cfc6b8}
+.landing:global(.ipSite) :global(.secFaq) details[open]{background:#fff;border-color:#cfc6b8;box-shadow:var(--ip-lift)}
+.landing:global(.ipSite) :global(.secFaq) summary{font:500 1.2rem/1.3 var(--ip-head);letter-spacing:-.01em}
+.landing:global(.ipSite) :global(.secFaq) summary:focus-visible{box-shadow:0 0 0 3px var(--ink)}
+.landing:global(.ipSite) :global(.secFaq) :global(.faqNum){background:var(--ip-beige);color:#6b665e;font-weight:500}
+.landing:global(.ipSite) :global(.secFaq) details[open] :global(.faqNum){background:var(--ip-accent);color:#fff}
+.landing:global(.ipSite) :global(.secFaq) :global(.faqToggle){border-color:var(--line)}
+.landing:global(.ipSite) :global(.secFaq) :global(.faqToggle)::before,.landing:global(.ipSite) :global(.secFaq) :global(.faqToggle)::after{background:var(--ink)}
+.landing:global(.ipSite) :global(.secFaq) details[open] :global(.faqToggle){background:var(--ink);border-color:var(--ink)}
+.landing:global(.ipSite) :global(.secFaq) details[open] :global(.faqToggle)::before,.landing:global(.ipSite) :global(.secFaq) details[open] :global(.faqToggle)::after{background:#fff}
+.landing:global(.ipSite) :global(.secFaq) details p,.landing:global(.ipSite) :global(.secFaq) :global(.faqA){color:var(--muted);max-width:68ch}
+.landing:global(.ipSite) :global(.secFaq) :global(.faqA){margin:0;padding:0 22px 22px 76px;font-size:1rem;line-height:1.65}
+.landing:global(.ipSite) :global(.secFaq) :global(.faqA) > *{margin:0 0 .6em}
+@media (max-width:900px){
+  .landing:global(.ipSite) :global(.secFaq){grid-template-columns:1fr}
+  .landing:global(.ipSite) :global(.secFaq) :global(.faqIntro){position:static}
+  .landing:global(.ipSite) :global(.secFaq) :global(.faqLinks){order:4}
+  .landing:global(.ipSite) :global(.secFaq) :global(.faqA){padding:0 16px 18px 16px}
+}
+
+/* The high-five art is for the final CTA only: a section that still names "card-leads" outside the CTA
+   shows the leads mock-up instead (AnimArt renders both; CSS picks one by position). */
+.landing:global(.ipSite) :global(.ipArtLeads){display:contents}
+.landing:global(.ipSite) :global(.ipArtLeads) > :global(.animArt){display:none}
+.landing:global(.ipSite) :global(.cta) :global(.ipArtLeads) > :global(.ipArtLeadsMock){display:none}
+.landing:global(.ipSite) :global(.cta) :global(.ipArtLeads) > :global(.animArt){display:block}
+.landing:global(.ipSite) :global(.secFaq) :global(.faqA) p{padding:0}

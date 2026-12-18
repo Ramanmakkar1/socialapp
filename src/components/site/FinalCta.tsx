@@ -1,26 +1,14 @@
-import Image from "next/image";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { BRAND } from "@/lib/brand";
+import { FinalCtaPanel } from "./sections/FinalCtaPanel";
 
-// The standard closing panel of an inner page: dark panel, heading, one line, a red "Start free" action and
-// the high-five art (the only place cartoon art is used). Defaults are the wording used on /pricing.
+// The standard closing panel of an inner page: the homepage final CTA (dark panel, heading, one line, email bar,
+// checks and the high-five art, the only place cartoon art is used). Defaults are the wording used on /pricing;
+// the button keeps its "Start free" wording.
 export function FinalCta({
   title = "Start free, grow when you are ready",
   text = `Schedule your Instagram posts and turn comments into leads with ${BRAND.name}.`,
-}: { title?: ReactNode; text?: ReactNode }) {
-  return (
-    <section className="ipFinal" style={{ paddingTop: 20 }}>
-      <div className="wrap">
-        <div className="cta">
-          <div>
-            <h2>{title}</h2>
-            <p>{text}</p>
-            <Link className="btn" href="/signup">Start free <span aria-hidden="true">→</span></Link>
-          </div>
-          <Image sizes="(max-width: 960px) 100vw, 50vw" src="/landing/card-leads.webp" width={900} height={900} loading="lazy" alt="Two friends high-five next to a board of new leads" />
-        </div>
-      </div>
-    </section>
-  );
+  button = "Start free",
+}: { title?: ReactNode; text?: ReactNode; button?: ReactNode }) {
+  return <FinalCtaPanel title={title} text={text} button={button} />;
 }

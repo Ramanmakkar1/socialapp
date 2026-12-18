@@ -446,7 +446,7 @@ return <main className={`${styles.landing} ipSite ipHome ${outfit.variable} ${le
       </ul>
       <p className="ctaLogin">Already have an account? <Link href="/login">Log in</Link> · <Link href="/features">See all features</Link> · <Link href="/pricing">View pricing</Link></p>
     </div>
-    <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
+    <AnimArt name="card-leads" keep label="Two friends high-five next to a board of new leads" />
   </div>
   <SiteFooter />
 </div>

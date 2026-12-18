@@ -166,6 +166,16 @@ export function AnimArt(props: { name: AnimName; label?: string; className?: str
   }
   const swap = props.keep ? undefined : SWAP[props.name];
   if (swap) return <div className={cls("")}>{swap(pageNetwork(path))}</div>;
+  // The high-five art belongs to the final CTA panel only. Without `keep`, render both the art and the leads
+  // mock-up; CSS (landing.module.css, .ipArtLeads) shows the art inside `.cta` and the mock-up anywhere else.
+  if (!props.keep && props.name === "card-leads") {
+    return (
+      <div className="ipArtLeads">
+        <div className={cls("ipArtLeadsMock ")}><MockLeads /></div>
+        <AnimVideo {...props} />
+      </div>
+    );
+  }
   return <AnimVideo {...props} />;
 }
 
