@@ -4,7 +4,7 @@
 // Each one is exposed to assistive tech as a single image with a text description.
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { ArrowDown, Check, Clock, Link2, Mail, Sparkles, User } from "lucide-react";
+import { ArrowDown, Bot, Check, Clock, Download, FileText, KeyRound, Link2, Mail, Sparkles, Terminal, User } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import m from "./homeMocks.module.css";
 
@@ -83,11 +83,11 @@ export function MockCommentToDm() {
 }
 
 /** A working week on the Publish calendar with three scheduled posts. */
-export function MockWeek({ wide, lead = "instagram" }: { wide?: boolean; lead?: string }) {
+export function MockWeek({ wide, lead = "instagram", only }: { wide?: boolean; lead?: string; /** Every post on the `lead` network (network pages). */ only?: boolean }) {
   const cols = ["Mon", "Tue", "Wed", "Thu", "Fri"];
-  const posts: Record<number, [string, string, string]> = { 0: [lead, "9:00 AM", m.mintBg], 2: [lead === "facebook" ? "instagram" : "facebook", "12:00 PM", m.sandBg], 3: [lead === "youtube" ? "instagram" : "youtube", "3:00 PM", m.redBg] };
+  const posts: Record<number, [string, string, string]> = { 0: [lead, "9:00 AM", m.mintBg], 2: [only ? lead : lead === "facebook" ? "instagram" : "facebook", "12:00 PM", m.sandBg], 3: [only ? lead : lead === "youtube" ? "instagram" : "youtube", "3:00 PM", m.redBg] };
   return (
-    <Mock wide={wide} label="The Publish calendar for one week with three posts scheduled on different channels">
+    <Mock wide={wide} label={only ? "The Publish calendar for one week with three posts scheduled" : "The Publish calendar for one week with three posts scheduled on different channels"}>
       <div className={`${m.card} ${m.full}`}>
         <div className={m.rowTight}><p className={m.title}>Publish</p><span className={m.tabs}><i>List</i><i className={m.tabOn}>Calendar</i><i>Grid</i></span></div>
         <div className={m.cal}>
@@ -293,6 +293,181 @@ export function MockContact() {
           <span className={m.in}>Need a hand with scheduling or auto-DM?</span>
           <span className={m.out}>We are on it.</span>
         </div>
+      </div>
+    </Mock>
+  );
+}
+
+/* 2026-12-18: mock-ups for the inbox, AI-assistant, developer and tool pages (MockInbox, MockInboxReply,
+   MockChatToQueue, MockApiKey and MockDraftReview first built by WP4 in src/components/product/ProductMocks.tsx). */
+
+/** The shared inbox: comments and messages from three networks in one list, one conversation open. */
+export function MockInbox() {
+  const rows: [string, string, string, boolean][] = [
+    ["instagram", "Comment", "Is this in stock in blue?", true],
+    ["facebook", "Message", "What time do you open Sunday?", true],
+    ["threads", "Reply", "Love this, link please", false],
+  ];
+  return (
+    <Mock label="An example shared inbox with an Instagram comment, a Facebook message and a Threads reply in one list, two of them unread">
+      <div className={m.card}>
+        <div className={m.rowTight}><p className={m.title}>Inbox</p><span className={`${m.pill} ${m.red}`}>2 unread</span></div>
+        {rows.map(([id, kind, text, unread]) => (
+          <div className={m.row} key={id}>
+            <Logo id={id} />
+            <span className={m.grow}><span className={m.sub}>{kind}</span><b>{text}</b></span>
+            {unread ? <span className={`${m.pill} ${m.sand}`}>New</span> : <span className={`${m.pill} ${m.mint}`}><Ok />Replied</span>}
+          </div>
+        ))}
+      </div>
+    </Mock>
+  );
+}
+
+/** One inbox conversation with a drafted reply waiting to be sent. */
+export function MockInboxReply() {
+  return (
+    <Mock label="An example inbox conversation: a customer asks if an item is in stock and a drafted reply waits to be sent">
+      <div className={`${m.card} ${m.dmCard}`}>
+        <div className={m.rowTight}><span className={m.row}><Logo id="instagram" /><b>@riya.makes</b></span><span className={`${m.pill} ${m.sand}`}>Example</span></div>
+        <div className={m.thread}>
+          <span className={m.in}>Is this in stock in blue?</span>
+          <span className={m.out}>Yes! Blue ships Friday. Want the link?</span>
+          <span className={`${m.pill} ${m.red} ${m.center}`}><Sparkles width={11} height={11} />Suggested reply</span>
+        </div>
+      </div>
+    </Mock>
+  );
+}
+
+/** An AI assistant chat that turns into scheduled posts on the Publish list. */
+export function MockChatToQueue({ assistant = "AI assistant" }: { assistant?: string }) {
+  return (
+    <Mock label={`An example chat with ${assistant}: the request to schedule two posts for Thursday becomes two scheduled posts in Poskoo`}>
+      <div className={`${m.stack} ${m.seq}`}>
+        <div className={`${m.card} ${m.dmCard}`}>
+          <div className={m.rowTight}><span className={m.row}><span className={m.avatar}><Bot width={12} height={12} /></span><b>{assistant}</b></span><span className={`${m.pill} ${m.sand}`}>Example</span></div>
+          <div className={m.thread}>
+            <span className={m.in}>Schedule the launch post for Thursday 9 AM on Instagram and Threads</span>
+            <span className={m.out}>Done. 2 posts scheduled in Poskoo.</span>
+          </div>
+        </div>
+        <div className={`${m.card} ${m.slim}`}>
+          {([["instagram", "Thu 9:00 AM"], ["threads", "Thu 9:00 AM"]] as const).map(([id, when]) => (
+            <div className={m.row} key={id}><Logo id={id} /><span className={m.grow}><span className={m.bar} /><span className={m.sub}>{when}</span></span><span className={`${m.pill} ${m.mint}`}><Ok />Scheduled</span></div>
+          ))}
+        </div>
+      </div>
+    </Mock>
+  );
+}
+
+/** The API key card: a masked key with a copy button, connection confirmed. */
+export function MockApiKey() {
+  return (
+    <Mock label="An example API key card: a masked Poskoo API key with a copy button and a Connected status">
+      <div className={`${m.card} ${m.dark}`}>
+        <div className={m.rowTight}><span className={m.row}><span className={m.avatar}><KeyRound width={12} height={12} /></span><b>API key</b></span><span className={`${m.pill} ${m.mint}`}><Ok />Connected</span></div>
+        <div className={`${m.field} ${m.mono}`}>psk_live_••••••••••••3f9a</div>
+        <div className={m.rowTight}><span className={m.sub}>Created today</span><span className={`${m.pill} ${m.red}`}>Copy</span></div>
+      </div>
+    </Mock>
+  );
+}
+
+/** A post written by an assistant waiting in the queue for review before it goes out. */
+export function MockDraftReview() {
+  return (
+    <Mock label="An example draft post written by an assistant, waiting for review, with a time and an Approve button">
+      <div className={m.card}>
+        <div className={m.rowTight}><span className={m.row}><Logo id="linkedin" /><b>Draft</b></span><span className={`${m.pill} ${m.sand}`}>Needs review</span></div>
+        <div className={`${m.textarea} ${m.postText}`}><span>Three lessons from our first 100 customers.</span><span>Thread below.</span></div>
+        <div className={m.rowTight}><span className={`${m.pill} ${m.line}`}><Clock width={11} height={11} />Tue 8:30 AM</span><span className={`${m.pill} ${m.darkPill}`}><User width={11} height={11} />Approve</span></div>
+      </div>
+    </Mock>
+  );
+}
+
+/** A terminal: one API request that schedules a post, and the JSON reply. `lines` replaces the example. */
+export function MockTerminal({ title = "Terminal", lines }: { title?: string; lines?: [kind: "cmd" | "out" | "ok", text: string][] }) {
+  const rows = lines ?? [
+    ["cmd", "curl -X POST /api/v1/posts"],
+    ["out", '  -H "Authorization: Bearer psk_••••"'],
+    ["out", '  -d \'{"network":"instagram","at":"Thu 09:00"}\''],
+    ["ok", '{ "status": "scheduled" }'],
+  ];
+  return (
+    <Mock label={`An example ${title.toLowerCase()} window: an API request that schedules an Instagram post for Thursday at 9:00 and the reply with status scheduled`}>
+      <div className={`${m.card} ${m.dark} ${m.term}`}>
+        <div className={m.rowTight}><span className={m.dots}><i /><i /><i /></span><span className={m.sub}><Terminal width={11} height={11} /> {title}</span></div>
+        <div className={m.code}>
+          {rows.map(([k, t], i) => <span key={i} className={k === "cmd" ? m.cmd : k === "ok" ? m.okLine : undefined}>{t}</span>)}
+        </div>
+      </div>
+    </Mock>
+  );
+}
+
+/** Exporting a report: file rows with a CSV badge and a download button. Example data. */
+export function MockExport() {
+  const rows: [string, string][] = [["Post", "Reach"], ["Spring drop Reel", "2,410"], ["Behind the scenes", "1,180"], ["Weekend offer", "964"]];
+  return (
+    <Mock label="An example export card: a table of posts and their reach, with a CSV file badge and a Download button">
+      <div className={m.card}>
+        <div className={m.rowTight}><span className={m.row}><span className={m.thumb}><FileText width={13} height={13} /></span><b>insights-june.csv</b></span><span className={`${m.pill} ${m.sand}`}>CSV</span></div>
+        <div className={m.sheet}>
+          {rows.map(([a, b], i) => <span key={a} className={i === 0 ? m.sheetHead : undefined}><i>{a}</i><i>{b}</i></span>)}
+        </div>
+        <div className={m.rowTight}><span className={m.sub}>4 columns · 30 days</span><span className={`${m.pill} ${m.darkPill}`}><Download width={11} height={11} />Download</span></div>
+      </div>
+    </Mock>
+  );
+}
+
+/** A ready-made template card: name, what it sends, and a Use template button. */
+export function MockTemplate({ name = "Free guide", keyword = "GUIDE", text = "Here is the guide you asked for" }: { name?: string; keyword?: string; text?: string }) {
+  return (
+    <Mock label={`An example template card named ${name}: when someone comments ${keyword}, send a DM with the text ${text}, with a Use template button`}>
+      <div className={m.card}>
+        <div className={m.rowTight}><p className={m.title}>{name}</p><span className={`${m.pill} ${m.mint}`}>Template</span></div>
+        <span className={m.sub}>When a comment contains</span>
+        <div className={m.chips}><span className={`${m.pill} ${m.sand}`}>{keyword}</span></div>
+        <span className={m.sub}>Send a DM</span>
+        <span className={`${m.out} ${m.self}`}>{text}</span>
+        <span className={`${m.pill} ${m.red} ${m.center}`}>Use template</span>
+      </div>
+    </Mock>
+  );
+}
+
+/** An image in a size frame: the ratio box with a photo, its pixel size and a fit check. */
+export function MockSizeFrame({ ratio = [4, 5], size = "1080 × 1350", label = "Portrait post", photo = "photo-creator" }: { ratio?: [number, number]; size?: string; label?: string; photo?: string }) {
+  return (
+    <Mock label={`An example size check: a ${label.toLowerCase()} frame of ${size} pixels with a photo inside, marked as a good fit`}>
+      <div className={m.card}>
+        <div className={m.rowTight}><p className={m.title}>{label}</p><span className={`${m.pill} ${m.line}`}>{ratio[0]}:{ratio[1]}</span></div>
+        <div className={m.frameBox}>
+          <div className={m.frame} style={{ aspectRatio: `${ratio[0]} / ${ratio[1]}` }}>
+            <Image src={`/landing/photos/${photo}.webp`} width={320} height={400} sizes="200px" alt="" />
+            <span className={m.frameDim}>{size}</span>
+          </div>
+        </div>
+        <span className={`${m.pill} ${m.mint} ${m.center}`}><Ok />Fits without cropping</span>
+      </div>
+    </Mock>
+  );
+}
+
+/** A character counter under a caption: count, limit and a filling bar. */
+export function MockCounter({ network = "instagram", count = 1240, limit = 2200, label = "Caption" }: { network?: string; count?: number; limit?: number; label?: string }) {
+  const pct = Math.min(100, Math.round((count / limit) * 100));
+  return (
+    <Mock label={`An example character counter for a ${label.toLowerCase()}: ${count.toLocaleString("en-US")} of ${limit.toLocaleString("en-US")} characters used`}>
+      <div className={m.card}>
+        <div className={m.rowTight}><span className={m.row}><Logo id={network} /><b>{label}</b></span><span className={`${m.pill} ${m.mint}`}><Ok />Under the limit</span></div>
+        <div className={`${m.textarea} ${m.postText}`}><span>Spring drop lands Friday at 9 AM.</span><span>Three new colours, same soft cotton.</span></div>
+        <div className={m.meter}><i style={{ width: `${pct}%` }} /></div>
+        <div className={m.rowTight}><span className={m.sub}>{count.toLocaleString("en-US")} / {limit.toLocaleString("en-US")}</span><span className={m.sub}>{(limit - count).toLocaleString("en-US")} left</span></div>
       </div>
     </Mock>
   );
