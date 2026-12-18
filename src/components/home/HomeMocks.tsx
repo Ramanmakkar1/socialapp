@@ -472,3 +472,17 @@ export function MockCounter({ network = "instagram", count = 1240, limit = 2200,
     </Mock>
   );
 }
+
+/** Engagement for one post: likes, comments and saves against reach (from WP4's LeadMocks). Example figures. */
+export function MockEngagement() {
+  const rows: [string, string][] = [["Likes", "212"], ["Comments", "38"], ["Saves", "54"], ["Reach", "2.4k"]];
+  return (
+    <Mock label="An example engagement card for one post: 212 likes, 38 comments and 54 saves against a reach of 2.4k, an engagement rate of 12.7%">
+      <div className={m.card}>
+        <div className={m.rowTight}><p className={m.title}>Engagement</p><span className={`${m.pill} ${m.sand}`}>Example</span></div>
+        <div className={m.metrics}>{rows.map(([k, v]) => <span key={k}><b>{v}</b>{k}</span>)}</div>
+        <div className={m.rowTight}><span className={m.sub}>Engagement rate</span><span className={`${m.pill} ${m.mint}`}>12.7%</span></div>
+      </div>
+    </Mock>
+  );
+}

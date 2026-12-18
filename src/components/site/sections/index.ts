@@ -10,3 +10,4 @@ export { ComparisonTable, type Cell } from "./ComparisonTable";
 export { FaqSection } from "./FaqSection";
 export { FinalCtaPanel } from "./FinalCtaPanel";
 export { CheckIcon, MediaFill, PillLink, SectionHead, type SectionLink } from "./parts";
+export { CodeCard } from "./CodeCard";

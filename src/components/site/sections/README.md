@@ -104,3 +104,16 @@ Props: `eyebrow?` ("Ready when you are"), `title`, `text?`, `button?` ("Get star
 <FinalCtaPanel title={<>Schedule your next post <em className="s">in minutes</em></>} text="Connect Instagram in one tap..." />
 ```
 `FinalCta` in `@/components/site/FinalCta` now renders this panel too (its `title`/`text` props are unchanged).
+
+## CodeCard (client)
+Dark code card with a label bar and a Copy button, for setup snippets and API examples (adopted from WP4's kit).
+Props: `label` (file name or language, also the pre's aria-label), `code` (string, shown as-is).
+```tsx
+<CodeCard label="claude_desktop_config.json" code={configJson} />
+```
+
+## Relation to src/components/product (WP4)
+WP4 built a page-specific kit there before this folder existed. Its shared parts now live here or in HomeMocks:
+FinalPanel -> FinalCtaPanel, Faq -> FaqSection, StepsPanel -> StepsPanel, MediaRow -> MediaRow, Checks -> ChecklistCards,
+TallTiles -> FootageTiles, RelatedChips -> PillLinks, CodeCard -> CodeCard, ProductMocks/LeadMocks MockEngagement ->
+HomeMocks. Other packages: use THIS folder and HomeMocks, not product/ (WP4's own files may keep using product/).

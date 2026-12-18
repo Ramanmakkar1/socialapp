@@ -3077,3 +3077,15 @@
 .landing:global(.ipSite) :global(.cta) :global(.ipArtLeads) > :global(.ipArtLeadsMock){display:none}
 .landing:global(.ipSite) :global(.cta) :global(.ipArtLeads) > :global(.animArt){display:block}
 .landing:global(.ipSite) :global(.secFaq) :global(.faqA) p{padding:0}
+
+/* CodeCard (sections): dark code card with a label bar and a Copy button (adopted from WP4's product kit). */
+.landing:global(.ipSite) :global(.secCode){margin:0;min-width:0;border-radius:20px;background:#151312;color:#f3efe9;box-shadow:0 24px 40px -28px rgba(21,19,18,.6);overflow:hidden}
+.landing:global(.ipSite) :global(.secCodeBar){display:flex;align-items:center;gap:12px;padding:12px 14px 12px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
+.landing:global(.ipSite) :global(.secCodeDots){display:inline-flex;gap:6px}
+.landing:global(.ipSite) :global(.secCodeDots) i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.18)}
+.landing:global(.ipSite) :global(.secCodeDots) i:first-child{background:#ff6f69}
+.landing:global(.ipSite) :global(.secCodeLabel){flex:1;min-width:0;font:500 .9rem/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;color:rgba(255,255,255,.78);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.landing:global(.ipSite) :global(.secCodeCopy){display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(255,255,255,.06);color:#fff;font:500 .85rem/1 var(--sans, inherit);cursor:pointer}
+.landing:global(.ipSite) :global(.secCodeCopy):hover{background:rgba(255,255,255,.14)}
+.landing:global(.ipSite) :global(.secCodeCopy):focus-visible{outline:2px solid #fff;outline-offset:2px}
+.landing:global(.ipSite) :global(.secCode) pre{margin:0;padding:18px 20px 22px;overflow-x:auto;font:13.5px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;white-space:pre;background:none;color:inherit;border:0}
