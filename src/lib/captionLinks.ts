@@ -120,3 +120,10 @@ export async function captionForTarget(userId: string, postId: string, platform:
     return text; // columns missing before migration 085, db hiccup: post the caption as written
   }
 }
+
+/** Composer / REST input → scheduled_posts.shorten_links: true, false, or null (follow Settings). */
+export function parseShortenLinks(value: unknown): boolean | null {
+  if (value === true || value === "on" || value === "true") return true;
+  if (value === false || value === "off" || value === "false") return false;
+  return null;
+}

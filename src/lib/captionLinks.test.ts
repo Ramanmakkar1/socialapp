@@ -118,3 +118,11 @@ test("captionForTarget reads the post / workspace toggles and shortens; no query
     restore();
   }
 });
+
+test("parseShortenLinks maps composer / API values to the per-post column", async () => {
+  const { parseShortenLinks } = await import("./captionLinks.ts");
+  assert.equal(parseShortenLinks(true), true);
+  assert.equal(parseShortenLinks("off"), false);
+  assert.equal(parseShortenLinks(undefined), null);
+  assert.equal(parseShortenLinks("default"), null);
+});
