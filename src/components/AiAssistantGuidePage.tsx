@@ -1,8 +1,15 @@
-import type { CSSProperties } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
+import { Wrench } from "lucide-react";
 import PublicShell from "@/components/PublicShell";
 import s from "@/components/site.module.css";
-import { AnimArt } from "@/components/AnimArt";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { MEDIA, SITE, type Media } from "@/components/site/media";
+import { MockChart, MockConnect, MockQueue } from "@/components/home/HomeMocks";
+import { MockApiKey, MockChatToQueue, MockDraftReview } from "@/components/product/ProductMocks";
+import { Checks, Faq, FinalPanel, Head, MediaRow, RelatedChips, StepsPanel } from "@/components/product/ProductSections";
+import { CodeCard } from "@/components/product/CodeCard";
+import p from "@/components/product/product.module.css";
 import { BRAND } from "@/lib/brand";
 import { faqJsonLd, ldJson, publisherRef } from "@/lib/tool-schema";
 import {
@@ -14,23 +21,31 @@ import {
   type AssistantSlug,
 } from "@/lib/aiAssistantGuides";
 
-// One template for the "schedule social media posts with <assistant>" pages. Each page passes its
-// slug; the copy lives in src/lib/aiAssistantGuides.ts. Code blocks match the /developers page.
+// One template for the "schedule social media posts with <assistant>" pages, in the homepage vocabulary: a
+// photo hero with an assistant chat turning into scheduled posts, a photo row for who it suits, the setup as the
+// numbered steps panel with the snippets in dark code cards (copy button), prompts as chat bubbles, the tools as
+// a card grid, the limits as checklist cards, FAQ and the dark final panel. Copy lives in src/lib/aiAssistantGuides.ts.
 
-const codeStyle: CSSProperties = {
-  background: "var(--ink)",
-  color: "var(--paper)",
-  borderRadius: 12,
-  padding: "16px 18px",
-  overflowX: "auto",
-  font: "13px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
-  margin: "14px 0 0",
-  whiteSpace: "pre",
+// A different picture per assistant (hero, then the "who this is for" row).
+const PICS: Record<AssistantSlug, [Media, Media]> = {
+  chatgpt: [SITE.planningLaptopAndNotepad, MEDIA.replyingAtDesk],
+  claude: [MEDIA.replyingAtDesk, SITE.blueskyLaptopOnSofa],
+  "claude-code": [SITE.linkedinLaptopBrightOffice, SITE.planningLaptopAndNotepad],
+  cursor: [SITE.blueskyLaptopOnSofa, SITE.linkedinLaptopBrightOffice],
 };
+
+/** The first lines of a snippet as a decorative preview in a setup step (the full code card follows the steps). */
+function Peek({ code }: { code: string }) {
+  return <pre className={p.peek} aria-hidden="true">{code.split("\n").slice(0, 7).join("\n")}</pre>;
+}
 
 export function AiAssistantGuidePage({ slug }: { slug: AssistantSlug }) {
   const g = ASSISTANT_GUIDES[slug];
   const others = ASSISTANT_ORDER.filter((o) => o !== slug).map((o) => ASSISTANT_GUIDES[o]);
+  const [heroPic, rowPic] = PICS[slug];
+  // Step art: connect, API key, then a peek at the step's snippet (or the queue when the step has none).
+  const stepArt = (i: number, code?: string): ReactNode => (code ? <Peek code={code} /> : i === 0 ? <MockConnect /> : i === 1 ? <MockApiKey /> : <MockQueue />);
+  const snippets = g.steps.filter((step) => step.code);
 
   const howToJsonLd = {
     "@context": "https://schema.org",
@@ -65,91 +80,81 @@ export function AiAssistantGuidePage({ slug }: { slug: AssistantSlug }) {
             <a className="btn btn-line" href="#setup">See the setup</a>
           </div>
         </div>
-        <div className="hero-art"><AnimArt hero name="developers" label={`A plug connects an AI assistant to Poskoo so ${g.name} can schedule posts`} /></div>
+        <div className="hero-art"><MediaBlock priority media={heroPic} mock={<MockChatToQueue assistant={g.name} />} /></div>
       </header>
+
+      <MediaRow media={rowPic} mock={<MockDraftReview />}>
+        <p className="eyebrow">Who this is for</p>
+        <h2>Write with {g.name}, publish with {BRAND.name}</h2>
+        <p>{g.fit}</p>
+      </MediaRow>
+
+      <StepsPanel
+        id="setup"
+        ordered
+        eyebrow="Setup"
+        title={<>Connect {g.name} to {BRAND.name} in {g.steps.length} steps</>}
+        intro={
+          <p>
+            {BRAND.name}&apos;s MCP server lives at <strong>{MCP_URL}</strong> and signs in with your {BRAND.name} API key
+            sent as <code className={p.inlineCode}>Authorization: Bearer poskoo_…</code>.
+          </p>
+        }
+        steps={g.steps.map((step, i) => ({ key: step.title, title: step.title, text: step.text, mock: stepArt(i, step.code) }))}
+      />
+
+      <section aria-label="Setup snippets and notes">
+        <div className="wrap">
+          {snippets.length ? (
+            <div className={p.codeGrid} style={{ marginTop: 0 }}>
+              {snippets.map((step) => (
+                <div key={step.title} className={p.codeItem}>
+                  <p>{step.codeLabel}:</p>
+                  <CodeCard label={step.codeLabel ?? step.title} code={step.code!} />
+                </div>
+              ))}
+            </div>
+          ) : null}
+          <div className={p.grid2} style={{ marginTop: 28 }}>
+            {g.notes.map((note) => (
+              <div key={note} className={`${p.card} ${p.note}`}>
+                <i aria-hidden="true">i</i>
+                <div><b>Good to know</b><span>{note}</span></div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <section>
         <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Who this is for</p>
-            <h2>Write with {g.name}, publish with {BRAND.name}</h2>
-            <p>{g.fit}</p>
-          </div>
-        </div>
-      </section>
-
-      <section id="setup" style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Setup</p>
-            <h2>Connect {g.name} to {BRAND.name} in {g.steps.length} steps</h2>
-            <p>
-              {BRAND.name}&apos;s MCP server lives at <strong>{MCP_URL}</strong> and signs in with your {BRAND.name} API key
-              sent as <code style={{ fontFamily: "ui-monospace, monospace" }}>Authorization: Bearer poskoo_…</code>.
-            </p>
-          </div>
-          <ol className={`howGrid ${s.switchGrid}`}>
-            {g.steps.map((step, i) => (
-              <li key={step.title} className="howStep">
-                <span className="howNo">Step {i + 1}</span>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
-              </li>
-            ))}
-          </ol>
-          {g.steps
-            .filter((step) => step.code)
-            .map((step) => (
-              <div key={step.title} style={{ marginTop: 24 }}>
-                <p className="lede" style={{ maxWidth: 720 }}>{step.codeLabel}:</p>
-                <pre style={codeStyle} aria-label={step.codeLabel}>{step.code}</pre>
-              </div>
-            ))}
-          <div className="pains" style={{ marginTop: 24 }}>
-            {g.notes.map((note) => (
-              <div key={note} className="pain">
-                <b>Good to know</b>
-                <span>{note}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Example prompts</p>
-            <h2>What to ask {g.name}</h2>
+          <Head eyebrow="Example prompts" title={<>What to ask {g.name}</>}>
             <p>Each prompt uses one of {BRAND.name}&apos;s MCP tools. Swap in your own captions, times and links.</p>
-          </div>
-          <div className="cards">
-            {g.prompts.map((p) => (
-              <article key={p.prompt} className="pcard">
-                <span className="no">{p.tool}</span>
-                <p>“{p.prompt}”</p>
+          </Head>
+          <div className={p.grid2}>
+            {g.prompts.map((pr) => (
+              <article key={pr.prompt} className={p.prompt}>
+                <p className={p.bubble}>“{pr.prompt}”</p>
+                <span className={p.reply}><Wrench width={14} height={14} aria-hidden="true" />{pr.tool}</span>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section style={{ paddingTop: 20 }}>
+      <section>
         <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">What the assistant can do</p>
-            <h2>The {ASSISTANT_TOOLS.length} tools {g.name} gets</h2>
-          </div>
-          <div className="cards">
+          <Head eyebrow="What the assistant can do" title={<>The {ASSISTANT_TOOLS.length} tools {g.name} gets</>} />
+          <div className={p.grid4}>
             {ASSISTANT_TOOLS.map((t) => (
-              <article key={t.name} className="pcard">
-                <h3 style={{ fontFamily: "ui-monospace, monospace", fontSize: "1rem" }}>{t.name}</h3>
+              <article key={t.name} className={p.tool}>
+                <h3>{t.name}</h3>
                 <p>{t.text}</p>
               </article>
             ))}
-            {/* One link card completes a 3-column row that would otherwise end with a gap. */}
-            {ASSISTANT_TOOLS.length % 3 === 2 && (
-              <article className="pcard">
+            {/* One link card completes a row that would otherwise end with a gap. */}
+            {ASSISTANT_TOOLS.length % 4 !== 0 && (
+              <article className={p.tool}>
                 <h3>Full reference</h3>
                 <p>Every tool in one list, API key setup and what the assistant can and can&apos;t touch.</p>
                 <Link className="go" href="/developers">Open the developers page <span aria-hidden="true">→</span></Link>
@@ -159,66 +164,33 @@ export function AiAssistantGuidePage({ slug }: { slug: AssistantSlug }) {
         </div>
       </section>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Honest limits</p>
-            <h2>What it does not do today</h2>
-          </div>
-          <div className="pains">
-            {ASSISTANT_LIMITS.map((limit) => (
-              <div key={limit} className="pain">
-                <span>{limit}</span>
-              </div>
-            ))}
-          </div>
-          <p className="small" style={{ marginTop: 16, textAlign: "center" }}>
-            Full reference on the <Link className={s.vlink} href="/developers">{BRAND.name} developers page</Link>. Prefer to schedule by hand? Use the{" "}
-            <Link className={s.vlink} href="/social-media-scheduler">social media scheduler</Link> or see{" "}
-            <Link className={s.vlink} href="/ai-social-media-manager">{BRAND.name}&apos;s AI features</Link>.
-          </p>
-        </div>
-      </section>
+      <MediaRow media={MEDIA.planningAtDesk} mock={<MockChart />} rev>
+        <p className="eyebrow">Honest limits</p>
+        <h2>What it does not do today</h2>
+        <Checks items={ASSISTANT_LIMITS.map((limit) => ({ key: limit, body: limit }))} className={p.checks1} />
+        <p className="small" style={{ marginTop: 18 }}>
+          Full reference on the <Link className={s.vlink} href="/developers">{BRAND.name} developers page</Link>. Prefer to schedule by hand? Use the{" "}
+          <Link className={s.vlink} href="/social-media-scheduler">social media scheduler</Link> or see{" "}
+          <Link className={s.vlink} href="/ai-social-media-manager">{BRAND.name}&apos;s AI features</Link>.
+        </p>
+      </MediaRow>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Questions</p>
-            <h2>Scheduling posts with {g.name}</h2>
-          </div>
-          <div className="faq">
-            {g.faqs.map((f) => (
-              <details key={f.q}>
-                <summary>{f.q}</summary>
-                <p>{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
+      <Faq title={<>Scheduling posts with {g.name}</>} faqs={g.faqs} />
 
-      <section style={{ paddingTop: 20 }}>
+      <section>
         <div className="wrap">
-          <div className="cta">
-            <div>
-              <h2>Let {g.name} fill your <em className="s">content calendar</em></h2>
-              <p>Start free, connect a channel, create an API key and add {BRAND.name} to {g.name}.</p>
-              <Link className="btn" href="/signup">Start free <span aria-hidden="true">→</span></Link>
-            </div>
-            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
-          </div>
-          <nav aria-label="Other AI assistants" className={s.chipRow}>
-            <p>Other assistants</p>
-            <div>
-              {others.map((o) => (
-                <Link key={o.slug} href={o.path} className={s.chip}>
-                  Schedule posts with {o.name}
-                </Link>
-              ))}
-            </div>
-          </nav>
+          <RelatedChips
+            aria="Other AI assistants"
+            label="Other assistants"
+            links={others.map((o) => ({ href: o.path, label: `Schedule posts with ${o.name}` }))}
+          />
         </div>
       </section>
+      <FinalPanel title={<>Let {g.name} fill your <em className="s">content calendar</em></>}>
+        <p>Start free, connect a channel, create an API key and add {BRAND.name} to {g.name}.</p>
+        <Link className="btn" href="/signup">Start free <span aria-hidden="true">→</span></Link>
+      </FinalPanel>
+
     </PublicShell>
   );
 }

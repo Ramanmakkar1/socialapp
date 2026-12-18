@@ -7,7 +7,11 @@ import { BRAND } from "@/lib/brand";
 import { softwareOffers } from "@/lib/plans";
 import { planReadiness } from "@/lib/featureReadiness";
 import { faqJsonLd, ldJson, toolSoftwareJsonLd } from "@/lib/tool-schema";
-import { AnimArt } from "@/components/AnimArt";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { MEDIA, SITE } from "@/components/site/media";
+import { MockChart, MockCommentToDm, MockEmailAsk, MockKeyword, MockLeads, MockNetworkPost, MockPickTime, MockQueue } from "@/components/home/HomeMocks";
+import { MockEngagement } from "@/components/product/LeadMocks";
+import { Bento, Faq, FinalPanel, Head, MediaRow } from "@/components/product/ProductSections";
 
 // Readiness / platform copy follows the RUNTIME env (the Docker build has no env): regenerate at most every 10 minutes.
 export const revalidate = 600;
@@ -54,23 +58,32 @@ const metrics = [
 const sections = [
   {
     n: "01",
-    art: "analytics" as const,
     title: "Post performance and reach",
     text: "The Posts tab lists each published post with reach, views, likes, comments, saves, DMs, clicks and leads. Filter by date range and channel to compare posts.",
   },
   {
     n: "02",
-    art: "card-leads" as const,
     title: "Leads, link clicks and DM analytics",
     text: "The DM performance tab shows DMs sent, link clicks, click-through rate and leads captured per Auto-DM rule, with your best rule, top day for DMs and top day for clicks.",
   },
   {
     n: "03",
-    art: "card-schedule" as const,
     title: "Best posting times and export",
     text: "The report shows when your audience commented over the last 30 days as a guide to the best times to post. Export post performance to CSV, or print the full report.",
   },
 ];
+
+// Footage for the first two metrics and one mock-up per metric and dashboard part (none repeats on this page).
+const METRIC_MEDIA = [SITE.planningNotebookAndLaptop, MEDIA.creatorAtHome];
+const METRIC_MOCKS = [
+  <MockNetworkPost key="a" id="instagram" network="Instagram" kind="Reel" />,
+  undefined,
+  <MockEngagement key="c" />,
+  <MockCommentToDm key="d" />,
+  <MockLeads key="e" />,
+  <MockKeyword key="f" />,
+];
+const PART_MOCKS = [<MockQueue key="a" />, <MockEmailAsk key="b" />, <MockPickTime key="c" />];
 
 const faqs = [
   {
@@ -151,37 +164,32 @@ export default function SocialMediaAnalyticsPage() {
           </div>
           <p className="small">Free plan included. No credit card needed.</p>
         </div>
-        <div className="hero-art"><AnimArt hero name="analytics" label="A creator waters a growing bar chart while hearts float up from a phone" /></div>
+        <div className="hero-art"><MediaBlock priority media={SITE.linkedinPresentingToTeam} mock={<MockChart />} /></div>
       </header>
 
       <section>
         <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">What you can measure</p>
-            <h2>Which social media metrics does Poskoo track?</h2>
-          </div>
-          <div className="cards">
-            {metrics.map((metric) => (
-              <article key={metric.name} className="pcard">
-                <h3>{metric.name}</h3>
-                <p>{metric.text}</p>
-              </article>
-            ))}
-          </div>
+          <Head eyebrow="What you can measure" title="Which social media metrics does Poskoo track?" />
+          <Bento
+            tiles={metrics.map((metric, i) => ({
+              key: metric.name,
+              title: metric.name,
+              text: metric.text,
+              media: METRIC_MEDIA[i],
+              mock: METRIC_MOCKS[i],
+            }))}
+          />
         </div>
       </section>
 
-      <section style={{ paddingTop: 20 }}>
+      <section className="howSection ipPanel ipGrad">
         <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Inside the dashboard</p>
-            <h2>How does the analytics dashboard work?</h2>
-          </div>
+          <Head eyebrow="Inside the dashboard" title="How does the analytics dashboard work?" />
           <div className="howGrid">
-            {sections.map((section) => (
+            {sections.map((section, i) => (
               <article key={section.n} className="howStep">
-                <div className="howArt"><AnimArt name={section.art} /></div>
-                <span className="howNo">Part {section.n}</span>
+                <div className="howArt">{PART_MOCKS[i]}</div>
+                <span className="howHead"><span className="howNum" aria-hidden="true">{section.n}</span><span className="howNo">Part {section.n}</span></span>
                 <h3>{section.title}</h3>
                 <p>{section.text}</p>
               </article>
@@ -190,22 +198,18 @@ export default function SocialMediaAnalyticsPage() {
         </div>
       </section>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Export and reporting</p>
-            <h2>Can you export a social media analytics report?</h2>
-          </div>
-          <p className="lede">
-            Yes. Post performance exports to CSV with reach, views, likes, comments, saves and link clicks, which
-            opens cleanly in a spreadsheet. The analytics report page adds account growth and best times to post,
-            and prints or saves as a PDF for a client or team update. Build a two-period report straight from the
-            free{" "}
-            <Link className={s.vlink} href="/tools/social-media-analytics-report">social media analytics report</Link>{" "}
-            tool if you need a template before connecting an account.
-          </p>
-        </div>
-      </section>
+      <MediaRow media={SITE.teamAroundLaptop}>
+        <p className="eyebrow">Export and reporting</p>
+        <h2>Can you export a social media analytics report?</h2>
+        <p>
+          Yes. Post performance exports to CSV with reach, views, likes, comments, saves and link clicks, which
+          opens cleanly in a spreadsheet. The analytics report page adds account growth and best times to post,
+          and prints or saves as a PDF for a client or team update. Build a two-period report straight from the
+          free{" "}
+          <Link className={s.vlink} href="/tools/social-media-analytics-report">social media analytics report</Link>{" "}
+          tool if you need a template before connecting an account.
+        </p>
+      </MediaRow>
 
       <section style={{ paddingTop: 20 }}>
         <div className="wrap">
@@ -223,36 +227,15 @@ export default function SocialMediaAnalyticsPage() {
         </div>
       </section>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Social media analytics FAQs</p>
-            <h2>Metrics, exports and plans</h2>
-          </div>
-          <div className="faq">
-            {faqs.map((faq, index) => (
-              <details key={faq.q} open={index === 0}>
-                <summary>{faq.q}</summary>
-                <p>{faq.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
+      <Faq eyebrow="Social media analytics FAQs" title="Metrics, exports and plans" faqs={faqs} openFirst />
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="cta">
-            <div>
-              <h2>See which posts <em className="s">bring in leads</em></h2>
-              <p>Start free, publish a post, and watch reach, clicks and leads land in one dashboard.</p>
-              <Link className="btn" href="/signup">Start free <span aria-hidden="true">→</span></Link>
-              {" "}
-              <Link className="btn" href="/pricing">Compare plans</Link>
-            </div>
-          </div>
+      <FinalPanel title={<>See which posts <em className="s">bring in leads</em></>}>
+        <p>Start free, publish a post, and watch reach, clicks and leads land in one dashboard.</p>
+        <div className="ctas">
+          <Link className="btn" href="/signup">Start free <span aria-hidden="true">→</span></Link>
+          <Link className="btn" href="/pricing">Compare plans</Link>
         </div>
-      </section>
+      </FinalPanel>
     </PublicShell>
   );
 }

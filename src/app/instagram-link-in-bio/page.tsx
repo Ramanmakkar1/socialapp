@@ -8,6 +8,11 @@ import { publisherRef } from "@/lib/tool-schema";
 import { BIO_LINK_LIMITS } from "@/lib/bioLinkLimits";
 import { softwareOffers } from "@/lib/plans";
 import { planReadiness } from "@/lib/featureReadiness";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { MEDIA, SITE } from "@/components/site/media";
+import { MockBio } from "@/components/home/HomeMocks";
+import { MockBioClicks, MockBioHandle, MockBioLinks, MockBioTheme } from "@/components/product/BioMocks";
+import { Faq, FinalPanel, MediaRow, StepsPanel } from "@/components/product/ProductSections";
 
 // Readiness / platform copy follows the RUNTIME env (the Docker build has no env): regenerate at most every 10 minutes.
 export const revalidate = 600;
@@ -45,6 +50,9 @@ const steps = [
     text: "Choose Sunrise, Mint, Lilac or Ink, add an optional avatar and bio, then tick Publish my page. Save and your page is live for anyone with the link.",
   },
 ];
+
+// One mock-up per step (none repeats on this page).
+const STEP_MOCKS = [<MockBioHandle key="a" />, <MockBioLinks key="b" />, <MockBioTheme key="c" />];
 
 const faqs = [
   {
@@ -110,60 +118,6 @@ const faqJsonLd = {
 
 const ld = (data: object) => JSON.stringify(data).replace(/</g, "\\u003c");
 
-function BioPreview() {
-  return (
-    <svg
-      viewBox="0 0 320 420"
-      width="320"
-      height="420"
-      role="img"
-      aria-label="Preview of a Poskoo link-in-bio page on a phone, with a profile, a short bio and four link buttons."
-    >
-      <rect x="4" y="4" width="312" height="412" rx="34" fill="var(--ink)" />
-      <rect x="14" y="14" width="292" height="392" rx="26" fill="var(--lilac)" />
-      <circle cx="270" cy="60" r="70" fill="var(--peach)" opacity="0.55" />
-      <rect x="132" y="24" width="56" height="7" rx="3.5" fill="var(--ink)" opacity="0.25" />
-      <circle cx="160" cy="86" r="34" fill="var(--card)" stroke="var(--ink)" strokeWidth="3" />
-      <circle cx="160" cy="78" r="12" fill="var(--violet)" />
-      <path d="M140 104c3-13 37-13 40 0" fill="var(--violet)" />
-      <text x="160" y="142" textAnchor="middle" fontFamily="var(--sans)" fontSize="17" fontWeight="700" fill="var(--ink)">
-        Your Name
-      </text>
-      <text x="160" y="162" textAnchor="middle" fontFamily="var(--sans)" fontSize="12" fill="var(--ink)" opacity="0.7">
-        @yourname
-      </text>
-      <rect x="70" y="178" width="180" height="8" rx="4" fill="var(--ink)" opacity="0.18" />
-      <rect x="96" y="194" width="128" height="8" rx="4" fill="var(--ink)" opacity="0.12" />
-      {[0, 1, 2, 3].map((i) => (
-        <g key={i}>
-          <rect
-            x="40"
-            y={222 + i * 44}
-            width="240"
-            height="34"
-            rx="17"
-            fill="var(--card)"
-            stroke="var(--violet)"
-            strokeWidth="2"
-          />
-          <rect x="58" y={234 + i * 44} width={[96, 74, 110, 84][i]} height="9" rx="4.5" fill="var(--ink)" opacity="0.55" />
-          <path
-            d={`M258 ${239 + i * 44}l6 6-6 6`}
-            fill="none"
-            stroke="var(--violet)"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </g>
-      ))}
-      <text x="160" y="398" textAnchor="middle" fontFamily="var(--sans)" fontSize="11" fontWeight="700" fill="var(--ink)" opacity="0.55">
-        Made with Poskoo
-      </text>
-    </svg>
-  );
-}
-
 export default function InstagramLinkInBioPage() {
   return (
     <PublicShell className={`${s.sched} ${s.pub}`} breadcrumbs={[{ name: "Instagram link in bio", path: PATH }]}>
@@ -199,75 +153,52 @@ export default function InstagramLinkInBioPage() {
           <p className="small">Free plan. No credit card.</p>
 
         </div>
-        <div className="hero-art" style={{ maxWidth: 360 }}>
-          <BioPreview />
+        <div className="hero-art">
+          <MediaBlock priority media={MEDIA.baker} mock={<MockBio />} />
         </div>
       </header>
 
-      <section id="how" style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">How to add links</p>
-            <h2>
-              Build your page in <em className="s">three steps</em>
-            </h2>
-          </div>
-          <div className="cards">
-            {steps.map((step) => (
-              <article key={step.n} className="pcard">
-                <span className="no">Step {step.n}</span>
-                <h3>{step.title.replace(/-/g, "\u2011")}</h3>
-                <p>{step.text}</p>
-              </article>
-            ))}
-          </div>
-          <p className="small" style={{ textAlign: "center", marginTop: 20 }}>
+      <StepsPanel
+        id="how"
+        eyebrow="How to add links"
+        title={<>Build your page in <em className="s">three steps</em></>}
+        steps={steps.map((step, i) => ({ key: step.n, title: step.title.replace(/-/g, "\u2011"), text: step.text, mock: STEP_MOCKS[i] }))}
+        intro={
+          <p>
             Need more detail? Follow the{" "}
             <Link className={s.vlink} href="/help/instagram-link-in-bio-setup">
               step-by-step link-in-bio setup guide
             </Link>
             .
           </p>
-        </div>
-      </section>
+        }
+      />
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="split">
-            <div className="copy">
-              <p className="eyebrow">Who can view it</p>
-              <h2>
-                Public when you publish. <em className="s">Hidden when you don&apos;t</em>
-              </h2>
-              <p>
-                Your page is public at poskoo.com/@yourname while Publish my page is ticked. Anyone with the link can
-                open it, including people who tap the link in your Instagram bio. Untick the box and save, and the page
-                is hidden from visitors until you publish it again.
-              </p>
-              <p>
-                You control the handle, display name, bio, avatar and theme. Each link gets a tracked short link, so the
-                Link in bio screen shows clicks per link and the total for the page.
-              </p>
-            </div>
-            <div className="art">
-              <BioPreview />
-            </div>
-          </div>
-        </div>
-      </section>
+      <MediaRow media={SITE.threadsPhoneOnBalcony} mock={<MockBioClicks />}>
+        <p className="eyebrow">Who can view it</p>
+        <h2>
+          Public when you publish. <em className="s">Hidden when you don&apos;t</em>
+        </h2>
+        <p>
+          Your page is public at poskoo.com/@yourname while Publish my page is ticked. Anyone with the link can
+          open it, including people who tap the link in your Instagram bio. Untick the box and save, and the page
+          is hidden from visitors until you publish it again.
+        </p>
+        <p>
+          You control the handle, display name, bio, avatar and theme. Each link gets a tracked short link, so the
+          Link in bio screen shows clicks per link and the total for the page.
+        </p>
+      </MediaRow>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap" style={{ maxWidth: 760 }}>
-          <div className="head">
-            <p className="eyebrow">Plan limits</p>
-            <h2>
-              How many links <em className="s">you can add</em>
-            </h2>
-            <p>
-              The Free plan includes {freeLinks} links on your bio page. Pro and Agency include{" "}
-              {paidLinks} links, so you can share more destinations from one page.
-            </p>
-          </div>
+      <MediaRow rev media={MEDIA.florist}>
+        <p className="eyebrow">Plan limits</p>
+        <h2>
+          How many links <em className="s">you can add</em>
+        </h2>
+        <p>
+          The Free plan includes {freeLinks} links on your bio page. Pro and Agency include{" "}
+          {paidLinks} links, so you can share more destinations from one page.
+        </p>
           <div className={s.tableWrap}>
             <table className={s.table}>
               <thead>
@@ -292,52 +223,26 @@ export default function InstagramLinkInBioPage() {
               </tbody>
             </table>
           </div>
-          <p className="small" style={{ textAlign: "center", marginTop: 20 }}>
-            <Link href="/pricing" className={s.vlink}>
-              Compare every plan and limit
-            </Link>
-          </p>
-        </div>
-      </section>
+        <p className="small">
+          <Link href="/pricing" className={s.vlink}>
+            Compare every plan and limit
+          </Link>
+        </p>
+      </MediaRow>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Questions</p>
-            <h2><span className={s.nowrap}>Link-in-bio</span> questions</h2>
-          </div>
-          <div className="faq">
-            {faqs.map((faq) => (
-              <details key={faq.q}>
-                <summary>{faq.q}</summary>
-                <p>{faq.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
+      <Faq title={<><span className={s.nowrap}>Link-in-bio</span> questions</>} faqs={faqs} />
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="cta">
-            <div>
-              <h2>
-                Put every link <em className="s">in one place</em>
-              </h2>
-              <p>Start free, claim your handle and publish your page in a few minutes.</p>
-              <Link className="btn" href="/signup">
-                Create your free page <span aria-hidden="true">→</span>
-              </Link>
-              <p className="small" style={{ marginTop: 16 }}>
-                <Link className={s.vlink} href="/linktree-alternative">
-                  Compare Poskoo with Linktree
-                </Link>
-              </p>
-            </div>
-            <BioPreview />
-          </div>
-        </div>
-      </section>
+      <FinalPanel title={<>Put every link <em className="s">in one place</em></>}>
+        <p>Start free, claim your handle and publish your page in a few minutes.</p>
+        <Link className="btn" href="/signup">
+          Create your free page <span aria-hidden="true">→</span>
+        </Link>
+        <p className="small" style={{ marginTop: 16 }}>
+          <Link className={s.vlink} href="/linktree-alternative">
+            Compare Poskoo with Linktree
+          </Link>
+        </p>
+      </FinalPanel>
     </PublicShell>
   );
 }

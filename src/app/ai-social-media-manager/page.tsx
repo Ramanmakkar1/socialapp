@@ -9,7 +9,12 @@ import { planReadiness } from "@/lib/featureReadiness";
 import { isFeatureReadyNow } from "@/lib/featureReadinessNow";
 import { faqJsonLd, ldJson, toolSoftwareJsonLd } from "@/lib/tool-schema";
 import { PLATFORMS_ANSWER } from "@/lib/platform-support";
-import { AnimArt } from "@/components/AnimArt";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { SITE } from "@/components/site/media";
+import { MockChart, MockComposer, MockEmailAsk, MockQueue } from "@/components/home/HomeMocks";
+import { MockDraftReview, MockInboxReply } from "@/components/product/ProductMocks";
+import { Faq, FinalPanel, Head, MediaRow } from "@/components/product/ProductSections";
+import p from "@/components/product/product.module.css";
 
 // Readiness / platform copy follows the RUNTIME env (the Docker build has no env): regenerate at most every 10 minutes.
 export const revalidate = 600;
@@ -29,35 +34,33 @@ export const metadata: Metadata = withSocial({
 const workflow = [
   {
     n: "01",
-    art: "feat-ai" as const,
     title: "Generate caption ideas in the composer",
     text: "Write a short brief in the post composer and Poskoo suggests caption ideas in your brand voice. You edit the draft, keep the parts you like and schedule it yourself.",
   },
   {
     n: "02",
-    art: "multichannel" as const,
     title: "Customise the post per platform",
     text: "One post can go to several channels, each with its own caption and media. Adjust the wording and length for Instagram, Facebook, Threads and the other networks you connect.",
   },
   {
     n: "03",
-    art: "feat-dm" as const,
     title: "Suggest AI DM replies",
     text: "When someone messages you, Poskoo can draft a reply from the instructions you save. AI replies stay switched off until you turn them on, and you can pause them at any time.",
   },
   {
     n: "04",
-    art: "feat-leads" as const,
     title: "Capture lead details",
     text: "Auto-DM rules can ask for an email before sending your link, then save the contact with the post and keyword that started the conversation. Export the list to CSV.",
   },
   {
     n: "05",
-    art: "analytics" as const,
     title: "Review analytics",
     text: "See reach, engagement, link clicks, DMs and captured leads per post and per Auto-DM rule, so you can tell which content and replies bring in contacts.",
   },
 ];
+
+// One mock-up per workflow step (none repeats on this page).
+const STEP_MOCKS = [<MockDraftReview key="a" />, <MockQueue key="b" />, <MockInboxReply key="c" />, <MockEmailAsk key="d" />, <MockChart key="e" />];
 
 const comparison = [
   {
@@ -175,24 +178,22 @@ export default async function AiSocialMediaManagerPage() {
           </div>
           <p className="small">Free plan included. No credit card needed.</p>
         </div>
-        <div className="hero-art"><AnimArt hero name="feat-ai" label="An AI helper drafts a caption idea beside a phone while a creator reviews it" /></div>
+        <div className="hero-art"><MediaBlock priority media={SITE.planningLaptopAndNotepad} mock={<MockComposer />} /></div>
       </header>
 
-      <section>
+      <section className={`howSection ipPanel ipGrad ${p.steps}`}>
         <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">The workflow</p>
-            <h2>How does the AI social media manager workflow work?</h2>
+          <Head eyebrow="The workflow" title="How does the AI social media manager workflow work?">
             <p>
               Five steps from an idea to a measured result. You approve every post and every reply, and nothing is
               published or sent by AI on its own.
             </p>
-          </div>
-          <div className="howGrid">
-            {workflow.map((step) => (
+          </Head>
+          <div className={`howGrid ${p.many}`}>
+            {workflow.map((step, i) => (
               <article key={step.n} className="howStep">
-                <div className="howArt"><AnimArt name={step.art} /></div>
-                <span className="howNo">Step {step.n}</span>
+                <div className="howArt">{STEP_MOCKS[i]}</div>
+                <span className="howHead"><span className="howNum" aria-hidden="true">{step.n}</span><span className="howNo">Step {step.n}</span></span>
                 <h3>{step.title}</h3>
                 <p>{step.text}</p>
               </article>
@@ -203,79 +204,51 @@ export default async function AiSocialMediaManagerPage() {
 
       <section style={{ paddingTop: 20 }}>
         <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Manual vs Poskoo</p>
-            <h2>How does Poskoo compare with a manual workflow?</h2>
-          </div>
-          <div className={s.tableWrap}>
-            <table className={s.table}>
-              <thead>
-                <tr>
-                  <th className={s.th} scope="col">Task</th>
-                  <th className={s.th} scope="col">Manual workflow</th>
-                  <th className={s.th} scope="col">With Poskoo</th>
-                </tr>
-              </thead>
-              <tbody>
-                {comparison.map((row) => (
-                  <tr key={row.task}>
-                    <td className={s.td} style={{ fontWeight: 600 }}>{row.task}</td>
-                    <td className={s.td}>{row.manual}</td>
-                    <td className={s.td}>{row.poskoo}</td>
+          <Head eyebrow="Manual vs Poskoo" title="How does Poskoo compare with a manual workflow?" />
+            <div className={s.tableWrap}>
+              <table className={s.table}>
+                <thead>
+                  <tr>
+                    <th className={s.th} scope="col">Task</th>
+                    <th className={s.th} scope="col">Manual workflow</th>
+                    <th className={s.th} scope="col">With Poskoo</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Related</p>
-            <h2>Plan posts, automate replies, then measure what worked</h2>
-          </div>
-          <nav className="relChips" aria-label="Related Poskoo pages">
-            <span>Keep going</span>
-            <Link href="/features">All features</Link>
-            <Link href="/social-media-scheduler">Social media scheduler</Link>
-            <Link href="/instagram-dm-lead-generation">Instagram DM lead generation</Link>
-            <Link href="/pricing">Plans and pricing</Link>
-          </nav>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">AI social media manager FAQs</p>
-            <h2>AI features, publishing and lead capture</h2>
-          </div>
-          <div className="faq">
-            {faqItems.map((faq, index) => (
-              <details key={faq.q} open={index === 0}>
-                <summary>{faq.q}</summary>
-                <p>{faq.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="cta">
-            <div>
-              <h2>Draft, schedule and <em className="s">capture leads</em> in one place</h2>
-              <p>{ai ? "Start free, write your first post with AI ideas, and see the replies and leads land in one dashboard." : "Start free, write and schedule your first post, and see the replies and leads land in one dashboard."}</p>
-              <Link className="btn" href="/signup">Start free <span aria-hidden="true">→</span></Link>
-              {" "}
-              <Link className="btn" href="/pricing">Compare plans</Link>
+                </thead>
+                <tbody>
+                  {comparison.map((row) => (
+                    <tr key={row.task}>
+                      <td className={s.td} style={{ fontWeight: 600 }}>{row.task}</td>
+                      <td className={s.td}>{row.manual}</td>
+                      <td className={s.td}>{row.poskoo}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          </div>
         </div>
       </section>
+
+      <MediaRow media={SITE.teamStickyNoteSession}>
+        <p className="eyebrow">Related</p>
+        <h2>Plan posts, automate replies, then measure what worked</h2>
+        <nav className={`relChips ${p.chipsStart}`} aria-label="Related Poskoo pages">
+          <span>Keep going</span>
+          <Link href="/features">All features</Link>
+          <Link href="/social-media-scheduler">Social media scheduler</Link>
+          <Link href="/instagram-dm-lead-generation">Instagram DM lead generation</Link>
+          <Link href="/pricing">Plans and pricing</Link>
+        </nav>
+      </MediaRow>
+
+      <Faq eyebrow="AI social media manager FAQs" title="AI features, publishing and lead capture" faqs={faqItems} openFirst />
+
+      <FinalPanel title={<>Draft, schedule and <em className="s">capture leads</em> in one place</>}>
+        <p>{ai ? "Start free, write your first post with AI ideas, and see the replies and leads land in one dashboard." : "Start free, write and schedule your first post, and see the replies and leads land in one dashboard."}</p>
+        <div className="ctas">
+          <Link className="btn" href="/signup">Start free <span aria-hidden="true">→</span></Link>
+          <Link className="btn" href="/pricing">Compare plans</Link>
+        </div>
+      </FinalPanel>
     </PublicShell>
   );
 }

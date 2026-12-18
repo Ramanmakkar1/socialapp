@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { withSocial } from "@/lib/page-metadata";
-import Image from "next/image";
 import Link from "next/link";
 import PublicShell from "@/components/PublicShell";
 import s from "@/components/site.module.css";
@@ -8,7 +7,12 @@ import { BRAND } from "@/lib/brand";
 import { publisherRef } from "@/lib/tool-schema";
 import { softwareOffers } from "@/lib/plans";
 import { planReadiness } from "@/lib/featureReadiness";
-import { AnimArt } from "@/components/AnimArt";
+import type { ReactNode } from "react";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { MEDIA, SITE, type Media } from "@/components/site/media";
+import { MockCommentToDm, MockConnect, MockEmailAsk, MockKeyword, MockThread } from "@/components/home/HomeMocks";
+import { MockInboxReply } from "@/components/product/ProductMocks";
+import { Bento, Faq, FinalPanel, Head, MediaRow } from "@/components/product/ProductSections";
 
 // Readiness / platform copy follows the RUNTIME env (the Docker build has no env): regenerate at most every 10 minutes.
 export const revalidate = 600;
@@ -47,6 +51,14 @@ const useCases = [
     text: "When someone sends you a DM with your keyword, the automation replies once per conversation with your message and link.",
   },
 ];
+
+// Footage and mock-ups per use case (none repeats on the page; the hero uses MockThread).
+const USE_ART: Record<string, { media?: Media; mock: ReactNode }> = {
+  "Comment keyword triggers": { media: SITE.replyingTypingCloseup, mock: <MockCommentToDm /> },
+  "Story reply triggers": { media: SITE.threadsHandsTypingPhone, mock: <MockInboxReply /> },
+  "Email capture": { mock: <MockEmailAsk /> },
+  "DM keyword triggers": { mock: <MockKeyword /> },
+};
 
 const compare: [string, string, string][] = [
   ["Response speed", "As fast as you can type", "Usually within a minute, day or night"],
@@ -158,34 +170,24 @@ export default function InstagramDmAutomationPage() {
           </p>
 
         </div>
-        <div className="hero-art"><AnimArt hero name="card-dm" label="A relaxed creator on a beanbag while DMs fly out of his phone to followers" /></div>
+        <div className="hero-art"><MediaBlock priority media={MEDIA.smilingAtPhone} mock={<MockThread />} /></div>
       </header>
 
-      <section style={{ paddingTop: 20 }}>
+      <section>
         <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">What it does</p>
-            <h2>What Instagram DM automation <em className="s">handles for you</em></h2>
+          <Head eyebrow="What it does" title={<>What Instagram DM automation <em className="s">handles for you</em></>}>
             <p>
               It does the repetitive replies: matching keywords, sending your link and asking for an
               email. You set the rules once and the DMs keep going
               while you create.
             </p>
-          </div>
-          <div className="cards">
-            {useCases.map((useCase) => (
-              <article key={useCase.title} className="pcard">
-                <span className="no">{useCase.no}</span>
-                <h3>{useCase.title}</h3>
-                <p>{useCase.text}</p>
-              </article>
-            ))}
-          </div>
+          </Head>
+          <Bento tiles={useCases.map((u) => ({ key: u.title, no: u.no, title: u.title, text: u.text, media: USE_ART[u.title]?.media, mock: USE_ART[u.title]?.mock }))} />
         </div>
       </section>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
+      <section>
+        <div className="wrap" style={{ maxWidth: 1100 }}>
           <div className="head">
             <p className="eyebrow">Comparison</p>
             <h2>Manual replies vs <em className="s mark">{BRAND.name} automation</em></h2>
@@ -220,71 +222,32 @@ export default function InstagramDmAutomationPage() {
         </div>
       </section>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="split">
-            <div className="copy">
-              <p className="eyebrow">Safety</p>
-              <h2>Is Instagram DM automation <em className="s">safe?</em></h2>
-              <p>
-                Yes, when it runs on the official Meta API. {BRAND.name} connects through Meta&apos;s
-                own login, so we never see or store your Instagram password. We only message people
-                who commented or replied first, and we respect Meta&apos;s rate limits and the
-                messaging window.
-              </p>
-              <p className="small">
-                Want the full setup walkthrough?{" "}
-                <Link className={s.vlink} href="/help/auto-dm-instagram-comments">
-                  Read the comment-to-DM setup guide
-                </Link>
-                .
-              </p>
-            </div>
-            <div className="art">
-              <AnimArt name="problem" />
-            </div>
-          </div>
-        </div>
-      </section>
+      <MediaRow rev media={MEDIA.replyingAtDesk} mock={<MockConnect />}>
+        <p className="eyebrow">Safety</p>
+        <h2>Is Instagram DM automation <em className="s">safe?</em></h2>
+        <p>
+          Yes, when it runs on the official Meta API. {BRAND.name} connects through Meta&apos;s
+          own login, so we never see or store your Instagram password. We only message people
+          who commented or replied first, and we respect Meta&apos;s rate limits and the
+          messaging window.
+        </p>
+        <p className="small">
+          Want the full setup walkthrough?{" "}
+          <Link className={s.vlink} href="/help/auto-dm-instagram-comments">
+            Read the comment-to-DM setup guide
+          </Link>
+          .
+        </p>
+      </MediaRow>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Questions</p>
-            <h2>Instagram DM automation questions</h2>
-          </div>
-          <div className="faq">
-            {faqs.map((faq) => (
-              <details key={faq.q}>
-                <summary>{faq.q}</summary>
-                <p>{faq.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
+      <Faq title="Instagram DM automation questions" faqs={faqs} />
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="cta">
-            <div>
-              <h2>Let your next post <em className="s">answer its own comments</em></h2>
-              <p>Start free, connect Instagram and turn on your first keyword in minutes.</p>
-              <Link className="btn" href="/signup">
-                Start free <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-            <Image
-              sizes="(max-width: 960px) 100vw, 50vw"
-              src="/landing/card-leads.webp"
-              width={900}
-              height={900}
-              loading="lazy"
-              alt="Two friends celebrating next to a board of new leads"
-            />
-          </div>
-        </div>
-      </section>
+      <FinalPanel title={<>Let your next post <em className="s">answer its own comments</em></>}>
+        <p>Start free, connect Instagram and turn on your first keyword in minutes.</p>
+        <Link className="btn" href="/signup">
+          Start free <span aria-hidden="true">→</span>
+        </Link>
+      </FinalPanel>
     </PublicShell>
   );
 }

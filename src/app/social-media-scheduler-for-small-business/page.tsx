@@ -8,7 +8,11 @@ import { softwareOffers } from "@/lib/plans";
 import { planReadiness } from "@/lib/featureReadiness";
 import { faqJsonLd, ldJson, toolSoftwareJsonLd } from "@/lib/tool-schema";
 import { getPlatformCopy, pendingNetworksText } from "@/lib/platform-support";
-import { AnimArt } from "@/components/AnimArt";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { AUDIENCE_MEDIA, SITE } from "@/components/site/media";
+import { ComparisonTable } from "@/components/site/sections/ComparisonTable";
+import { MockComposer, MockConnect, MockKeyword, MockLeads, MockPickTime, MockQueue, MockThread, MockWeek } from "@/components/home/HomeMocks";
+import { Checks, Faq, FinalPanel, MediaRow, StepsPanel } from "@/components/product/ProductSections";
 
 // Readiness / platform copy follows the RUNTIME env (the Docker build has no env): regenerate at most every 10 minutes.
 export const revalidate = 600;
@@ -148,190 +152,117 @@ export default function SocialMediaSchedulerForSmallBusinessPage() {
           <p className="small">Free plan included. No credit card needed.</p>
         </div>
         <div className="hero-art">
-          <AnimArt hero
-            name="multichannel"
-            label="A small business owner schedules posts for several social platforms from one calendar"
-          />
+          <MediaBlock priority media={AUDIENCE_MEDIA["small-business"]} mock={<MockConnect />} />
         </div>
       </header>
 
-      <section>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">The weekly workflow</p>
-            <h2>Plan once, publish all week.</h2>
+      <StepsPanel
+        ordered
+        eyebrow="The weekly workflow"
+        title="Plan once, publish all week."
+        intro={
+          <>
             <p>
               A small business does not need a full content team. It needs a simple routine that keeps the
               calendar full and the inbox under control.
             </p>
-          </div>
-          <div className="cards">
-            {workflow.map((step) => (
-              <article key={step.n} className="pcard">
-                <span className="no">{step.n}</span>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
-              </article>
-            ))}
-          </div>
-          <p className="small" style={{ marginTop: 20, textAlign: "center" }}>
-            Prefer to plan on paper first? Use the free{" "}
-            <Link className={s.vlink} href="/tools/social-media-content-calendar">
-              social media content calendar template
-            </Link>{" "}
-            and then add the posts to Poskoo.
-          </p>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="band">
-            <div className="copy">
-              <p className="eyebrow">Supported platforms</p>
-              <h2>One calendar for <em className="s mark">every channel.</em></h2>
-              <p>
-                Connect the accounts you already use and see every scheduled post in one place. Each channel
-                publishes through its own official API, with a clear status when it is done.
-              </p>
-              <ul>
-                {platforms.map((platform) => (
-                  <li key={platform.name}>
-                    <strong>{platform.name}:</strong> {platform.text}
-                  </li>
-                ))}
-              </ul>
-              <p className="small">
-                Start with the{" "}
-                <Link className={s.vlink} href="/instagram-scheduler">
-                  Instagram scheduler
-                </Link>{" "}
-                and add the rest as you grow.
-              </p>
-            </div>
-            <div className="art">
-              <AnimArt
-                name="demo-schedule"
-                label="A weekly calendar fills with posts for Instagram, Facebook, Threads and other channels"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="split">
-            <div className="copy">
-              <p className="eyebrow">Comment-to-DM lead capture</p>
-              <h2>Turn comments into <em className="s">real leads.</em></h2>
-              <p>
-                A post can ask people to comment a keyword. When they do, Poskoo sends the DM you wrote, asks
-                for an email before the link, and records the click so you can see what the post brought in.
-              </p>
-              <ul>
-                <li>Keyword rules for comments, Story replies and DMs.</li>
-                <li>Email capture before the link is sent.</li>
-                <li>Pause a rule at any time without losing it.</li>
-                <li>Click and lead counts next to each post.</li>
-              </ul>
-              <p className="small">
-                Learn how{" "}
-                <Link className={s.vlink} href="/instagram-auto-dm">
-                  Instagram auto-DM
-                </Link>{" "}
-                works, or add a{" "}
-                <Link className={s.vlink} href="/instagram-link-in-bio">
-                  link-in-bio page
-                </Link>{" "}
-                for the links in your profile.
-              </p>
-            </div>
-            <div className="art">
-              <AnimArt
-                name="card-dm"
-                label="A comment with a keyword becomes an automatic Instagram DM that captures an email lead"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Manual vs one scheduler</p>
-            <h2>Doing it by hand vs <em className="s">one scheduler.</em></h2>
-            <p>
-              Both work. The difference is how much of the week you spend remembering, rewriting and replying.
+            <p className="small">
+              Prefer to plan on paper first? Use the free{" "}
+              <Link className={s.vlink} href="/tools/social-media-content-calendar">
+                social media content calendar template
+              </Link>{" "}
+              and then add the posts to Poskoo.
             </p>
-          </div>
-          <div className={s.tableWrap}>
-            <table className={s.table}>
-              <thead>
-                <tr className={s.tr}>
-                  <th scope="col" className={s.th}>Task</th>
-                  <th scope="col" className={s.th}>Doing it manually</th>
-                  <th scope="col" className={s.th}>With Poskoo</th>
-                </tr>
-              </thead>
-              <tbody>
-                {comparison.map((row) => (
-                  <tr key={row.task} className={s.tr}>
-                    <th scope="row" className={s.td}>{row.task}</th>
-                    <td className={s.td}>{row.manual}</td>
-                    <td className={s.td}>{row.poskoo}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+          </>
+        }
+        steps={workflow.map((step, i) => ({
+          key: step.n,
+          title: step.title,
+          text: step.text,
+          mock: [<MockWeek key="w" />, <MockComposer key="c" />, <MockQueue key="q" />, <MockKeyword key="k" />][i],
+        }))}
+      />
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="band">
-            <div className="copy">
-              <p className="eyebrow">Free plan</p>
-              <h2>Start free, <em className="s mark">upgrade when you grow.</em></h2>
-              <p>
-                The Free plan includes 2 social accounts, 10 scheduled posts a month, 500 auto-DMs a month and a
-                link-in-bio page with 5 links. No card is needed to start.
-              </p>
-              <p>
-                Pro and Agency add more accounts, unlimited scheduling, more auto-DMs, email capture and click
-                and lead analytics. Compare every limit on the{" "}
-                <Link className={s.vlink} href="/pricing">
-                  pricing page
-                </Link>
-                .
-              </p>
-              <Link className="btn btn-dark" href="/signup">
-                Create your free account <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-            <div className="art">
-              <AnimArt name="feat-leads" />
-            </div>
-          </div>
-        </div>
-      </section>
+      <MediaRow media={SITE.planningNotebookAndLaptop} mock={<MockPickTime />}>
+        <p className="eyebrow">Supported platforms</p>
+        <h2>One calendar for <em className="s mark">every channel.</em></h2>
+        <p>
+          Connect the accounts you already use and see every scheduled post in one place. Each channel
+          publishes through its own official API, with a clear status when it is done.
+        </p>
+        <Checks items={platforms.map((platform) => ({ key: platform.name, body: <><strong>{platform.name}:</strong> {platform.text}</> }))} />
+        <p className="small">
+          Start with the{" "}
+          <Link className={s.vlink} href="/instagram-scheduler">
+            Instagram scheduler
+          </Link>{" "}
+          and add the rest as you grow.
+        </p>
+      </MediaRow>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Small business scheduler FAQs</p>
-            <h2>Accounts, safety and limits</h2>
-          </div>
-          <div className="faq">
-            {pageFaqs.map((faq, index) => (
-              <details key={faq.q} open={index === 0}>
-                <summary>{faq.q}</summary>
-                <p>{faq.a}</p>
-              </details>
-            ))}
-          </div>
+      <MediaRow rev media={SITE.replyingTypingCloseup} mock={<MockThread />}>
+        <p className="eyebrow">Comment-to-DM lead capture</p>
+        <h2>Turn comments into <em className="s">real leads.</em></h2>
+        <p>
+          A post can ask people to comment a keyword. When they do, Poskoo sends the DM you wrote, asks
+          for an email before the link, and records the click so you can see what the post brought in.
+        </p>
+        <Checks
+          items={[
+            { key: "rules", body: "Keyword rules for comments, Story replies and DMs." },
+            { key: "email", body: "Email capture before the link is sent." },
+            { key: "pause", body: "Pause a rule at any time without losing it." },
+            { key: "counts", body: "Click and lead counts next to each post." },
+          ]}
+        />
+        <p className="small">
+          Learn how{" "}
+          <Link className={s.vlink} href="/instagram-auto-dm">
+            Instagram auto-DM
+          </Link>{" "}
+          works, or add a{" "}
+          <Link className={s.vlink} href="/instagram-link-in-bio">
+            link-in-bio page
+          </Link>{" "}
+          for the links in your profile.
+        </p>
+      </MediaRow>
+
+      <ComparisonTable
+        eyebrow="Manual vs one scheduler"
+        title={<>Doing it by hand vs <em className="s">one scheduler.</em></>}
+        lede="Both work. The difference is how much of the week you spend remembering, rewriting and replying."
+        columns={["Task", "Doing it manually", "With Poskoo"]}
+        highlight={2}
+        rows={comparison.map((row) => ({ label: row.task, cells: [row.manual, row.poskoo] }))}
+      />
+
+      <MediaRow media={SITE.ordersPackingTogether} mock={<MockLeads />}>
+        <p className="eyebrow">Free plan</p>
+        <h2>Start free, <em className="s mark">upgrade when you grow.</em></h2>
+        <p>
+          The Free plan includes 2 social accounts, 10 scheduled posts a month, 500 auto-DMs a month and a
+          link-in-bio page with 5 links. No card is needed to start.
+        </p>
+        <p>
+          Pro and Agency add more accounts, unlimited scheduling, more auto-DMs, email capture and click
+          and lead analytics. Compare every limit on the{" "}
+          <Link className={s.vlink} href="/pricing">
+            pricing page
+          </Link>
+          .
+        </p>
+        <Link className="btn btn-dark" href="/signup">
+          Create your free account <span aria-hidden="true">→</span>
+        </Link>
+      </MediaRow>
+
+      <Faq
+        eyebrow="Small business scheduler FAQs"
+        title="Accounts, safety and limits"
+        faqs={pageFaqs}
+        openFirst
+        after={
           <p className="small" style={{ marginTop: 20, textAlign: "center" }}>
             Need a hand? Browse the{" "}
             <Link className={s.vlink} href="/tools">
@@ -351,23 +282,15 @@ export default function SocialMediaSchedulerForSmallBusinessPage() {
             </Link>
             .
           </p>
-        </div>
-      </section>
+        }
+      />
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="cta">
-            <div>
-              <h2>Put your next week <em className="s">on the calendar.</em></h2>
-              <p>Start free, connect your accounts and schedule your first posts in a few minutes.</p>
-              <Link className="btn" href="/signup">
-                Start scheduling free <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
-          </div>
-        </div>
-      </section>
+      <FinalPanel title={<>Put your next week <em className="s">on the calendar.</em></>}>
+        <p>Start free, connect your accounts and schedule your first posts in a few minutes.</p>
+        <Link className="btn" href="/signup">
+          Start scheduling free <span aria-hidden="true">→</span>
+        </Link>
+      </FinalPanel>
     </PublicShell>
   );
 }

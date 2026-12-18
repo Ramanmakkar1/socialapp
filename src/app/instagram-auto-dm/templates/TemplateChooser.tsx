@@ -47,9 +47,9 @@ export default function TemplateChooser() {
   }
 
   return (
-    <section aria-labelledby={`${id}-title`} className="mx-auto max-w-6xl min-[1300px]:max-w-[88%] scroll-mt-20 px-4 pb-16">
-      <div className="rounded-3xl border border-[var(--poskoo-line)] bg-[var(--poskoo-band)] p-5 sm:p-8">
-        <h2 id={`${id}-title`} className="text-2xl font-semibold tracking-tight sm:text-3xl">
+    <section aria-labelledby={`${id}-title`} className="scroll-mt-20">
+      <div className="rounded-[28px] border border-[var(--poskoo-line)] bg-[linear-gradient(180deg,var(--ip-beige,#f6f1e8)_0%,var(--ip-mint-soft,#e6f8f4)_100%)] p-5 sm:p-10">
+        <h2 id={`${id}-title`} className="text-2xl font-medium tracking-tight sm:text-4xl">
           Not sure which template? <span className={ui.accent}>Start from your goal</span>
         </h2>
         <p className="mt-2 max-w-2xl text-sm text-[#5c5852]">
@@ -70,7 +70,7 @@ export default function TemplateChooser() {
                     onChange={() => pickGoal(g)}
                     className="peer sr-only"
                   />
-                  <span className={`${CHIP_BASE} ${goal === g ? "border-[var(--poskoo-violet)] bg-[var(--poskoo-violet)] text-white" : "border-[var(--poskoo-line)] bg-[var(--poskoo-card)] text-[#5c5852] hover:text-[var(--poskoo-ink)]"} peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--poskoo-violet)]/40`}>
+                  <span className={`${CHIP_BASE} ${goal === g ? "border-[var(--poskoo-ink)] bg-[var(--poskoo-ink)] text-white" : "border-[var(--poskoo-line)] bg-[var(--poskoo-card)] text-[#5c5852] hover:text-[var(--poskoo-ink)]"} peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--poskoo-ink)]/40`}>
                     {g}
                   </span>
                 </label>
@@ -91,7 +91,7 @@ export default function TemplateChooser() {
                     onChange={() => setSlug(t.slug)}
                     className="peer sr-only"
                   />
-                  <span className={`${CARD_BASE} ${selected.slug === t.slug ? "border-[var(--poskoo-violet)] bg-[var(--poskoo-violet)]/5" : "border-[var(--poskoo-line)] bg-[var(--poskoo-card)]"} peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--poskoo-violet)]/40`}>
+                  <span className={`${CARD_BASE} ${selected.slug === t.slug ? "border-[var(--poskoo-ink)] bg-white shadow-[0_0_0_1px_var(--poskoo-ink)]" : "border-[var(--poskoo-line)] bg-[var(--poskoo-card)]"} peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--poskoo-ink)]/40`}>
                     <span className="text-sm font-medium text-[var(--poskoo-ink)]">{t.title}</span>
                     <span className="text-xs text-[var(--poskoo-muted)]">
                       {t.slug === "story-freebie" ? "Story reply" : "Keyword"}: {t.keywords.join(" or ")} · {gateNote(t)}
@@ -120,7 +120,7 @@ export default function TemplateChooser() {
               placeholder="https://yoursite.com/guide"
               aria-invalid={invalid}
               aria-describedby={invalid ? `${id}-url-error` : undefined}
-              className="mt-1.5 w-full min-w-0 rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2.5 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)] focus:border-[var(--poskoo-violet)] focus:outline-none focus:ring-2 focus:ring-[var(--poskoo-violet)]/30"
+              className="mt-1.5 w-full min-w-0 rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2.5 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)] focus:border-[var(--poskoo-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--poskoo-ink)]/20"
             />
             {invalid && (
               <p id={`${id}-url-error`} className="mt-1 text-xs text-[var(--poskoo-coral)]">
@@ -139,7 +139,7 @@ export default function TemplateChooser() {
           </div>
         </div>
 
-        <div className="mt-6 rounded-2xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-4">
+        <div className="mt-6 rounded-2xl border border-[var(--poskoo-line)] bg-white p-5 shadow-[var(--ip-card-shadow)]">
           <h3 className="text-sm font-semibold text-[var(--poskoo-ink)]">4 · Create the automation</h3>
           <p className="mt-1 text-xs leading-relaxed text-[#5c5852]">
             “Use this template” opens {selected.title} in setup, message and gates included. You add your own destination URL there, on a screen that explains each requirement in plain words.

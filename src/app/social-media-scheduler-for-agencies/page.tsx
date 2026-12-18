@@ -8,7 +8,10 @@ import { softwareOffers } from "@/lib/plans";
 import { planReadiness } from "@/lib/featureReadiness";
 import { faqJsonLd, ldJson, toolSoftwareJsonLd } from "@/lib/tool-schema";
 import { PLATFORMS_ANSWER, pendingNetworksText } from "@/lib/platform-support";
-import { AnimArt } from "@/components/AnimArt";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { AUDIENCE_MEDIA, SITE } from "@/components/site/media";
+import { MockConnect, MockKeyword, MockLeads, MockNetworkPost, MockPickTime, MockQueue, MockThread, MockWeek } from "@/components/home/HomeMocks";
+import { Bento, Checks, Faq, FinalPanel, Head, MediaRow, StepsPanel } from "@/components/product/ProductSections";
 
 // Readiness / platform copy follows the RUNTIME env (the Docker build has no env): regenerate at most every 10 minutes.
 export const revalidate = 600;
@@ -161,181 +164,124 @@ export default function SocialMediaSchedulerForAgenciesPage() {
           <p className="small">Free plan included. No credit card needed.</p>
         </div>
         <div className="hero-art">
-          <AnimArt hero
-            name="multichannel"
-            label="An agency team schedules posts for several client accounts from one calendar"
-          />
+          <MediaBlock priority media={AUDIENCE_MEDIA.agencies} mock={<MockQueue />} />
         </div>
       </header>
 
-      <section>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">The agency workflow</p>
-            <h2>One calendar for every client account.</h2>
+      <StepsPanel
+        ordered
+        eyebrow="The agency workflow"
+        title="One calendar for every client account."
+        intro={
+          <>
             <p>
               An agency does not need a heavier tool. It needs one place to keep every client&apos;s calendar full,
               catch failed posts and turn comments into leads, without juggling logins.
             </p>
-          </div>
-          <div className="cards">
-            {workflow.map((step) => (
-              <article key={step.n} className="pcard">
-                <span className="no">{step.n}</span>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
-              </article>
-            ))}
-          </div>
-          <p className="small" style={{ marginTop: 20, textAlign: "center" }}>
-            Prefer to plan on paper first? Use the free{" "}
-            <Link className={s.vlink} href="/tools/social-media-content-calendar">
-              social media content calendar template
-            </Link>{" "}
-            and then add the posts to Poskoo.
-          </p>
-        </div>
-      </section>
+            <p className="small">
+              Prefer to plan on paper first? Use the free{" "}
+              <Link className={s.vlink} href="/tools/social-media-content-calendar">
+                social media content calendar template
+              </Link>{" "}
+              and then add the posts to Poskoo.
+            </p>
+          </>
+        }
+        steps={workflow.map((step, i) => ({
+          key: step.n,
+          title: step.title,
+          text: step.text,
+          mock: [<MockConnect key="c" />, <MockWeek key="w" />, <MockPickTime key="p" />, <MockKeyword key="k" />][i],
+        }))}
+      />
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="band">
-            <div className="copy">
-              <p className="eyebrow">Supported networks</p>
-              <h2>One calendar for <em className="s mark">every channel.</em></h2>
-              <p>
-                Connect each account once and see every scheduled post in one place. Each network publishes
-                through its own official API, with a clear status when it is done.
-              </p>
-              <ul>
-                {platforms
-                  .filter((p) => !p.text.startsWith(" Connect"))
-                  .map((platform) => (
-                    <li key={platform.name}>
-                      <strong>{platform.name}:</strong> {platform.text}
-                    </li>
-                  ))}
-              </ul>
-              <p className="small">
-                Start with the{" "}
-                <Link className={s.vlink} href="/social-media-scheduler">
-                  social media scheduler
-                </Link>{" "}
-                and add channels as your roster grows.
-              </p>
-            </div>
-            <div className="art">
-              <AnimArt
-                name="demo-schedule"
-                label="A weekly calendar fills with posts for Instagram, Facebook, Threads and other networks"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
+      <MediaRow media={SITE.teamAroundLaptop} mock={<MockNetworkPost id="linkedin" network="LinkedIn" kind="Post" />}>
+        <p className="eyebrow">Supported networks</p>
+        <h2>One calendar for <em className="s mark">every channel.</em></h2>
+        <p>
+          Connect each account once and see every scheduled post in one place. Each network publishes
+          through its own official API, with a clear status when it is done.
+        </p>
+        <Checks
+          items={platforms
+            .filter((p) => !p.text.startsWith(" Connect"))
+            .map((platform) => ({ key: platform.name, body: <><strong>{platform.name}:</strong> {platform.text}</> }))}
+        />
+        <p className="small">
+          Start with the{" "}
+          <Link className={s.vlink} href="/social-media-scheduler">
+            social media scheduler
+          </Link>{" "}
+          and add channels as your roster grows.
+        </p>
+      </MediaRow>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="split">
-            <div className="copy">
-              <p className="eyebrow">Instagram lead capture</p>
-              <h2>Turn client comments into <em className="s">real leads.</em></h2>
-              <p>
-                A post can ask people to comment a keyword. When they do, Poskoo sends the DM you wrote, asks
-                for an email before the link, and records the click so the client can see what the post brought in.
-              </p>
-              <ul>
-                <li>Keyword rules for comments, Story replies and DMs.</li>
-                <li>Email capture before the link is sent.</li>
-                <li>Pause a rule at any time without losing it.</li>
-                <li>Click and lead counts next to each post.</li>
-              </ul>
-              <p className="small">
-                Learn how{" "}
-                <Link className={s.vlink} href="/instagram-auto-dm">
-                  Instagram auto-DM
-                </Link>{" "}
-                works, or review results with the free{" "}
-                <Link className={s.vlink} href="/tools/social-media-analytics-report">
-                  social media analytics report
-                </Link>
-                .
-              </p>
-            </div>
-            <div className="art">
-              <AnimArt
-                name="card-dm"
-                label="A comment with a keyword becomes an automatic Instagram DM that captures an email lead"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
+      <MediaRow rev media={SITE.replyingTypingCloseup} mock={<MockThread />}>
+        <p className="eyebrow">Instagram lead capture</p>
+        <h2>Turn client comments into <em className="s">real leads.</em></h2>
+        <p>
+          A post can ask people to comment a keyword. When they do, Poskoo sends the DM you wrote, asks
+          for an email before the link, and records the click so the client can see what the post brought in.
+        </p>
+        <Checks
+          items={[
+            { key: "rules", body: "Keyword rules for comments, Story replies and DMs." },
+            { key: "email", body: "Email capture before the link is sent." },
+            { key: "pause", body: "Pause a rule at any time without losing it." },
+            { key: "counts", body: "Click and lead counts next to each post." },
+          ]}
+        />
+        <p className="small">
+          Learn how{" "}
+          <Link className={s.vlink} href="/instagram-auto-dm">
+            Instagram auto-DM
+          </Link>{" "}
+          works, or review results with the free{" "}
+          <Link className={s.vlink} href="/tools/social-media-analytics-report">
+            social media analytics report
+          </Link>
+          .
+        </p>
+      </MediaRow>
 
-      <section style={{ paddingTop: 20 }}>
+      <section>
         <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Honest limits</p>
-            <h2>What Poskoo does <em className="s">not</em> do yet.</h2>
+          <Head eyebrow="Honest limits" title={<>What Poskoo does <em className="s">not</em> do yet.</>}>
             <p>
               Agencies ask for client portals and approval flows. Poskoo does not have them today, so here is
               what to expect before you move accounts over.
             </p>
-          </div>
-          <div className="cards">
-            {limits.map((item) => (
-              <article key={item.title} className="pcard">
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-              </article>
-            ))}
-          </div>
+          </Head>
+          <Bento tiles={limits.map((item) => ({ key: item.title, title: item.title, text: item.text }))} />
         </div>
       </section>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="band">
-            <div className="copy">
-              <p className="eyebrow">Agency pricing</p>
-              <h2>Start free, <em className="s mark">move up when the roster grows.</em></h2>
-              <p>
-                The Free plan includes 2 social accounts, 10 scheduled posts a month and 500 auto-DMs. Pro
-                adds 5 accounts and unlimited scheduling. Agency adds 25 accounts, 10,000 auto-DMs a month and
-                priority support.
-              </p>
-              <p>
-                Compare every limit on the{" "}
-                <Link className={s.vlink} href="/pricing">
-                  pricing page
-                </Link>
-                . No card is needed to start.
-              </p>
-              <Link className="btn btn-dark" href="/pricing">
-                See Agency pricing <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-            <div className="art">
-              <AnimArt name="feat-leads" />
-            </div>
-          </div>
-        </div>
-      </section>
+      <MediaRow media={SITE.teamStickyNoteSession} mock={<MockLeads />}>
+        <p className="eyebrow">Agency pricing</p>
+        <h2>Start free, <em className="s mark">move up when the roster grows.</em></h2>
+        <p>
+          The Free plan includes 2 social accounts, 10 scheduled posts a month and 500 auto-DMs. Pro
+          adds 5 accounts and unlimited scheduling. Agency adds 25 accounts, 10,000 auto-DMs a month and
+          priority support.
+        </p>
+        <p>
+          Compare every limit on the{" "}
+          <Link className={s.vlink} href="/pricing">
+            pricing page
+          </Link>
+          . No card is needed to start.
+        </p>
+        <Link className="btn btn-dark" href="/pricing">
+          See Agency pricing <span aria-hidden="true">→</span>
+        </Link>
+      </MediaRow>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Agency scheduler FAQs</p>
-            <h2>Accounts, limits and lead capture</h2>
-          </div>
-          <div className="faq">
-            {faqs.map((faq, index) => (
-              <details key={faq.q} open={index === 0}>
-                <summary>{faq.q}</summary>
-                <p>{faq.a}</p>
-              </details>
-            ))}
-          </div>
+      <Faq
+        eyebrow="Agency scheduler FAQs"
+        title="Accounts, limits and lead capture"
+        faqs={faqs}
+        openFirst
+        after={
           <p className="small" style={{ marginTop: 20, textAlign: "center" }}>
             Need a hand? Browse the{" "}
             <Link className={s.vlink} href="/tools">
@@ -355,23 +301,15 @@ export default function SocialMediaSchedulerForAgenciesPage() {
             </Link>
             .
           </p>
-        </div>
-      </section>
+        }
+      />
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="cta">
-            <div>
-              <h2>Put your clients&apos; next week <em className="s">on the calendar.</em></h2>
-              <p>Start free, connect your accounts and schedule the first posts in a few minutes.</p>
-              <Link className="btn" href="/signup">
-                Start scheduling free <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
-          </div>
-        </div>
-      </section>
+      <FinalPanel title={<>Put your clients&apos; next week <em className="s">on the calendar.</em></>}>
+        <p>Start free, connect your accounts and schedule the first posts in a few minutes.</p>
+        <Link className="btn" href="/signup">
+          Start scheduling free <span aria-hidden="true">→</span>
+        </Link>
+      </FinalPanel>
     </PublicShell>
   );
 }

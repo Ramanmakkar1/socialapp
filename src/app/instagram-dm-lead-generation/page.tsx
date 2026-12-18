@@ -7,7 +7,12 @@ import { BRAND } from "@/lib/brand";
 import { publisherRef } from "@/lib/tool-schema";
 import { softwareOffers } from "@/lib/plans";
 import { planReadiness } from "@/lib/featureReadiness";
-import { AnimArt } from "@/components/AnimArt";
+import type { ReactNode } from "react";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { MEDIA, SITE, type Media } from "@/components/site/media";
+import { MockChart, MockCommentToDm, MockComposer, MockEmailAsk, MockKeyword, MockLeads, MockThread } from "@/components/home/HomeMocks";
+import { MockInboxReply } from "@/components/product/ProductMocks";
+import { Bento, Faq, FinalPanel, Head, MediaRow, StepsPanel } from "@/components/product/ProductSections";
 
 // Readiness / platform copy follows the RUNTIME env (the Docker build has no env): regenerate at most every 10 minutes.
 export const revalidate = 600;
@@ -61,6 +66,17 @@ const workflow = [
     text: "All captured contacts live in your Poskoo leads list and can be exported as CSV for your email tool, CRM or follow-up sequence.",
   },
 ];
+
+// Footage and mock-ups per workflow step (none repeats on the page; the hero uses MockCommentToDm).
+const STEP_ART: Record<string, { media?: Media; mock?: ReactNode }> = {
+  "Keyword comment": { media: SITE.replyingTypingCloseup, mock: <MockKeyword /> },
+  "Public reply": { media: MEDIA.handsReplying, mock: <MockInboxReply /> },
+  "Private DM": { media: SITE.threadsHandsTypingPhone },
+  "Optional email gate": { media: MEDIA.smilingAtPhone, mock: <MockEmailAsk /> },
+  "Link delivery": { mock: <MockThread /> },
+  "Click tracking": { mock: <MockChart /> },
+  "Lead export": { mock: <MockLeads /> },
+};
 
 const compare: [string, string, string][] = [
   ["Response speed", "As fast as you can type", "Usually within a minute, day or night"],
@@ -199,37 +215,23 @@ export default function InstagramDmLeadGenerationPage() {
             </Link>
           </p>
         </div>
-        <div className="hero-art">
-          <AnimArt hero name="feat-leads" />
-        </div>
+        <div className="hero-art"><MediaBlock priority media={SITE.threadsPhoneAndCoffee} mock={<MockCommentToDm />} /></div>
       </header>
 
-      <section style={{ paddingTop: 20 }}>
+      <section>
         <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">The workflow</p>
-            <h2>
-              From a keyword comment to <em className="s">a lead in your list</em>
-            </h2>
+          <Head eyebrow="The workflow" title={<>From a keyword comment to <em className="s">a lead in your list</em></>}>
             <p>
               Seven steps run in order every time someone comments. You set them once and they keep
               working while you create.
             </p>
-          </div>
-          <div className="cards">
-            {workflow.map((step) => (
-              <article key={step.title} className="pcard">
-                <span className="no">{step.no}</span>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
-              </article>
-            ))}
-          </div>
+          </Head>
+          <Bento tiles={workflow.map((step) => ({ key: step.title, no: step.no, title: step.title, text: step.text, media: STEP_ART[step.title]?.media, mock: STEP_ART[step.title]?.mock }))} />
         </div>
       </section>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
+      <section>
+        <div className="wrap" style={{ maxWidth: 1100 }}>
           <div className="head">
             <p className="eyebrow">Comparison</p>
             <h2>
@@ -266,106 +268,57 @@ export default function InstagramDmLeadGenerationPage() {
         </div>
       </section>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Implementation checklist</p>
-            <h2>
-              Set up your first rule <em className="s">in six steps</em>
-            </h2>
-            <p>
-              Most of the work is choosing one keyword and one post. The test on a live comment is the
-              most important step.
-            </p>
-          </div>
-          <div className="cards">
-            {checklist.map((item) => (
-              <article key={item.title} className="pcard">
-                <span className="no">{item.no}</span>
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+      <StepsPanel
+        eyebrow="Implementation checklist"
+        title={<>Set up your first rule <em className="s">in six steps</em></>}
+        intro={
+          <p>
+            Most of the work is choosing one keyword and one post. The test on a live comment is the
+            most important step.
+          </p>
+        }
+        steps={checklist.map((item) => ({ key: item.no, title: item.title, text: item.text }))}
+      />
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="split">
-            <div className="copy">
-              <p className="eyebrow">Before you launch</p>
-              <h2>
-                Write the comment and the DM <em className="s">as one promise</em>
-              </h2>
-              <p>
-                Say exactly what the DM will contain. If the caption offers a template, the DM should
-                deliver that template and nothing else. Matching the promise keeps trust high and makes
-                the email step easier to accept.
-              </p>
-              <p className="small">
-                Want message wording to copy? Browse{" "}
-                <Link className={s.vlink} href="/instagram-auto-dm/templates">
-                  auto-DM templates
-                </Link>{" "}
-                or see the broader{" "}
-                <Link className={s.vlink} href="/instagram-dm-automation">
-                  Instagram DM automation guide
-                </Link>
-                . Start with{" "}
-                <Link className={s.vlink} href="/instagram-auto-dm">
-                  comment-to-DM rules
-                </Link>
-                , then check captured contacts in{" "}
-                <Link className={s.vlink} href="/app/leads">
-                  your leads list
-                </Link>
-                .
-              </p>
-            </div>
-            <div className="art">
-              <AnimArt
-                name="demo-dm"
-                label="A phone showing a keyword comment, a public reply and a private DM with a link"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
+      <MediaRow rev media={MEDIA.replyingAtDesk} mock={<MockComposer />}>
+        <p className="eyebrow">Before you launch</p>
+        <h2>
+          Write the comment and the DM <em className="s">as one promise</em>
+        </h2>
+        <p>
+          Say exactly what the DM will contain. If the caption offers a template, the DM should
+          deliver that template and nothing else. Matching the promise keeps trust high and makes
+          the email step easier to accept.
+        </p>
+        <p className="small">
+          Want message wording to copy? Browse{" "}
+          <Link className={s.vlink} href="/instagram-auto-dm/templates">
+            auto-DM templates
+          </Link>{" "}
+          or see the broader{" "}
+          <Link className={s.vlink} href="/instagram-dm-automation">
+            Instagram DM automation guide
+          </Link>
+          . Start with{" "}
+          <Link className={s.vlink} href="/instagram-auto-dm">
+            comment-to-DM rules
+          </Link>
+          , then check captured contacts in{" "}
+          <Link className={s.vlink} href="/app/leads">
+            your leads list
+          </Link>
+          .
+        </p>
+      </MediaRow>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Questions</p>
-            <h2>Instagram DM lead generation questions</h2>
-          </div>
-          <div className="faq">
-            {faqs.map((faq) => (
-              <details key={faq.q}>
-                <summary>{faq.q}</summary>
-                <p>{faq.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
+      <Faq title="Instagram DM lead generation questions" faqs={faqs} />
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="cta">
-            <div>
-              <h2>
-                Turn your next comment <em className="s">into a lead</em>
-              </h2>
-              <p>Start free, connect Instagram and switch on your first keyword in minutes.</p>
-              <Link className="btn" href="/signup">
-                Start free <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
-          </div>
-        </div>
-      </section>
+      <FinalPanel title={<>Turn your next comment <em className="s">into a lead</em></>}>
+        <p>Start free, connect Instagram and switch on your first keyword in minutes.</p>
+        <Link className="btn" href="/signup">
+          Start free <span aria-hidden="true">→</span>
+        </Link>
+      </FinalPanel>
     </PublicShell>
   );
 }

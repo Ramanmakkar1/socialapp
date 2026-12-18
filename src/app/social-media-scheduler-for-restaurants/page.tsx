@@ -7,7 +7,11 @@ import { BRAND } from "@/lib/brand";
 import { softwareOffers } from "@/lib/plans";
 import { planReadiness } from "@/lib/featureReadiness";
 import { faqJsonLd, ldJson, toolSoftwareJsonLd } from "@/lib/tool-schema";
-import { AnimArt } from "@/components/AnimArt";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { AUDIENCE_MEDIA, MEDIA, SITE } from "@/components/site/media";
+import { ComparisonTable } from "@/components/site/sections/ComparisonTable";
+import { MockBio, MockComposer, MockConnect, MockKeyword, MockLeads, MockNetworkPost, MockPickTime, MockQueue, MockThread, MockWeek } from "@/components/home/HomeMocks";
+import { Bento, Checks, Faq, FinalPanel, Head, MediaRow, StepsPanel } from "@/components/product/ProductSections";
 import { getPlatformCopy, pendingNetworksText } from "@/lib/platform-support";
 
 // Readiness / platform copy follows the RUNTIME env (the Docker build has no env): regenerate at most every 10 minutes.
@@ -170,234 +174,161 @@ export default function SocialMediaSchedulerForRestaurantsPage() {
           <p className="small">Free plan included. No credit card needed.</p>
         </div>
         <div className="hero-art">
-          <AnimArt hero
-            name="multichannel"
-            label="A restaurant owner schedules menu, specials and event posts for several social platforms from one calendar"
-          />
+          <MediaBlock priority media={AUDIENCE_MEDIA.restaurants} mock={<MockNetworkPost id="instagram" network="Instagram" kind="Reel" />} />
         </div>
       </header>
 
       <section>
         <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">What to post</p>
-            <h2>Four post types that keep your calendar full.</h2>
+          <Head eyebrow="What to post" title="Four post types that keep your calendar full.">
             <p>
               Restaurant content does not need a big production. A steady mix of menus, specials, events and
               behind-the-counter posts is enough to stay visible between services.
             </p>
-          </div>
-          <div className="cards">
-            {contentTypes.map((item) => (
-              <article key={item.n} className="pcard">
-                <span className="no">{item.n}</span>
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-              </article>
-            ))}
-          </div>
+          </Head>
+          <Bento
+            tiles={contentTypes.map((item, i) => ({
+              key: item.n,
+              no: item.n.padStart(2, "0"),
+              title: item.title,
+              text: item.text,
+              media: [MEDIA.restaurant, MEDIA.barista][i],
+              mock: [
+                <MockComposer key="m" />,
+                <MockPickTime key="s" />,
+                <MockNetworkPost key="e" id="facebook" network="Facebook Pages" kind="Post" />,
+                <MockLeads key="b" />,
+              ][i],
+            }))}
+          />
         </div>
       </section>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="band">
-            <div className="copy">
-              <p className="eyebrow">The weekly workflow</p>
-              <h2>Plan once, <em className="s mark">publish all week.</em></h2>
-              <p>
-                Add each menu change, special and event to the calendar when you plan the week, then let the
-                queue handle the posting while you are on the floor.
-              </p>
-              <ul>
-                {workflow.map((step) => (
-                  <li key={step.n}>
-                    <strong>{step.title}:</strong> {step.text}
-                  </li>
-                ))}
-              </ul>
-              <p className="small">
-                Ready to start with one channel? Use the{" "}
-                <Link className={s.vlink} href="/social-media-scheduler">
-                  social media scheduler
-                </Link>{" "}
-                and add the rest as you grow.
-              </p>
-            </div>
-            <div className="art">
-              <AnimArt
-                name="demo-schedule"
-                label="A weekly calendar fills with menu posts, specials and event reminders for a restaurant"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="split">
-            <div className="copy">
-              <p className="eyebrow">Comment-to-DM for menus and bookings</p>
-              <h2>Turn menu comments into <em className="s">bookings.</em></h2>
-              <p>
-                A menu or event post can ask people to comment a keyword. When they do, Poskoo sends the DM you
-                wrote with your menu or booking link, asks for an email before the link, and records the click so
-                you can see which post brought it in. See the{" "}
-                <Link className={s.vlink} href="/instagram-auto-dm">
-                  Instagram auto-DM
-                </Link>{" "}
-                workflow for the full picture.
-              </p>
-              <ul>
-                <li>Keyword rules for comments, Story replies and DMs.</li>
-                <li>Email gate before the menu or booking link is sent.</li>
-                <li>Pause a rule at any time without losing it.</li>
-                <li>Click and lead counts next to each menu or event post.</li>
-              </ul>
-              <p className="small">
-                Learn how{" "}
-                <Link className={s.vlink} href="/instagram-auto-dm">
-                  Instagram auto-DM
-                </Link>{" "}
-                works, or add a{" "}
-                <Link className={s.vlink} href="/instagram-link-in-bio">
-                  link-in-bio page
-                </Link>{" "}
-                for the menu and booking links in your profile.
-              </p>
-            </div>
-            <div className="art">
-              <AnimArt
-                name="card-dm"
-                label="A comment with a keyword becomes an automatic DM that sends a restaurant menu and captures an email lead"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Supported channels</p>
-            <h2>Where restaurants can <em className="s">publish today.</em></h2>
+      <StepsPanel
+        ordered
+        eyebrow="The weekly workflow"
+        title={<>Plan once, <em className="s mark">publish all week.</em></>}
+        intro={
+          <>
             <p>
-              These are the channels Poskoo publishes to right now, through each platform&apos;s official API.
-              Pick the ones your guests already use and add more later.
+              Add each menu change, special and event to the calendar when you plan the week, then let the
+              queue handle the posting while you are on the floor.
             </p>
-          </div>
-          <div className={s.tableWrap}>
-            <table className={s.table}>
-              <thead>
-                <tr className={s.tr}>
-                  <th scope="col" className={s.th}>Channel</th>
-                  <th scope="col" className={s.th}>What restaurants post</th>
-                  <th scope="col" className={s.th}>How it works</th>
-                </tr>
-              </thead>
-              <tbody>
-                {platforms.map((row) => (
-                  <tr key={row.name} className={s.tr}>
-                    <th scope="row" className={s.td}>{row.name}</th>
-                    <td className={s.td}>{row.text}</td>
-                    <td className={s.td}>Scheduled in Poskoo and published automatically at the time you set.</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {pendingNote ? (
-            <p className="small" style={{ marginTop: 16 }}>
+            <p className="small">
+              Ready to start with one channel? Use the{" "}
+              <Link className={s.vlink} href="/social-media-scheduler">
+                social media scheduler
+              </Link>{" "}
+              and add the rest as you grow.
+            </p>
+          </>
+        }
+        steps={workflow.map((step, i) => ({
+          key: step.n,
+          title: step.title,
+          text: step.text,
+          mock: [<MockWeek key="w" />, <MockConnect key="c" />, <MockQueue key="q" />, <MockKeyword key="k" />][i],
+        }))}
+      />
+
+      <MediaRow media={SITE.restaurantsManagerOnPhoneTall} mock={<MockThread />}>
+        <p className="eyebrow">Comment-to-DM for menus and bookings</p>
+        <h2>Turn menu comments into <em className="s">bookings.</em></h2>
+        <p>
+          A menu or event post can ask people to comment a keyword. When they do, Poskoo sends the DM you
+          wrote with your menu or booking link, asks for an email before the link, and records the click so
+          you can see which post brought it in. See the{" "}
+          <Link className={s.vlink} href="/instagram-auto-dm">
+            Instagram auto-DM
+          </Link>{" "}
+          workflow for the full picture.
+        </p>
+        <Checks
+          items={[
+            { key: "rules", body: "Keyword rules for comments, Story replies and DMs." },
+            { key: "email", body: "Email gate before the menu or booking link is sent." },
+            { key: "pause", body: "Pause a rule at any time without losing it." },
+            { key: "counts", body: "Click and lead counts next to each menu or event post." },
+          ]}
+        />
+        <p className="small">
+          Learn how{" "}
+          <Link className={s.vlink} href="/instagram-auto-dm">
+            Instagram auto-DM
+          </Link>{" "}
+          works, or add a{" "}
+          <Link className={s.vlink} href="/instagram-link-in-bio">
+            link-in-bio page
+          </Link>{" "}
+          for the menu and booking links in your profile.
+        </p>
+      </MediaRow>
+
+      <ComparisonTable
+        eyebrow="Supported channels"
+        title={<>Where restaurants can <em className="s">publish today.</em></>}
+        lede={
+          <>
+            These are the channels Poskoo publishes to right now, through each platform&apos;s official API.
+            Pick the ones your guests already use and add more later.
+          </>
+        }
+        columns={["Channel", "What restaurants post", "How it works"]}
+        highlight={-1}
+        rows={platforms.map((row) => ({ label: row.name, cells: [row.text, "Scheduled in Poskoo and published automatically at the time you set."] }))}
+        note={
+          pendingNote ? (
+            <>
               {pendingNote} They are not listed as available until they are switched on. See the{" "}
               <Link className={s.vlink} href="/google-business-profile-scheduler">
                 Google Business Profile
               </Link>{" "}
               scheduler.
-            </p>
-          ) : null}
-        </div>
-      </section>
+            </>
+          ) : undefined
+        }
+      />
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Manual vs one scheduler</p>
-            <h2>Doing it by hand vs <em className="s">one scheduler.</em></h2>
-            <p>
-              Both work. The difference is how much of a busy service you spend remembering, rewriting and
-              replying.
-            </p>
-          </div>
-          <div className={s.tableWrap}>
-            <table className={s.table}>
-              <thead>
-                <tr className={s.tr}>
-                  <th scope="col" className={s.th}>Task</th>
-                  <th scope="col" className={s.th}>Doing it manually</th>
-                  <th scope="col" className={s.th}>With Poskoo</th>
-                </tr>
-              </thead>
-              <tbody>
-                {comparison.map((row) => (
-                  <tr key={row.task} className={s.tr}>
-                    <th scope="row" className={s.td}>{row.task}</th>
-                    <td className={s.td}>{row.manual}</td>
-                    <td className={s.td}>{row.poskoo}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+      <ComparisonTable
+        eyebrow="Manual vs one scheduler"
+        title={<>Doing it by hand vs <em className="s">one scheduler.</em></>}
+        lede={
+          <>
+            Both work. The difference is how much of a busy service you spend remembering, rewriting and
+            replying.
+          </>
+        }
+        columns={["Task", "Doing it manually", "With Poskoo"]}
+        highlight={2}
+        rows={comparison.map((row) => ({ label: row.task, cells: [row.manual, row.poskoo] }))}
+      />
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="band">
-            <div className="copy">
-              <p className="eyebrow">Free plan</p>
-              <h2>Start free, <em className="s mark">upgrade when you grow.</em></h2>
-              <p>
-                The Free plan includes 2 social accounts, 10 scheduled posts a month, 500 auto-DMs a month and a
-                link-in-bio page with 5 links. No card is needed to start.
-              </p>
-              <p>
-                Pro and Agency add more accounts, unlimited scheduling, more auto-DMs, email capture and click
-                and lead analytics. Compare every limit on the{" "}
-                <Link className={s.vlink} href="/pricing">
-                  pricing page
-                </Link>
-                .
-              </p>
-              <Link className="btn btn-dark" href="/signup">
-                Create your free account <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-            <div className="art">
-              <AnimArt
-                name="feat-calendar"
-                label="A friendly calendar illustration shows a week of scheduled restaurant posts"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
+      <MediaRow rev media={SITE.googleBusinessOwnersOpenSign} mock={<MockBio />}>
+        <p className="eyebrow">Free plan</p>
+        <h2>Start free, <em className="s mark">upgrade when you grow.</em></h2>
+        <p>
+          The Free plan includes 2 social accounts, 10 scheduled posts a month, 500 auto-DMs a month and a
+          link-in-bio page with 5 links. No card is needed to start.
+        </p>
+        <p>
+          Pro and Agency add more accounts, unlimited scheduling, more auto-DMs, email capture and click
+          and lead analytics. Compare every limit on the{" "}
+          <Link className={s.vlink} href="/pricing">
+            pricing page
+          </Link>
+          .
+        </p>
+        <Link className="btn btn-dark" href="/signup">
+          Create your free account <span aria-hidden="true">→</span>
+        </Link>
+      </MediaRow>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Restaurant scheduler FAQs</p>
-            <h2>Menus, bookings and limits</h2>
-          </div>
-          <div className="faq">
-            {faqList.map((faq, index) => (
-              <details key={faq.q} open={index === 0}>
-                <summary>{faq.q}</summary>
-                <p>{faq.a}</p>
-              </details>
-            ))}
-          </div>
+      <Faq
+        eyebrow="Restaurant scheduler FAQs"
+        title="Menus, bookings and limits"
+        faqs={faqList}
+        openFirst
+        after={
           <p className="small" style={{ marginTop: 20, textAlign: "center" }}>
             Need a hand? Browse the{" "}
             <Link className={s.vlink} href="/tools">
@@ -417,23 +348,15 @@ export default function SocialMediaSchedulerForRestaurantsPage() {
             </Link>
             .
           </p>
-        </div>
-      </section>
+        }
+      />
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="cta">
-            <div>
-              <h2>Put your next menu <em className="s">on the calendar.</em></h2>
-              <p>Start free, connect your accounts and schedule your first posts in a few minutes.</p>
-              <Link className="btn" href="/signup">
-                Start scheduling free <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
-          </div>
-        </div>
-      </section>
+      <FinalPanel title={<>Put your next menu <em className="s">on the calendar.</em></>}>
+        <p>Start free, connect your accounts and schedule your first posts in a few minutes.</p>
+        <Link className="btn" href="/signup">
+          Start scheduling free <span aria-hidden="true">→</span>
+        </Link>
+      </FinalPanel>
     </PublicShell>
   );
 }

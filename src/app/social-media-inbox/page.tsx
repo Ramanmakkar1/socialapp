@@ -8,7 +8,11 @@ import { softwareOffers } from "@/lib/plans";
 import { planReadiness } from "@/lib/featureReadiness";
 import { faqJsonLd, ldJson, publisherRef } from "@/lib/tool-schema";
 import { isFeatureReadyNow } from "@/lib/featureReadinessNow";
-import { AnimArt } from "@/components/AnimArt";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { MEDIA, SITE } from "@/components/site/media";
+import { MockChart, MockComposer, MockConnect, MockEmailAsk, MockKeyword } from "@/components/home/HomeMocks";
+import { MockInbox, MockInboxReply } from "@/components/product/ProductMocks";
+import { Bento, Faq, FinalPanel, Head, MediaRow } from "@/components/product/ProductSections";
 
 // Readiness / platform copy follows the RUNTIME env (the Docker build has no env): regenerate at most every 10 minutes.
 export const revalidate = 600;
@@ -31,38 +35,32 @@ const features = [
     no: "01 / Unified",
     title: "Every comment and DM in one inbox",
     text: "Instagram, Facebook and Threads conversations land in the same shared inbox, so you no longer jump between apps to find a question, a lead or a complaint.",
-    art: "feat-dm" as const,
-    alt: "A creator's phone gathers comments and DMs into one inbox",
   },
   {
     no: "02 / AI replies",
     title: "Reply suggestions in your voice",
     text: "For each conversation Poskoo drafts a reply you can edit and send. Suggestions use the message context, so you answer faster without sounding like a robot.",
-    art: "feat-ai" as const,
-    alt: "An AI helper drafts a reply suggestion beside a chat",
   },
   {
     no: "03 / Automation",
     title: "Keyword automation handles the repeat questions",
     text: "When someone comments or DMs a keyword such as PRICE or LINK, the automation sends your reply and link automatically, day or night.",
-    art: "card-dm" as const,
-    alt: "Automated DMs fly out of a phone to followers who commented",
   },
   {
     no: "04 / Email capture",
     title: "Turn conversations into email contacts",
     text: "Ask for an email in the chat before you send the link, then export your contacts. Every reply becomes a lead you can follow up with.",
-    art: "card-leads" as const,
-    alt: "A creator collects new leads in a contact list",
   },
   {
     no: "05 / Click tracking",
     title: "See which links get clicked",
     text: "Track clicks on every link you send from the inbox, so you know which keywords, posts and DM messages actually drive traffic and sales.",
-    art: "analytics" as const,
-    alt: "A creator reviews click and reply analytics on a growing chart",
   },
 ];
+
+// Footage for the first two features, one mock-up per feature (none repeats on this page).
+const TILE_MEDIA = [MEDIA.handsReplying, SITE.threadsPhoneAndCoffee];
+const TILE_MOCKS = [<MockConnect key="a" />, <MockComposer key="b" />, <MockKeyword key="c" />, <MockEmailAsk key="d" />, <MockChart key="e" />];
 
 const faqs = [
   {
@@ -169,27 +167,23 @@ export default async function SocialMediaInboxPage() {
           </p>
         </div>
         <div className="hero-art">
-          <AnimArt hero
-            name="demo-dm"
-            label="A comment sends a paper-plane DM with a link to a happy follower, who is saved as a new lead"
-          />
+          <MediaBlock priority media={SITE.replyingTypingCloseup} mock={<MockInbox />} />
         </div>
       </header>
 
       <section style={{ paddingTop: 20 }}>
         <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">What it does</p>
-            <h2>
-              Everything your team needs to <em className="s">answer at speed</em>
-            </h2>
+          <Head
+            eyebrow="What it does"
+            title={<>Everything your team needs to <em className="s">answer at speed</em></>}
+          >
             <p>
               The inbox is where conversations, automation and leads meet. Read a message, send a
               suggested reply, let a keyword rule run, and keep the contact for later.
             </p>
-          </div>
-          <div className="cards">
-            {(ai
+          </Head>
+          <Bento
+            tiles={(ai
               ? features
               : features.map((feature) =>
                   feature.no === "02 / AI replies"
@@ -199,97 +193,63 @@ export default async function SocialMediaInboxPage() {
                       }
                     : feature
                 )
-            ).map((feature) => (
-              <article key={feature.title} className="pcard">
-                <span className="no">{feature.no}</span>
-                <h3>{feature.title}</h3>
-                <p>{feature.text}</p>
-                <div style={{ marginTop: 16 }}>
-                  <AnimArt name={feature.art} label={feature.alt} />
-                </div>
-              </article>
-            ))}
-          </div>
+            ).map((feature, i) => ({
+              key: feature.title,
+              no: feature.no,
+              title: feature.title,
+              text: feature.text,
+              media: TILE_MEDIA[i],
+              mock: TILE_MOCKS[i],
+            }))}
+          />
         </div>
       </section>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="split">
-            <div className="copy">
-              <p className="eyebrow">Why it matters</p>
-              <h2>
-                Answer in minutes, <em className="s">not days</em>
-              </h2>
-              <p>
-                Comments and DMs are where buying questions arrive. When they sit in three apps and
-                an overfull notification badge, the fastest reply wins the customer. One inbox keeps
-                the queue visible, assigns every conversation and makes sure nothing is answered
-                twice.
-              </p>
-              <p>
-                Pair it with{" "}
-                <Link className={s.vlink} href="/instagram-dm-automation">
-                  Instagram DM automation
-                </Link>{" "}
-                and{" "}
-                <Link className={s.vlink} href="/app/inbox">
-                  the live inbox
-                </Link>{" "}
-                so people get an answer even when your team is asleep.
-              </p>
-              <Link className="btn btn-dark" href="/app/inbox">
-                Try the inbox
-              </Link>
-            </div>
-            <div className="art">
-              <AnimArt name="features" label="A creator points at an open toolbox of calendar, chat, mail, chart and link tools" />
-            </div>
-          </div>
+      <MediaRow media={MEDIA.replyingAtDesk} mock={<MockInboxReply />}>
+        <p className="eyebrow">Why it matters</p>
+        <h2>
+          Answer in minutes, <em className="s">not days</em>
+        </h2>
+        <p>
+          Comments and DMs are where buying questions arrive. When they sit in three apps and
+          an overfull notification badge, the fastest reply wins the customer. One inbox keeps
+          the queue visible, assigns every conversation and makes sure nothing is answered
+          twice.
+        </p>
+        <p>
+          Pair it with{" "}
+          <Link className={s.vlink} href="/instagram-dm-automation">
+            Instagram DM automation
+          </Link>{" "}
+          and{" "}
+          <Link className={s.vlink} href="/app/inbox">
+            the live inbox
+          </Link>{" "}
+          so people get an answer even when your team is asleep.
+        </p>
+        <div className="ctas">
+          <Link className="btn btn-dark" href="/app/inbox">
+            Try the inbox
+          </Link>
         </div>
-      </section>
+      </MediaRow>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Questions</p>
-            <h2>Social media inbox questions</h2>
-          </div>
-          <div className="faq">
-            {faqItems.map((faq) => (
-              <details key={faq.q}>
-                <summary>{faq.q}</summary>
-                <p>{faq.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
+      <Faq title="Social media inbox questions" faqs={faqItems} />
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="cta">
-            <div>
-              <h2>
-                Stop hunting across apps. <em className="s">Start one inbox.</em>
-              </h2>
-              <p>
-                Connect your accounts, let AI draft the first reply and keep every lead in one
-                place. Start free on {BRAND.name}.
-              </p>
-              <div className="ctas">
-                <Link className="btn" href="/signup">
-                  Start free <span aria-hidden="true">→</span>
-                </Link>
-                <Link className="btn btn-line" href="/pricing">
-                  See pricing
-                </Link>
-              </div>
-            </div>
-            <AnimArt name="card-leads" label="Two friends high-five next to a board of contacts with check marks and a rising chart" />
-          </div>
+      <FinalPanel title={<>Stop hunting across apps. <em className="s">Start one inbox.</em></>}>
+        <p>
+          Connect your accounts, let AI draft the first reply and keep every lead in one
+          place. Start free on {BRAND.name}.
+        </p>
+        <div className="ctas">
+          <Link className="btn" href="/signup">
+            Start free <span aria-hidden="true">→</span>
+          </Link>
+          <Link className="btn btn-line" href="/pricing">
+            See pricing
+          </Link>
         </div>
-      </section>
+      </FinalPanel>
     </PublicShell>
   );
 }

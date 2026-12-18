@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { withSocial } from "@/lib/page-metadata";
-import Image from "next/image";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import PublicShell from "@/components/PublicShell";
-import { AnimArt } from "@/components/AnimArt";
-import ui from "@/components/ui/ui.module.css";
+import s from "@/components/site.module.css";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { MEDIA, SITE, type Media } from "@/components/site/media";
+import { MockKeyword } from "@/components/home/HomeMocks";
+import { Faq, Footage, FinalPanel } from "@/components/product/ProductSections";
+import p from "@/components/product/product.module.css";
 import { DM_TEMPLATES, type DmTemplate } from "@/lib/dmTemplates";
 import TemplateChooser from "./TemplateChooser";
 import CopyButton from "./CopyButton";
@@ -26,6 +29,16 @@ const groups = DM_TEMPLATES.reduce<{ useCase: string; items: DmTemplate[] }[]>((
   return acc;
 }, []);
 
+// One picture per use case so the gallery has imagery beside each group (none repeats on the page).
+const GROUP_MEDIA: Record<string, Media> = {
+  "Lead magnets": SITE.creatorsTalkingToCameraTall,
+  "Selling products": SITE.ordersPackingTogether,
+  "Events and calls": SITE.teamStickyNoteSession,
+  "Content and downloads": SITE.planningAtDeskTall,
+  "Engaging your audience": MEDIA.friendsOnPhones,
+  "Booking clients": SITE.coachesHomeWorkoutFilming,
+};
+
 const preview = (text: string) => text.replace(/\{\{username\}\}/g, "@username").replace(/\{\{link\}\}/g, "[your link]");
 
 const faqs = [
@@ -42,9 +55,10 @@ const faqJsonLd = {
 
 export default function DmTemplatesPage() {
   return (
-    <PublicShell breadcrumbs={[{ name: "Instagram auto-DM", path: "/instagram-auto-dm" }, { name: "DM templates", path: "/instagram-auto-dm/templates" }]}>
+    <PublicShell className={s.sched} breadcrumbs={[{ name: "Instagram auto-DM", path: "/instagram-auto-dm" }, { name: "DM templates", path: "/instagram-auto-dm/templates" }]}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }} />
       <header className="hero">
+        <div className={s.heroText}>
         <span className="pill">Copy &amp; paste · {DM_TEMPLATES.length} templates</span>
         <p className="eyebrow">Auto-DM templates</p>
         <h1>
@@ -53,14 +67,15 @@ export default function DmTemplatesPage() {
         <p className="lede">
           {DM_TEMPLATES.length} ready-made auto DM messages for the keywords people actually comment. Copy one, add your link and turn it on in {BRAND.name}.
         </p>
-        <nav aria-label="Use cases" className="chips">
+        <nav aria-label="Use cases" className={`chips ${p.tplChips}`}>
           {groups.map((g) => (
             <a key={g.useCase} href={`#${anchor(g.useCase)}`} className="chip">
               {g.useCase}
             </a>
           ))}
         </nav>
-        <div className="hero-art"><AnimArt hero name="feat-dm" label="A phone post gets a GUIDE comment and a DM with a link flies back with a green check" /></div>
+        </div>
+        <div className="hero-art"><MediaBlock priority media={MEDIA.creatorAtHome} mock={<MockKeyword />} /></div>
       </header>
 
       <section style={{ paddingTop: 40 }}>
@@ -70,41 +85,44 @@ export default function DmTemplatesPage() {
       </section>
 
       {groups.map((g, gi) => (
-        <section key={g.useCase} id={anchor(g.useCase)} style={{ paddingTop: 20, scrollMarginTop: 24 }}>
-          <div className="wrap">
-            <div className="head" style={{ marginBottom: 28 }}>
-              <p className="eyebrow">{String(gi + 1).padStart(2, "0")} / Use case</p>
-              <h2>{g.useCase}</h2>
+        <section key={g.useCase} id={anchor(g.useCase)} style={{ scrollMarginTop: 24 }}>
+          <div className={`wrap ${p.tplGroup}`}>
+            <div className={p.tplAside}>
+              <div className="head" style={{ marginBottom: 0 }}>
+                <p className="eyebrow">{String(gi + 1).padStart(2, "0")} / Use case</p>
+                <h2>{g.useCase}</h2>
+              </div>
+              {GROUP_MEDIA[g.useCase] ? <div className={p.tplPic}><Footage media={GROUP_MEDIA[g.useCase]} sizes="(max-width: 960px) 94vw, 30vw" /></div> : null}
             </div>
-            <div className="cards">
+            <div className={p.tplGrid}>
               {g.items.map((t) => (
-                <article key={t.slug} id={t.slug} className="pcard" style={{ scrollMarginTop: 80 }}>
-                  <div className="flex flex-wrap items-start justify-between gap-3">
+                <article key={t.slug} id={t.slug} className={p.tplCard} style={{ scrollMarginTop: 80 }}>
+                  <div className={p.tplTop}>
                     <h3>{t.title}</h3>
                     <CopyButton text={t.dmMessage} />
                   </div>
-                  <p className="flex flex-wrap items-center gap-1.5 text-sm" style={{ color: "var(--poskoo-muted)" }}>
+                  <p className={p.tplTrigger}>
                     {t.slug === "story-freebie" ? "Story reply" : "Comment"}:
                     {t.keywords.map((k) => (
-                      <span key={k} className={`${ui.pill} font-mono text-xs`} style={{ color: "var(--poskoo-violet)" }}>{k}</span>
+                      <span key={k} className={p.tplKey}>{k}</span>
                     ))}
                   </p>
-                  <pre className="whitespace-pre-wrap break-words p-4 font-sans text-sm leading-6" style={{ background: "var(--poskoo-band)", borderRadius: "var(--poskoo-radius-md)", margin: 0 }}>
+                  <pre className={p.tplBubble}>
                     {preview(t.dmMessage)}
                   </pre>
                   {t.publicReply && (
-                    <p className="text-sm" style={{ color: "var(--poskoo-muted)" }}>
-                      <strong style={{ color: "var(--poskoo-ink)" }}>Public reply:</strong> {t.publicReply}
+                    <p className={p.tplNote}>
+                      <strong>Public reply:</strong> {t.publicReply}
                     </p>
                   )}
                   {(t.askEmail || t.requireFollow) && (
-                    <div className="flex flex-wrap gap-2">
-                      {t.askEmail && <span className={ui.pill}>Email gate</span>}
-                      {t.requireFollow && <span className={ui.pill}>Follow gate</span>}
+                    <div className={p.tplGates}>
+                      {t.askEmail && <span>Email gate</span>}
+                      {t.requireFollow && <span>Follow gate</span>}
                     </div>
                   )}
-                  <p className="text-sm leading-6" style={{ color: "var(--poskoo-muted)" }}>
-                    <strong style={{ color: "var(--poskoo-ink)" }}>Tip:</strong> {t.tip}
+                  <p className={p.tplNote}>
+                    <strong>Tip:</strong> {t.tip}
                   </p>
                   <Link href={`/app/auto-dm?template=${t.slug}`} className="go">
                     Use this template <span aria-hidden="true">→</span>
@@ -116,35 +134,12 @@ export default function DmTemplatesPage() {
         </section>
       ))}
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Questions</p>
-            <h2>Auto DM template questions</h2>
-          </div>
-          <div className="faq">
-            {faqs.map((f) => (
-              <details key={f.q}>
-                <summary>{f.q}</summary>
-                <p>{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
+      <Faq title="Auto DM template questions" faqs={faqs} />
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="cta">
-            <div>
-              <h2>Put a template to work <em className="s">on your next post</em></h2>
-              <p>Start free. No credit card. Connect Instagram in one tap.</p>
-              <Link className="btn" href="/signup">Start free <span aria-hidden="true">→</span></Link>
-            </div>
-            <Image sizes="(max-width: 960px) 100vw, 50vw" src="/landing/card-leads.webp" width={900} height={900} loading="lazy" alt="Two friends high-five next to a board of new leads" />
-          </div>
-        </div>
-      </section>
+      <FinalPanel title={<>Put a template to work <em className="s">on your next post</em></>}>
+        <p>Start free. No credit card. Connect Instagram in one tap.</p>
+        <Link className="btn" href="/signup">Start free <span aria-hidden="true">→</span></Link>
+      </FinalPanel>
     </PublicShell>
   );
 }

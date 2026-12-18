@@ -8,7 +8,11 @@ import { softwareOffers } from "@/lib/plans";
 import { planReadiness } from "@/lib/featureReadiness";
 import { faqJsonLd, ldJson, toolSoftwareJsonLd } from "@/lib/tool-schema";
 import { getPlatformCopy, pendingNetworksText } from "@/lib/platform-support";
-import { AnimArt } from "@/components/AnimArt";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { AUDIENCE_MEDIA, MEDIA, SITE } from "@/components/site/media";
+import { ComparisonTable } from "@/components/site/sections/ComparisonTable";
+import { MockBio, MockChart, MockComposer, MockConnect, MockKeyword, MockLeads, MockNetworkPost, MockPickTime, MockQueue, MockThread, MockWeek } from "@/components/home/HomeMocks";
+import { Bento, Checks, Faq, FinalPanel, Head, MediaRow, StepsPanel } from "@/components/product/ProductSections";
 
 // Readiness / platform copy follows the RUNTIME env (the Docker build has no env): regenerate at most every 10 minutes.
 export const revalidate = 600;
@@ -171,224 +175,149 @@ export default function SocialMediaSchedulerForRealEstatePage() {
           <p className="small">Free plan included. No credit card needed.</p>
         </div>
         <div className="hero-art">
-          <AnimArt hero
-            name="multichannel"
-            label="A real estate agent schedules listing posts for several social platforms from one calendar"
-          />
+          <MediaBlock priority media={AUDIENCE_MEDIA["real-estate"]} mock={<MockQueue />} />
         </div>
       </header>
 
       <section>
         <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">What to post</p>
-            <h2>Four post types that keep your calendar full.</h2>
+          <Head eyebrow="What to post" title="Four post types that keep your calendar full.">
             <p>
               Real estate content does not need a big production. A steady mix of listings, open houses, market
               updates and recent wins is enough to stay visible between showings.
             </p>
-          </div>
-          <div className="cards">
-            {contentTypes.map((item) => (
-              <article key={item.n} className="pcard">
-                <span className="no">{item.n}</span>
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-              </article>
-            ))}
-          </div>
+          </Head>
+          <Bento
+            tiles={contentTypes.map((item, i) => ({
+              key: item.n,
+              no: item.n.padStart(2, "0"),
+              title: item.title,
+              text: item.text,
+              media: [MEDIA.realEstate, SITE.planningNotebookAndLaptop][i],
+              mock: [
+                <MockNetworkPost key="l" id="instagram" network="Instagram" kind="Carousel" />,
+                <MockPickTime key="o" />,
+                <MockChart key="m" />,
+                <MockNetworkPost key="s" id="threads" network="Threads" kind="Thread" />,
+              ][i],
+            }))}
+          />
         </div>
       </section>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="band">
-            <div className="copy">
-              <p className="eyebrow">The weekly workflow</p>
-              <h2>Plan once, <em className="s mark">publish all week.</em></h2>
-              <p>
-                Add each listing and open house to the calendar when you get it, then let the queue handle the
-                posting while you are out on showings.
-              </p>
-              <ul>
-                {workflow.map((step) => (
-                  <li key={step.n}>
-                    <strong>{step.title}:</strong> {step.text}
-                  </li>
-                ))}
-              </ul>
-              <p className="small">
-                Ready to start with one channel? Use the{" "}
-                <Link className={s.vlink} href="/instagram-scheduler">
-                  Instagram scheduler
-                </Link>{" "}
-                and add the rest as you grow.
-              </p>
-            </div>
-            <div className="art">
-              <AnimArt
-                name="demo-schedule"
-                label="A weekly calendar fills with listing posts, open house reminders and market updates"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="split">
-            <div className="copy">
-              <p className="eyebrow">Comment-to-DM lead capture</p>
-              <h2>Turn listing comments into <em className="s">real leads.</em></h2>
-              <p>
-                A listing post can ask people to comment a keyword. When they do, Poskoo sends the DM you wrote,
-                asks for an email before the link, and records the click so you can see which listing brought it
-                in. See the{" "}
-                <Link className={s.vlink} href="/instagram-dm-lead-generation">
-                  Instagram DM lead generation
-                </Link>{" "}
-                workflow for the full picture.
-              </p>
-              <ul>
-                <li>Keyword rules for comments, Story replies and DMs.</li>
-                <li>Email gate before the listing link or booking page is sent.</li>
-                <li>Pause a rule at any time without losing it.</li>
-                <li>Click and lead counts next to each listing post.</li>
-              </ul>
-              <p className="small">
-                Learn how{" "}
-                <Link className={s.vlink} href="/instagram-auto-dm">
-                  Instagram auto-DM
-                </Link>{" "}
-                works, or add a{" "}
-                <Link className={s.vlink} href="/instagram-link-in-bio">
-                  link-in-bio page
-                </Link>{" "}
-                for the links in your profile.
-              </p>
-            </div>
-            <div className="art">
-              <AnimArt
-                name="card-dm"
-                label="A comment with a keyword becomes an automatic DM that captures an email lead for a listing"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="split">
-            <div className="copy">
-              <p className="eyebrow">Supported platforms and link tracking</p>
-              <h2>Publish everywhere and <em className="s">see what gets clicks.</em></h2>
-              <p>
-                Short links in your posts and DMs show how many people tapped through. Add UTMs to the same link
-                to separate traffic from each channel in your own analytics, then compare listings and market
-                updates side by side.
-              </p>
-              <ul>
-                {platforms.map((platform) => (
-                  <li key={platform.name}>
-                    <strong>{platform.name}:</strong> {platform.text}
-                  </li>
-                ))}
-              </ul>
-              <p className="small">
-                Not sure which link to use? Build one with the free{" "}
-                <Link className={s.vlink} href="/tools/instagram-utm-builder">
-                  UTM builder
-                </Link>{" "}
-                before you schedule the post.
-              </p>
-            </div>
-            <div className="art">
-              <AnimArt name="feat-leads" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Manual vs one scheduler</p>
-            <h2>Doing it by hand vs <em className="s">one scheduler.</em></h2>
+      <StepsPanel
+        ordered
+        eyebrow="The weekly workflow"
+        title={<>Plan once, <em className="s mark">publish all week.</em></>}
+        intro={
+          <>
             <p>
-              Both work. The difference is how much of a busy week you spend remembering, rewriting and replying.
+              Add each listing and open house to the calendar when you get it, then let the queue handle the
+              posting while you are out on showings.
             </p>
-          </div>
-          <div className={s.tableWrap}>
-            <table className={s.table}>
-              <thead>
-                <tr className={s.tr}>
-                  <th scope="col" className={s.th}>Task</th>
-                  <th scope="col" className={s.th}>Doing it manually</th>
-                  <th scope="col" className={s.th}>With Poskoo</th>
-                </tr>
-              </thead>
-              <tbody>
-                {comparison.map((row) => (
-                  <tr key={row.task} className={s.tr}>
-                    <th scope="row" className={s.td}>{row.task}</th>
-                    <td className={s.td}>{row.manual}</td>
-                    <td className={s.td}>{row.poskoo}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+            <p className="small">
+              Ready to start with one channel? Use the{" "}
+              <Link className={s.vlink} href="/instagram-scheduler">
+                Instagram scheduler
+              </Link>{" "}
+              and add the rest as you grow.
+            </p>
+          </>
+        }
+        steps={workflow.map((step, i) => ({
+          key: step.n,
+          title: step.title,
+          text: step.text,
+          mock: [<MockWeek key="w" />, <MockComposer key="c" />, <MockConnect key="p" />, <MockKeyword key="k" />][i],
+        }))}
+      />
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="band">
-            <div className="copy">
-              <p className="eyebrow">Free plan</p>
-              <h2>Start free, <em className="s mark">upgrade when you grow.</em></h2>
-              <p>
-                The Free plan includes 2 social accounts, 10 scheduled posts a month, 500 auto-DMs a month and a
-                link-in-bio page with 5 links. No card is needed to start.
-              </p>
-              <p>
-                Pro and Agency add more accounts, unlimited scheduling, more auto-DMs, email capture and click
-                and lead analytics. Compare every limit on the{" "}
-                <Link className={s.vlink} href="/pricing">
-                  pricing page
-                </Link>
-                .
-              </p>
-              <Link className="btn btn-dark" href="/signup">
-                Create your free account <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-            <div className="art">
-              <AnimArt
-                name="feat-calendar"
-                label="A friendly calendar illustration shows a week of scheduled real estate posts"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
+      <MediaRow media={MEDIA.handsReplying} mock={<MockThread />}>
+        <p className="eyebrow">Comment-to-DM lead capture</p>
+        <h2>Turn listing comments into <em className="s">real leads.</em></h2>
+        <p>
+          A listing post can ask people to comment a keyword. When they do, Poskoo sends the DM you wrote,
+          asks for an email before the link, and records the click so you can see which listing brought it
+          in. See the{" "}
+          <Link className={s.vlink} href="/instagram-dm-lead-generation">
+            Instagram DM lead generation
+          </Link>{" "}
+          workflow for the full picture.
+        </p>
+        <Checks
+          items={[
+            { key: "rules", body: "Keyword rules for comments, Story replies and DMs." },
+            { key: "email", body: "Email gate before the listing link or booking page is sent." },
+            { key: "pause", body: "Pause a rule at any time without losing it." },
+            { key: "counts", body: "Click and lead counts next to each listing post." },
+          ]}
+        />
+        <p className="small">
+          Learn how{" "}
+          <Link className={s.vlink} href="/instagram-auto-dm">
+            Instagram auto-DM
+          </Link>{" "}
+          works, or add a{" "}
+          <Link className={s.vlink} href="/instagram-link-in-bio">
+            link-in-bio page
+          </Link>{" "}
+          for the links in your profile.
+        </p>
+      </MediaRow>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Real estate scheduler FAQs</p>
-            <h2>Listings, leads and limits</h2>
-          </div>
-          <div className="faq">
-            {faqList.map((faq, index) => (
-              <details key={faq.q} open={index === 0}>
-                <summary>{faq.q}</summary>
-                <p>{faq.a}</p>
-              </details>
-            ))}
-          </div>
+      <MediaRow rev media={SITE.linkedinPresentingToTeam} mock={<MockLeads />}>
+        <p className="eyebrow">Supported platforms and link tracking</p>
+        <h2>Publish everywhere and <em className="s">see what gets clicks.</em></h2>
+        <p>
+          Short links in your posts and DMs show how many people tapped through. Add UTMs to the same link
+          to separate traffic from each channel in your own analytics, then compare listings and market
+          updates side by side.
+        </p>
+        <Checks items={platforms.map((platform) => ({ key: platform.name, body: <><strong>{platform.name}:</strong> {platform.text}</> }))} />
+        <p className="small">
+          Not sure which link to use? Build one with the free{" "}
+          <Link className={s.vlink} href="/tools/instagram-utm-builder">
+            UTM builder
+          </Link>{" "}
+          before you schedule the post.
+        </p>
+      </MediaRow>
+
+      <ComparisonTable
+        eyebrow="Manual vs one scheduler"
+        title={<>Doing it by hand vs <em className="s">one scheduler.</em></>}
+        lede="Both work. The difference is how much of a busy week you spend remembering, rewriting and replying."
+        columns={["Task", "Doing it manually", "With Poskoo"]}
+        highlight={2}
+        rows={comparison.map((row) => ({ label: row.task, cells: [row.manual, row.poskoo] }))}
+      />
+
+      <MediaRow media={SITE.blueskyLaptopAtOutdoorCafe} mock={<MockBio />}>
+        <p className="eyebrow">Free plan</p>
+        <h2>Start free, <em className="s mark">upgrade when you grow.</em></h2>
+        <p>
+          The Free plan includes 2 social accounts, 10 scheduled posts a month, 500 auto-DMs a month and a
+          link-in-bio page with 5 links. No card is needed to start.
+        </p>
+        <p>
+          Pro and Agency add more accounts, unlimited scheduling, more auto-DMs, email capture and click
+          and lead analytics. Compare every limit on the{" "}
+          <Link className={s.vlink} href="/pricing">
+            pricing page
+          </Link>
+          .
+        </p>
+        <Link className="btn btn-dark" href="/signup">
+          Create your free account <span aria-hidden="true">→</span>
+        </Link>
+      </MediaRow>
+
+      <Faq
+        eyebrow="Real estate scheduler FAQs"
+        title="Listings, leads and limits"
+        faqs={faqList}
+        openFirst
+        after={
           <p className="small" style={{ marginTop: 20, textAlign: "center" }}>
             Need a hand? Browse the{" "}
             <Link className={s.vlink} href="/tools">
@@ -408,23 +337,15 @@ export default function SocialMediaSchedulerForRealEstatePage() {
             </Link>
             .
           </p>
-        </div>
-      </section>
+        }
+      />
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="cta">
-            <div>
-              <h2>Put your next listing <em className="s">on the calendar.</em></h2>
-              <p>Start free, connect your accounts and schedule your first posts in a few minutes.</p>
-              <Link className="btn" href="/signup">
-                Start scheduling free <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
-          </div>
-        </div>
-      </section>
+      <FinalPanel title={<>Put your next listing <em className="s">on the calendar.</em></>}>
+        <p>Start free, connect your accounts and schedule your first posts in a few minutes.</p>
+        <Link className="btn" href="/signup">
+          Start scheduling free <span aria-hidden="true">→</span>
+        </Link>
+      </FinalPanel>
     </PublicShell>
   );
 }

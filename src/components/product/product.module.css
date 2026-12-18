@@ -1,0 +1,148 @@
+/* Extra rules for the WP4 product sections (ProductSections.tsx). Everything else comes from the homepage
+   classes in src/app/landing.module.css. Selectors are doubled for specificity over the global tile rules. */
+
+/* Bento rows that always fill the 12 columns (desktop only; the global rules handle tablets and phones). */
+@media (min-width:1101px){
+  :global(.ipSite) :global(.ipBento) > .s12.s12{grid-column:span 12}
+  :global(.ipSite) :global(.ipBento) > .s6.s6{grid-column:span 6}
+  :global(.ipSite) :global(.ipBento) > .s4.s4{grid-column:span 4}
+  :global(.ipSite) :global(.ipBento) > .s3.s3{grid-column:span 3}
+}
+@media (min-width:761px) and (max-width:1100px){
+  :global(.ipSite) :global(.ipBento) > .s12.s12{grid-column:span 12}
+}
+.bento{align-items:stretch}
+.bento :global(.ipTileArt){min-height:300px}
+.no{margin-inline:12px;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+:global(.ipTileDark) > .no{color:rgba(255,255,255,.6)}
+.capNo{display:block;margin-bottom:6px;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+.tileExtra{margin:4px 12px 0;font-size:.98rem}
+.tileExtra a{text-decoration:underline;text-underline-offset:3px}
+:global(.ipTileDark) .tileExtra,:global(.ipTileDark) .tileExtra a{color:#fff}
+
+/* Steps: five or six steps wrap 3 + 2/3 without orphans; arrows only between neighbours. */
+@media (min-width:1100px){
+  .steps :global(.howGrid).many{grid-template-columns:repeat(6, minmax(0, 1fr))}
+  .steps :global(.howGrid).many > *{grid-column:span 2}
+  .steps :global(.howGrid).many > :nth-child(4):nth-last-child(2){grid-column:2 / span 2}
+}
+.steps ol:global(.howGrid){margin:0;padding:0;list-style:none}
+.steps :global(.howStep) ul{margin:6px 0 0;padding-left:1.1em;color:var(--muted)}
+
+/* Media rows: picture on the right on desktop when `rev`. */
+@media (min-width:961px){
+  .rev > :first-child{order:2}
+}
+.copy > p + p{margin-top:12px}
+.copy :global(.ipChecks){margin-top:18px}
+
+.chips{flex-wrap:wrap}
+
+/* One white card surface. */
+.card{padding:clamp(20px, 2.4vw, 32px);border:1px solid var(--line);border-radius:24px;background:#fff;box-shadow:var(--ip-card-shadow)}
+.card > h3{font-size:clamp(1.3rem, .6vw + 1.05rem, 1.6rem);line-height:1.2;margin-bottom:10px}
+.card > p{color:var(--muted)}
+.card > p + p{margin-top:10px}
+
+/* ---- AI-assistant pages (AiAssistantGuidePage) ---- */
+.code{margin:0;min-width:0;border-radius:20px;background:#151312;color:#f3efe9;box-shadow:0 24px 40px -28px rgba(21,19,18,.6);overflow:hidden}
+.codeBar{display:flex;align-items:center;gap:12px;padding:12px 14px 12px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
+.codeDots{display:inline-flex;gap:6px}
+.codeDots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.18)}
+.codeDots i:first-child{background:#ff6f69}
+.codeLabel{flex:1;min-width:0;font:500 .9rem/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;color:rgba(255,255,255,.78);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.codeCopy{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(255,255,255,.06);color:#fff;font:500 .85rem/1 var(--sans, inherit);cursor:pointer;transition:background .2s}
+.codeCopy:hover{background:rgba(255,255,255,.14)}
+.codeCopy:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.code pre{margin:0;padding:18px 20px 22px;overflow-x:auto;font:13.5px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;white-space:pre}
+.codeGrid{display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 520px), 1fr));gap:20px;margin-top:28px}
+.codeItem{display:flex;flex-direction:column;gap:10px;min-width:0}
+.codeItem > p{margin:0;font-size:1.05rem}
+.peek{width:100%;max-width:340px;margin:0;padding:16px 18px;border-radius:16px;background:#1f1b19;color:#e9e3da;font:12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;white-space:pre;overflow:hidden;text-align:left;box-shadow:0 18px 30px -20px rgba(0,0,0,.6);-webkit-mask-image:linear-gradient(180deg, #000 70%, transparent);mask-image:linear-gradient(180deg, #000 70%, transparent)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 340px), 1fr));gap:20px}
+.grid4{display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:16px}
+@media (max-width:1100px){ .grid4{grid-template-columns:repeat(2, minmax(0, 1fr))} }
+@media (max-width:640px){ .grid4{grid-template-columns:1fr} }
+.note{display:flex;gap:14px;align-items:flex-start}
+.note > i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--ip-mint-soft, #dff6f1);color:#0b5c4f;font-style:normal;font-weight:600}
+.note b{display:block;margin-bottom:4px;font:500 1.08rem/1.25 var(--ip-head, inherit)}
+.note span{color:var(--muted)}
+.prompt{display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:24px;background:linear-gradient(165deg, var(--ip-mint-soft, #e6f8f4) 0%, #fff 90%);border:1px solid var(--line)}
+.prompt:nth-child(even){background:linear-gradient(165deg, #fbf1d9 0%, #fff 90%)}
+.bubble{align-self:flex-end;max-width:94%;margin:0;padding:14px 16px;border-radius:18px 18px 4px 18px;background:#151312;color:#fff;font-size:1rem;line-height:1.45}
+.reply{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;padding:7px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font:500 .85rem/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace}
+.reply svg{color:var(--ip-accent, #e5322d)}
+.tool{display:flex;flex-direction:column;gap:6px;padding:18px 18px 20px;border-radius:20px;border:1px solid var(--line);background:#fff;box-shadow:var(--ip-card-shadow)}
+.tool h3{margin:0;font:600 .98rem/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;letter-spacing:0;color:var(--ink);overflow-wrap:anywhere}
+.tool p{margin:0;color:var(--muted);font-size:.96rem}
+.tool h3::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:#2fb79c;vertical-align:middle}
+.center{text-align:center;margin-top:20px}
+:global(.ipSite) :global(.ipChecks).checks1{grid-template-columns:1fr}
+.inlineCode{font-family:ui-monospace, SFMono-Regular, Menlo, monospace;font-size:.92em;padding:.1em .4em;border-radius:6px;background:var(--ip-fill, #f3efe9)}
+
+/* ---- fork B (auto-DM / DM / features pages) ---- */
+.linkCards{display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:16px;margin-top:16px}
+@media (max-width:1100px){ .linkCards{grid-template-columns:repeat(2, minmax(0, 1fr))} }
+@media (max-width:640px){ .linkCards{grid-template-columns:1fr} }
+.linkCard{display:flex;flex-direction:column;gap:6px;min-width:0;padding:20px 22px;border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:var(--ip-card-shadow);text-decoration:none;color:inherit;transition:transform .2s, border-color .2s}
+.linkCard:hover{transform:translateY(-3px);border-color:var(--ink)}
+.linkCard > span{font:500 1.08rem/1.25 var(--ip-head, inherit)}
+.linkCard > span::after{content:" \2192";color:var(--ip-accent)}
+.linkCard > p{margin:0;color:var(--muted);font-size:.95rem}
+/* Checklist cards inside a row's copy on .pub pages: no extra bullet dot, full width. */
+:global(.ipSite) .copy.copy > ul:global(.ipChecks){max-width:none;gap:10px}
+:global(.ipSite) .copy.copy > ul:global(.ipChecks) > li{padding:12px 14px}
+:global(.ipSite) .copy.copy > ul:global(.ipChecks) > li::before{content:none;display:none}
+.showcase{position:relative;overflow:hidden;border-radius:28px;background:#14110f;padding:clamp(28px, 5vw, 80px) clamp(16px, 4vw, 64px)}
+:global(.ipSite) .showcase > :global(.ipVid):global(.ipVid){position:absolute;inset:0;aspect-ratio:auto}
+.showcase::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg, rgba(12,10,9,.25), rgba(12,10,9,.55));pointer-events:none}
+.showcaseGrid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 260px), 1fr));gap:18px;align-items:stretch;color:var(--poskoo-ink, #151312)}
+.accTag{display:inline-block;margin-bottom:10px;padding:4px 10px;border-radius:999px;font-size:.82rem;font-weight:500}
+.accOk .accTag{background:var(--ip-mint-soft, #dff6f1);color:#0b5c4f}
+.accNo .accTag{background:var(--ip-fill, #f3efe9);color:var(--muted)}
+/* Auto-DM template gallery */
+.tplChips{margin-top:6px}
+.tplGroup{display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 2.4fr);gap:clamp(20px, 3vw, 48px);align-items:start}
+.tplAside{position:sticky;top:110px;display:flex;flex-direction:column;gap:20px}
+.tplAside :global(.head){text-align:left;margin-inline:0;align-items:flex-start}
+.tplPic{position:relative;border-radius:24px;overflow:hidden;--ip-ar:4 / 5}
+.tplPic :global(.ipVid){aspect-ratio:4 / 5}
+.tplGrid{display:grid;grid-template-columns:repeat(auto-fill, minmax(min(100%, 330px), 1fr));gap:18px}
+.tplCard{display:flex;flex-direction:column;gap:12px;min-width:0;padding:20px;border:1px solid var(--line);border-radius:24px;background:#fff;box-shadow:var(--ip-card-shadow);transition:transform .25s, box-shadow .25s}
+.tplCard:hover{transform:translateY(-3px);box-shadow:var(--ip-lift)}
+.tplTop{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px}
+.tplTop h3{font-size:1.25rem;line-height:1.2;margin:0}
+.tplTrigger{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0;font-size:.92rem;color:var(--muted)}
+.tplKey{display:inline-flex;padding:3px 10px;border-radius:999px;background:#fbe7b5;color:#151312;font:600 .78rem/1.3 ui-monospace, SFMono-Regular, Menlo, monospace}
+.tplBubble{margin:0 0 0 auto;max-width:94%;padding:14px 16px;border-radius:18px 18px 4px 18px;background:#151312;color:#fff;font:400 .95rem/1.5 var(--sans, inherit);white-space:pre-wrap;overflow-wrap:anywhere}
+.tplNote{margin:0;font-size:.93rem;line-height:1.5;color:var(--muted)}
+.tplNote strong{color:var(--ink);font-weight:500}
+.tplGates{display:flex;flex-wrap:wrap;gap:6px}
+.tplGates span{padding:4px 10px;border-radius:999px;background:var(--ip-mint-soft, #dff6f1);color:#0b5c4f;font-size:.8rem;font-weight:500}
+@media (max-width:960px){
+  .tplGroup{grid-template-columns:1fr}
+  .tplAside{position:static;flex-direction:row;align-items:center}
+  .tplPic{flex:0 0 120px}
+  .tplAside :global(.head){flex:1}
+}
+/* Rows on tablets and phones: room under the picture for the mock that hangs below it. */
+@media (max-width:999px){ :global(.ipSite) .rowMedia:has(:global(.ipMediaMock)){margin-bottom:48px} }
+/* links inside footage tile captions */
+:global(.ipTileCap) :global(.go){display:inline-block;margin-top:10px;color:#fff}
+:global(.ipTileCap) :global(.go) span{color:#ff8a84}
+
+/* ---- Fork A (feature pages): side-by-side cards that are alternatives, not a sequence (no arrows). ---- */
+.noArrows :global(.howStep)::after{display:none !important}
+.noArrows :global(.howStep) ol{list-style:decimal}
+:global(.ipSite) .chipsStart.chipsStart{justify-content:flex-start}
+
+/* ---- Fork C (audience pages): no orphan check card, mock-ups in wide small tiles keep a readable size ---- */
+.copy :global(.ipChecks) > li:last-child:nth-child(odd){grid-column:1 / -1}
+.bento :global(.ipTileArt) :global(.ipArt){display:flex;justify-content:center}
+.bento :global(.ipTileArt) :global(.ipArt) > *{max-width:400px}
+.tplChips{display:flex;flex-wrap:wrap;gap:8px}
+.tplChips a{display:inline-flex;align-items:center;padding:.45rem .9rem;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:.92rem;text-decoration:none;color:var(--ink);transition:border-color .2s}
+.tplChips a:hover{border-color:var(--ink)}
+.showcase{display:grid;align-content:end;min-height:clamp(420px, 34vw, 620px)}
+/* Mirrored rows: the copy sits against the picture, not at the far edge. */
+@media (min-width:961px){ :global(.ipSite) :global(.split):global(.ipRow).rev > .copy.copy{justify-self:end} }

@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { withSocial } from "@/lib/page-metadata";
@@ -8,7 +8,11 @@ import { softwareOffers } from "@/lib/plans";
 import { planReadiness } from "@/lib/featureReadiness";
 import PublicShell from "@/components/PublicShell";
 import s from "@/components/site.module.css";
-import { AnimArt } from "@/components/AnimArt";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { MEDIA, SITE, type Media } from "@/components/site/media";
+import { MockChart, MockEmailAsk, MockLeads, MockThread } from "@/components/home/HomeMocks";
+import { Bento, Card, Checks, Faq, FinalPanel, Footage, Head, MediaRow, StepsPanel } from "@/components/product/ProductSections";
+import p from "@/components/product/product.module.css";
 
 // Readiness / pricing copy follows the RUNTIME env (the Docker build has no env): regenerate at most every 10 minutes.
 export const revalidate = 600;
@@ -99,6 +103,14 @@ const accounts = [
     text: "You can schedule posts to them today. Comment-to-DM rules for these channels are not part of Phase 1.",
   },
 ];
+
+// Footage and mock-ups per benefit (none repeats on the page; the hero uses MockThread).
+const BENEFIT_ART: Record<string, { media?: Media; mock?: ReactNode }> = {
+  "Collect an email before the link": { media: SITE.threadsHandsTypingPhone },
+  "Add a follow gate when it fits": { media: MEDIA.friendsOnPhones },
+  "See which posts and keywords convert": { mock: <MockChart /> },
+  "Export leads to your own tools": { mock: <MockLeads /> },
+};
 
 const faqs = [
   {
@@ -211,15 +223,10 @@ export default function InstagramCommentToDmFeaturePage() {
             .
           </p>
         </div>
-        <div className="hero-art">
-          <AnimArt hero
-            name="card-dm"
-            label="A creator relaxing while automated DMs with links fly out of a phone to followers"
-          />
-        </div>
+        <div className="hero-art"><MediaBlock priority media={SITE.replyingTypingCloseup} mock={<MockThread />} /></div>
       </header>
 
-      <section style={{ paddingTop: 20 }}>
+      <section>
         <div className="wrap">
           <div className="head">
             <p className="eyebrow">Inside the product</p>
@@ -229,14 +236,10 @@ export default function InstagramCommentToDmFeaturePage() {
               looks like in the app.
             </p>
           </div>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-              gap: 18,
-              alignItems: "stretch",
-            }}
-          >
+          {/* The three app cards float over footage, like the homepage's mock-ups on video. */}
+          <div className={p.showcase}>
+            <Footage media={MEDIA.postingFromSofa} />
+            <div className={p.showcaseGrid}>
             <div style={mockCard}>
               <p className="eyebrow" style={{ marginBottom: 10 }}>
                 Post comments
@@ -328,86 +331,61 @@ export default function InstagramCommentToDmFeaturePage() {
                 </div>
               </dl>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">The workflow</p>
-            <h2>How comment-to-DM <em className="s">runs end to end</em></h2>
-            <p>
-              One rule covers the whole path: the comment, the DM, the link, the email and the retry if something
-              fails. Set it once and it keeps working on every new comment.
-            </p>
-          </div>
-          <div className="cards">
-            {steps.map((st) => (
-              <article key={st.n} className="pcard">
-                <span className="no">Step {st.n}</span>
-                <h3>{st.title}</h3>
-                <p>{st.text}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="split">
-            <div className="copy">
-              <p className="eyebrow">Lead capture</p>
-              <h2>Every comment can become <em className="s mark">a contact</em></h2>
-              <p>
-                A reply is useful once. A captured email is useful again next week. Add an optional email question
-                to the rule and the link is only delivered after the follower answers, so the conversation ends
-                with a lead you can follow up with.
-              </p>
-              <ul>
-                <li>Ask for an email before the link goes out.</li>
-                <li>Add a follow gate only when the campaign needs it.</li>
-                <li>Track clicks per post, keyword and message.</li>
-                <li>Export captured contacts as CSV for your CRM.</li>
-              </ul>
-              <Link className="btn btn-line" href="/signup">
-                Start free and capture your first lead <span aria-hidden="true">&rarr;</span>
-              </Link>
-              <p className="small">
-                Want the numbers first?{" "}
-                <Link className={s.vlink} href="/tools/instagram-comment-to-dm-calculator">
-                  estimate comment-to-DM leads with the free calculator
-                </Link>
-                .
-              </p>
-            </div>
-            <div className="art">
-              <AnimArt name="feat-leads" />
             </div>
           </div>
         </div>
       </section>
 
-      <section style={{ paddingTop: 20 }}>
+      <StepsPanel
+        eyebrow="The workflow"
+        title={<>How comment-to-DM <em className="s">runs end to end</em></>}
+        intro={
+          <p>
+            One rule covers the whole path: the comment, the DM, the link, the email and the retry if something
+            fails. Set it once and it keeps working on every new comment.
+          </p>
+        }
+        steps={steps.map((st) => ({ key: st.n, title: st.title, text: st.text }))}
+      />
+
+      <MediaRow media={MEDIA.smilingAtPhone} mock={<MockEmailAsk />}>
+        <p className="eyebrow">Lead capture</p>
+        <h2>Every comment can become <em className="s mark">a contact</em></h2>
+        <p>
+          A reply is useful once. A captured email is useful again next week. Add an optional email question
+          to the rule and the link is only delivered after the follower answers, so the conversation ends
+          with a lead you can follow up with.
+        </p>
+        <Checks
+          items={[
+            { key: "a", body: "Ask for an email before the link goes out." },
+            { key: "b", body: "Add a follow gate only when the campaign needs it." },
+            { key: "c", body: "Track clicks per post, keyword and message." },
+            { key: "d", body: "Export captured contacts as CSV for your CRM." },
+          ]}
+        />
+        <div className="ctas" style={{ marginTop: 22 }}>
+          <Link className="btn btn-line" href="/signup">
+            Start free and capture your first lead <span aria-hidden="true">&rarr;</span>
+          </Link>
+        </div>
+        <p className="small">
+          Want the numbers first?{" "}
+          <Link className={s.vlink} href="/tools/instagram-comment-to-dm-calculator">
+            estimate comment-to-DM leads with the free calculator
+          </Link>
+          .
+        </p>
+      </MediaRow>
+
+      <section>
         <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Lead-capture benefits</p>
-            <h2>What you get <em className="s">from each conversation</em></h2>
-          </div>
-          <div className="cards">
-            {benefits.map((benefit) => (
-              <article key={benefit.title} className="pcard">
-                <span className="no">{benefit.no}</span>
-                <h3>{benefit.title}</h3>
-                <p>{benefit.text}</p>
-              </article>
-            ))}
-          </div>
+          <Head eyebrow="Lead-capture benefits" title={<>What you get <em className="s">from each conversation</em></>} />
+          <Bento tiles={benefits.map((b) => ({ key: b.title, no: b.no, title: b.title, text: b.text, media: BENEFIT_ART[b.title]?.media, mock: BENEFIT_ART[b.title]?.mock }))} />
         </div>
       </section>
 
-      <section style={{ paddingTop: 20 }}>
+      <section>
         <div className="wrap">
           <div className="head">
             <p className="eyebrow">Supported platforms</p>
@@ -417,21 +395,16 @@ export default function InstagramCommentToDmFeaturePage() {
               is exactly what is supported in Phase 1.
             </p>
           </div>
-          <div className="cards">
+          <div className={p.grid4}>
             {accounts.map((account) => (
-              <article key={account.name} className="pcard">
-                <span
-                  className="no"
-                  style={{ color: account.ok ? "var(--poskoo-green)" : "var(--poskoo-muted)" }}
-                >
-                  {account.ok ? "Supported" : "Not supported yet"}
-                </span>
+              <Card key={account.name} className={account.ok ? p.accOk : p.accNo}>
+                <span className={p.accTag}>{account.ok ? "Supported" : "Not supported yet"}</span>
                 <h3>{account.name}</h3>
                 <p>{account.text}</p>
-              </article>
+              </Card>
             ))}
           </div>
-          <p className="small" style={{ marginTop: 16 }}>
+          <p className="small" style={{ marginTop: 20, textAlign: "center" }}>
             Scheduling also works on Facebook Pages and Threads. See the{" "}
             <Link className={s.vlink} href="/instagram-scheduler">
               Instagram scheduler
@@ -445,52 +418,31 @@ export default function InstagramCommentToDmFeaturePage() {
         </div>
       </section>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Questions</p>
-            <h2>Instagram comment-to-DM FAQs</h2>
-          </div>
-          <div className="faq">
-            {faqs.map((faq) => (
-              <details key={faq.q}>
-                <summary>{faq.q}</summary>
-                <p>{faq.a}</p>
-              </details>
-            ))}
-          </div>
-          <p className="small" style={{ marginTop: 16 }}>
+      <Faq
+        title="Instagram comment-to-DM FAQs"
+        faqs={faqs}
+        after={
+          <p className="small" style={{ marginTop: 20, textAlign: "center" }}>
             Test a keyword before you connect an account with the{" "}
             <Link className={s.vlink} href="/tools/instagram-comment-keyword-tester">
               free Instagram comment keyword tester
             </Link>
             .
           </p>
-        </div>
-      </section>
+        }
+      />
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="cta">
-            <div>
-              <h2>Let your next post <em className="s">answer its own comments</em></h2>
-              <p>Start free, connect Instagram and turn on your first keyword in a few minutes.</p>
-              <div className="ctas">
-                <Link className="btn" href="/signup">
-                  Start free <span aria-hidden="true">&rarr;</span>
-                </Link>
-                <Link className="btn btn-line" href="/tools/instagram-comment-to-dm-preview">
-                  Try the free flow preview
-                </Link>
-              </div>
-            </div>
-            <AnimArt
-              name="card-leads"
-              label="Two friends celebrating next to a board of new leads from automated Instagram DMs"
-            />
-          </div>
+      <FinalPanel title={<>Let your next post <em className="s">answer its own comments</em></>}>
+        <p>Start free, connect Instagram and turn on your first keyword in a few minutes.</p>
+        <div className="ctas">
+          <Link className="btn" href="/signup">
+            Start free <span aria-hidden="true">&rarr;</span>
+          </Link>
+          <Link className="btn btn-line" href="/tools/instagram-comment-to-dm-preview">
+            Try the free flow preview
+          </Link>
         </div>
-      </section>
+      </FinalPanel>
     </PublicShell>
   );
 }
