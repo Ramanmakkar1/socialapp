@@ -6,7 +6,12 @@ import PublicShell from "@/components/PublicShell";
 import s from "@/components/site.module.css";
 import { faqJsonLd, ldJson } from "@/lib/tool-schema";
 import { howToJsonLd } from "@/components/tools/seo";
-import { AnimArt } from "@/components/AnimArt";
+import { MockComposer, MockPickTime } from "@/components/home/HomeMocks";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { SITE } from "@/components/site/media";
+import { OkSymbol, SchedCta, SchedFaqSection, SchedRowSection } from "@/components/scheduler/NetworkSchedulerPage";
+import { NetOptions, NetStatus, NetWeekPlan, type NetMock } from "@/components/scheduler/SchedulerMocks";
+import c from "@/components/scheduler/scheduler.module.css";
 
 const PATH = "/instagram-posting-schedule";
 const PAGE_TITLE = "Instagram Posting Schedule: A Simple Weekly Plan | Poskoo";
@@ -135,7 +140,16 @@ const pageJsonLd = {
   ],
 };
 
+const ig: NetMock = { id: "instagram", name: "Instagram", kind: "Reel" };
+const fmtClass: Record<string, string> = { Reel: c.fmtReel, Carousel: c.fmtCarousel, Stories: c.fmtStories };
+
 export default function InstagramPostingSchedulePage() {
+  const stepArt = [
+    <NetOptions key="1" net={ig} title="Weekly cadence" rows={[["Reels", "2"], ["Carousels", "2"], ["Stories", "2"], ["Engagement post", "1"]]} />,
+    <MockPickTime key="2" />,
+    <MockComposer key="3" />,
+    <NetStatus key="4" net={ig} />,
+  ];
   return (
     <PublicShell
       className={`${s.sched} ${s.pub}`}
@@ -148,6 +162,7 @@ export default function InstagramPostingSchedulePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: ldJson(pageJsonLd) }}
       />
+      <OkSymbol />
       <header className="hero">
         <div className={s.heroText}>
           <span className="pill">Free weekly plan</span>
@@ -170,57 +185,40 @@ export default function InstagramPostingSchedulePage() {
           </div>
         </div>
         <div className="hero-art">
-          <AnimArt hero
-            name="card-schedule"
-            label="A creator pins post cards onto a weekly calendar next to a smiling alarm clock"
-          />
+          <MediaBlock priority media={SITE.planningAtDeskTall} mock={<NetWeekPlan days={schedule.map((r) => [r.day, r.format])} />} />
         </div>
       </header>
 
-      <section id="schedule" style={{ paddingTop: 20, scrollMarginTop: 24 }}>
-        <div className="head">
-          <p className="eyebrow">The weekly plan</p>
-          <h2>
-            What to post <em className="s">each day</em>
-          </h2>
+      <section id="schedule" style={{ scrollMarginTop: 24 }}>
+        <div className="wrap">
+          <div className="head">
+            <p className="eyebrow">The weekly plan</p>
+            <h2>
+              What to post <em className="s">each day</em>
+            </h2>
+          </div>
+          <ul className={c.week}>
+            {schedule.map((row) => (
+              <li key={row.day} className={c.day}>
+                <h3>{row.day}</h3>
+                <span className={`${c.fmt} ${fmtClass[row.format] ?? ""}`}>{row.format}</span>
+                <p>{row.idea}</p>
+                <p>{row.why}</p>
+              </li>
+            ))}
+          </ul>
+          <div className={c.note}>
+            <p className="small">
+              Not sure how many posts your account can handle?{" "}
+              <Link className={s.vlink} href="/tools/instagram-posting-frequency-calculator">
+                Use the Instagram posting frequency calculator →
+              </Link>
+            </p>
+          </div>
         </div>
-        <div className={s.tableWrap}>
-          <table className={s.table}>
-            <thead>
-              <tr>
-                <th className={s.th}>Day</th>
-                <th className={s.th}>Format</th>
-                <th className={s.th}>What to post</th>
-                <th className={s.th} style={{ textAlign: "left" }}>
-                  Why it works
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {schedule.map((row) => (
-                <tr key={row.day} className={s.tr}>
-                  <td className={s.td}>
-                    <strong>{row.day}</strong>
-                  </td>
-                  <td className={s.td}>{row.format}</td>
-                  <td className={s.td}>{row.idea}</td>
-                  <td className={s.td} style={{ textAlign: "left" }}>
-                    {row.why}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="small" style={{ textAlign: "center", marginTop: 26 }}>
-          Not sure how many posts your account can handle?{" "}
-          <Link className={s.vlink} href="/tools/instagram-posting-frequency-calculator">
-            Use the Instagram posting frequency calculator →
-          </Link>
-        </p>
       </section>
 
-      <section style={{ paddingTop: 20 }}>
+      <section id="how-it-works" className="howSection ipPanel ipGrad">
         <div className="wrap">
           <div className="head">
             <p className="eyebrow">How to run it</p>
@@ -228,106 +226,94 @@ export default function InstagramPostingSchedulePage() {
               Build the week in <em className="s">four steps</em>
             </h2>
           </div>
-          <div className="cards">
+          <div className="howGrid">
             {steps.map((st, i) => (
-              <article key={st.title} className="pcard">
-                <span className="no">{`0${i + 1}`}</span>
+              <article key={st.title} className="howStep">
+                <div className="howArt">{stepArt[i]}</div>
+                <span className="howHead"><span className="howNum" aria-hidden="true">{`0${i + 1}`}</span><span className="howNo">Step {i + 1}</span></span>
                 <h3>{st.title}</h3>
                 <p>{st.text}</p>
               </article>
             ))}
           </div>
-          <p className="small" style={{ textAlign: "center", marginTop: 26 }}>
-            Pick the exact times with the{" "}
-            <Link className={s.vlink} href="/tools/best-time-to-post-on-instagram">
-              best time to post on Instagram guide →
-            </Link>
-          </p>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Plan the content</p>
-            <h2>
-              Turn the schedule into <em className="s">finished posts</em>
-            </h2>
-          </div>
-          <div className="cards">
-            <article className="pcard">
-              <span className="no">Plan</span>
-              <h3>Plan each post</h3>
-              <p>
-                Draft the hook, caption and image for every slot before the week starts, so you
-                are never writing on the day.
-              </p>
-              <Link className="go" href="/instagram-content-planner">
-                Open the Instagram content planner <span aria-hidden="true">→</span>
+          <div className={c.note}>
+            <p className="small">
+              Pick the exact times with the{" "}
+              <Link className={s.vlink} href="/tools/best-time-to-post-on-instagram">
+                best time to post on Instagram guide →
               </Link>
-            </article>
-            <article className="pcard">
-              <span className="no">Schedule</span>
-              <h3>Queue the week</h3>
-              <p>
-                Drop each finished post onto the calendar, set the time, and let Poskoo publish it
-                while you answer comments and DMs.
-              </p>
-              <Link className="go" href="/instagram-scheduler">
-                Open the Instagram scheduler <span aria-hidden="true">→</span>
-              </Link>
-            </article>
-            <article className="pcard">
-              <span className="no">Repeat</span>
-              <h3>Review and repeat</h3>
-              <p>
-                After two weeks, keep the days that got saves, replies and profile visits, and
-                move the rest to a better slot.
-              </p>
-              <Link className="go" href="/tools/instagram-posting-frequency-calculator">
-                Check your posting frequency <span aria-hidden="true">→</span>
-              </Link>
-            </article>
+            </p>
           </div>
         </div>
       </section>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Questions</p>
-            <h2>Instagram posting schedule FAQs</h2>
-          </div>
-          <div className="faq">
-            {faqs.map((f, index) => (
-              <details key={f.q} open={index === 0}>
-                <summary>{f.q}</summary>
-                <p>{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
+      <SchedRowSection
+        media={SITE.instagramMountingPhoneOnTripod}
+        row={{
+          eyebrow: "Plan the content",
+          title: <>Turn the schedule into <em className="s">finished posts</em></>,
+          items: [
+            {
+              no: "Plan",
+              title: "Plan each post",
+              text: (
+                <>
+                  <p>
+                    Draft the hook, caption and image for every slot before the week starts, so you
+                    are never writing on the day.
+                  </p>
+                  <Link className="go" href="/instagram-content-planner">
+                    Open the Instagram content planner <span aria-hidden="true">→</span>
+                  </Link>
+                </>
+              ),
+            },
+            {
+              no: "Schedule",
+              title: "Queue the week",
+              text: (
+                <>
+                  <p>
+                    Drop each finished post onto the calendar, set the time, and let Poskoo publish it
+                    while you answer comments and DMs.
+                  </p>
+                  <Link className="go" href="/instagram-scheduler">
+                    Open the Instagram scheduler <span aria-hidden="true">→</span>
+                  </Link>
+                </>
+              ),
+            },
+            {
+              no: "Repeat",
+              title: "Review and repeat",
+              text: (
+                <>
+                  <p>
+                    After two weeks, keep the days that got saves, replies and profile visits, and
+                    move the rest to a better slot.
+                  </p>
+                  <Link className="go" href="/tools/instagram-posting-frequency-calculator">
+                    Check your posting frequency <span aria-hidden="true">→</span>
+                  </Link>
+                </>
+              ),
+            },
+          ],
+        }}
+      />
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="cta">
-            <div>
-              <h2>
-                Ready to run the week? <em className="s">Schedule it</em>
-              </h2>
-              <p>
-                Add your Reels, carousels and Stories to one calendar and {BRAND.name} publishes
-                them at the times you pick.
-              </p>
-              <Link className="btn" href="/instagram-scheduler">
-                Open the Instagram scheduler <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
-          </div>
-        </div>
-      </section>
+      <SchedFaqSection faq={{ eyebrow: "Questions", title: "Instagram posting schedule FAQs", items: faqs }} />
+
+      <SchedCta cta={{
+        title: <>Ready to run the week? <em className="s">Schedule it</em></>,
+        text: <>Add your Reels, carousels and Stories to one calendar and {BRAND.name} publishes them at the times you pick.</>,
+        actions: (
+          <Link className="btn" href="/instagram-scheduler">
+            Open the Instagram scheduler <span aria-hidden="true">→</span>
+          </Link>
+        ),
+        alt: "Two friends high-five next to a board of new leads",
+      }} />
     </PublicShell>
   );
 }

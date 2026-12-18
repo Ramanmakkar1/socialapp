@@ -6,7 +6,12 @@ import PublicShell from "@/components/PublicShell";
 import s from "@/components/site.module.css";
 import { faqJsonLd, ldJson } from "@/lib/tool-schema";
 import { howToJsonLd } from "@/components/tools/seo";
-import { AnimArt } from "@/components/AnimArt";
+import { MockComposer, MockPickTime } from "@/components/home/HomeMocks";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { SITE } from "@/components/site/media";
+import { OkSymbol, SchedCta, SchedFaqSection } from "@/components/scheduler/NetworkSchedulerPage";
+import { NetDetails, NetFormats, NetMedia, NetPost, type NetMock } from "@/components/scheduler/SchedulerMocks";
+import c from "@/components/scheduler/scheduler.module.css";
 
 const PATH = "/instagram-content-planner";
 const PAGE_TITLE = "Instagram Content Planner: Hook to Scheduled Post";
@@ -106,9 +111,15 @@ const pageJsonLd = {
   ],
 };
 
-// One .cards grid per 3 steps so the pcard tilt/colors (nth-child 1-3) work.
-const groups: (typeof steps)[] = [];
-for (let i = 0; i < steps.length; i += 3) groups.push(steps.slice(i, i + 3));
+const ig: NetMock = { id: "instagram", name: "Instagram", kind: "Post", photo: "photo-creator" };
+// One mock-up per workflow step, in step order: hook, caption, image size, preview, schedule.
+const stepArt = [
+  <NetDetails key="hook" net={ig} fields={[["Curiosity", "The one setting nobody changes"], ["How-to", "Batch a week of posts in an hour"]]} />,
+  <MockComposer key="caption" />,
+  <NetFormats key="size" net={ig} formats={[["Feed post", "1080 × 1350"], ["Reel", "1080 × 1920"], ["Story", "1080 × 1920"]]} />,
+  <NetMedia key="preview" net={ig} photos={["site/instagram-mounting-phone-on-tripod-card", "net-pinterest"]} count="Square and portrait" />,
+  <MockPickTime key="schedule" />,
+];
 
 export default function InstagramContentPlannerPage() {
   return (
@@ -122,6 +133,7 @@ export default function InstagramContentPlannerPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: ldJson(pageJsonLd) }}
       />
+      <OkSymbol />
       <header className="hero">
         <div className={s.heroText}>
           <span className="pill">Free planning toolkit</span>
@@ -143,21 +155,22 @@ export default function InstagramContentPlannerPage() {
             </Link>
           </div>
         </div>
-        <div className="hero-art"><AnimArt hero name="card-schedule" label="A creator pins post cards onto a weekly calendar next to a smiling alarm clock" /></div>
+        <div className="hero-art"><MediaBlock priority media={SITE.instagramCreatorSettingUpTripod} mock={<NetPost net={ig} />} /></div>
       </header>
 
-      <section id="workflow" style={{ paddingTop: 20, scrollMarginTop: 24 }}>
-        <div className="head">
-          <p className="eyebrow">The workflow</p>
-          <h2>
-            Five steps from <em className="s">idea to scheduled post</em>
-          </h2>
-        </div>
-        {groups.map((group, gi) => (
-          <div key={group[0].no} className="cards" style={gi > 0 ? { marginTop: 26 } : undefined}>
-            {group.map((st) => (
-              <article key={st.href} className="pcard">
-                <span className="no">{st.no}</span>
+      <section id="workflow" className="howSection ipPanel ipGrad" style={{ scrollMarginTop: 24 }}>
+        <div className="wrap">
+          <div className="head">
+            <p className="eyebrow">The workflow</p>
+            <h2>
+              Five steps from <em className="s">idea to scheduled post</em>
+            </h2>
+          </div>
+          <div className={`howGrid ${c.how5}`}>
+            {steps.map((st, i) => (
+              <article key={st.href} className="howStep">
+                <div className="howArt">{stepArt[i]}</div>
+                <span className="howHead"><span className="howNum" aria-hidden="true">{`0${i + 1}`}</span><span className="howNo">{st.no}</span></span>
                 <h3>{st.title.replace(/-/g, "\u2011")}</h3>
                 <p>{st.text}</p>
                 <Link className="go" href={st.href}>
@@ -166,48 +179,29 @@ export default function InstagramContentPlannerPage() {
               </article>
             ))}
           </div>
-        ))}
-        <p className="small" style={{ textAlign: "center", marginTop: 26 }}>
-          Planning a comment keyword?{" "}
-          <Link className={s.vlink} href="/tools/instagram-comment-to-dm-calculator">
-            Estimate comments, DMs and link clicks →
-          </Link>
-        </p>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Questions</p>
-            <h2>How do I plan an Instagram post?</h2>
-          </div>
-          <div className="faq">
-            {faqs.map((f, index) => (
-              <details key={f.q} open={index === 0}>
-                <summary>{f.q}</summary>
-                <p>{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="cta">
-            <div>
-              <h2>
-                Ready when the post is. <em className="s">Schedule it</em>
-              </h2>
-              <p>Pick a time on the calendar and {BRAND.name} publishes it for you.</p>
-              <Link className="btn" href="/instagram-scheduler">
-                Open the Instagram scheduler <span aria-hidden="true">→</span>
+          <div className={c.note}>
+            <p className="small">
+              Planning a comment keyword?{" "}
+              <Link className={s.vlink} href="/tools/instagram-comment-to-dm-calculator">
+                Estimate comments, DMs and link clicks →
               </Link>
-            </div>
-            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
+            </p>
           </div>
         </div>
       </section>
+
+      <SchedFaqSection faq={{ eyebrow: "Questions", title: "How do I plan an Instagram post?", items: faqs }} />
+
+      <SchedCta cta={{
+        title: <>Ready when the post is. <em className="s">Schedule it</em></>,
+        text: <>Pick a time on the calendar and {BRAND.name} publishes it for you.</>,
+        actions: (
+          <Link className="btn" href="/instagram-scheduler">
+            Open the Instagram scheduler <span aria-hidden="true">→</span>
+          </Link>
+        ),
+        alt: "Two friends high-five next to a board of new leads",
+      }} />
     </PublicShell>
   );
 }

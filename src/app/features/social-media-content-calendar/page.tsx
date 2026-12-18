@@ -1,4 +1,5 @@
-import type { CSSProperties, ReactNode } from "react";
+import Image from "next/image";
+import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { withSocial } from "@/lib/page-metadata";
@@ -8,6 +9,13 @@ import { softwareOffers } from "@/lib/plans";
 import { planReadiness } from "@/lib/featureReadiness";
 import PublicShell from "@/components/PublicShell";
 import s from "@/components/site.module.css";
+import { MockComposer, MockConnect, MockPickTime, MockQueue, MockWeek } from "@/components/home/HomeMocks";
+import m from "@/components/home/homeMocks.module.css";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { MEDIA, SITE } from "@/components/site/media";
+import { Footage, Ok, OkSymbol, SchedCta, SchedFaqSection } from "@/components/scheduler/NetworkSchedulerPage";
+import { NetStatus } from "@/components/scheduler/SchedulerMocks";
+import c from "@/components/scheduler/scheduler.module.css";
 
 // Readiness / pricing copy follows the RUNTIME env (the Docker build has no env): regenerate at most every 10 minutes.
 export const revalidate = 600;
@@ -153,40 +161,14 @@ const faqJsonLd = {
 
 const ld = (data: object) => JSON.stringify(data).replace(/</g, "\\u003c");
 
-const mockCard: CSSProperties = {
-  background: "var(--poskoo-card, #fff)",
-  border: "1px solid rgba(24, 18, 40, 0.1)",
-  borderRadius: 20,
-  boxShadow: "0 18px 40px rgba(24, 18, 40, 0.12)",
-  padding: 18,
-};
-
-const chipTones: Record<string, { bg: string; fg: string }> = {
-  reel: { bg: "rgba(123, 92, 255, 0.14)", fg: "#5b3fd6" },
-  carousel: { bg: "rgba(255, 138, 76, 0.16)", fg: "#b4531a" },
-  image: { bg: "rgba(46, 160, 120, 0.16)", fg: "#1f7a58" },
-  story: { bg: "rgba(225, 48, 108, 0.14)", fg: "#b02a58" },
-};
+// Product mock-ups for this page, drawn with the homepage mock styles (homeMocks.module.css). The words
+// inside them are the page's own sample content.
+const chipTones: Record<string, string> = { reel: m.redBg, carousel: m.sandBg, image: m.mintBg, story: m.mintBg };
 
 /** A single post chip in the week grid. The label carries the format, account and time. */
 function postChip(label: string, tone: keyof typeof chipTones): ReactNode {
-  const colors = chipTones[tone];
   return (
-    <span
-      style={{
-        display: "block",
-        background: colors.bg,
-        color: colors.fg,
-        borderRadius: 8,
-        padding: "5px 7px",
-        fontSize: 11,
-        fontWeight: 600,
-        lineHeight: 1.35,
-        whiteSpace: "nowrap",
-        overflow: "hidden",
-        textOverflow: "ellipsis",
-      }}
-    >
+    <span key={label} className={chipTones[tone]} style={{ display: "block", borderRadius: 7, padding: "4px 5px", fontSize: 9.5, lineHeight: 1.3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
       {label}
     </span>
   );
@@ -203,11 +185,94 @@ const weekDays = [
 ];
 
 const statusRows = [
-  { label: "Reel · @poskoo · 9:00", status: "Published", color: "var(--poskoo-green)" },
-  { label: "Carousel · @poskoo · 12:30", status: "Queued", color: "#5b3fd6" },
-  { label: "Image · @poskoo · 8:00", status: "Publishing", color: "#b4531a" },
-  { label: "Story · @poskoo · 18:00", status: "Failed · retrying", color: "#c0392b" },
+  { label: "Reel · @poskoo · 9:00", status: "Published", tone: m.mint },
+  { label: "Carousel · @poskoo · 12:30", status: "Queued", tone: m.line },
+  { label: "Image · @poskoo · 8:00", status: "Publishing", tone: m.sand },
+  { label: "Story · @poskoo · 18:00", status: "Failed · retrying", tone: m.red },
 ];
+
+function MockFrame({ label, children, wide }: { label: string; children: ReactNode; wide?: boolean }) {
+  return (
+    <div className={wide ? `${m.mock} ${m.wide}` : m.mock} role="img" aria-label={label}>
+      <div className={m.inner}><div className={m.card}>{children}</div></div>
+    </div>
+  );
+}
+
+function WeekMock() {
+  return (
+    <MockFrame wide label="The content calendar for the week of May 12 with a Reel, carousels, an image and a Story scheduled, in the Asia/Kolkata time zone">
+      <div className={m.rowTight}>
+        <span className={m.grow}><span className={m.sub}>Content calendar</span><b>Week of May 12</b></span>
+        <span className={m.tabs}><i className={m.tabOn}>Week</i><i>Month</i></span>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 4 }}>
+        {weekDays.map((d) => (
+          <div key={d.day} style={{ minWidth: 0 }}>
+            <div className={m.calHead}>{d.day}</div>
+            <div className={m.calCol} style={{ minHeight: 64 }}>
+              <span className={m.sub} style={{ fontSize: 9.5 }}>{d.date}</span>
+              {d.chips}
+            </div>
+          </div>
+        ))}
+      </div>
+      <span className={m.sub}><span aria-hidden="true" style={{ display: "inline-block", width: 7, height: 7, marginRight: 6, borderRadius: "50%", background: "var(--poskoo-green, #22a06b)" }} />Time zone: Asia/Kolkata &middot; 6 posts queued</span>
+    </MockFrame>
+  );
+}
+
+function MonthMock() {
+  return (
+    <MockFrame label="A month calendar with three days that already have posts scheduled">
+      <p className={m.title}>Month view</p>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 4 }}>
+        {Array.from({ length: 28 }).map((_, i) => (
+          <div key={i} style={{ aspectRatio: "1 / 1", borderRadius: 6, background: i === 8 || i === 15 || i === 22 ? "#7b5cff" : "var(--ip-fill, #f6f3ee)", opacity: i === 8 || i === 22 ? 0.5 : 1 }} />
+        ))}
+      </div>
+    </MockFrame>
+  );
+}
+
+function QueueMock() {
+  return (
+    <MockFrame label="The publishing queue with four posts: published, queued, publishing and failed with a retry">
+      <p className={m.title}>Publishing queue</p>
+      {statusRows.map((row) => (
+        <div key={row.label} className={m.rowTight}><span className={m.grow}>{row.label}</span><span className={`${m.pill} ${row.tone}`}>{row.status}</span></div>
+      ))}
+    </MockFrame>
+  );
+}
+
+function SettingsMock() {
+  const rows: [string, string][] = [["Account", "@poskoo"], ["Format", "Reel"], ["Time zone", "Asia/Kolkata"], ["Status", "Queued"]];
+  return (
+    <MockFrame label="Post settings: account @poskoo, format Reel, time zone Asia/Kolkata, status Queued">
+      <p className={m.title}>Post settings</p>
+      {rows.map(([k, v]) => (
+        <div key={k} className={m.rowTight}><span className={m.sub}>{k}</span>{k === "Status" ? <span className={`${m.pill} ${m.mint}`}>{v}</span> : <b>{v}</b>}</div>
+      ))}
+    </MockFrame>
+  );
+}
+
+function RescheduleMock() {
+  return (
+    <MockFrame label="A Reel moved from Monday 9:00 to Tuesday 9:00 by dragging it on the calendar">
+      <p className={m.title}>Reschedule</p>
+      <span className={`${m.pill} ${m.sand} ${m.self}`}><span aria-hidden="true">↔</span>Reel moved from Mon 9:00 to Tue 9:00</span>
+      {["Mon 9:00", "Tue 9:00", "Wed 8:00"].map((slot, i) => (
+        <div key={slot} className={m.rowTight}><span>{slot}</span><span className={i === 1 ? `${m.pill} ${m.mint}` : m.sub}>{i === 1 ? "Reel · @poskoo" : "Carousel · @poskoo"}</span></div>
+      ))}
+    </MockFrame>
+  );
+}
+
+const ig = { id: "instagram", name: "Instagram", kind: "Reel" };
+const stepArt = [<MockConnect key="1" />, <MockPickTime key="2" />, <MockComposer key="3" />, <MockQueue key="4" />, <NetStatus key="5" net={ig} variant="retry" />];
+const benefitPhotos = [SITE.teamAroundLaptop, SITE.planningLaptopAndNotepad, SITE.ordersPackingBoxes, SITE.linkedinPresentingToTeam];
 
 export default function SocialMediaContentCalendarFeaturePage() {
   return (
@@ -220,6 +285,7 @@ export default function SocialMediaContentCalendarFeaturePage() {
     >
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(appJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(faqJsonLd) }} />
+      <OkSymbol />
 
       <header className="hero">
         <div className={s.heroText}>
@@ -250,93 +316,11 @@ export default function SocialMediaContentCalendarFeaturePage() {
           </p>
         </div>
         <div className="hero-art">
-          <div style={{ ...mockCard, padding: 16 }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-              <div>
-                <p className="eyebrow" style={{ margin: 0 }}>
-                  Content calendar
-                </p>
-                <strong style={{ fontSize: 15 }}>Week of May 12</strong>
-              </div>
-              <div style={{ display: "flex", gap: 6 }}>
-                <span
-                  style={{
-                    fontSize: 11,
-                    fontWeight: 700,
-                    padding: "5px 9px",
-                    borderRadius: 999,
-                    background: "rgba(123, 92, 255, 0.14)",
-                    color: "#5b3fd6",
-                  }}
-                >
-                  Week
-                </span>
-                <span
-                  style={{
-                    fontSize: 11,
-                    fontWeight: 600,
-                    padding: "5px 9px",
-                    borderRadius: 999,
-                    background: "rgba(24, 18, 40, 0.06)",
-                    color: "var(--poskoo-muted)",
-                  }}
-                >
-                  Month
-                </span>
-              </div>
-            </div>
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
-                gap: 5,
-                marginTop: 14,
-              }}
-            >
-              {weekDays.map((d) => (
-                <div key={d.day} style={{ minWidth: 0 }}>
-                  <div style={{ textAlign: "center", fontSize: 10, opacity: 0.6, marginBottom: 4 }}>
-                    {d.day}
-                  </div>
-                  <div
-                    style={{
-                      minHeight: 74,
-                      borderRadius: 10,
-                      border: "1px solid rgba(24, 18, 40, 0.08)",
-                      background: "rgba(24, 18, 40, 0.02)",
-                      padding: 4,
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: 4,
-                    }}
-                  >
-                    <span style={{ fontSize: 10, fontWeight: 700, opacity: 0.55 }}>{d.date}</span>
-                    {d.chips}
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div
-              style={{
-                marginTop: 12,
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-                fontSize: 11,
-                color: "var(--poskoo-muted)",
-              }}
-            >
-              <span
-                aria-hidden="true"
-                style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--poskoo-green)" }}
-              />
-              Time zone: Asia/Kolkata &middot; 6 posts queued
-            </div>
-          </div>
+          <MediaBlock priority media={SITE.teamStickyNoteSession} mock={<WeekMock />} />
         </div>
       </header>
 
-      <section style={{ paddingTop: 20 }}>
+      <section>
         <div className="wrap">
           <div className="head">
             <p className="eyebrow">Inside the product</p>
@@ -346,95 +330,27 @@ export default function SocialMediaContentCalendarFeaturePage() {
               the queue below shows what publishes next.
             </p>
           </div>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-              gap: 18,
-              alignItems: "stretch",
-            }}
-          >
-            <div style={mockCard}>
-              <p className="eyebrow" style={{ marginBottom: 10 }}>
-                Month view
-              </p>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 4 }}>
-                {Array.from({ length: 28 }).map((_, i) => (
-                  <div
-                    key={i}
-                    style={{
-                      aspectRatio: "1 / 1",
-                      borderRadius: 6,
-                      background:
-                        i === 8 || i === 15 || i === 22
-                          ? "rgba(123, 92, 255, 0.16)"
-                          : "rgba(24, 18, 40, 0.04)",
-                      border: i === 15 ? "1px solid rgba(123, 92, 255, 0.5)" : "1px solid transparent",
-                    }}
-                  />
-                ))}
-              </div>
-              <p style={{ margin: "12px 0 0", fontSize: 13, opacity: 0.75 }}>
-                Click any day to add a post. Purple days already have something scheduled.
-              </p>
-            </div>
-
-            <div style={mockCard}>
-              <p className="eyebrow" style={{ marginBottom: 10 }}>
-                Publishing queue
-              </p>
-              <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 8 }}>
-                {statusRows.map((row) => (
-                  <li
-                    key={row.label}
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      gap: 10,
-                      fontSize: 12,
-                      padding: "8px 10px",
-                      borderRadius: 10,
-                      background: "rgba(24, 18, 40, 0.03)",
-                    }}
-                  >
-                    <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                      {row.label}
-                    </span>
-                    <span style={{ color: row.color, fontWeight: 700, flex: "0 0 auto" }}>{row.status}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div style={mockCard}>
-              <p className="eyebrow" style={{ marginBottom: 10 }}>
-                Post settings
-              </p>
-              <dl style={{ margin: 0, fontSize: 14, lineHeight: 1.9 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
-                  <dt style={{ opacity: 0.7 }}>Account</dt>
-                  <dd style={{ margin: 0, fontWeight: 600 }}>@poskoo</dd>
-                </div>
-                <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
-                  <dt style={{ opacity: 0.7 }}>Format</dt>
-                  <dd style={{ margin: 0, fontWeight: 600 }}>Reel</dd>
-                </div>
-                <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
-                  <dt style={{ opacity: 0.7 }}>Time zone</dt>
-                  <dd style={{ margin: 0, fontWeight: 600 }}>Asia/Kolkata</dd>
-                </div>
-                <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
-                  <dt style={{ opacity: 0.7 }}>Status</dt>
-                  <dd style={{ margin: 0, fontWeight: 600, color: "var(--poskoo-green)" }}>Queued</dd>
-                </div>
-              </dl>
-            </div>
+          <div className={c.trio}>
+            <article className="ipTile ipTileBig">
+              <Footage media={SITE.planningNotebookAndLaptop} />
+              <div className="ipTileMock"><MonthMock /></div>
+              <div className="ipTileCap"><h3>Month view</h3><p>Click any day to add a post. Purple days already have something scheduled.</p></div>
+            </article>
+            <article className="ipTile ipTileBig">
+              <Footage media={MEDIA.packingOrders} />
+              <div className="ipTileMock"><QueueMock /></div>
+              <div className="ipTileCap"><h3>Publishing queue</h3></div>
+            </article>
+            <article className="ipTile ipTileBig">
+              <Footage media={MEDIA.planningAtDesk} />
+              <div className="ipTileMock"><SettingsMock /></div>
+              <div className="ipTileCap"><h3>Post settings</h3></div>
+            </article>
           </div>
         </div>
       </section>
 
-      <section style={{ paddingTop: 20 }}>
+      <section id="how-it-works" className="howSection ipPanel ipGrad">
         <div className="wrap">
           <div className="head">
             <p className="eyebrow">The workflow</p>
@@ -443,10 +359,11 @@ export default function SocialMediaContentCalendarFeaturePage() {
               From connecting an account to seeing a post go live, the calendar keeps the whole path in one place.
             </p>
           </div>
-          <div className="cards">
-            {steps.map((st) => (
-              <article key={st.n} className="pcard">
-                <span className="no">Step {st.n}</span>
+          <div className={`howGrid ${c.how5}`}>
+            {steps.map((st, i) => (
+              <article key={st.n} className="howStep">
+                <div className="howArt">{stepArt[i]}</div>
+                <span className="howHead"><span className="howNum" aria-hidden="true">0{st.n}</span><span className="howNo">Step {st.n}</span></span>
                 <h3>{st.title}</h3>
                 <p>{st.text}</p>
               </article>
@@ -455,111 +372,71 @@ export default function SocialMediaContentCalendarFeaturePage() {
         </div>
       </section>
 
-      <section style={{ paddingTop: 20 }}>
+      <section>
         <div className="wrap">
           <div className="head">
             <p className="eyebrow">Calendar features</p>
             <h2>What you can do <em className="s">on the calendar</em></h2>
           </div>
-          <div className="cards">
-            {benefits.map((benefit) => (
-              <article key={benefit.title} className="pcard">
-                <span className="no">{benefit.no}</span>
-                <h3>{benefit.title}</h3>
-                <p>{benefit.text}</p>
+          <div className={`ipBento ${c.bento}`} data-n={benefits.length}>
+            {benefits.map((b, i) => i < 2 ? (
+              <article key={b.title} className="ipTile ipTileBig">
+                <Footage media={i === 0 ? SITE.agenciesTeamMeeting : MEDIA.postingFromSofa} />
+                {i === 0 ? <div className="ipTileMock"><MockWeek /></div> : null}
+                <div className="ipTileCap"><span className={c.capNo}>{b.no}</span><h3>{b.title}</h3><p>{b.text}</p></div>
+              </article>
+            ) : (
+              <article key={b.title} className={`ipTile${["", " ipTileDark", " ipTileMint", " ipTileSoft"][(i - 2) % 4]}`}>
+                <div className={`ipTileArt ${c.photoArt}`}>
+                  <Image className="ipTileBg" src={`/landing/photos/${benefitPhotos[i - 2].name}.webp`} width={benefitPhotos[i - 2].w} height={benefitPhotos[i - 2].h} sizes="(max-width: 760px) 92vw, 25vw" loading="lazy" alt="" />
+                </div>
+                <span className={c.no}>{b.no}</span>
+                <h3>{b.title}</h3>
+                <p>{b.text}</p>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="split">
-            <div className="copy">
-              <p className="eyebrow">Time zones &amp; media</p>
-              <h2>Schedule once, <em className="s mark">publish in the right place</em></h2>
-              <p>
-                Set your time zone once and every post is scheduled against it. Add an image, a carousel or a Reel
-                to the same calendar, and Poskoo publishes the media with the caption at the time you chose.
-              </p>
-              <ul>
-                <li>Week and month views for the same schedule.</li>
-                <li>Drag a post to reschedule it in one move.</li>
-                <li>Images, carousels and Reels in one queue.</li>
-                <li>Queued, publishing, published and failed status.</li>
-              </ul>
+      <section>
+        <div className="wrap split ipRow">
+          <MediaBlock media={MEDIA.replyingAtDesk} mock={<RescheduleMock />} />
+          <div className={`copy ${c.rowCopy}`}>
+            <p className="eyebrow">Time zones &amp; media</p>
+            <h2>Schedule once, <em className="s mark">publish in the right place</em></h2>
+            <p>
+              Set your time zone once and every post is scheduled against it. Add an image, a carousel or a Reel
+              to the same calendar, and Poskoo publishes the media with the caption at the time you chose.
+            </p>
+            <ul className={c.checks}>
+              <li><Ok /><span>Week and month views for the same schedule.</span></li>
+              <li><Ok /><span>Drag a post to reschedule it in one move.</span></li>
+              <li><Ok /><span>Images, carousels and Reels in one queue.</span></li>
+              <li><Ok /><span>Queued, publishing, published and failed status.</span></li>
+            </ul>
+            <div className="ctas">
               <Link className="btn btn-line" href="/signup">
                 Start free and plan your week <span aria-hidden="true">&rarr;</span>
               </Link>
-              <p className="small">
-                Need to convert a time first?{" "}
-                <Link className={s.vlink} href="/tools/instagram-time-zone-converter">
-                  use the free Instagram time zone converter
-                </Link>
-                .
-              </p>
             </div>
-            <div className="art">
-              <div style={{ ...mockCard, padding: 20 }}>
-                <p className="eyebrow" style={{ marginBottom: 12 }}>
-                  Reschedule
-                </p>
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 10,
-                    padding: "10px 12px",
-                    borderRadius: 12,
-                    background: "rgba(123, 92, 255, 0.1)",
-                    fontSize: 13,
-                    fontWeight: 600,
-                    color: "#5b3fd6",
-                  }}
-                >
-                  <span aria-hidden="true">↔</span>
-                  Reel moved from Mon 9:00 to Tue 9:00
-                </div>
-                <div style={{ marginTop: 14, display: "grid", gap: 8 }}>
-                  {["Mon 9:00", "Tue 9:00", "Wed 8:00"].map((slot, i) => (
-                    <div
-                      key={slot}
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        fontSize: 13,
-                        padding: "8px 10px",
-                        borderRadius: 10,
-                        background: i === 1 ? "rgba(46, 160, 120, 0.12)" : "rgba(24, 18, 40, 0.03)",
-                      }}
-                    >
-                      <span>{slot}</span>
-                      <span style={{ opacity: 0.7 }}>{i === 1 ? "Reel · @poskoo" : "Carousel · @poskoo"}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
+            <p className="small">
+              Need to convert a time first?{" "}
+              <Link className={s.vlink} href="/tools/instagram-time-zone-converter">
+                use the free Instagram time zone converter
+              </Link>
+              .
+            </p>
           </div>
         </div>
       </section>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Questions</p>
-            <h2>Social media content calendar FAQs</h2>
-          </div>
-          <div className="faq">
-            {faqs.map((faq) => (
-              <details key={faq.q}>
-                <summary>{faq.q}</summary>
-                <p>{faq.a}</p>
-              </details>
-            ))}
-          </div>
-          <p className="small" style={{ marginTop: 16 }}>
+      <SchedFaqSection faq={{
+        eyebrow: "Questions",
+        title: "Social media content calendar FAQs",
+        items: faqs,
+        links: [
+          <>
             Want a head start? Read the{" "}
             <Link className={s.vlink} href="/guides/social-media-content-calendar-guide">
               social media content calendar guide
@@ -569,58 +446,25 @@ export default function SocialMediaContentCalendarFeaturePage() {
               Instagram posting schedule hub
             </Link>
             .
-          </p>
-        </div>
-      </section>
+          </>,
+        ],
+      }} />
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="cta">
-            <div>
-              <h2>Plan the week <em className="s">and let it publish</em></h2>
-              <p>Start free, connect an account and add your first post to the calendar in a few minutes.</p>
-              <div className="ctas">
-                <Link className="btn" href="/signup">
-                  Start free <span aria-hidden="true">&rarr;</span>
-                </Link>
-                <Link className="btn btn-line" href="/tools/social-media-content-calendar">
-                  Open the free calendar template
-                </Link>
-              </div>
-            </div>
-            <div aria-hidden="true" style={{ display: "flex", justifyContent: "center" }}>
-              <svg width="220" height="180" viewBox="0 0 220 180" role="img" aria-label="Illustration of a calendar with scheduled posts">
-                <defs>
-                  <linearGradient id="calGrad" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#7b5cff" />
-                    <stop offset="100%" stopColor="#a78bfa" />
-                  </linearGradient>
-                </defs>
-                <rect x="30" y="30" width="160" height="130" rx="18" fill="#fff" stroke="rgba(24,18,40,0.1)" />
-                <rect x="30" y="30" width="160" height="34" rx="18" fill="url(#calGrad)" />
-                <rect x="30" y="52" width="160" height="12" fill="url(#calGrad)" />
-                <circle cx="52" cy="47" r="4" fill="#fff" opacity="0.9" />
-                <circle cx="168" cy="47" r="4" fill="#fff" opacity="0.9" />
-                {[0, 1, 2, 3].map((row) =>
-                  [0, 1, 2, 3, 4].map((col) => (
-                    <rect
-                      key={`${row}-${col}`}
-                      x={44 + col * 28}
-                      y={78 + row * 20}
-                      width="20"
-                      height="12"
-                      rx="4"
-                      fill={(row + col) % 3 === 0 ? "rgba(123,92,255,0.35)" : "rgba(24,18,40,0.08)"}
-                    />
-                  ))
-                )}
-                <circle cx="176" cy="140" r="22" fill="#2ea078" />
-                <path d="M166 140l7 7 13-14" stroke="#fff" strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </div>
-          </div>
-        </div>
-      </section>
+      <SchedCta cta={{
+        title: <>Plan the week <em className="s">and let it publish</em></>,
+        text: "Start free, connect an account and add your first post to the calendar in a few minutes.",
+        actions: (
+          <>
+            <Link className="btn" href="/signup">
+              Start free <span aria-hidden="true">&rarr;</span>
+            </Link>
+            <Link className="btn btn-line" href="/tools/social-media-content-calendar">
+              Open the free calendar template
+            </Link>
+          </>
+        ),
+        alt: "Two friends high-five next to a board of new leads",
+      }} />
     </PublicShell>
   );
 }

@@ -77,3 +77,32 @@
 .planCard ul { margin: 0; padding: 0; list-style: none; }
 .planCard li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid var(--poskoo-line, var(--line)); color: var(--muted); }
 .planCard > p { margin: 0; padding: 14px 0 16px; border-top: 1px solid var(--poskoo-line, var(--line)); }
+
+/* Week grid (posting schedule): one card per day. */
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.day { display: flex; flex-direction: column; gap: 10px; padding: 18px 16px 20px; border: 1px solid var(--poskoo-line, var(--line)); border-radius: 22px; background: #fff; box-shadow: var(--ip-card-shadow, 0 18px 40px -30px rgba(20, 15, 10, .4)); }
+.day h3 { margin: 0; font-size: 1.2rem; }
+.day p { margin: 0; font-size: .92rem; line-height: 1.5; color: var(--ink); }
+.day p + p { color: var(--muted); padding-top: 10px; border-top: 1px solid var(--poskoo-line, var(--line)); }
+.fmt { align-self: flex-start; padding: 5px 10px; border-radius: 999px; font-size: .78rem; font-weight: 500; background: var(--ink); color: #fff; }
+.fmtReel { background: var(--ip-accent, #e5322d); }
+.fmtCarousel { background: var(--ip-sand, #f6e6b8); color: var(--ink); }
+.fmtStories { background: var(--ip-mint-soft, #d7f5ee); color: #0b5c4f; }
+@media (max-width: 1400px) { .week { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 860px) { .week { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .week { grid-template-columns: 1fr; } }
+.checks li::before, .planCard li::before, .links li::before { content: none !important; display: none !important; }
+
+/* Five-step workflow panel: one row on wide screens. */
+@media (min-width: 1300px) { .how5:global(.howGrid) { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.how5 :global(.howStep) :global(.go) { margin-top: auto; padding-top: 8px; }
+
+/* Three footage tiles in a row, each with its own mock-up (content calendar "Inside the product"). */
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-gap, 20px); }
+.trio.trio > :global(.ipTile.ipTileBig) { grid-column: auto; min-height: clamp(460px, 32vw, 560px); }
+.trio.trio > :global(.ipTile.ipTileBig) :global(.ipTileMock) { top: 24px; bottom: auto; left: 24px; right: 24px; width: auto; }
+.trio.trio > :global(.ipTile.ipTileBig) :global(.ipTileCap) { right: 28px; max-width: none; }
+@media (max-width: 1100px) { .trio { grid-template-columns: 1fr; } }
+/* Small bento tile with a photo only. */
+.photoArt { min-height: 220px !important; height: 220px !important; padding: 0 !important; }
+.photoArt img { filter: none !important; }

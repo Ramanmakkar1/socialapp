@@ -241,3 +241,18 @@ export function NetSignup() {
     </Mock>
   );
 }
+
+/** A week of the plan: one row per day with the format booked for it. */
+export function NetWeekPlan({ days }: { days: [string, string][] }) {
+  const tone: Record<string, string> = { Reel: m.red, Carousel: m.sand, Stories: m.mint };
+  return (
+    <Mock label={`A weekly plan: ${days.map(([d, f]) => `${d} ${f}`).join(", ")}`}>
+      <div className={m.card}>
+        <div className={m.rowTight}><span className={m.row}><Logo id="instagram" /><b>This week</b></span><span className={`${m.pill} ${m.line}`}>{days.length} posts</span></div>
+        {days.map(([d, f]) => (
+          <div className={m.rowTight} key={d}><span className={m.sub}>{d}</span><span className={`${m.pill} ${tone[f] ?? m.darkPill}`}>{f}</span></div>
+        ))}
+      </div>
+    </Mock>
+  );
+}
