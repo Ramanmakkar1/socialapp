@@ -1,0 +1,39 @@
+/* CompareAlternativesNav: every comparison as a small card (tinted initial tile, name, arrow).
+   The initial and the arrow come from CSS so each link's text stays exactly its label. */
+.nav { margin: 0; }
+.nav .label {
+  margin: 0 0 16px; text-align: center;
+  font: 500 var(--ip-fs-eyebrow, .75rem)/1.3 var(--ip-head, inherit); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ip-accent-text, #c81e1a);
+}
+.nav .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 12px; }
+.nav .card,
+.nav a.card {
+  display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 64px;
+  padding: 10px 16px 10px 10px; border-radius: 18px;
+  border: 1px solid var(--line, #e7e3dc); background: #fff; box-shadow: var(--ip-card-shadow, none);
+  color: var(--ink, #151312); text-decoration: none; font-size: .95rem; font-weight: 500; line-height: 1.25;
+  transition: transform .2s, box-shadow .2s, border-color .2s;
+}
+.nav a.card:hover { transform: translateY(-3px); border-color: var(--ink, #151312); box-shadow: var(--ip-lift, none); }
+.nav .tile {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 42px; height: 42px; border-radius: 12px;
+}
+.nav .tile::before { content: attr(data-initial); font: 600 1.05rem/1 var(--ip-head, inherit); }
+.nav .t0 { background: var(--ip-mint-soft, #d3f7f0); }
+.nav .t1 { background: var(--ip-beige, #f4f0e9); }
+.nav .t2 { background: #fde3e1; color: var(--ip-accent-text, #c81e1a); }
+.nav .t3 { background: var(--ip-sand, #fbe9a6); }
+.nav .name { flex: 1; min-width: 0; }
+.nav .arrow::before { content: "→"; color: var(--muted, #6b655e); }
+.nav .active { background: #151312; border-color: #151312; color: #fff; }
+.nav .active .tile { background: rgba(255, 255, 255, .14); color: #fff; }
+.nav .active .arrow::before { content: "•"; color: var(--ip-accent-on-dark, #ff6b63); }
+@media (max-width: 640px) {
+  .nav .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .nav .card, .nav a.card { gap: 9px; min-height: 58px; padding: 8px 10px 8px 8px; font-size: .86rem; }
+  .nav .tile { width: 34px; height: 34px; border-radius: 10px; }
+  .nav .arrow { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .nav a.card { transition: none; } .nav a.card:hover { transform: none; } }

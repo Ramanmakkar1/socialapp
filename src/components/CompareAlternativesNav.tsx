@@ -1,9 +1,9 @@
 import Link from "next/link";
-import s from "./site.module.css";
+import n from "./compare/nav.module.css";
 
-type ComparePage = "buffer" | "manychat" | "later" | "metricool" | "planoly" | "sprout" | "hootsuite" | "meta" | "publer" | "agorapulse" | "zoho" | "loomly" | "tailwind" | "socialbee" | "sendible" | "vistasocial" | "linktree" | "influence";
+export type ComparePageKey = "buffer" | "manychat" | "later" | "metricool" | "planoly" | "sprout" | "hootsuite" | "meta" | "publer" | "agorapulse" | "zoho" | "loomly" | "tailwind" | "socialbee" | "sendible" | "vistasocial" | "linktree" | "influence";
 
-const LINKS: { href: string; label: string; key: ComparePage }[] = [
+const LINKS: { href: string; label: string; key: ComparePageKey }[] = [
   { href: "/buffer-alternative", label: "Buffer alternative", key: "buffer" },
   { href: "/publer-alternative", label: "Publer alternative", key: "publer" },
   { href: "/loomly-alternative", label: "Loomly alternative", key: "loomly" },
@@ -24,22 +24,29 @@ const LINKS: { href: string; label: string; key: ComparePage }[] = [
   { href: "/influence-alternative", label: "Influence.so alternative", key: "influence" },
 ];
 
-export function CompareAlternativesNav({ current }: { current?: ComparePage }) {
+// Tile tints cycle through the homepage palette so the grid does not read as one pale block.
+const TINTS = [n.t0, n.t1, n.t2, n.t3];
+
+/** Every comparison page as a grid of small cards (tool initial, name, arrow); the current page is marked. */
+export function CompareAlternativesNav({ current }: { current?: ComparePageKey }) {
   return (
-    <nav aria-label="Compare alternatives" className={s.chipRow}>
-      <p>Compare</p>
-      <div>
-        {LINKS.map((l) =>
-          l.key === current ? (
-            <span key={l.key} className={`${s.chip} ${s.chipActive}`} aria-current="page">
-              {l.label}
-            </span>
+    <nav aria-label="Compare alternatives" className={n.nav}>
+      <p className={n.label}>Compare</p>
+      <div className={n.grid}>
+        {LINKS.map((l, i) => {
+          const body = (
+            <>
+              <span className={`${n.tile} ${TINTS[i % TINTS.length]}`} data-initial={l.label.charAt(0)} aria-hidden="true" />
+              <span className={n.name}>{l.label}</span>
+              <span className={n.arrow} aria-hidden="true" />
+            </>
+          );
+          return l.key === current ? (
+            <span key={l.key} className={`${n.card} ${n.active}`} aria-current="page">{body}</span>
           ) : (
-            <Link key={l.key} href={l.href} className={s.chip}>
-              {l.label}
-            </Link>
-          ),
-        )}
+            <Link key={l.key} href={l.href} className={n.card}>{body}</Link>
+          );
+        })}
       </div>
     </nav>
   );

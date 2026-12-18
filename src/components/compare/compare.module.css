@@ -1,0 +1,120 @@
+/* Competitor comparison pages (2026-12-18 redesign). Homepage tokens only: --ip-* colours, --sp-* spacing,
+   Outfit headings at 500, soft card shadows. Selectors start with .page (the PublicShell root) so they win over
+   the generic landing rules without !important. */
+
+/* ---------- At a glance: three checklist cards ---------- */
+.page .glance {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.page .glanceCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: var(--sp-card);
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  background: #fff;
+  box-shadow: var(--ip-card-shadow);
+  min-width: 0;
+}
+.page .glanceCard:nth-child(3n + 1) { background: #151312; border-color: #151312; color: #fff; }
+.page .glanceCard:nth-child(3n + 2) { background: var(--ip-mint-soft); border-color: transparent; }
+.page .glanceCard:nth-child(3n + 3) { background: var(--ip-beige); border-color: transparent; }
+.page .glanceTop { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: clamp(18px, 2.4vw, 44px); }
+.page .glanceTick {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border-radius: 12px;
+  background: #fff; color: var(--ip-accent-text);
+  box-shadow: var(--ip-card-shadow);
+}
+.page .glanceNo { font: 500 var(--ip-fs-eyebrow)/1.3 var(--ip-head); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); text-align: right; }
+.page .glanceCard:nth-child(3n + 1) .glanceNo { color: rgba(255, 255, 255, .7); }
+.page .glanceCard:nth-child(3n + 1) .glanceTick { background: var(--ip-accent); color: #fff; box-shadow: none; }
+.page .glanceCard h3 { margin: 0; font: 500 var(--ip-fs-card)/1.18 var(--ip-head); letter-spacing: -.015em; color: inherit; }
+.page .glanceCard p { margin: 0; font-size: 1rem; line-height: 1.6; color: var(--muted); }
+.page .glanceCard:nth-child(3n + 1) p { color: rgba(255, 255, 255, .8); }
+
+.page .after { margin-top: 22px; text-align: center; }
+.page .after :global(.small) { margin: 0 auto; max-width: 62ch; }
+
+/* ---------- Comparison table ---------- */
+.page .tableCard {
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: var(--ip-card-shadow);
+  overflow: clip;
+}
+.page .table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 1rem; text-align: center; }
+.page .table th,
+.page .table td { padding: 17px 22px; border-bottom: 1px solid var(--line); vertical-align: middle; line-height: 1.45; }
+.page .table tbody tr:last-child > * { border-bottom: 0; }
+.page .table thead th {
+  position: sticky; top: 84px; z-index: 2;
+  background: #fff; color: var(--muted);
+  font: 500 .76rem/1.3 var(--sans); letter-spacing: .08em; text-transform: uppercase;
+}
+.page .table thead th.ours { background: #151312; color: #fff; }
+.page .table th[scope="row"], .page .table thead th:first-child { text-align: left; font-weight: 500; color: var(--ink); width: 30%; }
+.page .table thead th:first-child { color: var(--muted); }
+.page .table tbody tr:nth-child(even) > * { background: var(--ip-fill); }
+.page .table td.ours { background: var(--ip-mint-soft); font-weight: 500; }
+.page .table tbody tr:nth-child(even) > td.ours { background: #c5f1e8; }
+.page .table tr.oursRow > * { background: var(--ip-mint-soft); }
+
+.page .yes { display: inline-flex; align-items: center; gap: 8px; color: #14744d; font-weight: 500; }
+.page .yesMark { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #1fa971; color: #fff; }
+.page .yesMark svg { width: 12px; height: 12px; }
+.page .no { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); }
+.page .noMark { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ip-fill); border: 1px solid var(--line); }
+.page .muted { color: var(--muted); font-size: .94rem; }
+.page .soon { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--ip-sand); color: var(--ink); font-size: .86rem; font-weight: 500; }
+.page .note { margin-top: 6px; text-align: center; }
+.page .note :global(.small) { margin-inline: auto; max-width: 70ch; }
+
+@media (max-width: 960px) {
+  .page .tableCard { overflow-x: auto; }
+  .page .table { min-width: 600px; }
+  .page .table thead th { position: static; }
+}
+
+/* ---------- Photo + text rows ---------- */
+.page .row { align-items: center; }
+.page .rowFlip > :first-child { order: 2; }
+.page .rowCopy > h2 { margin-top: 6px; }
+.page .rowExtra { margin-top: 4px; }
+.page .points { display: grid; gap: 12px; margin: 22px 0 0; padding: 0; list-style: none; width: 100%; }
+.page .points li {
+  display: flex; gap: 16px; align-items: flex-start;
+  padding: 16px 18px; border-radius: 18px;
+  border: 1px solid var(--line); background: #fff; box-shadow: var(--ip-card-shadow);
+}
+.page .pointNo {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border-radius: 12px;
+  background: #fde3e1; color: var(--ip-accent-text);
+  font: 500 .95rem/1 var(--ip-head);
+}
+.page .pointBody { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.page .pointBody b { font: 500 1.08rem/1.3 var(--ip-head); color: var(--ink); }
+.page .pointBody > span { color: var(--muted); font-size: .98rem; line-height: 1.55; }
+
+/* ---------- Steps panel ---------- */
+.page .stepList { margin: 0; padding: 0; list-style: none; }
+
+/* ---------- Related ---------- */
+.page .pills { margin-bottom: 26px; }
+
+@media (max-width: 960px) {
+  .page .glance { grid-template-columns: minmax(0, 1fr); }
+  .page .glanceTop { margin-bottom: 8px; }
+  .page .rowFlip > :first-child { order: 0; }
+}
+
+.page .rowMedia { width: 100%; }
+.page .stayCard { margin-top: 20px; text-align: left; }
