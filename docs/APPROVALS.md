@@ -11,13 +11,23 @@ connect" have their keys; networks under "Coming soon" are missing a key or an a
 Redirect / callback URL for every network: `https://poskoo.com/api/<network>/callback`
 (for example `https://poskoo.com/api/tiktok/callback`). Env variable names are in `.env.example`.
 
+Meta callback URLs (set them in the app dashboards):
+
+| App | Deauthorize / Uninstall callback | Data deletion callback |
+|---|---|---|
+| Instagram / Facebook Login for Business (Meta app, Basic settings and Instagram settings) | `https://poskoo.com/api/instagram/deauthorize` | `https://poskoo.com/api/instagram/data-deletion` |
+| Threads (Threads use case > Settings: Uninstall callback URL and Delete callback URL) | `https://poskoo.com/api/threads/deauthorize` | `https://poskoo.com/api/threads/data-deletion` |
+
+Both Threads routes verify the `signed_request` with `THREADS_APP_SECRET` and delete the Threads
+account data. The Data Deletion Instructions URL for every app is `https://poskoo.com/data-deletion`.
+
 ## 1. Needs an app review (apply first: these take days to weeks)
 
 | Network | Apply at | What to request | Env variables | Until approved |
 |---|---|---|---|---|
-| Instagram + Facebook Pages (Meta) | developers.facebook.com > your app > App Review | Business Verification of the company, then Advanced access for the permissions the code asks for. Facebook Login for Business flow: `instagram_basic`, `instagram_content_publish`, `instagram_manage_comments`, `instagram_manage_messages`, `pages_show_list`, `pages_read_engagement`, `pages_manage_metadata`, and `pages_manage_posts` (needed to publish to Facebook Pages). Instagram Login flow: `instagram_business_basic`, `instagram_business_content_publish`, `instagram_business_manage_comments`, `instagram_business_manage_messages`, `instagram_business_manage_insights` | `META_APP_ID`, `META_APP_SECRET`, `META_LOGIN_CONFIG_ID`, `META_WEBHOOK_VERIFY_TOKEN` | Only accounts added as testers of the Meta app can connect |
+| Instagram + Facebook Pages (Meta) | developers.facebook.com > your app > App Review | Business Verification of the company is **done** (Town Media Labs); next is Advanced access for the permissions the code asks for. Facebook Login for Business flow: `instagram_basic`, `instagram_content_publish`, `instagram_manage_comments`, `instagram_manage_messages`, `pages_show_list`, `pages_read_engagement`, `pages_manage_metadata`, and `pages_manage_posts` (needed to publish to Facebook Pages). `pages_manage_metadata` must also be ticked in the Facebook Login for Business configuration (`META_LOGIN_CONFIG_ID`): the Page webhook subscription needs it, and Settings shows an error when it is missing or the subscription fails. Instagram Login flow: `instagram_business_basic`, `instagram_business_content_publish`, `instagram_business_manage_comments`, `instagram_business_manage_messages`, `instagram_business_manage_insights` | `META_APP_ID`, `META_APP_SECRET`, `META_LOGIN_CONFIG_ID`, `META_WEBHOOK_VERIFY_TOKEN` | Only accounts added as testers of the Meta app can connect |
 | Threads (Meta) | Same Meta app > Threads use case | `threads_basic`, `threads_content_publish` | `THREADS_APP_ID`, `THREADS_APP_SECRET` | Testers only |
-| TikTok | developers.tiktok.com > your app > submit for audit | Content Posting API (Direct Post) with `user.info.basic`, `video.publish`, `video.upload`; verify the domain poskoo.com for photo posts | `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET` | Posts go out as private ("Only me") |
+| TikTok | developers.tiktok.com > your app > submit for audit | Content Posting API (Direct Post) with `user.info.basic`, `video.publish`, `video.upload`; verify the domain poskoo.com for photo posts. Posts sent to TikTok through the REST API or MCP are uploaded to the creator's TikTok inbox as drafts; the creator chooses privacy and publishes in the TikTok app. | `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET` | Posts go out as private ("Only me") |
 | TikTok Business | business-api.tiktok.com > developer app | Content publishing scope | `TIKTOK_BUSINESS_CLIENT_ID`, `TIKTOK_BUSINESS_CLIENT_SECRET` | Not available |
 | LinkedIn profile | linkedin.com/developers > your app > Products | "Share on LinkedIn" and "Sign In with LinkedIn using OpenID Connect" (usually granted at once) | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` | Not available |
 | LinkedIn Pages | Same app > Products > "Community Management API" (review form) | Posting as an organization | Above, plus `LINKEDIN_PAGES_ENABLED=1` | Profiles only, no company pages |
@@ -73,4 +83,6 @@ Redirect / callback URL for every network: `https://poskoo.com/api/<network>/cal
 Each review asks for the same material: a privacy policy URL (`/privacy`), terms (`/terms`), a data
 deletion URL (`/data-deletion`), a screen recording of the connect flow and of a post being
 published, and a test login. The reviewer walkthrough already in the app is at `/app/review-guide`
-(set `REVIEWER_EMAIL` / `REVIEWER_PASSWORD` for their login).
+(set `REVIEWER_EMAIL` / `REVIEWER_PASSWORD` for their login). To give that login a populated app
+(sample posts in the calendar, a paused sample Auto-DM rule, sample contacts; no connected account),
+run `DATABASE_URL=... REVIEWER_EMAIL=... node scripts/seed-reviewer.mjs` once (safe to re-run).
