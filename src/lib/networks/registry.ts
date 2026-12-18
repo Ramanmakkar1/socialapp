@@ -2,11 +2,11 @@
 import { safeFetch } from "@/lib/netGuard";
 import { NetworkAuthError, NETWORK_IDS, str, type Fetch, type NetAccount, type NetworkId, type PublishInput, type PublishOutcome, type TokenSet } from "@/lib/networks/common";
 import { BLUESKY_DEFAULT_SERVICE, blueskyInsights, createBlueskySession, jwtExpiresIn, publishToBluesky, refreshBlueskySession, replyToBluesky } from "@/lib/networks/bluesky";
-import { isLinkedInConfigured, publishToLinkedIn, refreshLinkedInToken } from "@/lib/networks/linkedin";
+import { commentOnLinkedIn, isLinkedInConfigured, linkedinInsights, publishToLinkedIn, refreshLinkedInToken } from "@/lib/networks/linkedin";
 import { mastodonInsights, publishToMastodon, replyToMastodon } from "@/lib/networks/mastodon";
-import { isPinterestConfigured, publishToPinterest, refreshPinterestToken } from "@/lib/networks/pinterest";
+import { isPinterestConfigured, pinterestInsights, publishToPinterest, refreshPinterestToken } from "@/lib/networks/pinterest";
 import { isTikTokConfigured, publishToTikTok, refreshTikTokToken } from "@/lib/networks/tiktok";
-import { isXConfigured, publishToX, refreshXToken } from "@/lib/networks/x";
+import { isXConfigured, publishToX, refreshXToken, replyOnX, xInsights } from "@/lib/networks/x";
 import { isGbpConfigured, publishToGbp, refreshGbpToken } from "@/lib/networks/gbp";
 import { publishReminder } from "@/lib/networks/reminderSend";
 import { publishToDevto, publishToDiscourse, publishToGhost, publishToHashnode, publishToListmonk, publishToWordPress } from "@/lib/networks/blogs";
@@ -98,9 +98,9 @@ export const NETWORKS: Record<NetworkId, NetworkAdapter> = {
   tiktok: { configured: isTikTokConfigured, publish: publishToTikTok, refresh: needsRefreshToken(refreshTikTokToken, "TikTok"), refreshSkewSec: 15 * 60 },
   bluesky: { configured: () => true, publish: publishToBluesky, reply: replyToBluesky, insights: blueskyInsights, refresh: refreshBluesky, refreshSkewSec: 10 * 60 },
   mastodon: { configured: () => true, publish: publishToMastodon, reply: replyToMastodon, insights: mastodonInsights, refreshSkewSec: 0 },
-  linkedin: { configured: isLinkedInConfigured, publish: publishToLinkedIn, refresh: needsRefreshToken(refreshLinkedInToken, "LinkedIn"), refreshSkewSec: 60 * 60 },
-  pinterest: { configured: isPinterestConfigured, publish: publishToPinterest, refresh: needsRefreshToken(refreshPinterestToken, "Pinterest"), refreshSkewSec: 60 * 60 },
-  x: { configured: isXConfigured, publish: publishToX, refresh: needsRefreshToken(refreshXToken, "X"), refreshSkewSec: 10 * 60 },
+  linkedin: { configured: isLinkedInConfigured, publish: publishToLinkedIn, reply: commentOnLinkedIn, insights: linkedinInsights, refresh: needsRefreshToken(refreshLinkedInToken, "LinkedIn"), refreshSkewSec: 60 * 60 },
+  pinterest: { configured: isPinterestConfigured, publish: publishToPinterest, insights: pinterestInsights, refresh: needsRefreshToken(refreshPinterestToken, "Pinterest"), refreshSkewSec: 60 * 60 },
+  x: { configured: isXConfigured, publish: publishToX, reply: replyOnX, insights: xInsights, refresh: needsRefreshToken(refreshXToken, "X"), refreshSkewSec: 10 * 60 },
   gbp: { configured: isGbpConfigured, publish: publishToGbp, refresh: needsRefreshToken(refreshGbpToken, "Google Business Profile"), refreshSkewSec: 5 * 60 },
   // Reminder channels (no posting API): an e-mail to the owner instead of a publish. Need no keys.
   ig_personal: { configured: () => true, publish: publishReminder, refreshSkewSec: 0 },

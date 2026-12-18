@@ -274,6 +274,8 @@ export type FailInfo = {
   raw?: string;
   /** Automatic retries already made (post_targets.attempt_count); enables retry for retry / rate_limit. */
   attempts?: number;
+  /** Earliest time the network allows another try (X 429 reset time); the retry waits at least until then. */
+  retryAt?: Date;
 };
 
 /**
@@ -296,9 +298,11 @@ export async function markTargetFailed(
   if (delay !== null) {
     await pool.query(
       `update socialapp.post_targets set status='retrying', error=$2, error_kind=$3, error_raw=$4,
-       attempt_count=attempt_count+1, next_retry_at=now() + ($5::bigint * interval '1 millisecond'),
+       attempt_count=attempt_count+1,
+       next_retry_at=greatest(now() + ($5::bigint * interval '1 millisecond'), $6::timestamptz),
        published_at=null, external_post_id=null where id=$1`,
-      [targetId, cleaned, kind, raw, delay],
+      // greatest() ignores null: without a reset time from the network this is the plain backoff.
+      [targetId, cleaned, kind, raw, delay, info.retryAt ?? null],
     );
     await refreshPostStatus(postId);
     return "retrying";
@@ -326,7 +330,7 @@ export async function failPublish(
 ): Promise<{ kind: PublishErrorKind; outcome: "failed" | "retrying" }> {
   const raw = cleanError(rawError, token);
   const c = classifyPublishError(platform, raw, hints);
-  const outcome = await markTargetFailed(row.id, row.post_id, c.message, token, { kind: c.kind, raw: c.raw, attempts: row.attempt_count ?? 0 });
+  const outcome = await markTargetFailed(row.id, row.post_id, c.message, token, { kind: c.kind, raw: c.raw, attempts: row.attempt_count ?? 0, retryAt: c.retryAt });
   return { kind: c.kind, outcome };
 }
 

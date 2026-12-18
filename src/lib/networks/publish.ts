@@ -26,7 +26,7 @@ export type ClaimedNetworkRow = {
   attempt_count?: number | null;
 };
 
-export type MarkFailedInfo = { kind?: PublishErrorKind; raw?: string; attempts?: number };
+export type MarkFailedInfo = { kind?: PublishErrorKind; raw?: string; attempts?: number; retryAt?: Date };
 
 export type NetworkPublishDeps = {
   claim: (limit: number, platform: NetworkId) => Promise<ClaimedNetworkRow[]>;
@@ -184,7 +184,7 @@ export async function publishNetworkTargets(limit: number, deps: NetworkPublishD
             const c = classifyPublishError(platform, outcome.error, outcome);
             if (c.kind === "refresh_token" || c.kind === "reconnect") await markExpired(account.id).catch(() => undefined);
             const message = c.kind === "refresh_token" ? reconnect(label) : c.message;
-            await deps.markFailed(row.id, row.post_id, message, token, { kind: c.kind, raw: c.raw, attempts: row.attempt_count ?? 0 });
+            await deps.markFailed(row.id, row.post_id, message, token, { kind: c.kind, raw: c.raw, attempts: row.attempt_count ?? 0, retryAt: c.retryAt });
             result.failed += 1;
           }
         } catch (err) {
