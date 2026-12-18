@@ -1340,3 +1340,5 @@
   .chipRow > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .chipRow a.chip, .chipRow span.chip { min-height: 44px; padding: .35rem .6rem; font-size: .8rem; line-height: 1.2; text-align: center; }
 }
+/* Reading pages (privacy, terms, help articles): the text column is centred under its centred hero. */
+.shell.shell.shell .prose { margin-inline: auto; }
