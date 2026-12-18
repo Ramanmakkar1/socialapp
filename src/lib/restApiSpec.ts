@@ -96,6 +96,38 @@ const postWriteProperties = {
     description: "YouTube details. `title` defaults to the first 100 characters of the caption. `madeForKids` (YouTube's \"made for kids\" question) has no default and is required to schedule, queue or publish a YouTube video.",
   },
   instagramFormat: { type: "string", enum: ["feed", "story"] },
+  thread: {
+    type: ["array", "null"],
+    maxItems: 25,
+    description:
+      "Extra parts sent after the main post from the same account, in order: replies in a thread on Threads, X, Bluesky, Mastodon, Misskey, Nostr, Telegram and Matrix; comments under the post on Instagram, Facebook, LinkedIn and Pixelfed. Other networks get the main post only. Each network's own length limit applies to every part, and some networks take fewer parts (Instagram 5). On PATCH, leave it out to keep the stored parts; `[]` or `null` removes them.",
+    items: {
+      oneOf: [
+        { type: "string" },
+        {
+          type: "object",
+          required: ["text"],
+          properties: {
+            text: str,
+            delayMinutes: { type: "integer", minimum: 0, maximum: 10080, description: "Wait this long after the part before it (the main post for the first part). Default 0." },
+          },
+        },
+      ],
+    },
+  },
+  repeat: {
+    type: ["object", "null"],
+    required: ["every"],
+    description:
+      "Post this again on a schedule. When one post of the series has gone out, the next one is created as a new scheduled post (its `repeatOf` is the first post's id); delete that post to stop the series. `null` = does not repeat. Needs a time (`scheduledAt`, or mode `queue` / `now`) unless the post is a draft.",
+    properties: {
+      every: { type: "string", enum: ["day", "week", "month"] },
+      interval: { type: "integer", minimum: 1, maximum: 12, description: "Every N days / weeks / months. Default 1." },
+      until: { type: ["string", "null"], format: "date", description: "Last day a post of the series may go out (in the workspace time zone)." },
+      count: { type: ["integer", "null"], minimum: 2, maximum: 365, description: "Total number of posts, the first one included. Use `until` or `count`, not both." },
+    },
+  },
+  shortenLinks: { type: ["boolean", "null"], description: "Shorten links in the caption and count their clicks (not on Instagram, YouTube or Pinterest). `null` = use the workspace setting." },
   scheduledAt: { ...dateTime, description: "When to publish (ISO 8601 with a time zone). Required for mode `schedule`." },
   mode: {
     type: "string",
@@ -403,6 +435,13 @@ export const REST_API_SPEC = {
             type: "array",
             items: { type: "object", properties: { type: { type: "string", enum: ["image", "video"] }, url: str, alt: nullable(str) } },
           },
+          thread: { type: "array", items: { type: "object", properties: { text: str, delayMinutes: { type: "integer" } } }, description: "Extra parts sent after the main post, in order." },
+          repeat: nullable({
+            type: "object",
+            properties: { every: { type: "string", enum: ["day", "week", "month"] }, interval: { type: "integer" }, until: nullable({ type: "string", format: "date" }), count: nullable({ type: "integer" }) },
+          }),
+          repeatOf: nullable({ ...uuid, description: "On the later posts of a repeat: the id of the first post of the series." }),
+          shortenLinks: nullable({ type: "boolean" }),
         },
       },
       PostSummary: { allOf: [ref("PostBase"), { type: "object", properties: { networks: { type: "array", items: network } } }] },
@@ -422,6 +461,20 @@ export const REST_API_SPEC = {
           warning: nullable(str),
           attempts: { type: "integer" },
           nextRetryAt: nullable(dateTime),
+          threadParts: {
+            type: "array",
+            description: "How each thread part did on this target (empty when the post has no thread or the network takes none). A failed part never re-sends the main post; the parts after it are skipped.",
+            items: {
+              type: "object",
+              properties: {
+                index: { type: "integer", description: "0 = the first part after the main post." },
+                status: { type: "string", enum: ["pending", "publishing", "published", "failed", "skipped"] },
+                remotePostId: nullable(str),
+                publishedAt: nullable(dateTime),
+                error: nullable(str),
+              },
+            },
+          },
         },
       },
       Post: { allOf: [ref("PostBase"), { type: "object", properties: { targets: { type: "array", items: ref("PostTarget") } } }] },

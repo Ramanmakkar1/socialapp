@@ -6,6 +6,8 @@
 // (src/lib/postMutations.ts), the media library (src/lib/mediaLibrary.ts) and nextQueueSlot. This
 // file only parses input, shapes output and applies the draft-only key rule; it adds no rules of
 // its own about what a valid post is.
+import { parseRepeatRule, repeatInputError, type RepeatRule } from "@/lib/repeatPosts";
+import { parseThread, threadInputError } from "@/lib/threadParts";
 import { query } from "@/lib/db";
 import { BRAND } from "@/lib/brand";
 import { buildContactQuery } from "@/lib/contactsQuery";
@@ -134,6 +136,10 @@ type PostRow = {
   ig_format?: string | null;
   dm_rule_id?: string | null;
   tags?: string[] | null;
+  thread?: unknown;
+  repeat_rule?: unknown;
+  repeat_parent_id?: string | null;
+  shorten_links?: boolean | null;
 };
 type TargetRow = {
   id: string;
@@ -171,7 +177,37 @@ function postOut(p: PostRow) {
     tags: Array.isArray(p.tags) ? p.tags : [],
     instagramFormat: p.ig_format === "story" ? "story" : "feed",
     media: mediaOut(p.media),
+    // Extra parts sent after the main post (thread replies / follow-up comments), in order.
+    thread: parseThread(p.thread).map((part) => ({ text: part.text, delayMinutes: part.delayMinutes })),
+    repeat: parseRepeatRule(p.repeat_rule),
+    // Set on the later posts of a repeat: the id of the first post of the series.
+    repeatOf: p.repeat_parent_id ?? null,
+    shortenLinks: typeof p.shorten_links === "boolean" ? p.shorten_links : null,
   };
+}
+
+type FollowupRow = { target_id: string; idx: number; status: string; external_id: string | null; error: string | null; published_at: string | null };
+
+/** How each thread part did on each target (empty when the post has no thread or the network takes none). */
+async function threadPartsByTarget(userId: string, postId: string): Promise<Map<string, unknown[]>> {
+  const out = new Map<string, unknown[]>();
+  let rows: FollowupRow[] = [];
+  try {
+    rows = await query<FollowupRow>(
+      `select f.target_id, f.idx, f.status, f.external_id, f.error, f.published_at
+       from socialapp.post_target_followups f join socialapp.post_targets t on t.id = f.target_id
+       join socialapp.scheduled_posts p on p.id = t.post_id where t.post_id=$1 and p.user_id=$2 order by f.target_id, f.idx`,
+      [postId, userId],
+    );
+  } catch {
+    // migration 070 not applied yet: no thread parts
+  }
+  for (const r of rows) {
+    const list = out.get(r.target_id) ?? [];
+    list.push({ index: r.idx, status: r.status, remotePostId: r.external_id ?? null, publishedAt: iso(r.published_at), error: r.error ?? null });
+    out.set(r.target_id, list);
+  }
+  return out;
 }
 
 function targetOut(t: TargetRow) {
@@ -212,7 +248,8 @@ async function loadPost(userId: string, postId: string): Promise<{ post: PostRow
 
 export async function getPost(userId: string, postId: string) {
   const { post, targets } = await loadPost(userId, postId);
-  return { ...postOut(post), targets: targets.map(targetOut) };
+  const parts = parseThread(post.thread).length > 0 ? await threadPartsByTarget(userId, postId) : new Map<string, unknown[]>();
+  return { ...postOut(post), targets: targets.map((t) => ({ ...targetOut(t), threadParts: parts.get(t.id) ?? [] })) };
 }
 
 function dateParam(params: URLSearchParams, name: string): string | null {
@@ -359,6 +396,29 @@ function modeField(body: Body): PostMode | undefined {
   return body.mode as PostMode;
 }
 
+/** thread: undefined = not sent; [] (or null) = no thread. */
+export function threadField(body: Body): unknown[] | undefined {
+  if (body.thread === undefined) return undefined;
+  const problem = threadInputError(body.thread);
+  if (problem) throw invalid(problem);
+  return body.thread === null ? [] : (body.thread as unknown[]);
+}
+
+/** repeat: undefined = not sent; null = does not repeat. */
+export function repeatField(body: Body): RepeatRule | null | undefined {
+  if (body.repeat === undefined) return undefined;
+  const problem = repeatInputError(body.repeat);
+  if (problem) throw invalid(problem);
+  return parseRepeatRule(body.repeat);
+}
+
+/** shortenLinks: undefined = not sent; null = follow the Settings default. */
+export function shortenLinksField(body: Body): boolean | null | undefined {
+  if (body.shortenLinks === undefined) return undefined;
+  if (body.shortenLinks !== null && typeof body.shortenLinks !== "boolean") throw invalid("shortenLinks must be true, false or null (null = use the Settings default).");
+  return body.shortenLinks as boolean | null;
+}
+
 function igFormatField(body: Body): "feed" | "story" | undefined {
   if (!has(body, "instagramFormat")) return undefined;
   if (body.instagramFormat !== "feed" && body.instagramFormat !== "story") throw invalid("instagramFormat must be feed or story.");
@@ -466,6 +526,9 @@ export async function createPost(api: ApiContext, body: Body): Promise<StoredRep
   const networkOptions = networkMap(body, "networkOptions");
   const youtube = youtubeField(body);
   const igFormat = igFormatField(body);
+  const thread = threadField(body);
+  const repeat = repeatField(body);
+  const shortenLinks = shortenLinksField(body);
   const scheduledAtIn = scheduledAtField(body) ?? null;
   const requestedMode: PostMode = modeField(body) ?? (scheduledAtIn ? "schedule" : "draft");
   if (requestedMode === "schedule" && !scheduledAtIn) throw invalid("scheduledAt is required when mode is schedule (use mode queue for the next free slot).");
@@ -505,6 +568,9 @@ export async function createPost(api: ApiContext, body: Body): Promise<StoredRep
     // TikTok from the API is always an inbox draft the creator finishes in TikTok (Content Sharing Guidelines).
     ...(apiNetOptions ? { netOptions: apiNetOptions } : {}),
     ...(accounts ? { accounts } : {}),
+    ...(thread ? { thread } : {}),
+    ...(repeat !== undefined ? { repeat } : {}),
+    ...(shortenLinks !== undefined ? { shortenLinks } : {}),
     ...(platforms.includes("youtube")
       ? {
           ytTitle: youtube?.title ?? caption.slice(0, 100),
@@ -543,6 +609,9 @@ export async function updatePost(api: ApiContext, postId: string, body: Body) {
   const networkOptions = networkMap(body, "networkOptions");
   const youtube = youtubeField(body);
   const igFormat = igFormatField(body);
+  const thread = threadField(body);
+  const repeat = repeatField(body);
+  const shortenLinks = shortenLinksField(body);
   const scheduledAtIn = scheduledAtField(body);
   const mode = modeField(body);
 
@@ -611,6 +680,10 @@ export async function updatePost(api: ApiContext, postId: string, body: Body) {
     igFormat: igFormat ?? (post.ig_format === "story" ? "story" : "feed"),
     netOptions,
     ...(Object.keys(accounts).length ? { accounts } : {}),
+    // Left out = the stored thread / repeat / link setting stay as they are (savePostForUser).
+    ...(thread ? { thread } : {}),
+    ...(repeat !== undefined ? { repeat } : {}),
+    ...(shortenLinks !== undefined ? { shortenLinks } : {}),
     ...(platforms.includes("youtube")
       ? {
           ytTitle: youtube?.title ?? yt?.title ?? caption.slice(0, 100),

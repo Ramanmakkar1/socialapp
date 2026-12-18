@@ -64,8 +64,8 @@ export type SavePostInput = {
   accounts?: Partial<Record<string, string[]>>;
   /**
    * Extra parts after the main post ([{text, media?, delayMinutes?}]): thread replies or follow-up
-   * comments on the networks that take them (src/lib/postChain.ts). undefined = leave as is on a
-   * draft re-save is NOT supported: the parts are rewritten with the targets, so send them every time.
+   * comments on the networks that take them (src/lib/postChain.ts).
+   * Left out on a re-save = keep the stored parts; [] or null = remove them.
    */
   thread?: unknown;
   /** Repeat rule ({every: day|week|month, interval, until, count}; null/undefined = no repeat). src/lib/repeatPosts.ts */
@@ -248,7 +248,15 @@ export async function savePostForUser(
     }
   }
 
-  const threadParts = parseThread(input.thread);
+  // No thread sent on a re-save (REST / MCP partial update): keep the stored parts. The targets and
+  // their follow-up rows are rewritten below, so "not sent" must not mean "drop the thread".
+  let threadIn = input.thread;
+  if (threadIn === undefined && input.draftId && UUID_RE.test(input.draftId)) {
+    threadIn = await query<{ thread: unknown }>("select to_jsonb(p)->'thread' as thread from socialapp.scheduled_posts p where p.id=$1 and p.user_id=$2", [input.draftId, userId])
+      .then((rows) => rows[0]?.thread ?? undefined)
+      .catch(() => undefined);
+  }
+  const threadParts = parseThread(threadIn);
   const threadProblem = threadError(platforms, threadParts, { mastodon: mastodonMax });
   if (threadProblem) return { ok: false, error: threadProblem };
   for (const part of threadParts) {

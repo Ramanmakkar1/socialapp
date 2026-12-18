@@ -127,3 +127,22 @@ export function describeRepeatRule(rule: RepeatRule | null): string {
   if (rule.until) text += `, until ${rule.until}`;
   return text;
 }
+
+/** Strict check for API callers (REST v1, MCP). null = fine; `null` input means "does not repeat". */
+export function repeatInputError(raw: unknown): string | null {
+  if (raw === null) return null;
+  if (typeof raw !== "object" || Array.isArray(raw)) return "repeat must be an object: { every, interval, until, count }, or null.";
+  const o = raw as Record<string, unknown>;
+  if (o.every !== "day" && o.every !== "week" && o.every !== "month") return "repeat.every must be day, week or month.";
+  if (o.interval !== undefined && (typeof o.interval !== "number" || !Number.isInteger(o.interval) || o.interval < 1 || o.interval > MAX_REPEAT_INTERVAL)) {
+    return `repeat.interval must be a whole number from 1 to ${MAX_REPEAT_INTERVAL}.`;
+  }
+  if (o.until !== undefined && o.until !== null && (typeof o.until !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(o.until) || Number.isNaN(Date.parse(`${o.until}T00:00:00Z`)))) {
+    return "repeat.until must be a date like 2027-01-31.";
+  }
+  if (o.count !== undefined && o.count !== null && (typeof o.count !== "number" || !Number.isInteger(o.count) || o.count < 2 || o.count > MAX_REPEAT_COUNT)) {
+    return `repeat.count must be a whole number from 2 to ${MAX_REPEAT_COUNT} (the first post included).`;
+  }
+  if (o.until && o.count) return "repeat takes until or count, not both.";
+  return null;
+}

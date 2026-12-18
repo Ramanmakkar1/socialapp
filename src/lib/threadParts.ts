@@ -81,3 +81,26 @@ export function threadDelayLabel(minutes: number): string {
   if (minutes % 60 === 0) return `${minutes / 60} hours later`;
   return `${minutes} minutes later`;
 }
+
+/**
+ * Strict check for API callers (REST v1, MCP): unlike parseThread, which quietly cleans composer
+ * input, this names the first thing that is wrong. null = fine. `null` / [] mean "no thread".
+ */
+export function threadInputError(raw: unknown): string | null {
+  if (raw === null) return null;
+  if (!Array.isArray(raw)) return "thread must be a list of parts: text, or { text, delayMinutes }.";
+  if (raw.length > MAX_THREAD_PARTS) return `thread can have up to ${MAX_THREAD_PARTS} parts after the main post.`;
+  for (let i = 0; i < raw.length; i += 1) {
+    const item = raw[i];
+    const row = typeof item === "string" ? { text: item } : obj(item);
+    if (typeof row.text !== "string" || row.text.trim() === "") return `thread[${i}].text is required.`;
+    const delay = row.delayMinutes;
+    if (delay !== undefined && (typeof delay !== "number" || !Number.isInteger(delay) || delay < 0 || delay > MAX_PART_DELAY_MINUTES)) {
+      return `thread[${i}].delayMinutes must be a whole number from 0 to ${MAX_PART_DELAY_MINUTES} (7 days).`;
+    }
+    if (row.media !== undefined && (!Array.isArray(row.media) || row.media.length > 4 || row.media.some((u) => typeof u !== "string"))) {
+      return `thread[${i}].media must be a list of up to 4 public https links.`;
+    }
+  }
+  return null;
+}

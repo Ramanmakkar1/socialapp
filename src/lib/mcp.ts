@@ -8,6 +8,8 @@
 import { query } from "@/lib/db";
 import { getPostPerformance } from "@/lib/analytics";
 import { cleanMediaUrls, ideaInsertStatement, normalizeIdeaStatus } from "@/lib/ideas";
+import { repeatInputError } from "@/lib/repeatPosts";
+import { threadInputError } from "@/lib/threadParts";
 import { ALLOWED_PLATFORMS, nextQueueSlot, savePostForUser, type SavePostInput } from "@/lib/savePost";
 import { API_TIKTOK_OPTIONS, forceTikTokInbox } from "@/lib/networks/options";
 import type { PlatformId } from "@/lib/platforms";
@@ -47,6 +49,29 @@ const CHANNEL_LIST = CHANNELS.join(", ");
 const DRAFT_NOTE =
   "With a draft-only API key (the default) posts are saved as drafts for the owner to review and schedule in Poskoo; keys with \"Allow publishing\" may schedule.";
 
+const THREAD_SCHEMA = {
+  type: "array",
+  maxItems: 25,
+  items: {
+    oneOf: [
+      { type: "string" },
+      { type: "object", properties: { text: { type: "string" }, delayMinutes: { type: "integer", minimum: 0, maximum: 10080 } }, required: ["text"] },
+    ],
+  },
+};
+const REPEAT_SCHEMA = {
+  type: "object",
+  properties: {
+    every: { type: "string", enum: ["day", "week", "month"] },
+    interval: { type: "integer", minimum: 1, maximum: 12 },
+    until: { type: "string" },
+    count: { type: "integer", minimum: 2, maximum: 365 },
+  },
+  required: ["every"],
+};
+const THREAD_NOTE =
+  "thread: extra parts sent after the main post from the same account, in order, as text or {text, delayMinutes} (replies in a thread on Threads, X, Bluesky, Mastodon and similar networks; comments under the post on Instagram, Facebook and LinkedIn; other networks get the main post only). repeat: {every: \"day\"|\"week\"|\"month\", interval, until: \"2027-01-31\" or count} posts it again on that schedule; each next post is created when the one before it has gone out. shortenLinks: true/false for this post's caption links.";
+
 export const MCP_TOOLS: McpTool[] = [
   {
     name: "list_channels",
@@ -73,7 +98,7 @@ export const MCP_TOOLS: McpTool[] = [
   {
     name: "create_post",
     description:
-      `Create a post in Poskoo. caption is required. channels: any of ${CHANNEL_LIST} (default: every connected channel; \"channel\" with one id also works). mediaUrls: up to 10 public https .jpg/.png/.mp4 links (a carousel, or one video). captions: optional per-network caption overrides, e.g. {\"x\": \"short version\"}. scheduleAt: an ISO time like 2026-12-01T09:00:00Z or \"next slot\" (the default) for the next free slot from the channel schedules. mode: \"draft\" or \"schedule\". mediaAssetIds: ids from list_media (this account's media library), attached after any mediaUrls with their saved alt text. ${DRAFT_NOTE} networkOptions passes per-network settings (e.g. {\"pinterest\": {\"boardId\": \"…\"}}); TikTok posts are always sent to the creator's TikTok inbox as drafts to finish in TikTok (TikTok options are ignored). ytTitle is required for YouTube, and ytMadeForKids (true/false, YouTube's \"made for kids\" question, no default) is required to schedule a YouTube video.`,
+      `Create a post in Poskoo. caption is required. channels: any of ${CHANNEL_LIST} (default: every connected channel; \"channel\" with one id also works). mediaUrls: up to 10 public https .jpg/.png/.mp4 links (a carousel, or one video). captions: optional per-network caption overrides, e.g. {\"x\": \"short version\"}. scheduleAt: an ISO time like 2026-12-01T09:00:00Z or \"next slot\" (the default) for the next free slot from the channel schedules. mode: \"draft\" or \"schedule\". mediaAssetIds: ids from list_media (this account's media library), attached after any mediaUrls with their saved alt text. ${DRAFT_NOTE} networkOptions passes per-network settings (e.g. {\"pinterest\": {\"boardId\": \"…\"}}); TikTok posts are always sent to the creator's TikTok inbox as drafts to finish in TikTok (TikTok options are ignored). ytTitle is required for YouTube, and ytMadeForKids (true/false, YouTube's \"made for kids\" question, no default) is required to schedule a YouTube video. ${THREAD_NOTE}`,
     inputSchema: {
       type: "object",
       properties: {
@@ -91,6 +116,9 @@ export const MCP_TOOLS: McpTool[] = [
         firstComment: { type: "string" },
         tags: { type: "array", items: { type: "string" } },
         networkOptions: { type: "object" },
+        thread: THREAD_SCHEMA,
+        repeat: REPEAT_SCHEMA,
+        shortenLinks: { type: "boolean" },
       },
       required: ["caption"],
       additionalProperties: false,
@@ -113,7 +141,7 @@ export const MCP_TOOLS: McpTool[] = [
   {
     name: "update_post",
     description:
-      `Edit a draft or scheduled post that has not started publishing. postId is required; every other field is optional and keeps its current value when left out (caption, channels, mediaUrls, captions — set a network to \"\" to drop its override — scheduleAt, ytTitle, ytMadeForKids, networkOptions; TikTok targets always go to the creator's TikTok inbox as drafts). mode \"schedule\" approves a draft (publishing keys only); mode \"draft\" unschedules a post. Draft-only keys can edit drafts only.`,
+      `Edit a draft or scheduled post that has not started publishing. postId is required; every other field is optional and keeps its current value when left out (caption, channels, mediaUrls, captions — set a network to \"\" to drop its override — scheduleAt, ytTitle, ytMadeForKids, networkOptions; TikTok targets always go to the creator's TikTok inbox as drafts). mode \"schedule\" approves a draft (publishing keys only); mode \"draft\" unschedules a post. Draft-only keys can edit drafts only. ${THREAD_NOTE} On update, thread [] removes the parts and repeat null stops the repeat.`,
     inputSchema: {
       type: "object",
       properties: {
@@ -127,6 +155,9 @@ export const MCP_TOOLS: McpTool[] = [
         ytTitle: { type: "string" },
         ytMadeForKids: { type: "boolean" },
         networkOptions: { type: "object" },
+        thread: THREAD_SCHEMA,
+        repeat: { ...REPEAT_SCHEMA, type: ["object", "null"] },
+        shortenLinks: { type: "boolean" },
       },
       required: ["postId"],
       additionalProperties: false,
@@ -393,6 +424,26 @@ export async function connectedChannels(userId: string): Promise<PlatformId[]> {
   return (ALLOWED_PLATFORMS as PlatformId[]).filter((p) => set.has(p));
 }
 
+/** thread / repeat / shortenLinks of create_post and update_post: only the keys that were sent. */
+function threadRepeatArgs(args: Record<string, unknown>): Pick<SavePostInput, "thread" | "repeat" | "shortenLinks"> | ArgError {
+  const out: Pick<SavePostInput, "thread" | "repeat" | "shortenLinks"> = {};
+  if (args.thread !== undefined) {
+    const problem = threadInputError(args.thread);
+    if (problem) return { error: problem };
+    out.thread = args.thread ?? [];
+  }
+  if (args.repeat !== undefined) {
+    const problem = repeatInputError(args.repeat);
+    if (problem) return { error: problem };
+    out.repeat = args.repeat;
+  }
+  if (args.shortenLinks !== undefined) {
+    if (typeof args.shortenLinks !== "boolean") return { error: "shortenLinks must be true or false." };
+    out.shortenLinks = args.shortenLinks;
+  }
+  return out;
+}
+
 function parseScheduleAt(args: Record<string, unknown>): { nextSlot: boolean; at: string | null } {
   const scheduleAt = str(args, "scheduleAt");
   const nextSlot = scheduleAt === null || /^next\s+slot$/i.test(scheduleAt);
@@ -412,6 +463,8 @@ async function createPost(userId: string, args: Record<string, unknown>, access:
   if (isArgError(captions)) return captions;
   const mode = modeArg(args);
   if (isArgError(mode)) return mode;
+  const extras = threadRepeatArgs(args);
+  if (isArgError(extras)) return extras;
   const allMedia = [...(media ?? []), ...library.urls];
   if (allMedia.length > 10) return { error: "Up to 10 media items per post (mediaUrls + mediaAssetIds)." };
 
@@ -445,6 +498,7 @@ async function createPost(userId: string, args: Record<string, unknown>, access:
     // TikTok from MCP is always an inbox draft the creator finishes in TikTok (Content Sharing Guidelines).
     ...(apiNetOptions ? { netOptions: apiNetOptions } : {}),
     ...(typeof args.ytMadeForKids === "boolean" ? { ytMadeForKids: args.ytMadeForKids } : {}),
+    ...extras,
   };
   const result = await savePostForUser(userId, input);
   if (!result.ok) return { error: result.error };
@@ -503,6 +557,9 @@ async function updatePost(userId: string, args: Record<string, unknown>, access:
   const mode = modeArg(args);
   if (isArgError(mode)) return mode;
 
+  const extras = threadRepeatArgs(args);
+  if (isArgError(extras)) return extras;
+
   const loaded = await loadPost(userId, postId);
   if (!loaded) return { error: "Post not found." };
   const { post, targets } = loaded;
@@ -552,6 +609,8 @@ async function updatePost(userId: string, args: Record<string, unknown>, access:
     dmRuleId: post.dm_rule_id,
     igFormat: post.ig_format === "story" ? "story" : "feed",
     netOptions,
+    // Left out = the stored thread / repeat / link setting stay as they are (savePostForUser).
+    ...extras,
     ...(platforms.includes("youtube")
       ? {
           ytTitle: str(args, "ytTitle") ?? yt?.title ?? (str(args, "caption") ?? post.caption).slice(0, 100),
