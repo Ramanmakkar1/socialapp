@@ -14,6 +14,7 @@ import { networkTargetError, normalizeNetOptions } from "@/lib/networks/validate
 import { scheduledMediaError } from "@/lib/mediaLifecycle";
 import { EXTRA_NETWORK_IDS } from "@/lib/networks/tokenNetworks";
 import { notifyApprovalRequested } from "@/lib/webhookDelivery";
+import { followupPlatforms, parseThread, threadError } from "@/lib/postChain";
 
 export const ALLOWED_PLATFORMS: PlatformId[] = [
   "instagram", "facebook", "threads", "youtube", "tiktok", "bluesky", "mastodon", "linkedin", "pinterest", "x", "gbp",
@@ -51,6 +52,12 @@ export type SavePostInput = {
    * for YouTube). A network left out goes to the user's oldest active account, as before.
    */
   accounts?: Partial<Record<string, string[]>>;
+  /**
+   * Extra parts after the main post ([{text, media?, delayMinutes?}]): thread replies or follow-up
+   * comments on the networks that take them (src/lib/postChain.ts). undefined = leave as is on a
+   * draft re-save is NOT supported: the parts are rewritten with the targets, so send them every time.
+   */
+  thread?: unknown;
 };
 
 export const YT_MADE_FOR_KIDS_ERROR = "Answer YouTube's question: is this video made for kids? (Required by YouTube before scheduling.)";
@@ -117,7 +124,7 @@ function platformLabel(platform: string): string {
 
 type MediaItem = { type: "image" | "video"; url: string; alt?: string };
 
-function parseMediaLink(
+export function parseMediaLink(
   trimmed: string,
 ): { ok: true; item: MediaItem } | { ok: false; error: string } {
   let parsed: URL;
@@ -233,6 +240,17 @@ export async function savePostForUser(
       return { ok: false, error: check.errors[0] ?? "Caption is too long." };
     }
   }
+
+  const threadParts = parseThread(input.thread);
+  const threadProblem = threadError(platforms, threadParts, { mastodon: mastodonMax });
+  if (threadProblem) return { ok: false, error: threadProblem };
+  for (const part of threadParts) {
+    for (const url of part.media) {
+      const parsed = parseMediaLink(url);
+      if (!parsed.ok) return { ok: false, error: `Thread part: ${parsed.error}` };
+    }
+  }
+  const chainPlatforms = new Set(followupPlatforms(platforms));
 
   const urlList =
     input.mediaUrls !== undefined
@@ -565,6 +583,11 @@ export async function savePostForUser(
       }
     }
 
+    // Thread parts (migration 070): kept on the post so a draft reopens with them.
+    if (threadParts.length > 0 || input.thread !== undefined) {
+      await client.query("update scheduled_posts set thread=$2::jsonb where id=$1", [id, threadParts.length > 0 ? JSON.stringify(threadParts) : null]);
+    }
+
     // Approval bookkeeping (migration 054): who asked, and whether they scheduled or queued it.
     if (status === "pending_approval") {
       await client.query(
@@ -595,18 +618,32 @@ export async function savePostForUser(
         const accountCols = account
           ? [account.socialAccountId, account.youtubeChannelId, true]
           : [null, null, false];
+        let targetId: string | undefined;
         if (isNetworkId(platform)) {
           const options = normalizeNetOptions(platform, input.netOptions?.[platform]);
-          await client.query(
-            "insert into post_targets (post_id, platform, caption_override, net_options, social_account_id, youtube_channel_id, account_locked) values ($1, $2, $3, $4::jsonb, $5, $6, $7)",
+          const inserted = await client.query<{ id: string }>(
+            "insert into post_targets (post_id, platform, caption_override, net_options, social_account_id, youtube_channel_id, account_locked) values ($1, $2, $3, $4::jsonb, $5, $6, $7) returning id",
             [id, platform, captionOverride, options ? JSON.stringify(options) : null, ...accountCols],
           );
-          continue;
+          targetId = inserted.rows[0]?.id;
+        } else {
+          const inserted = await client.query<{ id: string }>(
+            "insert into post_targets (post_id, platform, caption_override, yt_metadata, social_account_id, youtube_channel_id, account_locked) values ($1, $2, $3, $4, $5, $6, $7) returning id",
+            [id, platform, captionOverride, platform === "youtube" ? ytMetadata : null, ...accountCols],
+          );
+          targetId = inserted.rows[0]?.id;
         }
-        await client.query(
-          "insert into post_targets (post_id, platform, caption_override, yt_metadata, social_account_id, youtube_channel_id, account_locked) values ($1, $2, $3, $4, $5, $6, $7)",
-          [id, platform, captionOverride, platform === "youtube" ? ytMetadata : null, ...accountCols],
-        );
+        // One follow-up row per part on the networks that take them (others ignore the thread).
+        if (targetId && chainPlatforms.has(platform)) {
+          for (let idx = 0; idx < threadParts.length; idx += 1) {
+            const part = threadParts[idx];
+            const media = part.media.map((url) => (parseMediaLink(url) as { ok: true; item: MediaItem }).item);
+            await client.query(
+              "insert into post_target_followups (target_id, idx, text, media, delay_minutes) values ($1, $2, $3, $4::jsonb, $5)",
+              [targetId, idx, part.text, JSON.stringify(media), part.delayMinutes],
+            );
+          }
+        }
       }
     }
 

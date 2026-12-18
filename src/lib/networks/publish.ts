@@ -38,7 +38,8 @@ export type NetworkPublishDeps = {
   forceRefresh?: (account: NetAccount) => Promise<NetAccount>;
   ensureFresh?: (account: NetAccount) => Promise<NetAccount>;
   publish?: (platform: NetworkId, input: Parameters<(typeof NETWORKS)[NetworkId]["publish"]>[0]) => Promise<PublishOutcome>;
-  markPublished?: (targetId: string, externalId: string, accountId: string) => Promise<void>;
+  /** replyRef: what a thread reply to this post needs ({id, meta}); stored in post_targets.reply_ref. */
+  markPublished?: (targetId: string, externalId: string, accountId: string, replyRef?: { id: string; meta?: Record<string, unknown> }) => Promise<void>;
   markExpired?: (accountId: string) => Promise<void>;
   holdMedia?: (targetId: string) => Promise<void>;
   markReminded?: (targetId: string, accountId: string) => Promise<void>;
@@ -67,11 +68,11 @@ export async function forceRefreshAccount(account: NetAccount): Promise<NetAccou
   return refreshUnderLock(account.id, () => true, (a) => adapter.refresh!(a));
 }
 
-async function defaultMarkPublished(targetId: string, externalId: string, accountId: string): Promise<void> {
+async function defaultMarkPublished(targetId: string, externalId: string, accountId: string, replyRef?: { id: string; meta?: Record<string, unknown> }): Promise<void> {
   await getPool().query(
     `update socialapp.post_targets set status='published', external_post_id=$2, published_at=now(), error=null,
-     error_kind=null, error_raw=null, next_retry_at=null, social_account_id=$3 where id=$1`,
-    [targetId, externalId, accountId],
+     error_kind=null, error_raw=null, next_retry_at=null, social_account_id=$3, reply_ref=$4::jsonb where id=$1`,
+    [targetId, externalId, accountId, replyRef ? JSON.stringify(replyRef) : null],
   );
   await notifyPostTarget(targetId, "post.published"); // outgoing webhook; never throws
 }
@@ -173,7 +174,7 @@ export async function publishNetworkTargets(limit: number, deps: NetworkPublishD
             await deps.refreshPostStatus(row.post_id);
             result.reminded = (result.reminded ?? 0) + 1;
           } else if (outcome.ok) {
-            await markPublished(row.id, outcome.url ?? outcome.id, account.id);
+            await markPublished(row.id, outcome.url ?? outcome.id, account.id, { id: outcome.id, ...(outcome.meta ? { meta: outcome.meta } : {}) });
             if (outcome.mediaPending) await (deps.holdMedia ?? holdTargetMedia)(row.id);
             await deps.refreshPostStatus(row.post_id);
             result.published += 1;

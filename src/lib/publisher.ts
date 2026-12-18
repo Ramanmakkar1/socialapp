@@ -9,6 +9,7 @@ import { YouTubeAuthError, refreshYouTubeToken } from "@/lib/youtubeAuth";
 import { isNetworkId } from "@/lib/networks/common";
 import { publishNetworkTargets, type ClaimedNetworkRow, type NetworkPublishDeps } from "@/lib/networks/publish";
 import { NETWORKS } from "@/lib/networks/registry";
+import { publishDueFollowups } from "@/lib/postChain";
 import { expireReminders } from "@/lib/networks/reminderSend";
 import { releasePostMedia, releasePublishedMediaSweep } from "@/lib/mediaLifecycle";
 import { classifyPublishError, type PublishErrorKind } from "@/lib/publishErrors";
@@ -45,7 +46,16 @@ type AccountRow = {
   auth_type?: string | null;
 };
 
-export type PublishResult = { published: number; failed: number; skipped: number; recovered: number; /** Reminder e-mails sent (Instagram personal, Facebook Groups). */ reminded?: number };
+export type PublishResult = {
+  published: number;
+  failed: number;
+  skipped: number;
+  recovered: number;
+  /** Reminder e-mails sent (Instagram personal, Facebook Groups). */
+  reminded?: number;
+  /** Thread parts / follow-up comments sent and failed this run (src/lib/postChain.ts). */
+  followups?: { published: number; failed: number };
+};
 
 /** A claim older than this is treated as an interrupted run (worst real publish is ~10 min: video polling / 10-slide carousel). */
 export const STUCK_PUBLISHING_MS = 20 * 60 * 1000;
@@ -1215,6 +1225,14 @@ export async function publishDuePosts(limit = 20, opts: PublishSeam = {}): Promi
   result.published += more.published;
   result.failed += more.failed;
   if (more.reminded) result.reminded = more.reminded;
+
+  // Thread parts / follow-up comments whose main post is live and whose delay has passed.
+  try {
+    const chain = await publishDueFollowups(limit, { fetchImpl, ...(opts.sleep ? { sleep: opts.sleep } : {}), ...(opts.publish ? { publish: opts.publish } : {}) });
+    if (chain.published || chain.failed) result.followups = { published: chain.published, failed: chain.failed };
+  } catch (err) {
+    console.error("publisher: follow-ups failed", err instanceof Error ? err.message : err);
+  }
 
   // Reminder channels: close reminders nobody confirmed within the hold so their files can go.
   try {
