@@ -5,6 +5,7 @@ import { BRAND } from "@/lib/brand";
 import { isDbConfigured, query } from "@/lib/db";
 import PublicShell from "@/components/PublicShell";
 import s from "@/components/site.module.css";
+import l from "@/components/legal/legal.module.css";
 
 export const metadata = { title: "Data deletion status", robots: { index: false, follow: false } };
 
@@ -70,12 +71,12 @@ async function DeletionStatus({ searchParams }: StatusPageProps) {
       <nav aria-label="Breadcrumb" className={s.crumbs}>
         <Link href="/">Home</Link> / <Link href="/data-deletion">Data deletion</Link> / Status
       </nav>
-      <header className="hero">
+      <header className={l.head}>
         <p className="eyebrow">Data deletion</p>
         <h1>Data deletion status</h1>
       </header>
-      <section style={{ paddingTop: 40 }}>
-        <div className={s.prose}>
+      <section style={{ paddingTop: 24 }}>
+        <div className={l.card}>
           <form method="get" style={{ marginBottom: "28px" }}>
             <label htmlFor="code" style={{ display: "block", fontWeight: 600, marginBottom: "8px" }}>
               Confirmation code

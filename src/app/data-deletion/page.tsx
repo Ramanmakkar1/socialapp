@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { withSocial } from "@/lib/page-metadata";
 import Link from "next/link";
-import PublicShell from "@/components/PublicShell";
-import { AnimArt } from "@/components/AnimArt";
+import { LegalPage } from "@/components/legal/LegalPage";
+import h from "@/components/help/help.module.css";
 import s from "@/components/site.module.css";
 import { BRAND } from "@/lib/brand";
 import { ldJson } from "@/lib/tool-schema";
@@ -38,28 +38,33 @@ export const metadata: Metadata = withSocial({
 });
 export default function Page() {
   return (
-    <PublicShell className={`${s.sched} ${s.pub}`}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(jsonLd) }} />
-      <nav aria-label="Breadcrumb" className={s.crumbs}>
-        <Link href="/">Home</Link> / Data deletion
-      </nav>
-      <header className="hero">
-        <div className={s.heroText}>
-          <p className="eyebrow">Legal</p>
-          <h1>Delete your data</h1>
-        </div>
-        <div className="hero-art"><AnimArt hero name="legal" label="A calm creator holds a shield with a check mark next to a padlock, a key and a neat document" /></div>
-      </header>
-      <section style={{ paddingTop: 20 }}>
-        <div className={s.prose}>
-          <ol style={{ listStyle: "decimal" }}>
-            <li>In {BRAND.name}, open Settings → Connected accounts and click Disconnect, or</li>
-            <li>Remove {BRAND.name} from your Instagram settings (Settings → Website permissions → Apps and websites). Instagram tells us automatically and we delete your connected-account data. You get a confirmation code you can check on the <Link href="/data-deletion/status">deletion status page</Link>, or</li>
-            <li>Email {BRAND.supportEmail} from your account email asking us to delete everything.</li>
-          </ol>
+    <LegalPage
+      crumbs={
+        <nav aria-label="Breadcrumb" className={s.crumbs}>
+          <Link href="/">Home</Link> / Data deletion
+        </nav>
+      }
+      jsonLd={ldJson(jsonLd)}
+      title="Delete your data"
+    >
+      <ol className={h.steps}>
+        {[
+          <>In {BRAND.name}, open Settings → Connected accounts and click Disconnect, or</>,
+          <>Remove {BRAND.name} from your Instagram settings (Settings → Website permissions → Apps and websites). Instagram tells us automatically and we delete your connected-account data. You get a confirmation code you can check on the <Link href="/data-deletion/status">deletion status page</Link>, or</>,
+          <>Email {BRAND.supportEmail} from your account email asking us to delete everything.</>,
+        ].map((step, i) => (
+          <li key={i} className={h.step}>
+            <span className={h.stepNum} aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+            <div className={h.stepBody}><p>{step}</p></div>
+          </li>
+        ))}
+      </ol>
+      <div className={`${h.callout} ${h.tip}`}>
+        <span className={h.calloutIcon} aria-hidden="true">✓</span>
+        <div className={h.calloutBody}>
           <p>We delete your connected-account tokens, posts, messages and contacts within 30 days of the request.</p>
         </div>
-      </section>
-    </PublicShell>
+      </div>
+    </LegalPage>
   );
 }

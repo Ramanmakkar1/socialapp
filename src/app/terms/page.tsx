@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { withSocial } from "@/lib/page-metadata";
 import Link from "next/link";
-import PublicShell from "@/components/PublicShell";
-import { AnimArt } from "@/components/AnimArt";
+import { LegalPage, LegalSection } from "@/components/legal/LegalPage";
 import s from "@/components/site.module.css";
 import { BRAND } from "@/lib/brand";
 
@@ -35,27 +34,21 @@ const jsonLd = {
 
 export default function Page() {
   return (
-    <PublicShell className={`${s.sched} ${s.pub}`}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <nav aria-label="Breadcrumb" className={s.crumbs}>
-        <Link href="/">Home</Link> / Terms
-      </nav>
-      <header className="hero">
-        <div className={s.heroText}>
-          <p className="eyebrow">Legal</p>
-          <h1>Terms of service</h1>
-        </div>
-        <div className="hero-art"><AnimArt hero name="legal" label="A calm creator holds a shield with a check mark next to a padlock, a key and a neat document" /></div>
-      </header>
-      <section style={{ paddingTop: 20 }}>
-        <div className={s.prose}>
-          <p>By using {BRAND.name} you agree to follow the rules of every platform you connect (Instagram, Facebook, Threads and others) and to only send messages people have asked for, for example by commenting a keyword.</p>
-          <h2>Instagram and Meta</h2>
-          <p>When you connect Instagram, you allow {BRAND.name} to read your profile, posts, comments, messages and insights and to publish posts and send replies on your behalf, only for the features you turn on. Auto-DMs only go to people who commented or messaged you, inside the time window Instagram allows. You must follow Meta&apos;s Platform Terms and Instagram&apos;s Community Guidelines. See our <Link href="/privacy#instagram">privacy policy</Link> for how we store this data, and the <Link href="/data-deletion">data deletion page</Link> to disconnect and delete it.</p>
-          <p>You keep ownership of your content. You can cancel at any time. We may suspend accounts that send spam or break platform rules.</p>
-          <p>Contact: {BRAND.supportEmail}</p>
-        </div>
-      </section>
-    </PublicShell>
+    <LegalPage
+      crumbs={
+        <nav aria-label="Breadcrumb" className={s.crumbs}>
+          <Link href="/">Home</Link> / Terms
+        </nav>
+      }
+      jsonLd={JSON.stringify(jsonLd).replace(/</g, "\\u003c")}
+      title="Terms of service"
+      intro={<p>By using {BRAND.name} you agree to follow the rules of every platform you connect (Instagram, Facebook, Threads and others) and to only send messages people have asked for, for example by commenting a keyword.</p>}
+    >
+      <LegalSection title="Instagram and Meta">
+        <p>When you connect Instagram, you allow {BRAND.name} to read your profile, posts, comments, messages and insights and to publish posts and send replies on your behalf, only for the features you turn on. Auto-DMs only go to people who commented or messaged you, inside the time window Instagram allows. You must follow Meta&apos;s Platform Terms and Instagram&apos;s Community Guidelines. See our <Link href="/privacy#instagram">privacy policy</Link> for how we store this data, and the <Link href="/data-deletion">data deletion page</Link> to disconnect and delete it.</p>
+        <p>You keep ownership of your content. You can cancel at any time. We may suspend accounts that send spam or break platform rules.</p>
+        <p>Contact: {BRAND.supportEmail}</p>
+      </LegalSection>
+    </LegalPage>
   );
 }
