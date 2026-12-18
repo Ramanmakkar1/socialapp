@@ -102,7 +102,7 @@ test("FAQ answers use readable punctuation", () => {
     "Poskoo is one app that schedules social posts, sends automatic DMs to people who comment on Instagram, captures leads and tracks results.",
     // The networks answer is derived from the live channel registry (src/lib/platform-support.ts).
     "a: PLATFORMS_ANSWER,",
-    "Set a keyword such as GUIDE or LINK, and Poskoo sends your message in a DM to everyone who comments it, usually within a minute.",
+    "Set a keyword such as GUIDE or LINK, and Poskoo sends your message in a DM to everyone who comments it, usually within a few minutes.",
   ]) {
     assert.ok(faqBlock.includes(answer), `FAQ answer missing readable text: ${answer}`);
   }

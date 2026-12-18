@@ -81,7 +81,7 @@ const featuresFaqs = (aiReady: boolean) => [
   },
   {
     q: "How does Instagram comment-to-DM work?",
-    a: "Set a keyword such as GUIDE or LINK, and Poskoo sends your message in a DM to everyone who comments it, usually within a minute. You can capture an email first, add a follow gate and track clicks.",
+    a: "Set a keyword such as GUIDE or LINK, and Poskoo sends your message in a DM to everyone who comments it, usually within a few minutes. You can capture an email first, add a follow gate and track clicks.",
   },
   {
     q: "Does Poskoo include AI captions?",
