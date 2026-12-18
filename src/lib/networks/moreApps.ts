@@ -123,7 +123,7 @@ export async function exchangeDribbbleCode(code: string, fetchImpl: Fetch = fetc
     fetchImpl,
     15_000,
   );
-  if (!r.ok) throw new NetworkAuthError("exchange_failed", redact(`Dribbble token request failed (${r.status}) ${r.error}`, c.clientSecret, code), true);
+  if (!r.ok) throw new NetworkAuthError("exchange_failed", redact(`Dribbble token request failed (${r.status}) ${r.error}`, c.clientSecret, code), r.status === 400 || r.status === 401);
   return tokenSetFrom(r.json, "Dribbble");
 }
 
@@ -189,7 +189,8 @@ async function vkToken(body: Record<string, string>, fetchImpl: Fetch): Promise<
   const r = await call("https://id.vk.ru/oauth2/auth", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: form({ client_id: vkConfig().clientId, ...body }) }, fetchImpl, 15_000);
   if (!r.ok || r.json.error) {
     const err = r.ok ? str(r.json.error_description) || str(r.json.error) : r.error;
-    throw new NetworkAuthError("exchange_failed", redact(`VK token request failed: ${err}`, body.code, body.refresh_token), true);
+    // Dead only when VK refused the grant (an OAuth error / 400 / 401); a 5xx or timeout keeps the account.
+    throw new NetworkAuthError("exchange_failed", redact(`VK token request failed: ${err}`, body.code, body.refresh_token), r.ok || r.status === 400 || r.status === 401);
   }
   return { ...tokenSetFrom(r.json, "VK"), userId: str(r.json.user_id) };
 }
@@ -313,7 +314,7 @@ async function whopToken(body: Record<string, string>, fetchImpl: Fetch): Promis
   const r = await call(`${WHOP}/oauth/token`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ client_id: whopConfig().clientId, ...body }) }, fetchImpl, 15_000);
   if (!r.ok || r.json.error) {
     const err = r.ok ? str(r.json.error_description) || str(r.json.error) : r.error;
-    throw new NetworkAuthError("exchange_failed", redact(`Whop token request failed: ${err}`, body.code, body.refresh_token), true);
+    throw new NetworkAuthError("exchange_failed", redact(`Whop token request failed: ${err}`, body.code, body.refresh_token), r.ok || r.status === 400 || r.status === 401);
   }
   return tokenSetFrom(r.json, "Whop");
 }
@@ -386,7 +387,7 @@ export function meweAuthorizeUrl(state: string): string {
 export async function exchangeMeweLogin(loginRequestToken: string, fetchImpl: Fetch = fetch): Promise<TokenSet> {
   const c = meweConfig();
   const r = await call(`${c.host}/api/dev/token?loginRequestToken=${encodeURIComponent(loginRequestToken)}`, { method: "GET", headers: meweHeaders() }, fetchImpl, 15_000);
-  if (!r.ok) throw new NetworkAuthError("exchange_failed", redact(`MeWe token request failed (${r.status}) ${r.error}`, c.apiKey, loginRequestToken), true);
+  if (!r.ok) throw new NetworkAuthError("exchange_failed", redact(`MeWe token request failed (${r.status}) ${r.error}`, c.apiKey, loginRequestToken), r.status === 400 || r.status === 401);
   if (r.json.pending) throw new NetworkAuthError("exchange_failed", "Approve the login in MeWe first, then try again.");
   const token = str(r.json.apiToken);
   if (!token) throw new NetworkAuthError("exchange_failed", "MeWe returned no API token.");
@@ -452,10 +453,17 @@ async function ttbCall(path: string, init: RequestInit, fetchImpl: Fetch): Promi
   return { ok: true, data: obj(r.json.data) };
 }
 
+/** Business API codes that are temporary (rate limit, internal errors): never a dead token. */
+const TTB_TRANSIENT_CODES = [40100, 50000, 50002];
+
 async function ttbToken(path: string, body: Record<string, string>, fetchImpl: Fetch): Promise<TokenSet & { openId: string }> {
   const c = tiktokBusinessConfig();
   const r = await ttbCall(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ client_id: c.clientId, client_secret: c.clientSecret, ...body }) }, fetchImpl);
-  if (!r.ok) throw new NetworkAuthError("exchange_failed", redact(`TikTok Business token request failed: ${r.error}`, c.clientSecret, body.auth_code, body.refresh_token), true);
+  // Dead when TikTok refused the grant (an API code or 400/401); 5xx, timeouts and its rate limit (40100) keep the account.
+  if (!r.ok) {
+    const dead = r.code >= 0 ? !TTB_TRANSIENT_CODES.includes(r.code) : r.status === 400 || r.status === 401;
+    throw new NetworkAuthError("exchange_failed", redact(`TikTok Business token request failed: ${r.error}`, c.clientSecret, body.auth_code, body.refresh_token), dead);
+  }
   return { ...tokenSetFrom(r.data, "TikTok Business"), openId: str(r.data.open_id) };
 }
 
