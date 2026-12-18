@@ -98,3 +98,25 @@ export async function shortenCaptionLinks(input: ShortenCaptionInput): Promise<s
     return text;
   }
 }
+
+/**
+ * Publisher entry point: the text to send for one post target. Reads the post's toggle and the
+ * workspace setting only when the caption has a link and the network allows shortening, so most
+ * posts cost no extra query. Never throws.
+ */
+export async function captionForTarget(userId: string, postId: string, platform: string, text: string): Promise<string> {
+  if (!text || NO_SHORTEN_PLATFORMS.has(platform) || findCaptionUrls(text).every((u) => isOwnShortLink(u.url))) return text;
+  try {
+    const { query } = await import("@/lib/db");
+    const rows = await query<{ post: boolean | null; user: boolean | null }>(
+      `select p.shorten_links as post, u.shorten_links as "user"
+       from socialapp.scheduled_posts p join socialapp.users u on u.id = p.user_id
+       where p.id = $1 and p.user_id = $2`,
+      [postId, userId],
+    );
+    const enabled = rows[0] ? shouldShortenLinks(rows[0].user, rows[0].post) : false;
+    return await shortenCaptionLinks({ userId, postId, platform, text, enabled });
+  } catch {
+    return text; // columns missing before migration 085, db hiccup: post the caption as written
+  }
+}

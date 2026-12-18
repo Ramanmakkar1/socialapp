@@ -98,3 +98,23 @@ test("shortLinkForPost upserts on (post_id, target_url) and returns the stored c
     restore();
   }
 });
+
+test("captionForTarget reads the post / workspace toggles and shortens; no query without links", async () => {
+  let shortened = 0;
+  const { pool, calls } = createFakePool([
+    { match: /select p\.shorten_links as post, u\.shorten_links as "user"/, reply: (params) => [{ post: params[0] === "p-off" ? false : null, user: true }] },
+    { match: /insert into socialapp\.short_links/, reply: () => [{ code: `Code${++shortened}x` }] },
+  ]);
+  const restore = installFakePool(pool);
+  try {
+    const { captionForTarget } = await import("./captionLinks.ts");
+    assert.equal(await captionForTarget("u1", "p1", "x", "no links here"), "no links here");
+    assert.equal(calls.length, 0);
+    assert.equal(await captionForTarget("u1", "p1", "instagram", "https://example.com"), "https://example.com");
+    assert.equal(calls.length, 0);
+    assert.equal(await captionForTarget("u1", "p1", "x", "see https://example.com"), `see ${BRAND.url}/l/Code1x`);
+    assert.equal(await captionForTarget("u1", "p-off", "x", "see https://example.com"), "see https://example.com", "per-post off wins over the workspace setting");
+  } finally {
+    restore();
+  }
+});
