@@ -2,13 +2,14 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, BookOpen } from "lucide-react";
 import PublicShell from "@/components/PublicShell";
-import { AnimArt, ANIM_LABELS, type AnimName } from "@/components/AnimArt";
+import { AnimArt, type AnimName } from "@/components/AnimArt";
 import { BRAND } from "@/lib/brand";
 import { LIVE_PLATFORMS_TEXT } from "@/lib/platform-support";
 import { networkAvailability, availabilityPhrase } from "@/components/ChannelStatusNote";
 import { TOOLS, toolByHref, toolPlatform, type ToolEntry, type ToolIconName, type ToolPlatform } from "./registry";
 import { ToolIcon } from "./ToolIcon";
 import { RelatedToolsCarousel } from "./RelatedToolsCarousel";
+import { StepVisual, ToolHeroTile, bentoMocks, bentoVisuals, pickStepKinds } from "./ToolVisuals";
 import { faqJsonLd, howToJsonLd, ldJson, webAppJsonLd, webPageJsonLd, type AppCategory, type ToolFaq } from "./seo";
 import t from "./tools.module.css";
 
@@ -84,15 +85,6 @@ export function ctaForPlatform(config: ToolPageConfig): ToolPageConfig["cta"] {
   };
 }
 
-const DEFAULT_STEP_ART: AnimName[] = ["writing", "visual", "card-schedule"];
-// Step visuals vary with the kind of tool, so the rows do not look the same on every page.
-const STEP_ART_BY_CATEGORY: Record<string, AnimName[]> = {
-  create: ["writing", "feat-ai", "card-schedule"],
-  media: ["visual", "feat-calendar", "card-schedule"],
-  plan: ["feat-calendar", "analytics", "card-schedule"],
-  dm: ["developers", "card-dm", "feat-leads"],
-};
-
 /** Platform hubs that exist under /tools; the breadcrumb goes through one when the tool has it. */
 const PLATFORM_HUBS: Partial<Record<ToolPlatform, { name: string; path: string }>> = {
   instagram: { name: "Instagram tools", path: "/tools/instagram-tools" },
@@ -123,6 +115,7 @@ const ok = (
 
 export function ToolHero({ config }: { config: ToolPageConfig }) {
   const { h1 } = config;
+  const tool = toolByHref(config.path);
   return (
     <header className={`hero ${t.hero}`}>
       <span className="pill">{config.pill}</span>
@@ -148,8 +141,8 @@ export function ToolHero({ config }: { config: ToolPageConfig }) {
           Schedule posts with {BRAND.name} <span aria-hidden="true">→</span>
         </Link>
       </div>
-      <div className="hero-art">
-        <AnimArt hero name={config.art} label={config.artLabel} />
+      <div className={`hero-art ${t.heroArt}`}>
+        {tool ? <ToolHeroTile tool={tool} label={`${config.name}: the tool's icon with its network and category`} /> : <AnimArt hero name={config.art} label={config.artLabel} />}
       </div>
     </header>
   );
@@ -190,8 +183,9 @@ export function ToolCard({
   );
 }
 
-export function HowItWorks({ title, steps, category }: { title: string; steps: ToolPageConfig["steps"]; category?: string }) {
-  const fallback = (category && STEP_ART_BY_CATEGORY[category]) || DEFAULT_STEP_ART;
+export function HowItWorks({ title, steps, path, features = [] }: { title: string; steps: ToolPageConfig["steps"]; path: string; features?: ToolPageConfig["features"] }) {
+  const tool = toolByHref(path);
+  const kinds = pickStepKinds(steps, bentoMocks(features));
   return (
     <section id="how-to" className={`howSection ${t.section}`}>
       <div className="head">
@@ -202,7 +196,7 @@ export function HowItWorks({ title, steps, category }: { title: string; steps: T
         {steps.map((st, i) => (
           <li key={st.title} className="howStep">
             <div className={`howArt ${t.howArt}`}>
-              <AnimArt name={st.art ?? fallback[i % fallback.length]} label={st.artLabel ?? ANIM_LABELS[st.art ?? fallback[i % fallback.length]]} />
+              <StepVisual kind={kinds[i]} tool={tool} />
             </div>
             <span className="howNo">Step {i + 1}</span>
             <h3>{st.title}</h3>
@@ -214,7 +208,9 @@ export function HowItWorks({ title, steps, category }: { title: string; steps: T
   );
 }
 
-export function ToolFeatures({ title, features }: { title: string; features: ToolPageConfig["features"] }) {
+export function ToolFeatures({ title, features, path, steps = [] }: { title: string; features: ToolPageConfig["features"]; path?: string; steps?: ToolPageConfig["steps"] }) {
+  const tool = path ? toolByHref(path) : undefined;
+  const arts = bentoVisuals(features, tool, pickStepKinds(steps, bentoMocks(features)));
   return (
     <section className={t.section}>
       <div className="head">
@@ -222,9 +218,9 @@ export function ToolFeatures({ title, features }: { title: string; features: Too
         <h2>{title}</h2>
       </div>
       <div className="bento">
-        {features.map((f) => (
+        {features.map((f, i) => (
           <article key={f.title} className="bentoCard">
-            <div className="bentoArt"><AnimArt name={f.art} label={f.artLabel ?? ANIM_LABELS[f.art]} /></div>
+            <div className={`bentoArt ${t.bentoArt}`}>{arts[i]}</div>
             <h3>{f.title}</h3>
             <p>{f.text}</p>
           </article>
@@ -408,7 +404,7 @@ export function ToolPageTemplate({
       <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
         <defs>
           <symbol id="tool-ok" viewBox="0 0 18 18">
-            <circle cx="9" cy="9" r="9" fill="var(--green)" />
+            <circle cx="9" cy="9" r="9" fill="var(--poskoo-green)" />
             <path d="M5 9.3l2.6 2.5L13 6.4" stroke="#fff" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
           </symbol>
         </defs>
@@ -420,8 +416,8 @@ export function ToolPageTemplate({
         </ToolCard>
         {afterTool}
         {signupCta}
-        <HowItWorks title={config.stepsTitle} steps={config.steps} category={toolByHref(config.path)?.category} />
-        <ToolFeatures title={config.featuresTitle} features={config.features} />
+        <HowItWorks title={config.stepsTitle} steps={config.steps} path={config.path} features={config.features} />
+        <ToolFeatures title={config.featuresTitle} features={config.features} path={config.path} steps={config.steps} />
         <ToolGuide guide={config.guide} />
         {afterGuide}
         <ToolFaqSection title={config.faqTitle ?? `${config.name} FAQ`} faqs={config.faqs} />

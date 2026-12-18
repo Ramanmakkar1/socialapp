@@ -8,6 +8,7 @@ import { faqJsonLd, ldJson } from "@/components/tools/seo";
 import { toolSoftwareJsonLd } from "@/lib/tool-schema";
 import { networkAvailability, availabilityPhrase } from "@/components/ChannelStatusNote";
 import t from "@/components/tools/tools.module.css";
+import { hubGridStyle } from "@/components/tools/hubGrid";
 
 const PATH = "/tools/x-tools";
 
@@ -229,7 +230,7 @@ export default function XToolsPage() {
                 <h3>{group.title}</h3>
                 <p>{group.intro}</p>
               </div>
-              <ul className={t.grid}>
+              <ul className={t.grid} style={hubGridStyle(group.tools.length)}>
                 {group.tools.map((tool) => (
                   <li key={tool.href}>
                     <Link className={t.card} href={tool.href}>

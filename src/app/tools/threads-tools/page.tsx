@@ -6,6 +6,7 @@ import { AnimArt } from "@/components/AnimArt";
 import { ToolCta, ToolFaqSection, toolMetadata } from "@/components/tools/ToolPageTemplate";
 import { faqJsonLd, ldJson } from "@/components/tools/seo";
 import t from "@/components/tools/tools.module.css";
+import { hubGridStyle } from "@/components/tools/hubGrid";
 
 const PATH = "/tools/threads-tools";
 
@@ -122,7 +123,7 @@ export default function ThreadsToolsPage() {
             <p className="eyebrow">All seven tools</p>
             <h2 id="threads-tools-list">Threads tools for writing, checking and planning posts</h2>
           </div>
-          <ul className={t.grid}>
+          <ul className={t.grid} style={hubGridStyle(tools.length)}>
             {tools.map((tool) => (
               <li key={tool.href}>
                 <Link className={t.card} href={tool.href}>

@@ -1342,3 +1342,6 @@
 }
 /* Reading pages (privacy, terms, help articles): the text column is centred under its centred hero. */
 .shell.shell.shell .prose { margin-inline: auto; }
+/* Breadcrumbs: the separator ends each item, so a wrapped line never starts with "/". */
+.crumbs li > span[aria-hidden="true"] { display: none; }
+.crumbs li:not(:last-child)::after { content: "/" / ""; padding: 0 4px 0 6px; color: var(--poskoo-muted); }

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { GuideCover } from "./GuideCover";
+import { MockHelp } from "@/components/home/HomeMocks";
 import Link from "next/link";
 import { GUIDES_BY_DATE, GUIDE_CATEGORIES, categoryLabel, guidePath, readingMinutes, type GuideCategory, type GuideEntry } from "@/content/guides/registry";
 import g from "./guides.module.css";
@@ -81,6 +82,9 @@ export function GuidesDirectory() {
         ))}
         <li>
           <Link className={`${g.card} ${g.cardSoon}`} href="/help">
+            <div className={`${g.cardArt} ${g.helpArt}`}>
+              <MockHelp />
+            </div>
             <span className={g.chip}>Help center</span>
             <b>Step-by-step help for every network</b>
             <p>Short how-tos for scheduling on Instagram, Facebook, Threads, YouTube, Bluesky and more, plus auto-DM setup and fixes.</p>

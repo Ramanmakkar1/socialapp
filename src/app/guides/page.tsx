@@ -38,7 +38,7 @@ export default function GuidesPage() {
       <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
         <defs>
           <symbol id="tool-ok" viewBox="0 0 18 18">
-            <circle cx="9" cy="9" r="9" fill="var(--green)" />
+            <circle cx="9" cy="9" r="9" fill="var(--poskoo-green)" />
             <path d="M5 9.3l2.6 2.5L13 6.4" stroke="#fff" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
           </symbol>
         </defs>

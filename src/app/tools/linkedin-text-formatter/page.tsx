@@ -354,8 +354,8 @@ export default function LinkedInTextFormatterPage() {
             </li>
           </ul>
         </section>
-        <HowItWorks title={config.stepsTitle} steps={config.steps} />
-        <ToolFeatures title={config.featuresTitle} features={config.features} />
+        <HowItWorks title={config.stepsTitle} steps={config.steps} path={config.path} features={config.features} />
+        <ToolFeatures title={config.featuresTitle} features={config.features} path={config.path} steps={config.steps} />
         <ToolGuide guide={config.guide} />
         <ToolFaqSection title={config.faqTitle ?? `${config.name} FAQ`} faqs={config.faqs} />
         <section className={t.section} aria-labelledby="more-tools-title">

@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Search, SearchX } from "lucide-react";
+import { ChevronDown, Search, SearchX } from "lucide-react";
 import { TOOLS, TOOL_CATEGORIES, toolByHref, type ToolCategory } from "./registry";
 import { CategoryIcon, ToolIcon } from "./ToolIcon";
+import { hubGridStyle } from "./hubGrid";
 import t from "./tools.module.css";
 
 /** Editorial "start here" picks, matching the hub FAQ's "Which tool should I start with?" answer. */
@@ -31,6 +32,24 @@ export function ToolsDirectory() {
     [q, cat]
   );
   const filtered = cat !== "all" || q !== "";
+  // Phones get collapsible groups (first one open) so the page is not 120 cards long; every link stays in the
+  // HTML. Wider screens, a search or a filter show every group open.
+  const [closed, setClosed] = useState<Set<ToolCategory>>(new Set());
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 640px)");
+    const sync = () => {
+      const hash = window.location.hash.slice(1);
+      setClosed(mq.matches ? new Set(TOOL_CATEGORIES.slice(1).map((c) => c.id).filter((id) => id !== hash)) : new Set());
+    };
+    const open = () => {
+      const hash = window.location.hash.slice(1);
+      setClosed((prev) => { const next = new Set(prev); next.delete(hash as ToolCategory); return next; });
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    window.addEventListener("hashchange", open);
+    return () => { mq.removeEventListener("change", sync); window.removeEventListener("hashchange", open); };
+  }, []);
   const picks = PICKS.map((p) => ({ ...p, tool: toolByHref(p.href) })).filter((p) => p.tool !== undefined);
 
   return (
@@ -100,16 +119,27 @@ export function ToolsDirectory() {
         const list = visible.filter((tool) => tool.category === c.id);
         if (list.length === 0) return null;
         return (
-          <div key={c.id} id={c.id} className={t.group}>
-            <div className={t.groupHead}>
+          <details
+            key={c.id}
+            id={c.id}
+            className={t.group}
+            open={filtered || !closed.has(c.id)}
+            onToggle={(e) => {
+              const isOpen = e.currentTarget.open;
+              if (filtered || isOpen === !closed.has(c.id)) return;
+              setClosed((prev) => { const next = new Set(prev); if (isOpen) next.delete(c.id); else next.add(c.id); return next; });
+            }}
+          >
+            <summary className={t.groupHead}>
               <span className={`${t.groupIcon} ${t[`cat_${c.id}`]}`} aria-hidden="true">
                 <CategoryIcon category={c.id} />
               </span>
               <h2>{c.label}</h2>
               <span className={t.groupCount}>{list.length} tools</span>
               <p>{c.blurb}</p>
-            </div>
-            <ul className={t.grid}>
+              <ChevronDown className={t.groupChevron} size={20} aria-hidden="true" />
+            </summary>
+            <ul className={t.grid} style={hubGridStyle(list.length)}>
               {list.map((tool) => (
                 <li key={tool.href}>
                   <Link href={tool.href} className={`${t.card} ${t[`acc_${tool.category}`]}`}>
@@ -125,7 +155,7 @@ export function ToolsDirectory() {
                 </li>
               ))}
             </ul>
-          </div>
+          </details>
         );
       })}
       {visible.length === 0 && (
