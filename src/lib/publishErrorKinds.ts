@@ -30,3 +30,12 @@ export const KIND_SUMMARY: Record<PublishErrorKind, string> = {
   ambiguous: "The connection dropped while posting",
   unknown: "Publishing failed",
 };
+
+/**
+ * Is an answer to the request that CREATES a post unclear? No response (0) and 500 / 502 / 504 can
+ * arrive after the network took the post, so it must never be sent again automatically.
+ * 503 = the network refused before doing anything (safe to retry).
+ */
+export function isUnconfirmedStatus(status: number): boolean {
+  return status === 0 || (status >= 500 && status !== 503);
+}

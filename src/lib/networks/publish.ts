@@ -4,7 +4,7 @@ import { getPool } from "@/lib/db";
 import { NETWORK_IDS, NETWORK_LABEL, NetworkAuthError, mediaItems, obj, type NetAccount, type NetworkId, type PublishOutcome } from "@/lib/networks/common";
 import { NETWORKS } from "@/lib/networks/registry";
 import { holdTargetMedia } from "@/lib/mediaLifecycle";
-import { expiresWithin, loadActiveAccount, loadUserAccount, markAccountExpired, refreshUnderLock } from "@/lib/networks/store";
+import { expiresWithin, loadActiveAccount, loadUserAccount, markAccountExpired, refreshUnderLock, turnedOffReason } from "@/lib/networks/store";
 import { classifyPublishError, type PublishErrorKind } from "@/lib/publishErrors";
 import { markReminded } from "@/lib/networks/reminderSend";
 import { requirePlanFeature } from "@/lib/planFeatures";
@@ -130,7 +130,9 @@ export async function publishNetworkTargets(limit: number, deps: NetworkPublishD
             const message = row.social_account_id
               ? `The ${label} account picked for this post needs reconnecting. Reconnect it in Settings, then retry.`
               : `No ${label} account connected. Connect ${label} in Settings, then retry.`;
-            await deps.markFailed(row.id, row.post_id, message, token, { kind: "reconnect" });
+            // Connected but switched off in its preferences: say so (reconnecting would not help).
+            const off = await turnedOffReason(`The ${label} channel`, row.user_id, { platform, accountId: row.social_account_id });
+            await deps.markFailed(row.id, row.post_id, off ?? message, token, { kind: off ? "unknown" : "reconnect" });
             result.failed += 1;
             continue;
           }

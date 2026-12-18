@@ -13,7 +13,8 @@ import { publishDueFollowups } from "@/lib/postChain";
 import { captionForTarget } from "@/lib/captionLinks";
 import { expireReminders } from "@/lib/networks/reminderSend";
 import { releasePostMedia, releasePublishedMediaSweep } from "@/lib/mediaLifecycle";
-import { classifyPublishError, type PublishErrorKind } from "@/lib/publishErrors";
+import { turnedOffReason } from "@/lib/networks/store";
+import { classifyPublishError, isUnconfirmedStatus, type PublishErrorHints, type PublishErrorKind } from "@/lib/publishErrors";
 import { gaveUpNote, nextRetryDelayMs } from "@/lib/publishRetry";
 import { notifyPostTarget } from "@/lib/webhookDelivery";
 
@@ -168,19 +169,27 @@ async function publishCreationId(
   token: string,
   creationId: string,
   fetchImpl: typeof fetch = fetch,
-): Promise<{ ok: true; externalPostId: string } | { ok: false; error: string }> {
-  const publishRes = await fetchImpl(
-    `${base}/${encodeURIComponent(igUserId)}/media_publish`,
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
+): Promise<{ ok: true; externalPostId: string } | { ok: false; error: string; unconfirmed?: boolean }> {
+  // media_publish creates the post: no answer, or a 500 / 502 / 504, can arrive after Instagram took
+  // it, so those are flagged unconfirmed and never sent again automatically.
+  let publishRes: Response;
+  try {
+    publishRes = await fetchImpl(
+      `${base}/${encodeURIComponent(igUserId)}/media_publish`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ creation_id: creationId }),
+        signal: AbortSignal.timeout(PUBLISH_TIMEOUT_MS),
       },
-      body: JSON.stringify({ creation_id: creationId }),
-      signal: AbortSignal.timeout(PUBLISH_TIMEOUT_MS),
-    },
-  );
+    );
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    return { ok: false, error: cleanError(`network: ${message}`, token), unconfirmed: true };
+  }
   const publishText = await publishRes.text().catch(() => "");
   let publishBody: unknown = publishText;
   try {
@@ -195,6 +204,7 @@ async function publishCreationId(
         `HTTP ${publishRes.status}: ${metaMessage(publishBody, publishText)}`,
         token,
       ),
+      ...(isUnconfirmedStatus(publishRes.status) ? { unconfirmed: true } : {}),
     };
   }
   const externalPostId =
@@ -326,7 +336,7 @@ export async function failPublish(
   platform: string,
   rawError: string,
   token: string,
-  hints: { tokenDead?: boolean; status?: number } = {},
+  hints: PublishErrorHints = {},
 ): Promise<{ kind: PublishErrorKind; outcome: "failed" | "retrying" }> {
   const raw = cleanError(rawError, token);
   const c = classifyPublishError(platform, raw, hints);
@@ -383,7 +393,7 @@ export async function publishToInstagram(
   format: "feed" | "story" = "feed",
   fetchImpl: typeof fetch = fetch,
   wait: (ms: number) => Promise<void> = sleep,
-): Promise<{ ok: true; externalPostId: string } | { ok: false; error: string }> {
+): Promise<{ ok: true; externalPostId: string } | { ok: false; error: string; unconfirmed?: boolean }> {
   const igPath = `${encodeURIComponent(igUserId)}/media`;
 
   if (format === "story") {
@@ -914,7 +924,8 @@ export async function publishDuePosts(limit = 20, opts: PublishSeam = {}): Promi
     );
     const account = accounts.rows[0];
     if (!account?.access_token_enc) {
-      await markTargetFailed(row.id, row.post_id, row.social_account_id ? "The Instagram account picked for this post needs reconnecting. Reconnect it in Settings, then retry." : "No connected Instagram account. Connect Instagram in Settings, then retry.", token, { kind: "reconnect" });
+      const off = await turnedOffReason("The Instagram channel", row.user_id, { platform: "instagram", accountId: row.social_account_id });
+      await markTargetFailed(row.id, row.post_id, off ?? (row.social_account_id ? "The Instagram account picked for this post needs reconnecting. Reconnect it in Settings, then retry." : "No connected Instagram account. Connect Instagram in Settings, then retry."), token, { kind: off ? "unknown" : "reconnect" });
       result.failed += 1;
       continue;
     }
@@ -991,7 +1002,7 @@ export async function publishDuePosts(limit = 20, opts: PublishSeam = {}): Promi
       await refreshPostStatus(row.post_id);
       result.published += 1;
     } else {
-      const failed = await failPublish(row, "instagram", outcome.error, token);
+      const failed = await failPublish(row, "instagram", outcome.error, token, { unconfirmed: outcome.unconfirmed });
       // Expired or revoked token: flag the account so Settings shows a clear Reconnect prompt.
       if (failed.kind === "refresh_token" || failed.kind === "reconnect") await markSocialAccountExpired(account.id);
       result.failed += 1;
@@ -1020,14 +1031,17 @@ export async function publishDuePosts(limit = 20, opts: PublishSeam = {}): Promi
     );
     const account = accounts.rows[0];
     if (!account?.access_token_enc) {
+      // The Page is reached through its Instagram (Facebook login) account row.
+      const off = await turnedOffReason("The Facebook Page", row.user_id, { platform: "instagram", accountId: row.social_account_id });
       await markTargetFailed(
         row.id,
         row.post_id,
-        row.social_account_id
-          ? "The Facebook Page picked for this post needs reconnecting. Reconnect it in Settings, then retry."
-          : "No Facebook Page connected. Connect Instagram with Facebook login in Settings, then retry.",
+        off ??
+          (row.social_account_id
+            ? "The Facebook Page picked for this post needs reconnecting. Reconnect it in Settings, then retry."
+            : "No Facebook Page connected. Connect Instagram with Facebook login in Settings, then retry."),
         token,
-        { kind: "reconnect" },
+        { kind: off ? "unknown" : "reconnect" },
       );
       result.failed += 1;
       continue;
@@ -1077,7 +1091,7 @@ export async function publishDuePosts(limit = 20, opts: PublishSeam = {}): Promi
       await refreshPostStatus(row.post_id);
       result.published += 1;
     } else {
-      const failed = await failPublish(row, "facebook", outcome.error, token, { tokenDead: outcome.tokenDead });
+      const failed = await failPublish(row, "facebook", outcome.error, token, { tokenDead: outcome.tokenDead, unconfirmed: outcome.unconfirmed });
       // Expired or revoked Page token: flag the account so Settings shows a clear Reconnect prompt.
       if (failed.kind === "refresh_token" || failed.kind === "reconnect") await markSocialAccountExpired(account.id);
       result.failed += 1;
@@ -1102,14 +1116,16 @@ export async function publishDuePosts(limit = 20, opts: PublishSeam = {}): Promi
       );
       const account = accounts.rows[0];
       if (!account?.access_token_enc) {
+        const off = await turnedOffReason("The Threads channel", row.user_id, { platform: "threads", accountId: row.social_account_id });
         await markTargetFailed(
           row.id,
           row.post_id,
-          row.social_account_id
-            ? "The Threads account picked for this post needs reconnecting. Reconnect it in Settings, then retry."
-            : "No Threads account connected. Connect Threads in Settings, then retry.",
+          off ??
+            (row.social_account_id
+              ? "The Threads account picked for this post needs reconnecting. Reconnect it in Settings, then retry."
+              : "No Threads account connected. Connect Threads in Settings, then retry."),
           token,
-          { kind: "reconnect" },
+          { kind: off ? "unknown" : "reconnect" },
         );
         result.failed += 1;
         counted = true;
@@ -1153,9 +1169,11 @@ export async function publishDuePosts(limit = 20, opts: PublishSeam = {}): Promi
         result.published += 1;
       } else {
         const tokenDead = outcome.error === RECONNECT_MESSAGE;
-        // Threads flags HTTP 429 / 5xx as retryable; "Could not reach Threads" (no response) stays ambiguous.
-        const status = outcome.retryable && !outcome.error.startsWith("Could not reach") ? 503 : undefined;
-        const failed = await failPublish(row, "threads", outcome.error, token, { tokenDead, status });
+        // 429 = Threads' rate limit (long backoff). A 5xx on the container / status steps is retryable
+        // (nothing posted yet); "Could not reach Threads" (no response) stays ambiguous, and an unclear
+        // answer to threads_publish itself is unconfirmed: never sent again automatically.
+        const status = outcome.status === 429 ? 429 : outcome.retryable && !outcome.error.startsWith("Could not reach") ? 503 : undefined;
+        const failed = await failPublish(row, "threads", outcome.error, token, { tokenDead, status, unconfirmed: outcome.unconfirmed });
         counted = true;
         // Expired or revoked Threads token: flag the account so Settings shows a clear Reconnect prompt.
         if (failed.kind === "refresh_token" || failed.kind === "reconnect") await markSocialAccountExpired(account.id);
@@ -1191,14 +1209,16 @@ export async function publishDuePosts(limit = 20, opts: PublishSeam = {}): Promi
       );
       const channel = channels.rows[0];
       if (!channel?.refresh_token_enc) {
+        const off = await turnedOffReason("The YouTube channel", row.user_id, { youtubeChannelId: row.youtube_channel_id ?? null });
         await markTargetFailed(
           row.id,
           row.post_id,
-          row.youtube_channel_id
-            ? "The YouTube channel picked for this post needs reconnecting. Reconnect it in Settings, then retry."
-            : "No YouTube channel connected. Connect YouTube in Settings, then retry.",
+          off ??
+            (row.youtube_channel_id
+              ? "The YouTube channel picked for this post needs reconnecting. Reconnect it in Settings, then retry."
+              : "No YouTube channel connected. Connect YouTube in Settings, then retry."),
           token,
-          { kind: "reconnect" },
+          { kind: off ? "unknown" : "reconnect" },
         );
         result.failed += 1;
         continue;

@@ -264,7 +264,7 @@ export async function publishToGbp(input: PublishInput): Promise<PublishOutcome>
       signal: AbortSignal.timeout(30_000),
     });
   } catch (err) {
-    return { ok: false, error: `Could not reach Google: ${err instanceof Error ? err.message : String(err)}` };
+    return { ok: false, error: `Could not reach Google: ${err instanceof Error ? err.message : String(err)}`, status: 0 };
   }
   const body = await readBody(res);
   if (!res.ok) {
@@ -273,6 +273,9 @@ export async function publishToGbp(input: PublishInput): Promise<PublishOutcome>
       ok: false,
       error: redact(`Google Business Profile post failed (${res.status}): ${googleMessage(body) || "no message"}`, token),
       tokenDead: res.status === 401,
+      // localPosts is the call that creates the post: the classifier retries a 503 (refused, nothing
+      // posted) and never a 500 / 502 / 504 (may have been posted).
+      status: res.status,
     };
   }
   const json = obj(body);

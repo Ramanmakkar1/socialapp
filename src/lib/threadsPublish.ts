@@ -2,13 +2,23 @@
 // publisher yet). Needs a Threads user id (the connected account's Threads id) and a token
 // with the 'threads_publish' permission.
 
+import { isUnconfirmedStatus } from "@/lib/publishErrorKinds";
+
 export const THREADS_GRAPH = "https://graph.threads.net/v1.0";
 
 export const THREADS_CAPTION_MAX = 500;
 
 export type ThreadsPublishOutcome =
   | { ok: true; id: string }
-  | { ok: false; error: string; retryable: boolean; /** HTTP status when Threads answered; 0 = no response. */ status?: number };
+  | {
+      ok: false;
+      error: string;
+      retryable: boolean;
+      /** HTTP status when Threads answered; 0 = no response. */
+      status?: number;
+      /** threads_publish got 500 / 502 / 504 or no answer: the post may be live, never re-send automatically. */
+      unconfirmed?: boolean;
+    };
 
 export const RECONNECT_MESSAGE = "Threads connection expired, reconnect Threads in Settings";
 const PERMISSION_MESSAGE =
@@ -121,6 +131,8 @@ export async function publishToThreads(opts: {
     return body;
   };
 
+  // True once threads_publish (the call that creates the post) has been sent.
+  let publishing = false;
   try {
     // (a) create the container
     const createRes = await fetchImpl(`${THREADS_GRAPH}/${encodeURIComponent(threadsUserId)}/threads`, {
@@ -174,6 +186,7 @@ export async function publishToThreads(opts: {
 
     // (c) text/image: short wait (Meta recommends it), then publish
     await sleep(1000);
+    publishing = true;
     const publishRes = await fetchImpl(
       `${THREADS_GRAPH}/${encodeURIComponent(threadsUserId)}/threads_publish`,
       {
@@ -182,7 +195,10 @@ export async function publishToThreads(opts: {
         body: form([["creation_id", creationId]]),
       }
     );
-    if (!publishRes.ok) return await graphFailure(publishRes, accessToken);
+    if (!publishRes.ok) {
+      const failure = await graphFailure(publishRes, accessToken);
+      return !failure.ok && isUnconfirmedStatus(publishRes.status) ? { ...failure, retryable: false, unconfirmed: true } : failure;
+    }
     const publishData = (await publishRes.json().catch(() => ({}))) as { id?: unknown };
     const id = typeof publishData.id === "string" ? publishData.id : null;
     return id
@@ -190,7 +206,7 @@ export async function publishToThreads(opts: {
       : { ok: false, error: stripToken("Threads publish returned no id", accessToken), retryable: false };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    return { ok: false, error: stripToken(`Could not reach Threads: ${message}`, accessToken), retryable: true, status: 0 };
+    return { ok: false, error: stripToken(`Could not reach Threads: ${message}`, accessToken), retryable: !publishing, status: 0, ...(publishing ? { unconfirmed: true } : {}) };
   }
 }
 

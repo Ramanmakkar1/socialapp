@@ -117,6 +117,15 @@ async function tiktokApi(path: string, token: string, body: unknown, fetchImpl: 
   return { ok: true, data: obj(json.data), raw };
 }
 
+/**
+ * The HTTP status for the publish-error classifier, only when TikTok gave no error code of its own
+ * (a bare 5xx / 429, or no response): 503 retries, 500 / 502 / 504 and a dropped connection never
+ * do. TikTok's own codes (rate_limit_exceeded, spam_risk_*, ...) keep being classified by name.
+ */
+function httpStatus(r: { status: number; code: string }): { status?: number } {
+  return r.code === "http_error" || r.code === "network" ? { status: r.status } : {};
+}
+
 export type TikTokUser = { openId: string; displayName: string; avatarUrl: string | null };
 
 export async function fetchTikTokUser(token: string, fetchImpl: Fetch = fetch): Promise<TikTokUser> {
@@ -141,9 +150,9 @@ export type TikTokCreatorInfo = {
 export async function queryCreatorInfo(
   token: string,
   fetchImpl: Fetch = fetch,
-): Promise<{ ok: true; info: TikTokCreatorInfo } | { ok: false; error: string; tokenDead?: boolean }> {
+): Promise<{ ok: true; info: TikTokCreatorInfo } | { ok: false; error: string; tokenDead?: boolean; status?: number }> {
   const r = await tiktokApi("/v2/post/publish/creator_info/query/", token, {}, fetchImpl);
-  if (!r.ok) return { ok: false, error: tiktokErrorMessage(r.code, r.message), tokenDead: isTokenDead(r.code) };
+  if (!r.ok) return { ok: false, error: tiktokErrorMessage(r.code, r.message), tokenDead: isTokenDead(r.code), ...httpStatus(r) };
   const d = r.data;
   const options = Array.isArray(d.privacy_level_options)
     ? d.privacy_level_options.filter((v): v is TikTokPrivacy => PRIVACY_VALUES.includes(v as TikTokPrivacy))
@@ -253,7 +262,7 @@ export async function pollTikTokStatus(
   publishId: string,
   fetchImpl: Fetch,
   sleep: (ms: number) => Promise<void>,
-): Promise<{ ok: true; postId: string | null; pending?: boolean } | { ok: false; error: string; tokenDead?: boolean }> {
+): Promise<{ ok: true; postId: string | null; pending?: boolean } | { ok: false; error: string; tokenDead?: boolean; status?: number }> {
   for (let i = 0; i < STATUS_POLLS; i += 1) {
     const r = await tiktokApi("/v2/post/publish/status/fetch/", token, { publish_id: publishId }, fetchImpl);
     if (!r.ok) {
@@ -261,7 +270,7 @@ export async function pollTikTokStatus(
         await sleep(STATUS_INTERVAL_MS);
         continue;
       }
-      return { ok: false, error: tiktokErrorMessage(r.code, r.message), tokenDead: isTokenDead(r.code) };
+      return { ok: false, error: tiktokErrorMessage(r.code, r.message), tokenDead: isTokenDead(r.code), ...httpStatus(r) };
     }
     const status = str(r.data.status);
     if (status === "PUBLISH_COMPLETE" || status === "SEND_TO_USER_INBOX") {
@@ -336,7 +345,7 @@ export async function publishToTikTok(input: PublishInput): Promise<PublishOutco
     if (isOwnMediaUrl(video.url)) {
       init = await tiktokApi(path, token, { ...(postInfo ? { post_info: postInfo } : {}), source_info: { source: "PULL_FROM_URL", video_url: video.url } }, fetchImpl);
       if (!init.ok && init.code !== "url_ownership_unverified") {
-        return { ok: false, error: tiktokErrorMessage(init.code, init.message), tokenDead: isTokenDead(init.code) };
+        return { ok: false, error: tiktokErrorMessage(init.code, init.message), tokenDead: isTokenDead(init.code), ...httpStatus(init) };
       }
       if (!init.ok) init = null; // domain not verified (yet): fall back to FILE_UPLOAD
     }
@@ -353,7 +362,7 @@ export async function publishToTikTok(input: PublishInput): Promise<PublishOutco
         },
         fetchImpl,
       );
-      if (!up.ok) return { ok: false, error: tiktokErrorMessage(up.code, up.message), tokenDead: isTokenDead(up.code) };
+      if (!up.ok) return { ok: false, error: tiktokErrorMessage(up.code, up.message), tokenDead: isTokenDead(up.code), ...httpStatus(up) };
       const uploadUrl = str(up.data.upload_url);
       if (!uploadUrl) return { ok: false, error: "TikTok returned no upload URL." };
       const failed = await uploadChunks(uploadUrl, file.bytes, videoMime(file.contentType, video.url), fetchImpl);
@@ -378,7 +387,7 @@ export async function publishToTikTok(input: PublishInput): Promise<PublishOutco
       },
       fetchImpl,
     );
-    if (!r.ok) return { ok: false, error: tiktokErrorMessage(r.code, r.message), tokenDead: isTokenDead(r.code) };
+    if (!r.ok) return { ok: false, error: tiktokErrorMessage(r.code, r.message), tokenDead: isTokenDead(r.code), ...httpStatus(r) };
     publishId = str(r.data.publish_id);
   }
   if (!publishId) return { ok: false, error: "TikTok returned no publish id." };

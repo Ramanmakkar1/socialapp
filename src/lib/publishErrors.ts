@@ -7,7 +7,7 @@
 import { NETWORK_LABEL, isNetworkId } from "@/lib/networks/common";
 import type { PublishErrorKind } from "@/lib/publishErrorKinds";
 
-export { failureAction, KIND_SUMMARY, type FailureAction, type PublishErrorKind } from "@/lib/publishErrorKinds";
+export { failureAction, isUnconfirmedStatus, KIND_SUMMARY, type FailureAction, type PublishErrorKind } from "@/lib/publishErrorKinds";
 
 export type ClassifiedError = {
   kind: PublishErrorKind;
@@ -108,6 +108,9 @@ const RULES: Partial<Record<string, Rule[]>> = {
     r("access_token_invalid", "refresh_token", "Your TikTok access expired. Reconnect TikTok in Settings."),
     r(/scope_not_authorized|scope_permission_missed/, "reconnect", "TikTok permissions are missing. Reconnect TikTok and allow every permission."),
     r("reached_active_user_cap", "reconnect", "TikTok's daily user limit for Poskoo was reached. Reconnect TikTok tomorrow."),
+    // The adapter's own wording for these two codes (tiktokErrorMessage, src/lib/networks/tiktok.ts).
+    r("daily posting limit for this account is reached", "rate_limit", "TikTok's daily post limit is reached for this account."),
+    r("blocked this account from posting through apps", "bad_body", "TikTok has banned this account from posting."),
     r("spam_risk_too_many_posts", "rate_limit", "TikTok's daily post limit is reached for this account."),
     r("spam_risk_too_many_pending_share", "rate_limit", "TikTok allows 5 pending posts per 24 hours. Check the TikTok app inbox, then wait."),
     r("spam_risk_user_banned_from_posting", "bad_body", "TikTok has banned this account from posting."),
@@ -276,17 +279,37 @@ function withLabel(platform: string, msg: string): string {
   return msg.includes(name) ? msg : `${name}: ${msg}`;
 }
 
+export type PublishErrorHints = {
+  tokenDead?: boolean;
+  status?: number;
+  /**
+   * The request that CREATES the post (Instagram media_publish, a Facebook Page post, Threads
+   * threads_publish) answered 500 / 502 / 504 or not at all: the network may have taken the post, so
+   * it is never sent again automatically. Errors on earlier steps (containers, uploads, status polls)
+   * leave this unset and may retry.
+   */
+  unconfirmed?: boolean;
+};
+
+export function unconfirmedMessage(platform: string): string {
+  const name = label(platform);
+  return `${name} did not confirm the post, so it may or may not be live. Check ${name} first; press Retry only if the post isn't there (retrying could post it twice).`;
+}
+
 /**
  * Classify a raw publish error. `tokenDead` is the adapter's own verdict (an explicit 401 / revoked
  * token): when nothing more specific matches it wins over the generic rules.
  */
-export function classifyPublishError(platform: string, raw: string, opts: { tokenDead?: boolean; status?: number } = {}): ClassifiedError {
+export function classifyPublishError(platform: string, raw: string, opts: PublishErrorHints = {}): ClassifiedError {
   const c = classifyInner(platform, raw ?? "", opts);
   const retryAt = c.kind === "rate_limit" ? resetTimeFromError(c.raw) : undefined;
   return retryAt ? { ...c, retryAt } : c;
 }
 
-function classifyInner(platform: string, text: string, opts: { tokenDead?: boolean; status?: number }): ClassifiedError {
+function classifyInner(platform: string, text: string, opts: PublishErrorHints): ClassifiedError {
+  // The call that creates the post got no clear answer: the post may be live. Checked before every
+  // text rule, because Meta's "unknown error" texts would otherwise read as a safe retry.
+  if (opts.unconfirmed) return { kind: "ambiguous", message: unconfirmedMessage(platform), raw: text };
   for (const rule of RULES[platform] ?? []) {
     if (hit(rule, text)) return { kind: rule.k, message: withLabel(platform, rule.msg), raw: text };
   }

@@ -4,12 +4,21 @@
 // keeps Facebook disabled.
 
 import { FB_GRAPH } from "@/lib/graphHost";
+import { isUnconfirmedStatus } from "@/lib/publishErrorKinds";
 
 export type FbMedia = { type: "image" | "video"; url: string };
 
 export type FbPublishOutcome =
   | { ok: true; postId: string }
-  | { ok: false; error: string; tokenDead: boolean };
+  | {
+      ok: false;
+      error: string;
+      tokenDead: boolean;
+      /** HTTP status when Facebook answered; 0 = no response. */
+      status?: number;
+      /** The call that creates the post got 500 / 502 / 504 or no answer: it may be live, never re-send automatically. */
+      unconfirmed?: boolean;
+    };
 
 export const FB_PUBLISH_SCOPE = "pages_manage_posts";
 
@@ -90,8 +99,10 @@ function stripToken(message: string, token: string): string {
 /** Read a non-2xx Graph response: error.message, and code 190 / HTTP 401 mean the token is dead. */
 async function graphFailure(
   res: Response,
-  token: string
-): Promise<{ ok: false; error: string; tokenDead: boolean }> {
+  token: string,
+  /** The failed request was the one that creates the post (not an unpublished album photo). */
+  creatingPost = false
+): Promise<{ ok: false; error: string; tokenDead: boolean; status: number; unconfirmed?: boolean }> {
   let message = "";
   let code: number | undefined;
   try {
@@ -110,6 +121,8 @@ async function graphFailure(
     ok: false,
     error: stripToken(withCode, token),
     tokenDead: code === 190 || res.status === 401,
+    status: res.status,
+    ...(creatingPost && isUnconfirmedStatus(res.status) ? { unconfirmed: true } : {}),
   };
 }
 
@@ -141,10 +154,17 @@ export async function publishToFacebookPage(
       body: form(entries),
     });
 
+  // Requests that create the post (everything except an album's unpublished photos).
+  let creatingPost = false;
+  const publish = (path: string, entries: Array<[string, string]>) => {
+    creatingPost = true;
+    return post(path, entries);
+  };
+
   try {
     if (plan.kind === "text") {
-      const res = await post("/feed", [["message", caption]]);
-      if (!res.ok) return graphFailure(res, pageToken);
+      const res = await publish("/feed", [["message", caption]]);
+      if (!res.ok) return graphFailure(res, pageToken, true);
       const data = (await res.json().catch(() => ({}))) as { post?: unknown; id?: unknown };
       const postId =
         typeof data.post === "string" ? data.post : typeof data.id === "string" ? data.id : null;
@@ -154,12 +174,12 @@ export async function publishToFacebookPage(
     }
 
     if (plan.kind === "photo") {
-      const res = await post("/photos", [
+      const res = await publish("/photos", [
         ["url", plan.images[0]],
         ["caption", caption],
         ["published", "true"],
       ]);
-      if (!res.ok) return graphFailure(res, pageToken);
+      if (!res.ok) return graphFailure(res, pageToken, true);
       const data = (await res.json().catch(() => ({}))) as { post_id?: unknown; id?: unknown };
       const postId =
         typeof data.post_id === "string"
@@ -179,7 +199,7 @@ export async function publishToFacebookPage(
           ["url", url],
           ["published", "false"],
         ]);
-        if (!res.ok) return graphFailure(res, pageToken);
+        if (!res.ok) return graphFailure(res, pageToken, false);
         const data = (await res.json().catch(() => ({}))) as { id?: unknown };
         if (typeof data.id !== "string") {
           return {
@@ -192,8 +212,8 @@ export async function publishToFacebookPage(
       }
       const entries: Array<[string, string]> = [["message", caption]];
       ids.forEach((id, i) => entries.push([`attached_media[${i}]`, JSON.stringify({ media_fbid: id })]));
-      const res = await post("/feed", entries);
-      if (!res.ok) return graphFailure(res, pageToken);
+      const res = await publish("/feed", entries);
+      if (!res.ok) return graphFailure(res, pageToken, true);
       const data = (await res.json().catch(() => ({}))) as { post?: unknown; id?: unknown };
       const postId =
         typeof data.post === "string" ? data.post : typeof data.id === "string" ? data.id : null;
@@ -203,11 +223,11 @@ export async function publishToFacebookPage(
     }
 
     // video
-    const res = await post("/videos", [
+    const res = await publish("/videos", [
       ["file_url", plan.video as string],
       ["description", caption],
     ]);
-    if (!res.ok) return graphFailure(res, pageToken);
+    if (!res.ok) return graphFailure(res, pageToken, true);
     const data = (await res.json().catch(() => ({}))) as { id?: unknown };
     const postId = typeof data.id === "string" ? data.id : null;
     return postId
@@ -219,6 +239,8 @@ export async function publishToFacebookPage(
       ok: false,
       error: stripToken(`Could not reach Facebook: ${message}`, pageToken),
       tokenDead: false,
+      status: 0,
+      ...(creatingPost ? { unconfirmed: true } : {}),
     };
   }
 }
