@@ -1,0 +1,26 @@
+/* About / contact cards (2026-12-18). */
+.card { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 8px; padding: 20px 22px; border-radius: 22px; background: #fff; border: 1px solid var(--poskoo-line); box-shadow: var(--ip-card-shadow); }
+:global(.ipSite) .card p { margin: 6px 0 0; color: var(--poskoo-muted); max-width: none; }
+:global(.ipSite) h2.cardTitle { margin: 0; font-size: 1.3rem; line-height: 1.25; }
+.icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--ip-mint-soft); color: #0b5c4f; }
+.contact { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 22px; align-items: center; max-width: 920px; margin: 0 auto; padding: clamp(24px, 3vw, 44px); border-radius: 28px; background: linear-gradient(150deg, var(--ip-fill) 0%, var(--ip-mint-soft) 140%); border: 1px solid var(--poskoo-line); }
+.iconBig { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; background: #fff; color: var(--poskoo-ink); box-shadow: var(--ip-card-shadow); }
+:global(.ipSite) .contactCopy h2 { margin: 0 0 6px; font-size: var(--ip-fs-title); }
+:global(.ipSite) .contactCopy p { margin: 0; color: #3d3a36; font-size: 1.06rem; }
+@media (max-width: 640px) { .contact { grid-template-columns: minmax(0, 1fr); gap: 14px; } }
+
+/* Contact page option grid */
+.options { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-gap); }
+@media (min-width: 640px) { .options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .options { grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); } }
+.option { display: flex; flex-direction: column; gap: 10px; padding: var(--sp-card); border-radius: 24px; background: #fff; border: 1px solid var(--poskoo-line); box-shadow: var(--ip-card-shadow); }
+:global(.ipSite) .option h3 { margin: 4px 0 0; font-size: var(--ip-fs-card); }
+:global(.ipSite) .option p { margin: 0; color: var(--poskoo-muted); }
+.option:nth-child(3n+2) .icon { background: var(--ip-sand); color: #6a5300; }
+.option:nth-child(3n) .icon { background: #fde3e1; color: var(--ip-accent-text); }
+:global(.ipSite) .card > p { margin: 0; }
+.optCopy { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+:global(.ipSite) .optCopy h2 { margin: 0 0 10px; font-size: var(--ip-fs-title); }
+@media (min-width: 1200px) { .optCopy .options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.note { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; align-items: center; max-width: 820px; margin: 0 auto; padding: 18px 22px; border-radius: 22px; background: var(--ip-fill); border: 1px solid var(--poskoo-line); }
+:global(.ipSite) .note p { margin: 0; color: #3d3a36; }

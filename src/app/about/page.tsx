@@ -3,10 +3,14 @@ import { withSocial } from "@/lib/page-metadata";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { ldJson } from "@/lib/tool-schema";
+import { Mail, Users } from "lucide-react";
 import PublicShell from "@/components/PublicShell";
-import { AnimArt } from "@/components/AnimArt";
 import s from "@/components/site.module.css";
-import { FinalCta } from "@/components/site/FinalCta";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { MEDIA, SITE } from "@/components/site/media";
+import { MockConnect, MockQueue, MockWeek } from "@/components/home/HomeMocks";
+import { SiteCta } from "@/components/help/SiteCta";
+import a from "@/components/help/company.module.css";
 
 export const metadata: Metadata = withSocial({
   title: { absolute: "About Poskoo: Social Media Scheduler by Town Media Labs" },
@@ -35,7 +39,7 @@ const aboutJsonLd = {
 
 export default function AboutPage() {
   return (
-    <PublicShell className={`${s.sched} ${s.pub}`} breadcrumbs={[{ name: "About", path: "/about" }]}>
+    <PublicShell className={s.sched} breadcrumbs={[{ name: "About", path: "/about" }]}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: ldJson(aboutJsonLd) }}
@@ -58,13 +62,15 @@ export default function AboutPage() {
           </div>
         </div>
         <div className="hero-art">
-          <AnimArt hero name="features" label="A creator points at an open toolbox of calendar, chat, mail, chart and link tools" />
+          <MediaBlock priority media={MEDIA.team} mock={<MockQueue />} />
         </div>
       </header>
 
-      <section style={{ paddingTop: 40 }}>
-        <div className="wrap">
+      <section id="what-we-do">
+        <div className="wrap split ipRow">
+          <MediaBlock media={SITE.planningNotebookAndLaptop} mock={<MockWeek />} />
           <div className="copy">
+            <p className="eyebrow">About</p>
             <h2>What Poskoo does</h2>
             <p>
               {BRAND.description} Plan posts on a calendar, publish them automatically, and reply to every Instagram
@@ -72,12 +78,24 @@ export default function AboutPage() {
             </p>
 
             {/* OWNER DECISION: add the founder/team names, Town Media Labs location and founding year here (and to the Organization JSON-LD: founder, address, foundingDate) once Raman confirms them. Do not invent them. */}
-            <h2>Who runs Poskoo</h2>
-            <p>
-              Poskoo is built and run by {BRAND.company}. The same team designs the product, supports customers and
-              handles the data behind your account.
-            </p>
+            <div className={a.card}>
+              <span className={a.icon} aria-hidden="true"><Users width={20} height={20} /></span>
+              <div>
+                <h2 className={a.cardTitle}>Who runs Poskoo</h2>
+                <p>
+                  Poskoo is built and run by {BRAND.company}. The same team designs the product, supports customers and
+                  handles the data behind your account.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
+      <section id="data">
+        <div className="wrap split rev ipRow">
+          <div className="copy">
+            <p className="eyebrow">Your data</p>
             <h2>How we handle Instagram and Meta data</h2>
             <p>
               We connect to Instagram through the official Instagram login only — we never ask for your password. Access
@@ -92,23 +110,33 @@ export default function AboutPage() {
               </Link>
               .
             </p>
+          </div>
+          <MediaBlock media={MEDIA.handsReplying} mock={<MockConnect />} />
+        </div>
+      </section>
 
-            <h2>Contact</h2>
-            <p>
-              Questions, feedback or a data request? Email{" "}
-              <a className={s.vlink} href={`mailto:${BRAND.supportEmail}`}>
-                {BRAND.supportEmail}
-              </a>{" "}
-              or use our{" "}
-              <Link className={s.vlink} href="/contact">
-                contact page
-              </Link>
-              .
-            </p>
+      <section id="contact">
+        <div className="wrap">
+          <div className={a.contact}>
+            <span className={a.iconBig} aria-hidden="true"><Mail width={26} height={26} /></span>
+            <div className={a.contactCopy}>
+              <h2>Contact</h2>
+              <p>
+                Questions, feedback or a data request? Email{" "}
+                <a className={s.vlink} href={`mailto:${BRAND.supportEmail}`}>
+                  {BRAND.supportEmail}
+                </a>{" "}
+                or use our{" "}
+                <Link className={s.vlink} href="/contact">
+                  contact page
+                </Link>
+                .
+              </p>
+            </div>
           </div>
         </div>
       </section>
-      <FinalCta />
+      <SiteCta id="about-cta" />
     </PublicShell>
   );
 }

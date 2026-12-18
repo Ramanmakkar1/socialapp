@@ -3,12 +3,14 @@ import { withSocial } from "@/lib/page-metadata";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { breadcrumbJsonLd, ldJson } from "@/lib/tool-schema";
+import { BookOpen, KeyRound, Mail, ShieldCheck, Wrench } from "lucide-react";
 import PublicShell from "@/components/PublicShell";
-import { AnimArt } from "@/components/AnimArt";
 import s from "@/components/site.module.css";
 import { MediaBlock } from "@/components/site/MediaBlock";
-import { SITE } from "@/components/site/media";
-import { MockThread } from "@/components/home/HomeMocks";
+import { MEDIA, SITE } from "@/components/site/media";
+import { MockContact, MockThread } from "@/components/home/HomeMocks";
+import { SiteCta } from "@/components/help/SiteCta";
+import a from "@/components/help/company.module.css";
 
 export const metadata: Metadata = withSocial({
   title: { absolute: `Contact ${BRAND.name} Support: Help With Scheduling and Auto-DMs` },
@@ -36,7 +38,7 @@ const crumbsJsonLd = breadcrumbJsonLd([
 
 export default function ContactPage() {
   return (
-    <PublicShell className={`${s.sched} ${s.pub}`}>
+    <PublicShell className={s.sched}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: ldJson(contactJsonLd) }}
@@ -63,84 +65,92 @@ export default function ContactPage() {
             </Link>
           </div>
         </div>
-        <div className="hero-art"><AnimArt hero name="help" label="A creator reads on a giant open book under a lightbulb and a signpost" /></div>
+        <div className="hero-art">
+          <MediaBlock priority media={MEDIA.replyingAtDesk} mock={<MockContact />} />
+        </div>
       </header>
 
-      <section style={{ paddingTop: 40 }}>
-        <div className="wrap">
-          <div className="split">
-            <div className="copy">
-              <p className="eyebrow">Support options</p>
-              <h2>Need a hand?</h2>
-              <div className="pains">
-                <div className="pain">
-                  <b>Email us</b>
-                  <span>
-                    <a className={s.vlink} href={`mailto:${BRAND.supportEmail}`}>
-                      {BRAND.supportEmail}
-                    </a>{" "}
-                    · We reply within one business day
-                  </span>
-                </div>
-                <div className="pain">
-                  <b>Help center</b>
-                  <span>
-                    Browse{" "}
-                    <Link className={s.vlink} href="/help">
-                      step-by-step help guides
-                    </Link>{" "}
-                    or follow the{" "}
-                    <Link className={s.vlink} href="/help/getting-started">
-                      getting started guide
-                    </Link>
-                    .
-                  </span>
-                </div>
-                <div className="pain">
-                  <b>Auto-DM not working?</b>
-                  <span>
-                    <Link className={s.vlink} href="/help/instagram-auto-dm-not-working">
-                      Troubleshoot Instagram auto-DMs
-                    </Link>{" "}
-                    with our step-by-step checklist.
-                  </span>
-                </div>
-                <div className="pain" id="password-reset">
-                  <b>Forgot your password?</b>
-                  <span>
-                    Email us from the address you signed up with and we will help you get back into your account.{" "}
-                    <a
-                      className={s.vlink}
-                      href={`mailto:${BRAND.supportEmail}?subject=${encodeURIComponent("Password reset")}`}
-                    >
-                      Email support
-                    </a>
-                  </span>
-                </div>
-              </div>
-            </div>
-            <div className="art">
-              <MediaBlock media={SITE.threadsHandsTypingPhone} mock={<MockThread />} />
-            </div>
+      <section id="options">
+        <div className="wrap split ipRow">
+          <div className={a.optCopy}>
+            <p className="eyebrow">Support options</p>
+            <h2>Need a hand?</h2>
+            <ul className={a.options} style={{ ["--cols" as string]: 2 }}>
+              <li className={a.option}>
+                <span className={a.icon} aria-hidden="true"><Mail width={20} height={20} /></span>
+                <h3>Email us</h3>
+                <p>
+                  <a className={s.vlink} href={`mailto:${BRAND.supportEmail}`}>
+                    {BRAND.supportEmail}
+                  </a>{" "}
+                  · We reply within one business day
+                </p>
+              </li>
+              <li className={a.option}>
+                <span className={a.icon} aria-hidden="true"><BookOpen width={20} height={20} /></span>
+                <h3>Help center</h3>
+                <p>
+                  Browse{" "}
+                  <Link className={s.vlink} href="/help">
+                    step-by-step help guides
+                  </Link>{" "}
+                  or follow the{" "}
+                  <Link className={s.vlink} href="/help/getting-started">
+                    getting started guide
+                  </Link>
+                  .
+                </p>
+              </li>
+              <li className={a.option}>
+                <span className={a.icon} aria-hidden="true"><Wrench width={20} height={20} /></span>
+                <h3>Auto-DM not working?</h3>
+                <p>
+                  <Link className={s.vlink} href="/help/instagram-auto-dm-not-working">
+                    Troubleshoot Instagram auto-DMs
+                  </Link>{" "}
+                  with our step-by-step checklist.
+                </p>
+              </li>
+              <li className={a.option} id="password-reset">
+                <span className={a.icon} aria-hidden="true"><KeyRound width={20} height={20} /></span>
+                <h3>Forgot your password?</h3>
+                <p>
+                  Email us from the address you signed up with and we will help you get back into your account.{" "}
+                  <a
+                    className={s.vlink}
+                    href={`mailto:${BRAND.supportEmail}?subject=${encodeURIComponent("Password reset")}`}
+                  >
+                    Email support
+                  </a>
+                </p>
+              </li>
+            </ul>
           </div>
+          <MediaBlock media={SITE.threadsHandsTypingPhone} mock={<MockThread />} />
         </div>
       </section>
 
-      <p className="small" style={{ textAlign: "center", marginTop: "20px" }}>
-        For details about how {BRAND.company} handles your information, see our{" "}
-        <Link className={s.vlink} href="/privacy">
-          Privacy Policy
-        </Link>
-        ,{" "}
-        <Link className={s.vlink} href="/terms">
-          Terms of Service
-        </Link>{" "}
-        and{" "}
-        <Link className={s.vlink} href="/data-deletion">
-          data deletion instructions
-        </Link>
-        .
-      </p>
+      <div className="wrap">
+        <div className={a.note}>
+          <span className={a.icon} aria-hidden="true"><ShieldCheck width={20} height={20} /></span>
+          <p>
+            For details about how {BRAND.company} handles your information, see our{" "}
+            <Link className={s.vlink} href="/privacy">
+              Privacy Policy
+            </Link>
+            ,{" "}
+            <Link className={s.vlink} href="/terms">
+              Terms of Service
+            </Link>{" "}
+            and{" "}
+            <Link className={s.vlink} href="/data-deletion">
+              data deletion instructions
+            </Link>
+            .
+          </p>
+        </div>
+      </div>
+      <SiteCta id="contact-cta" />
     </PublicShell>
   );
 }
