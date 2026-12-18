@@ -14,6 +14,7 @@ import type { Media } from "@/components/site/media";
 import { ldJson } from "@/lib/tool-schema";
 import { NETWORK_VISUALS, type NetworkKey } from "./networks";
 import c from "./scheduler.module.css";
+import { CtaPhoto } from "@/components/site/CtaPhoto";
 
 export type SchedFeature = { no?: string; title: string; text: ReactNode; soon?: ReactNode };
 export type SchedStep = { n: string; title: string; text: ReactNode };
@@ -149,7 +150,7 @@ export function SchedCta({ cta }: { cta: NetworkSchedulerProps["cta"] }) {
             <p>{cta.text}</p>
             <div className="ctas">{cta.actions}</div>
           </div>
-          <Image sizes="(max-width: 960px) 100vw, 50vw" src="/landing/card-leads.webp" width={900} height={900} loading="lazy" alt={cta.alt} />
+          <CtaPhoto />
         </div>
       </div>
     </section>

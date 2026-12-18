@@ -52,6 +52,9 @@ Poskoo includes or adapts work from these AGPL-3.0 projects. Thank you to their 
   `threads-phone-and-coffee` = 8217363, `threads-phone-on-balcony` = 27086529,
   `bluesky-laptop-at-outdoor-cafe` = 6280572, `google-business-owners-open-sign` = 39910843,
   `planning-laptop-and-notepad` = 4195501, `team-around-laptop` = 3865639, `orders-packing-boxes` = 7674983.
+- Final call-to-action panel photos (Pexels licence; cropped, resized, WebP) in `public/landing/photos/site/`:
+  `cta-high-five-at-laptop` = Pexels photo 3866352 (https://www.pexels.com/photo/3866352/),
+  `cta-friends-smiling-at-phone` = Pexels photo 9049690 (https://www.pexels.com/photo/9049690/).
 - Homepage fonts: Outfit and Lexend (SIL Open Font Licence 1.1), loaded through `next/font/google`.
 
 Other dependencies keep their own licences (see `package.json` and `node_modules/*/LICENSE`).

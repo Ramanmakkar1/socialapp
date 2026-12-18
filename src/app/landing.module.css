@@ -1690,7 +1690,7 @@
 .landing:global(.ipSite) :global(.plan) :global(.btn)::after{content:"\2192" / ""}
 .landing:global(.ipSite) :global(.soonPill),.landing:global(.ipSite) :global(.soonBadge){background:var(--ip-beige);color:var(--muted);font-weight:500}
 .landing:global(.ipSite) :global(.faqV2) summary:focus-visible{box-shadow:0 0 0 3px var(--ink)}
-.landing:global(.ipSite) :global(.cta){border-radius:28px;background:#151312}
+.landing:global(.ipSite) :global(.cta){border-radius:28px;background:#000}
 .landing:global(.ipSite) :global(.cta) h2{font-weight:600;letter-spacing:-.028em;font-size:clamp(2.1rem, 4.4vw, 3.4rem);line-height:1.02}
 .landing:global(.ipSite) :global(.ctaEyebrow){color:#ff8a84 !important;letter-spacing:.1em;font-weight:500}
 .landing:global(.ipSite) :global(.cta) em:global(.s){color:#ff6f69}
@@ -1999,7 +1999,7 @@
 .landing:global(.ipSite) :global(.cta) :global(.btn),.landing:global(.ipSite) :global(.cta) a:global(.btn-dark),.landing:global(.ipSite) :global(.cta) a:global(.btn-line){background:var(--ip-accent);border-color:var(--ip-accent);color:#fff}
 .landing:global(.ipSite) :global(.cta) :global(.btn):hover{background:var(--ip-accent-hover)}
 .landing:global(.ipSite) :global(.cta) :global(.btn) + :global(.btn){background:transparent;border-color:rgba(255,255,255,.6);color:#fff}
-.landing:global(.ipSite) :global(.cta){border-radius:28px;background:#151312}
+.landing:global(.ipSite) :global(.cta){border-radius:28px;background:#000}
 .landing:global(.ipSite) footer:global(.rich){margin:calc(var(--sp-gap) + 8px) 0 16px}
 .landing:global(.ipSite) main section:has(> :global(.wrap) > :global(.cta):only-child),.landing:global(.ipSite) main section:has(> :global(.cta):only-child){padding-bottom:0}
 
@@ -2513,7 +2513,7 @@
 
 /* Final call to action: kept as approved by the owner on 2026-12-17 ("keep this"): near-black panel, the
    headline with its accent words, the dark email field with the red button, and the illustration. */
-.landing:global(.ipHome) :global(.cta){border-radius:28px;background:#151312}
+.landing:global(.ipHome) :global(.cta){border-radius:28px;background:#000}
 .landing:global(.ipHome) :global(.cta) h2{font-weight:600;letter-spacing:-.028em;font-size:clamp(2.1rem, 4.4vw, 3.4rem);line-height:1.02}
 .landing:global(.ipHome) :global(.ctaEyebrow){color:#ff8a84 !important;letter-spacing:.1em;font-weight:500}
 .landing:global(.ipHome) :global(.cta) em:global(.s){color:#ff6f69}
@@ -3070,12 +3070,19 @@
   .landing:global(.ipSite) :global(.secFaq) :global(.faqA){padding:0 16px 18px 16px}
 }
 
-/* The high-five art is for the final CTA only: a section that still names "card-leads" outside the CTA
-   shows the leads mock-up instead (AnimArt renders both; CSS picks one by position). */
-.landing:global(.ipSite) :global(.ipArtLeads){display:contents}
-.landing:global(.ipSite) :global(.ipArtLeads) > :global(.animArt){display:none}
-.landing:global(.ipSite) :global(.cta) :global(.ipArtLeads) > :global(.ipArtLeadsMock){display:none}
-.landing:global(.ipSite) :global(.cta) :global(.ipArtLeads) > :global(.animArt){display:block}
+/* Final call-to-action panel (owner, 2026-12-18): solid black like the footer, no illustration. The visual is
+   a real photo (CtaPhoto) with the "New leads" card floating over its lower-left corner. Same photo height on
+   every template so the panel keeps one size. */
+.landing :global(.cta),.landing:global(.ipSite) :global(.cta),.landing:global(.ipHome) :global(.cta){background:#000}
+.landing :global(.cta .ctaPhoto){position:relative;width:100%;min-width:0;height:clamp(420px, 31vw, 560px);margin:0}
+.landing :global(.cta .ctaPhoto img){display:block;width:100%;height:100%;object-fit:cover;border-radius:28px}
+.landing :global(.cta .ctaPhotoCard){position:absolute;z-index:2;left:-28px;bottom:28px;width:min(300px, 60%);color:var(--poskoo-ink);filter:drop-shadow(0 24px 30px rgba(0,0,0,.45));--line:var(--poskoo-line);--ink:var(--poskoo-ink)}
+.landing :global(.cta .ctaPhotoCard p){opacity:1;margin-top:0;font-size:13px}
+@media (max-width: 960px){
+  .landing :global(.cta .ctaPhoto){height:auto;aspect-ratio:5 / 4;max-height:560px;margin-bottom:56px}
+  .landing :global(.cta .ctaPhotoCard){left:14px;bottom:-56px;width:min(260px, 72%)}
+  .landing :global(.cta .ctaPhoto img){border-radius:22px}
+}
 .landing:global(.ipSite) :global(.secFaq) :global(.faqA) p{padding:0}
 
 /* CodeCard (sections): dark code card with a label bar and a Copy button (adopted from WP4's product kit). */

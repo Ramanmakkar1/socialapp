@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import Image from "next/image";
 import { ArrowRight } from "lucide-react";
+import { CtaPhoto } from "@/components/site/CtaPhoto";
 
 // The homepage's closing panel for the help, guide and company pages: dark card, eyebrow, heading, one line,
-// the email bar that opens signup, three checks and the high-five art (the only place cartoon art is used).
+// the email bar that opens signup, three checks and a real photo with the "New leads" card (CtaPhoto).
 // Same markup and classes as the final panel on / and /instagram-scheduler. `id` keeps the email field unique.
 export function SiteCta({
   id,
@@ -19,7 +19,7 @@ export function SiteCta({
   const ok = (
     <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
       <circle cx="9" cy="9" r="9" fill="currentColor" />
-      <path d="M5 9.3l2.6 2.5L13 6.4" stroke="#151312" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M5 9.3l2.6 2.5L13 6.4" stroke="#000" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
   return (
@@ -41,7 +41,7 @@ export function SiteCta({
               <li>{ok}Official Meta API</li>
             </ul>
           </div>
-          <Image sizes="(max-width: 960px) 100vw, 50vw" src="/landing/card-leads.webp" width={900} height={900} loading="lazy" alt="Two friends high-five next to a board of new leads" />
+          <CtaPhoto />
         </div>
       </div>
     </section>

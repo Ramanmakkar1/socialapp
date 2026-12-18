@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { withSocial } from "@/lib/page-metadata";
 import { BRAND } from "@/lib/brand";
@@ -9,6 +8,7 @@ import { planReadiness } from "@/lib/featureReadiness";
 import PublicShell from "@/components/PublicShell";
 import s from "@/components/site.module.css";
 import { AnimArt } from "@/components/AnimArt";
+import { CtaPhoto } from "@/components/site/CtaPhoto";
 
 // Readiness / platform copy follows the RUNTIME env (the Docker build has no env): regenerate at most every 10 minutes.
 export const revalidate = 600;
@@ -333,14 +333,7 @@ export default function InstagramCommentToDmPage() {
                 </Link>
               </div>
             </div>
-            <Image
-              sizes="(max-width: 960px) 100vw, 50vw"
-              src="/landing/card-leads.webp"
-              width={900}
-              height={900}
-              loading="lazy"
-              alt="Two friends celebrating next to a board of new leads from automated Instagram DMs"
-            />
+            <CtaPhoto />
           </div>
         </div>
       </section>

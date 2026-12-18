@@ -18,6 +18,7 @@ import { MediaBlock } from "@/components/site/MediaBlock";
 import { SITE } from "@/components/site/media";
 import { KeepExploring } from "@/components/scheduler/NetworkSchedulerPage";
 import { NetDetails, NetFormats, NetPost, type NetMock } from "@/components/scheduler/SchedulerMocks";
+import { CtaPhoto } from "@/components/site/CtaPhoto";
 
 // Readiness / platform copy follows the RUNTIME env (the Docker build has no env): regenerate at most every 10 minutes.
 export const revalidate = 600;
@@ -343,7 +344,7 @@ export default async function InstagramScheduler() {
                 <li><svg width="18" height="18" aria-hidden="true"><use href="#sched-ok" /></svg>Official Meta API</li>
               </ul>
             </div>
-            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
+            <CtaPhoto />
           </div>
         </div>
       </section>

@@ -71,12 +71,12 @@ function isSafari() {
 }
 
 // 2026-12-17 rebrand: public pages no longer show the doodle illustrations. Each illustration name now
-// renders a product mock-up (or, for "problem", a real photo) in a soft tinted panel instead. The one
-// exception is "card-leads" (the high-five art in the final call-to-action panel), which the owner asked
-// to keep; pass `keep` to show any other original.
+// renders a product mock-up (or, for "problem", a real photo) in a soft tinted panel instead; pass `keep`
+// to show an original. The final call-to-action panel uses a real photo (CtaPhoto), not "card-leads".
 const SWAP: Partial<Record<AnimName, (net?: string) => ReactNode>> = {
   "analytics": () => <MockChart />,
   "card-dm": () => <MockThread />,
+  "card-leads": () => <MockLeads />,
   "card-schedule": (net) => <MockWeek lead={net} />,
   "demo-dm": () => <MockEmailAsk />,
   "demo-schedule": (net) => <MockWeek lead={net} />,
@@ -153,16 +153,6 @@ export function AnimArt(props: { name: AnimName; label?: string; className?: str
   }
   const swap = props.keep ? undefined : SWAP[props.name];
   if (swap) return <div className={cls("")}>{swap(pageNetwork(path))}</div>;
-  // The high-five art belongs to the final CTA panel only. Without `keep`, render both the art and the leads
-  // mock-up; CSS (landing.module.css, .ipArtLeads) shows the art inside `.cta` and the mock-up anywhere else.
-  if (!props.keep && props.name === "card-leads") {
-    return (
-      <div className="ipArtLeads">
-        <div className={cls("ipArtLeadsMock ")}><MockLeads /></div>
-        <AnimVideo {...props} />
-      </div>
-    );
-  }
   return <AnimVideo {...props} />;
 }
 

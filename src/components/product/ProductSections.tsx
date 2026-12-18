@@ -9,6 +9,7 @@ import { LoopVideo } from "@/components/home/LoopVideo";
 import { MediaBlock } from "@/components/site/MediaBlock";
 import type { Media } from "@/components/site/media";
 import p from "./product.module.css";
+import { CtaPhoto } from "@/components/site/CtaPhoto";
 
 /** Footage or photo that fills its box (decorative: the text beside it carries the meaning). */
 export function Footage({ media, sizes = "(max-width: 960px) 94vw, 50vw" }: { media: Media; sizes?: string }) {
@@ -170,7 +171,7 @@ export function Faq({ eyebrow = "Questions", title, faqs, openFirst, after, id }
   );
 }
 
-/** The dark final panel with the high-five art (the only place the cartoon is used). */
+/** The black final panel with a real photo and the "New leads" card (CtaPhoto). */
 export function FinalPanel({ eyebrow, title, children }: { eyebrow?: ReactNode; title: ReactNode; children: ReactNode }) {
   return (
     <section className="ipFinal">
@@ -181,7 +182,7 @@ export function FinalPanel({ eyebrow, title, children }: { eyebrow?: ReactNode; 
             <h2>{title}</h2>
             {children}
           </div>
-          <Image sizes="(max-width: 960px) 100vw, 50vw" src="/landing/card-leads.webp" width={900} height={900} loading="lazy" alt="Two friends high-five next to a board of new leads" />
+          <CtaPhoto />
         </div>
       </div>
     </section>

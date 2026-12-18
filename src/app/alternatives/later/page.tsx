@@ -8,6 +8,7 @@ import { CompareNote } from "@/components/CompareNote";
 import { CompareAlternativesNav } from "@/components/CompareAlternativesNav";
 import s from "@/components/site.module.css";
 import { AnimArt } from "@/components/AnimArt";
+import { CtaPhoto } from "@/components/site/CtaPhoto";
 
 // Platform copy follows the runtime env, so refresh at most every 10 minutes.
 export const revalidate = 600;
@@ -349,7 +350,7 @@ export default function LaterAlternativeComparison() {
                 Start free <span aria-hidden="true">→</span>
               </Link>
             </div>
-            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
+            <CtaPhoto />
           </div>
           <p className="small" style={{ textAlign: "center", marginTop: 24 }}>
             <Link className={s.vlink} href="/features/instagram-comment-to-dm">

@@ -18,7 +18,6 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { LandingDemo } from "./LandingDemo";
 import { HeroVideo } from "@/components/HeroVideo";
 import { GoogleButton } from "@/components/GoogleButton";
-import { AnimArt } from "@/components/AnimArt";
 import { HomeCarousel } from "@/components/home/HomeCarousel";
 import { LoopVideo } from "@/components/home/LoopVideo";
 import { HomeMotion } from "@/components/home/HomeMotion";
@@ -29,6 +28,7 @@ import { BlueskyIcon, LinkedInIcon, MastodonIcon, PinterestIcon, TikTokIcon, XIc
 import { BrandLogo, hasBrandLogo } from "@/components/BrandLogo";
 import { homePageJsonLd } from "./homeJsonLd";
 import { HomeSchema } from "@/components/HomeSchema";
+import { CtaPhoto } from "@/components/site/CtaPhoto";
 const title = `Instagram Scheduler & Auto-DM Automation Tool | ${BRAND.name}`;
 const description = PAGE_DESCRIPTIONS["/"];
 const BASE_DESCRIPTION = description;
@@ -446,7 +446,7 @@ return <main className={`${styles.landing} ipSite ipHome ${outfit.variable} ${le
       </ul>
       <p className="ctaLogin">Already have an account? <Link href="/login">Log in</Link> · <Link href="/features">See all features</Link> · <Link href="/pricing">View pricing</Link></p>
     </div>
-    <AnimArt name="card-leads" keep label="Two friends high-five next to a board of new leads" />
+    <CtaPhoto />
   </div>
   <SiteFooter />
 </div>

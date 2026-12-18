@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { withSocial } from "@/lib/page-metadata";
-import Image from "next/image";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { publisherRef } from "@/lib/tool-schema";
@@ -12,6 +11,7 @@ import s from "@/components/site.module.css";
 import { MediaBlock } from "@/components/site/MediaBlock";
 import { SITE } from "@/components/site/media";
 import { NetStatus } from "@/components/scheduler/SchedulerMocks";
+import { CtaPhoto } from "@/components/site/CtaPhoto";
 
 const PATH = "/instagram-scheduler/pricing";
 // The upgrade FAQ follows the RUNTIME env (src/lib/featureReadiness.ts); regenerate every 10 minutes.
@@ -228,14 +228,7 @@ export default async function InstagramSchedulerPricingPage() {
                 Start free <span aria-hidden="true">→</span>
               </Link>
             </div>
-            <Image
-              sizes="(max-width: 960px) 100vw, 50vw"
-              src="/landing/card-leads.webp"
-              width={900}
-              height={900}
-              loading="lazy"
-              alt="Two friends high-five next to a board of new leads"
-            />
+            <CtaPhoto />
           </div>
           <nav className="relChips" aria-label="Related pages" style={{ marginTop: 28 }}>
             <Link href="/instagram-scheduler">Instagram scheduler features</Link>

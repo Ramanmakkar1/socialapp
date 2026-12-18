@@ -1,13 +1,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
-import { AnimArt } from "@/components/AnimArt";
 import { CheckIcon } from "./parts";
+import { CtaPhoto } from "@/components/site/CtaPhoto";
 
 /**
- * The homepage final call to action: near-black panel, eyebrow, headline (use <em className="s"> for the
+ * The homepage final call to action: solid black panel, eyebrow, headline (use <em className="s"> for the
  * accent words), one line, the dark email bar with the red button (posts to /signup), three checks, an
- * optional login line, and the high-five art (the ONLY place the cartoon is allowed).
+ * optional login line, and a real photo with the "New leads" card (CtaPhoto).
  * Keep each page's own wording: pass its title, text and button label.
  */
 export function FinalCtaPanel({
@@ -49,7 +49,7 @@ export function FinalCtaPanel({
             {login === true ? <p className="ctaLogin">Already have an account? <Link href="/login">Log in</Link></p> : login ? <p className="ctaLogin">{login}</p> : null}
             {after}
           </div>
-          <AnimArt name="card-leads" keep label="Two friends high-five next to a board of new leads" />
+          <CtaPhoto />
         </div>
       </div>
     </section>
