@@ -8,6 +8,7 @@
 //              lastcall  HTTP 500 on the request that creates the post is never auto-retried
 //              ratelimit 429 handling (backoff, X reset header, no early re-attempt, recovery)
 //              thread    3-part thread on Bluesky + concurrent follow-up runs
+//              repeat    a repeating post schedules exactly one next occurrence
 //              all       everything above (default)
 import { E2E_EMAIL } from "./env";
 import { getPool } from "@/lib/db";
@@ -39,6 +40,8 @@ const TRACE = process.argv.includes("--trace");
 const REMINDER = new Set(["ig_personal", "fb_group"]);
 /** Nostr talks to relays over WebSockets and signs with a local key: HTTP statuses do not apply. */
 const NO_HTTP = new Set(["nostr"]);
+/** Networks whose first request only prepares the post (IG / Threads container, YouTube session, X media upload). */
+const PREP_STEP_FIRST = new Set(["instagram", "threads", "youtube", "x"]);
 
 /** The seam for one run: mocked fetch for every loop, a fake relay for Nostr, no polling waits. */
 function seam(mode: Mode, failApiCall = 0) {
@@ -118,6 +121,9 @@ function expectRow(mode: Mode, row: Row): string | null {
     if (row.attempt_count !== 1 || secondsAhead(row.next_retry_at) < 60) return `503: attempt_count ${row.attempt_count}, next retry in ${Math.round(secondsAhead(row.next_retry_at))}s`;
     return null;
   }
+  // These publish in steps and the mock fails the FIRST one (media container / upload session), where
+  // nothing is posted yet: a retry is safe. The step that creates the post is checked by `lastcall`.
+  if (mode === "500" && PREP_STEP_FIRST.has(row.platform) && row.status === "retrying" && kind === "retry") return null;
   // 500 and a dropped connection may have happened AFTER the network took the post: never auto-retried.
   if (row.status !== "failed") return `${mode}: expected failed (no automatic retry), got ${row.status}/${kind}`;
   if (row.next_retry_at) return `${mode}: failed but next_retry_at is set`;
@@ -125,11 +131,11 @@ function expectRow(mode: Mode, row: Row): string | null {
   return null;
 }
 
-async function seed(list: Target[], label: string, thread?: unknown) {
+async function seed(list: Target[], label: string, thread?: unknown, repeat?: unknown) {
   const userId = await resetUser();
   if ((await otherDuePosts(userId)) > 0) throw new Error("other users have due posts on this DB; refusing to run the publisher");
   await seedAccounts(userId, list);
-  await seedPosts(userId, list, label, thread);
+  await seedPosts(userId, list, label, { ...(thread ? { thread } : {}), ...(repeat ? { repeat } : {}) });
   return userId;
 }
 
@@ -266,6 +272,19 @@ async function safety(list: Target[]): Promise<string[]> {
     if (rows.some((r) => r.status !== "published")) fail.push(`retry: not published after Retry: ${rows.filter((r) => r.status !== "published").map((r) => `${r.platform}=${r.status}`).join(", ")}`);
     if (s2.sent() > 0) fail.push(`retry: ${s2.sent()} requests on the run after a successful Retry`);
   }
+
+  // 6. A channel turned off in its preferences (WP4) is never published to.
+  {
+    const some = real.filter((t) => !["facebook", "youtube"].includes(t)).slice(0, 8);
+    const userId = await seed(some, "e2e-disabled");
+    await pool.query("update socialapp.social_accounts set disabled_at=now() where user_id=$1", [userId]);
+    const s = seam("ok");
+    const res = await publishDuePosts(100, s.opts);
+    const rows = await targets(userId);
+    console.log(`[safety] channels turned off: published ${res.published}, requests sent ${s.sent()}, targets ${[...new Set(rows.map((r) => r.status))].join("/")} (${rows[0]?.error?.slice(0, 90) ?? "no reason"})`);
+    if (s.sent() > 0 || rows.some((r) => r.status === "published")) fail.push(`disabled: ${s.sent()} requests / ${rows.filter((r) => r.status === "published").length} published for channels that are turned off`);
+    if (rows.some((r) => r.status === "publishing")) fail.push("disabled: targets left in 'publishing'");
+  }
   return fail;
 }
 
@@ -286,9 +305,10 @@ async function lastCall(list: Target[]): Promise<string[]> {
     await publishDuePosts(100, s.opts);
     const row = (await targets(userId))[0];
     const last = dry.net.apiCalls()[n - 1];
-    // The same request sent again inside this run (status polls are reads and may repeat).
+    // The same request sent again inside this run (status polls and YouTube's "what did you store?"
+    // question are reads and may repeat; the mock answers that question "stored", with the video id).
     const shape = (c: { method: string; url: string }) => `${c.method} ${c.url.replace(/\?.*/, "").replace(/\d+/g, "N")}`;
-    const resent = last && !/status/.test(last.url) ? s.net.apiCalls().slice(n).filter((c) => shape(c) === shape(last)).length : 0;
+    const resent = last && !/status/.test(last.url) ? s.net.apiCalls().slice(n).filter((c) => !c.stateQuery && shape(c) === shape(last)).length : 0;
     if (resent > 0) fail.push(`${t}: HTTP 500 on ${shape(last)} -> the same request was sent again ${resent}x in the same run (possible double post)`);
     const bad = !row || row.status === "retrying" || row.status === "publishing";
     out.push(`  ${bad || resent ? "✗" : "✓"} ${t.padEnd(16)} ${String(row?.status).padEnd(10)} kind=${String(row?.error_kind).padEnd(10)} 500 on call ${n}/${n}: ${last?.method} ${last?.url.replace(/\?.*/, "").slice(0, 70)}`);
@@ -466,6 +486,32 @@ async function thread(): Promise<string[]> {
   return fail;
 }
 
+/** Repeating posts: publishing one occurrence schedules exactly one next occurrence, also under overlapping runs. */
+async function repeat(): Promise<string[]> {
+  const fail: string[] = [];
+  const pool = getPool();
+  const userId = await seed(["bluesky", "telegram"], "e2e-repeat", undefined, { every: "week", interval: 1 });
+  for (const t of ["bluesky", "telegram"] as Target[]) if (SEED_REFUSED[t]) return [`repeat: savePostForUser refused the repeat: ${SEED_REFUSED[t]}`];
+  const runs = [seam("ok"), seam("ok"), seam("ok")];
+  await Promise.all(runs.map((r) => publishDuePosts(100, r.opts)));
+  await publishDuePosts(100, seam("ok").opts);
+  const posts = await pool.query<{ status: string; repeat_parent_id: string | null; ahead: number; caption: string }>(
+    `select status, repeat_parent_id, extract(epoch from scheduled_at - now())/86400 as ahead, caption from socialapp.scheduled_posts where user_id=$1 order by scheduled_at`,
+    [userId],
+  );
+  const published = posts.rows.filter((r) => r.status === "published");
+  const next = posts.rows.filter((r) => r.status === "scheduled");
+  console.log(`\n[repeat] weekly posts after 4 runs: ${published.length} published, ${next.length} next occurrence(s) ${next.map((r) => `+${Number(r.ahead).toFixed(1)}d`).join(" ")}`);
+  if (published.length !== 2) fail.push(`repeat: ${published.length} of 2 posts published`);
+  if (next.length !== 2) fail.push(`repeat: ${next.length} next occurrences for 2 repeating posts (expected one each)`);
+  if (next.some((r) => !r.repeat_parent_id || Number(r.ahead) < 6.5 || Number(r.ahead) > 7.5)) fail.push(`repeat: next occurrence not one week ahead / not linked: ${next.map((r) => Number(r.ahead).toFixed(2)).join(", ")}`);
+  // The next occurrences are a week away: another run must not touch the network.
+  const later = seam("ok");
+  await publishDuePosts(100, later.opts);
+  if (later.sent() > 0) fail.push(`repeat: ${later.sent()} requests for occurrences that are not due yet`);
+  return fail;
+}
+
 function printMatrix() {
   const modes = MODES.filter((m) => Object.values(matrix).some((r) => r[m]));
   if (modes.length === 0) return;
@@ -487,6 +533,7 @@ async function main() {
   if (scenario === "all" || scenario === "lastcall") failures.push(...(await lastCall(list)).map((f) => `[lastcall] ${f}`));
   if (scenario === "all" || scenario === "ratelimit") failures.push(...(await rateLimit(list)).map((f) => `[ratelimit] ${f}`));
   if (scenario === "all" || scenario === "thread") failures.push(...(await thread()).map((f) => `[thread] ${f}`));
+  if (scenario === "all" || scenario === "repeat") failures.push(...(await repeat()).map((f) => `[repeat] ${f}`));
   printMatrix();
   // Leave the DB clean: the e2e user and everything it owns goes away.
   if (!process.argv.includes("--keep")) await getPool().query("delete from socialapp.users where email=$1", [E2E_EMAIL]);

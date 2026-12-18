@@ -89,7 +89,7 @@ export async function seedAccounts(userId: string, targets: Target[]): Promise<R
 export const SEED_REFUSED: Partial<Record<Target, string>> = {};
 
 /** Saves one post per target through savePostForUser, then makes it due now. Returns target -> post id. */
-export async function seedPosts(userId: string, targets: Target[], label = "e2e", thread?: unknown): Promise<Record<string, string>> {
+export async function seedPosts(userId: string, targets: Target[], label = "e2e", extra: Partial<SavePostInput> = {}): Promise<Record<string, string>> {
   const pool = getPool();
   const out: Record<string, string> = {};
   for (const k of Object.keys(SEED_REFUSED)) delete SEED_REFUSED[k as Target];
@@ -104,7 +104,7 @@ export async function seedPosts(userId: string, targets: Target[], label = "e2e"
       mode: "schedule",
       mediaUrls: media,
       ...(s.netOptions ? { netOptions: { [t]: s.netOptions } } : {}),
-      ...(thread ? { thread } : {}),
+      ...extra,
       ...(t === "youtube" ? { ytTitle: "E2E video", ytMadeForKids: false, ytPrivacy: "private" as const } : {}),
     };
     const saved = await savePostForUser(userId, input);

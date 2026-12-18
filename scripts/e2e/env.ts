@@ -32,3 +32,9 @@ console.info = (...args: unknown[]) => {
   if (typeof args[0] === "string" && args[0].trimStart().startsWith("[email")) return;
   info(...args);
 };
+// The crash-recovery scenario recovers every seeded post on purpose: one line per post is noise here.
+const error = console.error.bind(console);
+console.error = (...args: unknown[]) => {
+  if (typeof args[0] === "string" && args[0].startsWith("publisher: recovered interrupted publish")) return;
+  error(...args);
+};

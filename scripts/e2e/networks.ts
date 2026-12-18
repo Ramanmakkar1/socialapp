@@ -59,7 +59,8 @@ export const SETUP = new Proxy({} as Record<Target, Setup>, {
 //   network  the connection drops (fetch throws)
 export type Mode = "ok" | "401" | "429" | "500" | "503" | "network";
 export const MODES: Mode[] = ["ok", "401", "429", "500", "503", "network"];
-export type Call = { url: string; method: string; body: string };
+// stateQuery: a resumable-upload status question (PUT with "Content-Range: bytes */<size>"), which carries no data.
+export type Call = { url: string; method: string; body: string; stateQuery: boolean };
 
 export const MEDIA_HOST = "https://cdn.e2e.example/";
 /** Seconds from now that the mocked X 429 says its limit resets (x-rate-limit-reset). */
@@ -161,7 +162,8 @@ export function mockNetworks(mode: Mode = "ok", failApiCall = 0) {
   const fetchImpl = (async (input: string | URL | Request, init?: RequestInit) => {
     const url = String(input instanceof Request ? input.url : input);
     const method = (init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();
-    calls.push({ url, method, body: typeof init?.body === "string" ? init.body : "" });
+    const range = new Headers(init?.headers).get("content-range") ?? "";
+    calls.push({ url, method, body: typeof init?.body === "string" ? init.body : "", stateQuery: range.startsWith("bytes */") });
     n += 1;
     if (url.startsWith(MEDIA_HOST)) return media(url, method);
     api += 1;
