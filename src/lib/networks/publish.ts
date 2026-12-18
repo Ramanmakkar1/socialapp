@@ -9,6 +9,7 @@ import { classifyPublishError, type PublishErrorKind } from "@/lib/publishErrors
 import { markReminded } from "@/lib/networks/reminderSend";
 import { requirePlanFeature } from "@/lib/planFeatures";
 import { notifyPostTarget } from "@/lib/webhookDelivery";
+import { captionForTarget } from "@/lib/captionLinks";
 
 export type ClaimedNetworkRow = {
   id: string;
@@ -152,7 +153,8 @@ export async function publishNetworkTargets(limit: number, deps: NetworkPublishD
           token = account.accessToken;
           const options = obj(row.net_options);
           const input = {
-            text: row.caption_override ?? row.caption,
+            // Links shortened when the owner turned it on (WP5); the stored caption keeps the original.
+            text: await captionForTarget(row.user_id, row.post_id, platform, row.caption_override ?? row.caption),
             media: mediaItems(row.media),
             options,
             idempotencyKey: row.id,

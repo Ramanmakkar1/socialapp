@@ -10,6 +10,7 @@ import { isNetworkId } from "@/lib/networks/common";
 import { publishNetworkTargets, type ClaimedNetworkRow, type NetworkPublishDeps } from "@/lib/networks/publish";
 import { NETWORKS } from "@/lib/networks/registry";
 import { publishDueFollowups } from "@/lib/postChain";
+import { captionForTarget } from "@/lib/captionLinks";
 import { expireReminders } from "@/lib/networks/reminderSend";
 import { releasePostMedia, releasePublishedMediaSweep } from "@/lib/mediaLifecycle";
 import { classifyPublishError, type PublishErrorKind } from "@/lib/publishErrors";
@@ -1001,7 +1002,7 @@ export async function publishDuePosts(limit = 20, opts: PublishSeam = {}): Promi
     const outcome = await publishToFacebookPage(
       account.page_id,
       token,
-      row.caption_override ?? row.caption,
+      await captionForTarget(row.user_id, row.post_id, "facebook", row.caption_override ?? row.caption),
       row.media,
       fetchImpl,
     );
@@ -1074,7 +1075,7 @@ export async function publishDuePosts(limit = 20, opts: PublishSeam = {}): Promi
       const outcome = await publishToThreads({
         threadsUserId: account.external_id,
         accessToken: token,
-        text: row.caption_override ?? row.caption,
+        text: await captionForTarget(row.user_id, row.post_id, "threads", row.caption_override ?? row.caption),
         imageUrl: media?.type === "image" ? media.url : undefined,
         videoUrl: media?.type === "video" ? media.url : undefined,
         ...(opts.fetchImpl ? { fetchImpl: opts.fetchImpl } : {}),

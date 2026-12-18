@@ -20,6 +20,7 @@ import { NETWORKS } from "@/lib/networks/registry";
 import { ensureFreshAccount } from "@/lib/networks/publish";
 import { loadUserAccount } from "@/lib/networks/store";
 import { checkCaption, type PlatformId } from "@/lib/platforms";
+import { captionForTarget } from "@/lib/captionLinks";
 
 export type ThreadPart = { text: string; media: string[]; delayMinutes: number };
 
@@ -192,6 +193,8 @@ export type FollowupDeps = {
   ensureFresh?: (account: NetAccount) => Promise<NetAccount>;
   /** Meta accounts (Instagram / Facebook Page / Threads): token + external id by social_accounts id. */
   loadMetaAccount?: (accountId: string) => Promise<MetaAccount | null>;
+  /** Caption link shortening (default captionForTarget, src/lib/captionLinks.ts). */
+  shorten?: typeof captionForTarget;
 };
 
 export type MetaAccount = { externalId: string; pageId: string | null; token: string; authType: string | null };
@@ -292,12 +295,14 @@ export async function publishDueFollowups(limit = 20, deps: FollowupDeps = {}): 
         const ref = replyRefFor(row);
         if (!ref) throw new Error("the post it replies to has no id");
         if (!row.social_account_id) throw new Error("the account that published the post is gone");
+        // Links shortened like the main post (WP5); never throws, Instagram skipped inside.
+        const text = await (deps.shorten ?? captionForTarget)(row.user_id, row.post_id, row.platform, row.text);
         let outcome: { ok: true; id: string; meta?: Record<string, unknown> } | { ok: false; error: string };
         if (row.platform === "instagram" || row.platform === "facebook" || row.platform === "threads") {
           const account = await loadMetaAccount(row.social_account_id);
           if (!account) throw new Error("the account needs reconnecting");
           secret = account.token;
-          outcome = await sendMetaFollowup(row.platform, account, ref, row.text, fetchImpl);
+          outcome = await sendMetaFollowup(row.platform, account, ref, text, fetchImpl);
         } else if (isNetworkId(row.platform)) {
           const platform = row.platform;
           const adapter = NETWORKS[platform];
@@ -308,7 +313,7 @@ export async function publishDueFollowups(limit = 20, deps: FollowupDeps = {}): 
           secret = account.accessToken;
           const input: PublishInput = {
             account,
-            text: row.text,
+            text,
             media: mediaItems(row.media) as MediaItem[],
             options: obj(row.net_options),
             idempotencyKey: `${row.target_id}:${row.idx}`,

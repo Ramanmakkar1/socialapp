@@ -103,7 +103,7 @@ test("publishDueFollowups: a failed part fails only itself, later parts are skip
     ...db,
     markFailed: async (row, error) => {
       errors.push(error);
-      await db.markFailed(row, error);
+      await db.markFailed(row);
     },
     loadAccount: async () => account,
     ensureFresh: async (a) => a,
