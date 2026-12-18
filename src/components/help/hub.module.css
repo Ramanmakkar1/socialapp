@@ -1,0 +1,22 @@
+/* /help hub (2026-12-18): three photo cards, then icon cards in a balanced grid. */
+.featured, .grid { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-gap); grid-template-columns: minmax(0, 1fr); }
+.featured > li, .grid > li { display: flex; }
+@media (min-width: 640px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .featured { grid-template-columns: repeat(3, minmax(0, 1fr)); } .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1500px) { .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.grid { margin-top: var(--sp-gap); }
+.feature, .card { flex: 1; display: flex; flex-direction: column; border-radius: 24px; background: #fff; border: 1px solid var(--poskoo-line); box-shadow: var(--ip-card-shadow); overflow: hidden; transition: transform .25s, box-shadow .25s; }
+.feature:hover, .card:hover { transform: translateY(-3px); box-shadow: var(--ip-lift); }
+.photo { position: relative; aspect-ratio: 2 / 1; background: var(--ip-beige); }
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.body { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: var(--sp-card); }
+.card { gap: 10px; padding: 22px; }
+.no { font-size: .8rem; letter-spacing: .02em; color: var(--poskoo-muted); }
+:global(.ipSite) .feature h3 { margin: 0; font-size: 1.45rem; line-height: 1.2; }
+:global(.ipSite) .card h3 { margin: 0; font-size: 1.15rem; line-height: 1.25; }
+:global(.ipSite) .feature p, :global(.ipSite) .card p { margin: 0; color: var(--poskoo-muted); font-size: .97rem; line-height: 1.55; flex: 1; }
+.icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--ip-beige); color: var(--poskoo-ink); }
+.icon[data-cat="Scheduling"] { background: var(--ip-mint-soft); color: #0b5c4f; }
+.icon[data-cat="Auto-DM"] { background: #fde3e1; color: var(--ip-accent-text); }
+.icon[data-cat="Link in bio"] { background: var(--ip-sand); color: #6a5300; }
+:global(.ipSite) p.stuck { margin: 0 auto; max-width: 62ch; text-align: center; color: var(--poskoo-muted); }

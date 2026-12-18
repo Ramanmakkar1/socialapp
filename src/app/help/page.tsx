@@ -5,12 +5,21 @@ import { BRAND } from "@/lib/brand";
 import { breadcrumbJsonLd, ldJson } from "@/lib/tool-schema";
 import PublicShell from "@/components/PublicShell";
 import s from "@/components/site.module.css";
-import { AnimArt } from "@/components/AnimArt";
+import Image from "next/image";
+import { BookOpen, CalendarClock, Link2, LifeBuoy, MessageCircle, Wrench } from "lucide-react";
 import { availabilityPhrase, networkAvailability } from "@/components/ChannelStatusNote";
-import { FinalCta } from "@/components/site/FinalCta";
 import { MediaBlock } from "@/components/site/MediaBlock";
-import { SITE } from "@/components/site/media";
-import { MockBio } from "@/components/home/HomeMocks";
+import { MEDIA, SITE } from "@/components/site/media";
+import { MockBio, MockHelp } from "@/components/home/HomeMocks";
+import { SiteCta } from "@/components/help/SiteCta";
+import hc from "@/components/help/hub.module.css";
+
+// The first three guides are shown as photo cards; the rest as icon cards by category.
+const FEATURE_PHOTOS = [SITE.planningLaptopAndNotepad, SITE.threadsPhoneAndCoffee, MEDIA.replyingAtDesk];
+const iconFor = (no: string) => {
+  const cat = no.split(" / ")[1];
+  return cat === "Scheduling" ? CalendarClock : cat === "Auto-DM" ? MessageCircle : cat === "Link in bio" ? Link2 : cat === "Troubleshooting" ? Wrench : cat === "Contact" ? LifeBuoy : BookOpen;
+};
 
 export const revalidate = 600;
 
@@ -208,7 +217,7 @@ export default function HelpHubPage() {
     return g;
   });
   return (
-    <PublicShell className={`${s.sched} ${s.pub}`}>
+    <PublicShell className={s.sched}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: ldJson(collectionJsonLd) }}
@@ -227,64 +236,89 @@ export default function HelpHubPage() {
             Guides for scheduling posts and Instagram comment-to-DM automation in {BRAND.name}.
           </p>
         </div>
-        <div className="hero-art"><AnimArt hero name="help" label="A creator reads on a giant open book under a lightbulb and a signpost" /></div>
+        <div className="hero-art">
+          <MediaBlock priority media={SITE.teamStickyNoteSession} mock={<MockHelp />} />
+        </div>
       </header>
 
-      <section style={{ paddingTop: 40 }}>
+      <section id="guides">
         <div className="wrap">
           <div className="head">
             <p className="eyebrow">Step by step</p>
             <h2>Guides</h2>
           </div>
-          <div className="cards">
-            {cards.map((g) => (
-              <article key={g.href} className="pcard">
-                <span className="no">{g.no}</span>
-                <h3>{g.title.replace(/-/g, "\u2011")}</h3>
-                <p>{g.text}</p>
-                <Link className="go" href={g.href}>
-                  {g.go} <span aria-hidden="true">→</span>
-                </Link>
-              </article>
+          <ul className={hc.featured}>
+            {cards.slice(0, 3).map((g, i) => (
+              <li key={g.href}>
+                <article className={hc.feature}>
+                  <div className={hc.photo}>
+                    <Image src={`/landing/photos/${FEATURE_PHOTOS[i].name}.webp`} width={FEATURE_PHOTOS[i].w} height={FEATURE_PHOTOS[i].h} sizes="(max-width: 960px) 94vw, 33vw" alt={FEATURE_PHOTOS[i].alt} loading="lazy" />
+                  </div>
+                  <div className={hc.body}>
+                    <span className={hc.no}>{g.no}</span>
+                    <h3>{g.title.replace(/-/g, "\u2011")}</h3>
+                    <p>{g.text}</p>
+                    <Link className="go" href={g.href}>
+                      {g.go} <span aria-hidden="true">→</span>
+                    </Link>
+                  </div>
+                </article>
+              </li>
             ))}
+          </ul>
+          <ul className={hc.grid}>
+            {cards.slice(3).map((g) => {
+              const Icon = iconFor(g.no);
+              return (
+                <li key={g.href}>
+                  <article className={hc.card}>
+                    <span className={hc.icon} data-cat={g.no.split(" / ")[1]} aria-hidden="true"><Icon width={20} height={20} /></span>
+                    <span className={hc.no}>{g.no}</span>
+                    <h3>{g.title.replace(/-/g, "\u2011")}</h3>
+                    <p>{g.text}</p>
+                    <Link className="go" href={g.href}>
+                      {g.go} <span aria-hidden="true">→</span>
+                    </Link>
+                  </article>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+
+      <section id="resources">
+        <div className="wrap split ipRow">
+          <MediaBlock media={SITE.planningNotebookAndLaptop} mock={<MockBio />} />
+          <div className="copy">
+            <p className="eyebrow">Keep exploring</p>
+            <h2>Product resources</h2>
+            <div className="pains">
+              {resources.map((r) => (
+                <Link key={r.href} className="pain" href={r.href}>
+                  <b>{r.title}</b>
+                  <span>{r.text}</span>
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="split">
-            <div className="copy">
-              <p className="eyebrow">Keep exploring</p>
-              <h2>Product resources</h2>
-              <div className="pains">
-                {resources.map((r) => (
-                  <Link key={r.href} className="pain" href={r.href}>
-                    <b>{r.title}</b>
-                    <span>{r.text}</span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-            <div className="art">
-              <MediaBlock media={SITE.planningNotebookAndLaptop} mock={<MockBio />} />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <p className="small" style={{ textAlign: "center", marginTop: "20px" }}>
-        Still stuck?{" "}
-        <Link className={s.vlink} href="/app">
-          Open your dashboard
-        </Link>{" "}
-        or email{" "}
-        <a className={s.vlink} href={`mailto:${BRAND.supportEmail}`}>
-          {BRAND.supportEmail}
-        </a>
-        .
-      </p>
-      <FinalCta />
+      <div className="wrap">
+        <p className={hc.stuck}>
+          Still stuck?{" "}
+          <Link className={s.vlink} href="/app">
+            Open your dashboard
+          </Link>{" "}
+          or email{" "}
+          <a className={s.vlink} href={`mailto:${BRAND.supportEmail}`}>
+            {BRAND.supportEmail}
+          </a>
+          .
+        </p>
+      </div>
+      <SiteCta id="help-hub-cta" />
     </PublicShell>
   );
 }
