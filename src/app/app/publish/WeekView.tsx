@@ -15,6 +15,8 @@ import { useCalendar } from "./useCalendar";
 import styles from "./calendar.module.css";
 
 type WeekViewProps = {
+  /** Calendar time zone from Settings → Preferences (null = the browser's). */
+  userTz?: string | null;
   posts: CalendarPost[];
   /** Sunday of the week (UTC midnight); the 7 days are shown in the viewer's time zone. */
   weekStart: Date;
@@ -47,8 +49,8 @@ function dayLabels(key: string) {
 // (or the week's first post). Posts sit in their hour slot, stacked in time order. Click an empty
 // slot to start a post at that time; drag a draft / scheduled post to another slot to move it.
 // Phones get one day at a time with day tabs.
-export default function WeekView({ posts, weekStart, composeBase, accounts = {}, loadError, singleDay }: WeekViewProps) {
-  const { posts: visiblePosts, tz, error, dragOverKey, dropProps, open, openPost, closePost } = useCalendar(posts);
+export default function WeekView({ posts, weekStart, composeBase, accounts = {}, loadError, singleDay, userTz }: WeekViewProps) {
+  const { posts: visiblePosts, tz, error, dragOverKey, dropProps, open, openPost, closePost } = useCalendar(posts, userTz);
   const router = useRouter();
   const params = useSearchParams();
   const isPhone = useSyncExternalStore(subscribePhone, () => window.matchMedia(PHONE_QUERY).matches, () => false);

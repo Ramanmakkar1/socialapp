@@ -10,6 +10,7 @@ import { requireOwnWorkspaceUser, requireWorkspaceUser } from "@/lib/workspace";
 import { isDbConfigured, query } from "@/lib/db";
 import { defaultSchedulesToSeed, isValidTimeZone, SCHEDULABLE_PLATFORMS } from "@/lib/postingSchedule";
 import { disconnectYouTubeChannel } from "@/lib/youtubeAccounts";
+import { normalizeWeekStart, parseTimezoneInput, saveUserPrefs } from "@/lib/userPrefs";
 import {
   createWebhookEndpoint,
   deleteWebhookEndpoint,
@@ -32,7 +33,7 @@ export async function seedDefaultScheduleAction(timezone: string): Promise<{ see
   try {
     const [connected, existing] = await Promise.all([
       query<{ platform: string }>("select distinct platform from socialapp.social_accounts where user_id=$1 and status='active'", [user.id]),
-      query<{ platform: string }>("select platform from socialapp.posting_schedules where user_id=$1", [user.id]),
+      query<{ platform: string }>("select platform from socialapp.posting_schedules where user_id=$1 and social_account_id is null", [user.id]),
     ]);
     const seeds = defaultSchedulesToSeed(
       connected.map((r) => r.platform),
@@ -42,7 +43,7 @@ export async function seedDefaultScheduleAction(timezone: string): Promise<{ see
     for (const s of seeds) {
       await query(
         `insert into socialapp.posting_schedules (user_id, platform, timezone, days, times)
-         values ($1, $2, $3, $4::int[], $5::text[]) on conflict (user_id, platform) do nothing`,
+         values ($1, $2, $3, $4::int[], $5::text[]) on conflict (user_id, platform) where social_account_id is null do nothing`,
         [user.id, s.platform, s.timezone, s.days, s.times],
       );
     }
@@ -160,7 +161,7 @@ export async function savePostingSchedule(formData: FormData): Promise<void> {
     await query(
       `insert into socialapp.posting_schedules (user_id, platform, timezone, days, times)
        values ($1, $2, $3, $4::int[], $5::text[])
-       on conflict (user_id, platform) do update
+       on conflict (user_id, platform) where social_account_id is null do update
          set timezone = excluded.timezone, days = excluded.days, times = excluded.times, updated_at = now()`,
       [user.id, platform, timezone, days, times],
     );
@@ -170,6 +171,22 @@ export async function savePostingSchedule(formData: FormData): Promise<void> {
   }
   revalidatePath("/app/settings");
   redirect("/app/settings?schedule=saved");
+}
+
+// Settings → Preferences: the calendar's time zone ("" = the browser's) and first day of the week.
+export async function saveCalendarPrefsAction(formData: FormData): Promise<void> {
+  const user = await requireWorkspaceUser("admin");
+  const tz = parseTimezoneInput(formData.get("timezone"));
+  if (!isDbConfigured()) return;
+  if (!tz.ok) redirect("/app/settings?prefs=error#preferences");
+  try {
+    await saveUserPrefs(user.id, { timezone: tz.timezone, weekStart: normalizeWeekStart(formData.get("weekStart")) });
+  } catch (err) {
+    console.error("saveCalendarPrefs failed for user", user.id, err instanceof Error ? err.message : err);
+    redirect("/app/settings?prefs=error#preferences");
+  }
+  revalidatePath("/app", "layout");
+  redirect("/app/settings?prefs=saved#preferences");
 }
 
 // Create an API key for the MCP server (Settings → API keys). The full key is

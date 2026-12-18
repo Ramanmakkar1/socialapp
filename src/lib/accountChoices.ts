@@ -2,7 +2,7 @@
 // Only networks with two or more active accounts need a picker; with one, it is used as before.
 // Client-safe (the composer imports it); the database loader is in accountChoicesServer.ts.
 
-export type AccountChoice = { id: string; name: string };
+export type AccountChoice = { id: string; name: string; /** Customer (client) the account belongs to (migration 080). */ customer?: string };
 export type AccountChoices = Partial<Record<string, AccountChoice[]>>;
 
 export type SocialAccountChoiceRow = {
@@ -12,28 +12,41 @@ export type SocialAccountChoiceRow = {
   page_name: string | null;
   auth_type: string | null;
   page_id: string | null;
+  /** Migration 080: custom name, disabled switch, customer name (joined). */
+  display_name?: string | null;
+  disabled_at?: Date | string | null;
+  customer_name?: string | null;
 };
-export type YouTubeChoiceRow = { id: string; title: string | null };
+export type YouTubeChoiceRow = { id: string; title: string | null; display_name?: string | null; disabled_at?: Date | string | null };
 
 const HANDLE_NETWORKS = new Set(["instagram", "threads", "tiktok", "x", "bluesky", "mastodon", "pinterest", "ig_personal"]);
 
 function display(row: SocialAccountChoiceRow): string {
+  if (row.display_name?.trim()) return row.display_name.trim();
   const name = row.username?.trim() || row.page_name?.trim() || row.platform;
   return row.username && HANDLE_NETWORKS.has(row.platform) ? `@${name.replace(/^@/, "")}` : name;
 }
 
-/** Rows must be active accounts, oldest first (the order the publisher falls back to). */
+/**
+ * Rows must be active accounts, oldest first (the order the publisher falls back to). Disabled
+ * accounts (Channel preferences) are left out. Each choice carries its customer name, for grouping.
+ */
 export function buildAccountChoices(social: SocialAccountChoiceRow[], youtube: YouTubeChoiceRow[]): AccountChoices {
   const out: AccountChoices = {};
   const add = (platform: string, choice: AccountChoice) => (out[platform] ??= []).push(choice);
   for (const row of social) {
-    add(row.platform, { id: row.id, name: display(row) });
+    if (row.disabled_at) continue;
+    const customer = row.customer_name?.trim() ? { customer: row.customer_name.trim() } : {};
+    add(row.platform, { id: row.id, name: display(row), ...customer });
     // A Facebook Page is reached through the Instagram (Facebook login) account that holds it.
     if (row.platform === "instagram" && row.auth_type === "facebook_login" && row.page_id) {
-      add("facebook", { id: row.id, name: row.page_name?.trim() || "Facebook Page" });
+      add("facebook", { id: row.id, name: row.page_name?.trim() || "Facebook Page", ...customer });
     }
   }
-  for (const row of youtube) add("youtube", { id: row.id, name: row.title?.trim() || "YouTube channel" });
+  for (const row of youtube) {
+    if (row.disabled_at) continue;
+    add("youtube", { id: row.id, name: row.display_name?.trim() || row.title?.trim() || "YouTube channel" });
+  }
   for (const [platform, list] of Object.entries(out)) if (!list || list.length < 2) delete out[platform];
   return out;
 }
@@ -47,4 +60,21 @@ export function initialPicks(choices: AccountChoices, saved: Partial<Record<stri
     picks[platform] = valid.length > 0 ? valid : [list[0].id];
   }
   return picks;
+}
+
+/**
+ * A picker list grouped by customer, for the composer: accounts without a customer first, then each
+ * customer A-Z. Order inside a group is kept (oldest first), so list[0] stays the default pick.
+ */
+export function groupChoicesByCustomer(list: AccountChoice[]): { customer: string | null; choices: AccountChoice[] }[] {
+  const groups = new Map<string, AccountChoice[]>();
+  for (const c of list) {
+    const key = c.customer ?? "";
+    const g = groups.get(key);
+    if (g) g.push(c);
+    else groups.set(key, [c]);
+  }
+  return [...groups.entries()]
+    .sort(([a], [b]) => (a === "" ? -1 : b === "" ? 1 : a.localeCompare(b)))
+    .map(([customer, choices]) => ({ customer: customer || null, choices }));
 }

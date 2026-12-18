@@ -11,6 +11,17 @@ export function sundayOnOrBefore(key: string): string {
   return d.toISOString().slice(0, 10);
 }
 
+/**
+ * "YYYY-MM-DD" of the first day of the week holding `key`: weekStart 0 = Sunday (the default),
+ * 1 = Monday (Settings → Preferences, users.week_start).
+ */
+export function weekStartOnOrBefore(key: string, weekStart: number = 0): string {
+  const start = weekStart === 1 ? 1 : 0;
+  const d = new Date(`${key}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() - start + 7) % 7));
+  return d.toISOString().slice(0, 10);
+}
+
 /** Offset of `tz` from UTC at `instant`, in ms (positive east of Greenwich). */
 function tzOffsetMs(instant: number, tz: string): number {
   if (!tz || tz === "UTC") return 0;

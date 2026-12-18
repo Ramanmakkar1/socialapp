@@ -7,7 +7,7 @@ import LoadFailed, { type LoadError } from "./LoadFailed";
 import { CalendarGridSkeleton } from "../Skeleton";
 import PostCard from "./PostCard";
 import PostPopover from "./PostPopover";
-import { addDays, groupByDay, zonedParts, type AccountNames, type CalendarPost } from "./calendarUtils";
+import { groupByDay, monthGridDays, weekdayNames, zonedParts, type AccountNames, type CalendarPost } from "./calendarUtils";
 import { useCalendar } from "./useCalendar";
 import styles from "./calendar.module.css";
 
@@ -19,27 +19,23 @@ type MonthViewProps = {
   composeBase?: string;
   accounts?: AccountNames;
   loadError?: LoadError;
+  /** First day of the week, 0 = Sunday (default), 1 = Monday (Settings → Preferences). */
+  weekStart?: number;
+  /** Calendar time zone from Settings (null = the browser's). */
+  userTz?: string | null;
 };
 
 const MAX_CHIPS = 3;
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-export default function MonthView({ posts, monthStart, composeBase, accounts = {}, loadError }: MonthViewProps) {
-  const { posts: visiblePosts, tz, error, dragOverKey, dropProps, open, openPost, closePost } = useCalendar(posts);
+export default function MonthView({ posts, monthStart, composeBase, accounts = {}, loadError, weekStart = 0, userTz }: MonthViewProps) {
+  const { posts: visiblePosts, tz, error, dragOverKey, dropProps, open, openPost, closePost } = useCalendar(posts, userTz);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const todayKey = zonedParts(new Date(), tz).key;
   const byDay = groupByDay(visiblePosts, tz);
   const monthKey = monthStart.toISOString().slice(0, 7);
 
-  // Sunday on/before the 1st through the Saturday on/after the last day (same week start as the week view).
-  const firstKey = `${monthKey}-01`;
-  const startDow = new Date(`${firstKey}T12:00:00Z`).getUTCDay();
-  const gridStart = addDays(firstKey, -startDow);
-  const lastKey = new Date(Date.UTC(monthStart.getUTCFullYear(), monthStart.getUTCMonth() + 1, 0)).toISOString().slice(0, 10);
-  const endDow = new Date(`${lastKey}T12:00:00Z`).getUTCDay();
-  const gridEnd = addDays(lastKey, 6 - endDow);
-  const days: string[] = [];
-  for (let k = gridStart; k <= gridEnd; k = addDays(k, 1)) days.push(k);
+  // Whole weeks around the month, starting on the user's week start (same as the week view).
+  const days = monthGridDays(monthKey, weekStart);
 
   const toggle = (key: string) =>
     setExpanded((cur) => {
@@ -64,7 +60,7 @@ export default function MonthView({ posts, monthStart, composeBase, accounts = {
       {error && <p role="alert" className={styles.errorText}>{error}</p>}
       {loadError && <LoadFailed {...loadError} className={styles.mb} />}
       <div className={styles.monthGrid}>
-        {WEEKDAYS.map((name) => (
+        {weekdayNames(weekStart).map((name) => (
           <p key={name} className={styles.monthHead} aria-hidden="true">{name}</p>
         ))}
         {days.map((key) => {

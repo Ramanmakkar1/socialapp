@@ -279,3 +279,56 @@ export function defaultSchedulesToSeed(
     times: [...DEFAULT_SCHEDULE_TIMES],
   }));
 }
+
+/** One account's own posting time slots (posting_schedules row with social_account_id set). */
+export type AccountSchedule = ChannelSchedule & { accountId: string };
+
+/** The accounts a post goes to, per network; an empty list = the network's default account. */
+export type AccountTargets = Partial<Record<string, string[]>>;
+
+/**
+ * The schedules that decide "next slot" for a post going to `targets`: each picked account's own
+ * slots, else its platform's schedule (also for a network with no account picked). Deduped, so a
+ * platform schedule shared by several accounts counts once.
+ */
+export function schedulesForAccounts(
+  targets: AccountTargets,
+  platformSchedules: ChannelSchedule[],
+  accountSchedules: AccountSchedule[],
+): ChannelSchedule[] {
+  const out = new Set<ChannelSchedule>();
+  for (const [platform, ids] of Object.entries(targets)) {
+    const platformSchedule = platformSchedules.find((s) => s.platform === platform);
+    const list = ids && ids.length > 0 ? ids : [null];
+    for (const id of list) {
+      const own = id ? accountSchedules.find((s) => s.accountId === id && s.platform === platform) : undefined;
+      const pick = own ?? platformSchedule;
+      if (pick) out.add(pick);
+    }
+  }
+  return [...out];
+}
+
+/** Earliest next slot for a post going to `targets` (per-account slots, falling back to the platform schedule). */
+export function nextSlotForAccounts(
+  targets: AccountTargets,
+  platformSchedules: ChannelSchedule[],
+  accountSchedules: AccountSchedule[],
+  nowMs: number,
+): number | null {
+  return nextSlot(schedulesForAccounts(targets, platformSchedules, accountSchedules), nowMs);
+}
+
+/** Rows of posting_schedules (with social_account_id) split into platform and per-account schedules. */
+export function splitScheduleRows(
+  rows: { platform: string; timezone: string; days: number[] | null; times: string[] | null; social_account_id?: string | null }[],
+): { platform: ChannelSchedule[]; accounts: AccountSchedule[] } {
+  const platform: ChannelSchedule[] = [];
+  const accounts: AccountSchedule[] = [];
+  for (const r of rows) {
+    const s: ChannelSchedule = { platform: r.platform as PlatformId, timezone: r.timezone || "UTC", days: r.days ?? [], times: r.times ?? [] };
+    if (r.social_account_id) accounts.push({ ...s, accountId: r.social_account_id });
+    else platform.push(s);
+  }
+  return { platform, accounts };
+}

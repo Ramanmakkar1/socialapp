@@ -5,25 +5,44 @@ import { isExtraNetwork } from "@/lib/networks/tokenNetworks";
 import { assignChannelSlugs, channelHref, type SidebarChannel } from "@/lib/sidebarChannelsShared";
 export { channelHref, type SidebarChannel };
 
-type AccountRow = { id?: string; platform: string; username: string | null; page_name: string | null; status: string };
-type YoutubeRow = { id?: string; title: string; status: string };
+/** Channel preference columns (migration 080); absent before it runs. */
+type PrefCols = { display_name?: string | null; disabled_at?: Date | string | null; customer_id?: string | null; customer_name?: string | null };
+type AccountRow = { id?: string; platform: string; username: string | null; page_name: string | null; status: string } & PrefCols;
+type YoutubeRow = { id?: string; title: string; status: string } & PrefCols;
 
 type CountRow = { platform: string; n: number };
 
-/** Builds the sidebar list: one row per connected account, with the platform's scheduled-post count. */
+/** Custom name / disabled / customer of a row, as optional SidebarChannel fields. */
+function prefs(row: PrefCols): Partial<SidebarChannel> {
+  return {
+    ...(row.disabled_at ? { disabled: true } : {}),
+    ...(row.customer_id ? { customerId: row.customer_id, customer: row.customer_name?.trim() || "Customer" } : {}),
+  };
+}
+
+/**
+ * Builds the sidebar list: one row per connected account, with the platform's scheduled-post count.
+ * Slugs come from the network's own name, so renaming a channel never changes its URL.
+ */
 export function buildChannels(accounts: AccountRow[], youtube: YoutubeRow[], counts: CountRow[]): SidebarChannel[] {
   const countOf = (p: string) => counts.find((c) => c.platform === p)?.n ?? 0;
   const out: SidebarChannel[] = [];
+  const custom: (string | null | undefined)[] = [];
   for (const a of accounts) {
     // LinkedIn (member name) and Google Business Profile (location title) are names, not handles: no "@" in front of it.
     const name =
       (a.username && (a.platform === "linkedin" || a.platform === "gbp" || a.platform === "fb_group" || isExtraNetwork(a.platform) ? a.username : `@${a.username.replace(/^@/, "")}`)) || a.page_name || a.platform;
-    out.push({ platform: a.platform, name, status: a.status, scheduled: countOf(a.platform), ...(a.id ? { id: a.id } : {}) });
+    out.push({ platform: a.platform, name, status: a.status, scheduled: countOf(a.platform), ...(a.id ? { id: a.id } : {}), ...prefs(a) });
+    custom.push(a.display_name);
   }
   for (const y of youtube) {
-    out.push({ platform: "youtube", name: y.title || "YouTube channel", status: y.status, scheduled: countOf("youtube"), ...(y.id ? { id: `yt-${y.id}` } : {}) });
+    out.push({ platform: "youtube", name: y.title || "YouTube channel", status: y.status, scheduled: countOf("youtube"), ...(y.id ? { id: `yt-${y.id}` } : {}), ...prefs(y) });
+    custom.push(y.display_name);
   }
-  return assignChannelSlugs(out);
+  return assignChannelSlugs(out).map((c, i) => {
+    const display = custom[i]?.trim();
+    return display && display !== c.name ? { ...c, name: display, originalName: c.name } : c;
+  });
 }
 
 export async function getSidebarChannels(userId: string): Promise<SidebarChannel[]> {
@@ -33,17 +52,22 @@ export async function getSidebarChannels(userId: string): Promise<SidebarChannel
   let counts: CountRow[] = [];
   try {
     accounts = await query<AccountRow>(
-      "select id::text, platform, username, page_name, status from socialapp.social_accounts where user_id=$1 order by created_at limit 25",
+      `select a.id::text, a.platform, a.username, a.page_name, a.status, a.display_name, a.disabled_at, a.customer_id::text, c.name as customer_name
+         from socialapp.social_accounts a left join socialapp.customers c on c.id = a.customer_id
+        where a.user_id=$1 order by a.created_at limit 25`,
       [userId],
+    ).catch(() =>
+      // Channel preferences (migration 080) not applied yet.
+      query<AccountRow>("select id::text, platform, username, page_name, status from socialapp.social_accounts where user_id=$1 order by created_at limit 25", [userId]),
     );
   } catch {
     accounts = [];
   }
   try {
     youtube = await query<YoutubeRow>(
-      "select id::text, title, status from socialapp.youtube_channels where user_id=$1 order by created_at limit 10",
+      "select id::text, title, status, display_name, disabled_at from socialapp.youtube_channels where user_id=$1 order by created_at limit 10",
       [userId],
-    );
+    ).catch(() => query<YoutubeRow>("select id::text, title, status from socialapp.youtube_channels where user_id=$1 order by created_at limit 10", [userId]));
   } catch {
     youtube = []; // table missing until the YouTube migration runs
   }

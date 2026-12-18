@@ -7,8 +7,11 @@ import { isExtraNetwork } from "@/lib/networks/tokenNetworks";
 import { channelSlugForId, findChannelBySlug } from "@/lib/sidebarChannels";
 import { PLATFORM_ICON, PLATFORM_LABEL } from "../../publish/calendarUtils";
 import ChannelPosts, { type ChannelPost } from "./ChannelPosts";
+import ChannelPreferences from "./ChannelPreferences";
 import styles from "./channel.module.css";
-import { requireWorkspaceUser } from "@/lib/workspace";
+import { getWorkspaceContext, requireWorkspaceUser, roleAtLeast } from "@/lib/workspace";
+import { listCustomers } from "@/lib/channelPrefs";
+import { SCHEDULABLE_PLATFORMS } from "@/lib/postingSchedule";
 
 export const metadata = { title: "Channel" };
 
@@ -73,8 +76,12 @@ export default async function ChannelPage({ params, searchParams }: { params: Pr
   const channel = await findChannelBySlug(user.id, key).catch(() => null);
   // No such channel in this workspace (disconnected, renamed, or a mistyped link): the calendar is the useful place.
   if (!channel?.id || !channel.slug) redirect("/app/publish");
-  const account = await loadAccount(channel.id, user.id).catch(() => null);
-  if (!account) redirect("/app/publish");
+  const loaded = await loadAccount(channel.id, user.id).catch(() => null);
+  if (!loaded) redirect("/app/publish");
+  // The sidebar name already carries the custom name (Channel preferences).
+  const account = { ...loaded, name: channel.name };
+  const ctx = await getWorkspaceContext();
+  const canEdit = Boolean(ctx && roleAtLeast(ctx.role, "admin"));
 
   const match = `(t.social_account_id = $2::uuid or (t.social_account_id is null and t.platform = $3))`;
   const matchArgs = [user.id, account.accountId, account.platform];
@@ -89,6 +96,10 @@ export default async function ChannelPage({ params, searchParams }: { params: Pr
   let week = { sent: 0, planned: 0 };
   let loadFailed = false;
   let schedule: { timezone: string; times: string[] } | null = null;
+  type SchedRow = { timezone: string; days: number[]; times: string[]; own: boolean };
+  let platformSchedule: SchedRow | null = null;
+  let ownSchedule: SchedRow | null = null;
+  const customers = await listCustomers(user.id);
   try {
     const [rows, countRows, weekRows, schedRows] = await Promise.all([
       query<{ id: string; caption: string | null; scheduled_at: Date | null; published_at: Date | null; created_at: Date; status: string; media: unknown; tags: unknown; error: string | null; external_post_id: string | null }>(
@@ -118,11 +129,20 @@ export default async function ChannelPage({ params, searchParams }: { params: Pr
             and coalesce(t.published_at, p.scheduled_at) < (date_trunc('week', now() at time zone 'UTC') + interval '7 days') at time zone 'UTC'`,
         matchArgs,
       ),
-      query<{ timezone: string; times: string[] }>("select timezone, times from socialapp.posting_schedules where user_id=$1 and platform=$2", [user.id, account.platform]).catch(() => []),
+      // This account's own time slots win over the platform schedule (migration 080).
+      query<SchedRow>(
+        `select timezone, days, times, (social_account_id is not null) as own from socialapp.posting_schedules
+          where user_id=$1 and platform=$2 and (social_account_id is null or social_account_id = $3::uuid)`,
+        [user.id, account.platform, account.accountId],
+      ).catch(() =>
+        query<SchedRow>("select timezone, days, times, false as own from socialapp.posting_schedules where user_id=$1 and platform=$2", [user.id, account.platform]).catch(() => []),
+      ),
     ]);
     counts = countRows[0] ?? counts;
     week = weekRows[0] ?? week;
-    schedule = schedRows[0] ?? null;
+    ownSchedule = schedRows.find((r) => r.own) ?? null;
+    platformSchedule = schedRows.find((r) => !r.own) ?? null;
+    schedule = ownSchedule ?? platformSchedule;
     posts = rows.map((r) => {
       const first = Array.isArray(r.media) ? (r.media[0] as { url?: unknown; type?: unknown; thumb?: unknown } | undefined) : undefined;
       const url = typeof first?.url === "string" ? first.url : null;
@@ -167,13 +187,14 @@ export default async function ChannelPage({ params, searchParams }: { params: Pr
           <div className={styles.whoText}>
             <h1 className={styles.name}>
               {account.name}
-              <Link href="/app/settings" className={styles.gear} aria-label="Channel settings"><Settings width={16} height={16} aria-hidden="true" /></Link>
+              <Link href="#preferences" className={styles.gear} aria-label="Channel preferences"><Settings width={16} height={16} aria-hidden="true" /></Link>
             </h1>
             <p className={styles.weekStat}>
               <span className={styles.ring} style={{ ["--pct" as string]: `${week.planned ? Math.round((week.sent / week.planned) * 100) : 0}%` }} aria-hidden="true" />
               {week.sent}/{week.planned} {week.planned === 1 ? "post" : "posts"} sent this week
               <span className={styles.net}>· {PLATFORM_LABEL[account.platform] ?? account.platform}</span>
               {account.status !== "active" && <span className={styles.warn}>Needs reconnecting</span>}
+              {channel.disabled && <span className={styles.warn}>Turned off</span>}
             </p>
           </div>
         </div>
@@ -201,6 +222,20 @@ export default async function ChannelPage({ params, searchParams }: { params: Pr
         loadFailed={loadFailed}
         reloadHref={tab === "queue" ? base : `${base}?tab=${tab}`}
         account={{ name: account.name, platform: account.platform, avatar: account.avatar }}
+      />
+
+      <ChannelPreferences
+        channelId={channel.id}
+        platform={account.platform}
+        originalName={channel.originalName ?? channel.name}
+        displayName={channel.originalName ? channel.name : null}
+        disabled={Boolean(channel.disabled)}
+        canEdit={canEdit}
+        customers={customers}
+        customerId={channel.customerId ?? null}
+        slots={ownSchedule}
+        slotsSupported={(SCHEDULABLE_PLATFORMS as readonly string[]).includes(account.platform)}
+        platformSchedule={platformSchedule}
       />
     </div>
   );

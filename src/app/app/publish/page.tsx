@@ -3,7 +3,7 @@ import { SCHEDULABLE_PLATFORMS } from "@/lib/postingSchedule";
 import ScheduleSeeder from "../settings/ScheduleSeeder";
 import { CalendarDays, CheckCircle2, LayoutGrid, LayoutTemplate, Lightbulb, List, Plus } from "lucide-react";
 import CalendarToolbar, { type NoDatePost } from "./CalendarToolbar";
-import { PLATFORM_LABEL, weekMonthLabel, type AccountNames, type CalendarPost } from "./calendarUtils";
+import { monthGridDays, PLATFORM_LABEL, weekMonthLabel, type AccountNames, type CalendarPost } from "./calendarUtils";
 import CalendarEmptyState from "./CalendarEmptyState";
 import Composer from "./Composer";
 import type { NetworkPanelData } from "./NetworkOptionsPanel";
@@ -31,7 +31,9 @@ import { isDbConfigured, query } from "@/lib/db";
 import { facebookPageStatus, type FacebookSourceAccount } from "@/lib/facebookPublish";
 import { IDEA_BY_ID_SQL, IDEAS_LIST_SQL, ideaComposerPrefill, normalizeIdeaStatus, type IdeaRow } from "@/lib/ideas";
 import { allPostTags, hasColumn } from "@/lib/tagFilter";
-import { filterPosts, parseChannels, parseStatus, postKind, sundayOnOrBefore } from "./weekGrid";
+import { filterPosts, parseChannels, parseStatus, postKind, weekStartOnOrBefore } from "./weekGrid";
+import { listCustomers, loadWorkspaceSchedules, postIdsForCustomer, type Customer } from "@/lib/channelPrefs";
+import { DEFAULT_PREFS, loadUserPrefs } from "@/lib/userPrefs";
 import styles from "./calendar.module.css";
 import { isExtraNetwork, EXTRA_NETWORK_IDS } from "@/lib/networks/tokenNetworks";
 import { requireWorkspaceUser, getWorkspaceContext, roleAtLeast } from "@/lib/workspace";
@@ -121,27 +123,19 @@ type DraftRow = Omit<ComposerDraftInitial, "scheduledAt" | "firstComment" | "med
   shorten_links: boolean | null;
 };
 
-function mondayUtcStart(d: Date): Date {
-  const date = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
-  const dow = date.getUTCDay();
-  const offset = dow === 0 ? -6 : 1 - dow;
-  date.setUTCDate(date.getUTCDate() + offset);
-  return date;
+// The week grid starts on the workspace's week start (Settings → Preferences): 0 = Sunday, 1 = Monday.
+function weekUtcStart(d: Date, weekStart: number): Date {
+  return new Date(`${weekStartOnOrBefore(d.toISOString().slice(0, 10), weekStart)}T00:00:00.000Z`);
 }
 
-// The week grid runs Sunday to Saturday (Poskoo has no week-start setting).
-function sundayUtcStart(d: Date): Date {
-  return new Date(`${sundayOnOrBefore(d.toISOString().slice(0, 10))}T00:00:00.000Z`);
-}
-
-function parseWeekParam(week: string | undefined): Date {
+function parseWeekParam(week: string | undefined, weekStart: number): Date {
   if (week && /^\d{4}-\d{2}-\d{2}$/.test(week)) {
     const parsed = new Date(`${week}T00:00:00.000Z`);
     if (!Number.isNaN(parsed.getTime())) {
-      return sundayUtcStart(parsed);
+      return weekUtcStart(parsed, weekStart);
     }
   }
-  return sundayUtcStart(new Date());
+  return weekUtcStart(new Date(), weekStart);
 }
 
 function weekQueryParam(d: Date): string {
@@ -166,9 +160,9 @@ function monthQueryParam(d: Date): string {
 export default async function CalendarPage({
   searchParams,
 }: {
-  searchParams: Promise<{ week?: string; view?: string; month?: string; date?: string; status?: string; draft?: string; idea?: string; tag?: string; channel?: string; campaign?: string; tz?: string }>;
+  searchParams: Promise<{ week?: string; view?: string; month?: string; date?: string; status?: string; draft?: string; idea?: string; tag?: string; channel?: string; campaign?: string; tz?: string; customer?: string }>;
 }) {
-  const { week, view: viewParam, month, date, status, draft, idea, tag = "", channel = "", campaign, tz = "" } = await searchParams;
+  const { week, view: viewParam, month, date, status, draft, idea, tag = "", channel = "", campaign, tz = "", customer = "" } = await searchParams;
   const initialFilter: PostFilter = status === "scheduled" || status === "draft" || status === "failed" ? status : "all";
   const view: "day" | "week" | "month" | "list" | "grid" | "ideas" | "approvals" =
     viewParam === "approvals" ? "approvals" : viewParam === "month" ? "month" : viewParam === "day" ? "day" : viewParam === "list" ? "list" : viewParam === "grid" ? "grid" : viewParam === "ideas" ? "ideas" : "week";
@@ -179,7 +173,10 @@ export default async function CalendarPage({
   const dayKey = dayStart.toISOString().slice(0, 10);
   const prevDayKey = new Date(dayStart.getTime() - 86_400_000).toISOString().slice(0, 10);
   const nextDayKey = new Date(dayStart.getTime() + 86_400_000).toISOString().slice(0, 10);
-  const weekStart = parseWeekParam(week);
+  // Calendar preferences of the workspace (migration 081): time zone and first day of the week.
+  const calendarUser = isDbConfigured() ? await requireWorkspaceUser() : null;
+  const prefs = calendarUser ? await loadUserPrefs(calendarUser.id) : DEFAULT_PREFS;
+  const weekStart = parseWeekParam(week, prefs.weekStart);
   const monthStart = parseMonthParam(month);
   const prevMonth = new Date(Date.UTC(monthStart.getUTCFullYear(), monthStart.getUTCMonth() - 1, 1));
   const nextMonth = new Date(Date.UTC(monthStart.getUTCFullYear(), monthStart.getUTCMonth() + 1, 1));
@@ -192,13 +189,10 @@ export default async function CalendarPage({
   const weekEndExclusive = new Date(weekStart);
   weekEndExclusive.setUTCDate(weekEndExclusive.getUTCDate() + 7);
 
-  const monthGridStart = mondayUtcStart(monthStart);
-  const monthLastDay = new Date(Date.UTC(monthStart.getUTCFullYear(), monthStart.getUTCMonth() + 1, 0));
-  const monthGridEndSunday = new Date(monthLastDay);
-  const monthEndDow = monthGridEndSunday.getUTCDay();
-  monthGridEndSunday.setUTCDate(monthGridEndSunday.getUTCDate() + (monthEndDow === 0 ? 0 : 7 - monthEndDow));
-  const monthRangeEnd = new Date(monthGridEndSunday);
-  monthRangeEnd.setUTCDate(monthRangeEnd.getUTCDate() + 1);
+  // Whole weeks around the month, as MonthView draws them (same week start).
+  const monthDays = monthGridDays(monthQueryParam(monthStart), prefs.weekStart);
+  const monthGridStart = new Date(`${monthDays[0]}T00:00:00.000Z`);
+  const monthRangeEnd = new Date(new Date(`${monthDays[monthDays.length - 1]}T00:00:00.000Z`).getTime() + 86_400_000);
 
   // One extra day on each side: the calendar groups posts by the viewer's local day, which can
   // differ from the UTC day near midnight.
@@ -209,6 +203,9 @@ export default async function CalendarPage({
   let weekRows: WeekPost[] = [];
   let noDateRows: WeekPost[] = [];
   let scheduleTz: string | undefined;
+  let customers: Customer[] = [];
+  // Posts of the range that go to the picked customer's channels (?customer=<id>); null = no filter.
+  let customerPostIds: Set<string> | null = null;
   let rules: RuleOption[] = [];
   let publishedRows: PublishedPost[] = [];
   let commentHourRows: { hour: number; count: number }[] = [];
@@ -410,10 +407,8 @@ export default async function CalendarPage({
     // Channels that have a usable posting schedule (at least one time) drive the
     // composer's "Add to queue" / "Next available". Missing table = none set.
     try {
-      const schedRows = await query<{ platform: string; times: string[]; timezone: string | null }>(
-        "select platform, times, timezone from socialapp.posting_schedules where user_id=$1",
-        [user.id],
-      );
+      // Platform-wide schedules; per-account time slots (migration 080) live on each channel's page.
+      const schedRows = (await loadWorkspaceSchedules(user.id)).platform;
       scheduleTz = schedRows.find((r) => r.timezone)?.timezone ?? undefined;
       schedulePlatforms = [...new Set(schedRows.filter((r) => (r.times ?? []).length > 0).map((r) => r.platform))];
       scheduleRowCount = schedRows.length;
@@ -483,14 +478,19 @@ export default async function CalendarPage({
     if (publishedRes.status === "fulfilled") publishedRows = publishedRes.value;
     if (noDateRes.status === "fulfilled") noDateRows = noDateRes.value;
     else publishedFailed = true;
+    customers = await listCustomers(user.id);
+    if (customer && customers.some((c) => c.id === customer)) {
+      customerPostIds = await postIdsForCustomer(user.id, customer, [...weekRows, ...noDateRows].map((p) => p.id)).catch(() => null);
+    }
   }
 
   const bestHoursUtc = topHours(commentHourRows, 3).map((r) => r.hour);
   const allTags = allPostTags(weekRows);
   const statusFilter = parseStatus(status);
   const channels = parseChannels(channel);
-  const filteredWeekRows = filterPosts(weekRows, { channels, status: statusFilter, tag });
-  const noDatePosts: NoDatePost[] = filterPosts(noDateRows, { channels, status: statusFilter === "draft" ? "" : statusFilter, tag })
+  const ofCustomer = <T extends { id: string }>(list: T[]) => (customerPostIds ? list.filter((p) => customerPostIds.has(p.id)) : list);
+  const filteredWeekRows = ofCustomer(filterPosts(weekRows, { channels, status: statusFilter, tag }));
+  const noDatePosts: NoDatePost[] = ofCustomer(filterPosts(noDateRows, { channels, status: statusFilter === "draft" ? "" : statusFilter, tag }))
     .map((p) => ({ id: p.id, caption: p.caption ?? "", platforms: p.platforms }));
   const calendarPosts = filteredWeekRows.map(toCalendarPost);
   // AI on (env or stored key, src/lib/featureReadinessNow.ts)? Admins get a link to switch it on.
@@ -533,11 +533,12 @@ export default async function CalendarPage({
     statusFilter && `status=${statusFilter}`,
     tag && `tag=${encodeURIComponent(tag)}`,
     tz && /^[A-Za-z0-9_+\-/]{1,64}$/.test(tz) && `tz=${encodeURIComponent(tz)}`,
+    customerPostIds && `customer=${encodeURIComponent(customer)}`,
   ].filter(Boolean).map((q) => `&${q}`).join("");
   const weekEndDay = new Date(weekStart.getTime() + 6 * 86_400_000);
   const shortDay = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
   const now = new Date();
-  const thisWeek = weekQueryParam(sundayUtcStart(now));
+  const thisWeek = weekQueryParam(weekUtcStart(now, prefs.weekStart));
   const thisMonth = now.toISOString().slice(0, 7);
   const isCreate = view === "ideas";
   const calendarActive = view === "week" || view === "month" || view === "day";
@@ -634,10 +635,14 @@ export default async function CalendarPage({
             channels={channelOptions}
             tags={allTags}
             scheduleTz={scheduleTz}
+            userTz={prefs.timezone}
+            customers={customers}
           />
           <MonthView
             posts={calendarPosts}
             monthStart={monthStart}
+            weekStart={prefs.weekStart}
+            userTz={prefs.timezone}
             composeBase={`/app/publish?view=month&month=${monthQueryParam(monthStart)}&compose=1`}
             accounts={accountNames}
             loadError={
@@ -660,10 +665,13 @@ export default async function CalendarPage({
             channels={channelOptions}
             tags={allTags}
             scheduleTz={scheduleTz}
+            userTz={prefs.timezone}
+            customers={customers}
           />
           <WeekView
             posts={calendarPosts}
             weekStart={dayStart}
+            userTz={prefs.timezone}
             singleDay={dayKey}
             composeBase={`/app/publish?view=day&date=${dayKey}${filterQuery}&compose=1`}
             accounts={accountNames}
@@ -689,10 +697,13 @@ export default async function CalendarPage({
             tags={allTags}
             noDate={noDatePosts}
             scheduleTz={scheduleTz}
+            userTz={prefs.timezone}
+            customers={customers}
           />
           <WeekView
             posts={calendarPosts}
             weekStart={weekStart}
+            userTz={prefs.timezone}
             composeBase={`/app/publish?view=week&week=${weekQueryParam(weekStart)}${filterQuery}&compose=1`}
             accounts={accountNames}
             loadError={

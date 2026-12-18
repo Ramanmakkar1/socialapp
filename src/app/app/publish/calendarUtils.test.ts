@@ -40,3 +40,20 @@ test("optimistic move keeps the local time of day and only touches the moved pos
   assert.equal(next[1], posts[1]);
   assert.equal(posts[0].scheduled_at, at);
 });
+
+test("month grid follows the week start: whole weeks, Sunday or Monday first", async () => {
+  const { monthGridDays, weekdayNames } = await import("./calendarUtils.ts");
+  assert.deepEqual(weekdayNames(0).slice(0, 2), ["Sun", "Mon"]);
+  assert.deepEqual(weekdayNames(1), ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
+  // December 2026: the 1st is a Tuesday, the 31st a Thursday.
+  const sun = monthGridDays("2026-12", 0);
+  assert.equal(sun[0], "2026-11-29");
+  assert.equal(sun.at(-1), "2027-01-02");
+  assert.equal(sun.length % 7, 0);
+  const mon = monthGridDays("2026-12", 1);
+  assert.equal(mon[0], "2026-11-30");
+  assert.equal(mon.at(-1), "2027-01-03");
+  assert.equal(mon.length, 35);
+  // February 2027 starts on a Monday: no leading days in a Monday-first grid.
+  assert.equal(monthGridDays("2027-02", 1)[0], "2027-02-01");
+});

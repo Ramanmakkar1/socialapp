@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { CalendarOff, ChevronDown, ChevronLeft, ChevronRight, Globe, Layers } from "lucide-react";
+import { CalendarOff, ChevronDown, ChevronLeft, ChevronRight, Globe, Layers, Users } from "lucide-react";
 import { PLATFORM_ICON, PLATFORM_LABEL } from "./calendarUtils";
 import { parseChannels, toggleChannel } from "./weekGrid";
 import styles from "./calendar.module.css";
@@ -26,12 +26,16 @@ type Props = {
   noDate?: NoDatePost[];
   /** Time zone of the user's posting schedule (Settings), offered next to the browser zone. */
   scheduleTz?: string;
+  /** Calendar time zone saved in Settings → Preferences (null = the browser's): the default choice. */
+  userTz?: string | null;
+  /** Customers (Channel preferences) to filter by: ?customer=<id>. Hidden when there are none. */
+  customers?: { id: string; name: string }[];
 };
 
 // Calendar toolbar (Buffer-style): ‹ › range, Today, Week/Month, then Channels / status / tag filters
 // No date drafts and the time zone. Filters live in the URL (?channel=a,b&status=&tag=&tz=) so the
 // server filters the posts and a reload or shared link keeps them.
-export default function CalendarToolbar({ view, label, subLabel, prevHref, nextHref, todayHref, isCurrent, channels, tags, noDate = [], scheduleTz }: Props) {
+export default function CalendarToolbar({ view, label, subLabel, prevHref, nextHref, todayHref, isCurrent, channels, tags, noDate = [], scheduleTz, userTz, customers = [] }: Props) {
   const router = useRouter();
   const pathname = usePathname() ?? "/app/publish";
   const params = useSearchParams();
@@ -41,9 +45,9 @@ export default function CalendarToolbar({ view, label, subLabel, prevHref, nextH
   const barRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- browser time zone is only known after hydration
-    setTz(Intl.DateTimeFormat().resolvedOptions().timeZone);
+    setTz(userTz || Intl.DateTimeFormat().resolvedOptions().timeZone);
     setZones(typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : []);
-  }, []);
+  }, [userTz]);
   // Close an open dropdown (Channels, No date) on a click outside it or Escape.
   useEffect(() => {
     const closeOthers = (target: EventTarget | null) => {
@@ -76,7 +80,7 @@ export default function CalendarToolbar({ view, label, subLabel, prevHref, nextH
   function setView(v: string) {
     const next = new URLSearchParams();
     next.set("view", v);
-    for (const k of ["channel", "status", "tag", "tz"]) {
+    for (const k of ["channel", "status", "tag", "tz", "customer"]) {
       const val = params.get(k);
       if (val) next.set(k, val);
     }
@@ -135,6 +139,17 @@ export default function CalendarToolbar({ view, label, subLabel, prevHref, nextH
             </div>
           </details>
         )}
+        {customers.length > 0 && (
+          <span className={styles.selectWrap}>
+            <label htmlFor={`${id}-cu`} className={styles.srOnly}>Customer</label>
+            <Users width={14} height={14} aria-hidden="true" className={styles.selectIconLeft} />
+            <select id={`${id}-cu`} value={params.get("customer") ?? ""} onChange={(e) => setParam("customer", e.target.value)} className={`${styles.toolSelect} ${styles.tzSelect}`}>
+              <option value="">All customers</option>
+              {customers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+            <ChevronDown width={14} height={14} aria-hidden="true" />
+          </span>
+        )}
         <span className={styles.selectWrap}>
           <label htmlFor={`${id}-st`} className={styles.srOnly}>Post status</label>
           <select id={`${id}-st`} value={params.get("status") ?? ""} onChange={(e) => setParam("status", e.target.value)} className={styles.toolSelect}>
@@ -184,7 +199,7 @@ export default function CalendarToolbar({ view, label, subLabel, prevHref, nextH
           <label htmlFor={`${id}-tz`} className={styles.srOnly}>Time zone</label>
           <Globe width={14} height={14} aria-hidden="true" className={styles.selectIconLeft} />
           <select id={`${id}-tz`} value={tzParam && tzParam !== tz ? tzParam : ""} onChange={(e) => setParam("tz", e.target.value)} className={`${styles.toolSelect} ${styles.tzSelect}`}>
-            <option value="" suppressHydrationWarning>{tz ? `${tz.replace(/_/g, " ")} (yours)` : "Your time zone"}</option>
+            <option value="" suppressHydrationWarning>{tz ? `${tz.replace(/_/g, " ")} (${userTz ? "Settings" : "yours"})` : "Your time zone"}</option>
             {zoneOptions.map((z) => <option key={z} value={z}>{z.replace(/_/g, " ")}{z === scheduleTz ? " (posting schedule)" : ""}</option>)}
           </select>
           <ChevronDown width={14} height={14} aria-hidden="true" />

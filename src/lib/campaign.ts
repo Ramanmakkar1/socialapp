@@ -14,6 +14,7 @@ import { isFeatureReadyNow } from "@/lib/featureReadinessNow";
 import { cleanMediaUrls } from "@/lib/ideas";
 import { checkCaption, type PlatformId } from "@/lib/platforms";
 import { nextSlot, type ChannelSchedule } from "@/lib/postingSchedule";
+import { loadWorkspaceSchedules } from "@/lib/channelPrefs";
 import { ALLOWED_PLATFORMS, savePostForUser, type SavePostInput } from "@/lib/savePost";
 
 const DAY_MS = 86_400_000;
@@ -235,13 +236,8 @@ async function loadBrandVoice(userId: string): Promise<string | undefined> {
 async function loadTiming(userId: string, brief: CampaignBrief) {
   let schedules: ChannelSchedule[] = [];
   try {
-    const rows = await query<{ platform: string; timezone: string; days: number[]; times: string[] }>(
-      "select platform, timezone, days, times from socialapp.posting_schedules where user_id=$1",
-      [userId],
-    );
-    schedules = rows
-      .filter((r) => (brief.platforms as string[]).includes(r.platform))
-      .map((r) => ({ platform: r.platform as PlatformId, timezone: r.timezone, days: r.days ?? [], times: r.times ?? [] }));
+    // Platform-wide schedules only (per-account time slots, migration 080, are not campaign timing).
+    schedules = (await loadWorkspaceSchedules(userId)).platform.filter((r) => (brief.platforms as string[]).includes(r.platform));
   } catch {
     schedules = [];
   }

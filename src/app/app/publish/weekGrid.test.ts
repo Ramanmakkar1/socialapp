@@ -93,3 +93,13 @@ test("post type badge", () => {
   assert.equal(postKind({ ...base, mediaCount: 3 }), "carousel");
   assert.equal(postKind({ ...base, mediaCount: 1, igFormat: "story" }), "story");
 });
+
+test("weekStartOnOrBefore: Sunday by default, Monday when the user picks it", async () => {
+  const { weekStartOnOrBefore } = await import("./weekGrid.ts");
+  // 2026-12-18 is a Friday.
+  assert.equal(weekStartOnOrBefore("2026-12-18"), "2026-12-13");
+  assert.equal(weekStartOnOrBefore("2026-12-18", 1), "2026-12-14");
+  assert.equal(weekStartOnOrBefore("2026-12-13", 1), "2026-12-07"); // a Sunday belongs to the week before
+  assert.equal(weekStartOnOrBefore("2026-12-14", 1), "2026-12-14");
+  assert.equal(weekStartOnOrBefore("2027-01-01", 1), "2026-12-28"); // across the year
+});

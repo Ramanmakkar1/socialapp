@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { AtSign, BarChart3, CalendarDays, ChevronRight, Facebook, Instagram, Youtube } from "lucide-react";
+import { AtSign, BarChart3, CalendarDays, ChevronRight, Facebook, Instagram, Settings2, Youtube } from "lucide-react";
 import { NEW_NETWORK_ICON } from "@/components/brandIcons";
-import { channelHref, type SidebarChannel } from "@/lib/sidebarChannelsShared";
+import { channelHref, groupChannelsByCustomer, type SidebarChannel } from "@/lib/sidebarChannelsShared";
 import styles from "./shell.module.css";
+import prefStyles from "./channels/channelPrefs.module.css";
 
 const CHANNEL_ICON: Record<string, typeof Instagram> = { instagram: Instagram, facebook: Facebook, threads: AtSign, youtube: Youtube, ...NEW_NETWORK_ICON };
 
@@ -41,7 +42,9 @@ export default function SidebarChannels({
         {channels.length > 0 && <span className={styles.channelsCount}>· {channels.length}</span>}
       </p>
       <ul className={styles.channelList}>
-        {channels.map((c, i) => {
+        {groupChannelsByCustomer(channels).flatMap((group) => [
+          ...(group.customer ? [<li key={`customer-${group.customer}`} className={prefStyles.customerHead} title={group.customer}>{group.customer}</li>] : []),
+          ...group.channels.map((c, i) => {
           const ok = c.status === "active";
           const key = c.id ?? `${c.platform}-${i}`;
           if (!ok) {
@@ -62,11 +65,11 @@ export default function SidebarChannels({
           const here = Boolean(c.slug) && pathname === href;
           return (
             <li key={key}>
-              <details className={styles.channelItem} open={here || undefined}>
-                <summary className={`${styles.channel} ${here ? styles.channelActive : ""}`} title={`${c.name} · ${c.platform}`}>
+              <details className={`${styles.channelItem} ${c.disabled ? prefStyles.disabled : ""}`} open={here || undefined}>
+                <summary className={`${styles.channel} ${here ? styles.channelActive : ""}`} title={`${c.name} · ${c.platform}${c.disabled ? " · turned off" : ""}`}>
                   <Avatar c={c} />
                   <span className={styles.channelName}>{c.name}</span>
-                  {c.scheduled > 0 && <span className={styles.channelCount} aria-label={`${c.scheduled} scheduled`}>{c.scheduled}</span>}
+                  {c.disabled ? <span className={prefStyles.offTag}>Off</span> : c.scheduled > 0 && <span className={styles.channelCount} aria-label={`${c.scheduled} scheduled`}>{c.scheduled}</span>}
                   <ChevronRight width={14} height={14} aria-hidden="true" className={styles.channelChevron} />
                 </summary>
                 <div className={styles.channelSub}>
@@ -79,11 +82,18 @@ export default function SidebarChannels({
                     <BarChart3 width={15} height={15} aria-hidden="true" />
                     <span className={styles.navLabel}>Insights</span>
                   </Link>
+                  {c.slug && (
+                    <Link href={`${href}#preferences`} className={styles.channelSubItem}>
+                      <Settings2 width={15} height={15} aria-hidden="true" />
+                      <span className={styles.navLabel}>Preferences</span>
+                    </Link>
+                  )}
                 </div>
               </details>
             </li>
           );
-        })}
+          }),
+        ])}
         <li className={styles.channelConnect}>{connect}</li>
       </ul>
     </section>

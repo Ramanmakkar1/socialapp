@@ -37,6 +37,9 @@ import AutoPostSection from "./AutoPostSection";
 import WebhooksSection from "./WebhooksSection";
 import SignaturesSection from "./SignaturesSection";
 import SetsSection from "./SetsSection";
+import LinkShorteningSection from "@/app/app/insights/LinkShorteningSection";
+import { saveCalendarPrefsAction } from "./actions";
+import { loadUserPrefs } from "@/lib/userPrefs";
 import { EXTRA_NETWORK_LABEL } from "@/lib/networks/tokenNetworks";
 
 const SECTIONS = [
@@ -44,8 +47,10 @@ const SECTIONS = [
   { id: "team", label: "Team" },
   { id: "channels", label: "Channels" },
   { id: "schedule", label: "Posting schedule" },
+  { id: "preferences", label: "Preferences" },
   { id: "signatures", label: "Signatures" },
   { id: "sets", label: "Sets" },
+  { id: "links", label: "Link shortening" },
   { id: "payments", label: "Payments" },
   { id: "plan", label: "Plan & billing" },
   { id: "api-keys", label: "API keys" },
@@ -136,7 +141,7 @@ const YOUTUBE_BANNERS: Record<string, { tone: "ok" | "warn"; text: string }> = {
   error: { tone: "warn", text: "We couldn't connect your YouTube channel. Please try again." },
 };
 
-export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ ig?: string | string[]; voice?: string | string[]; account?: string | string[]; threads?: string | string[]; ai_reply?: string | string[]; schedule?: string | string[]; yt?: string | string[]; api_key?: string | string[]; key?: string | string[]; payments?: string | string[]; webhook?: string | string[]; msg?: string | string[]; status?: string | string[] }> }) {
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ ig?: string | string[]; voice?: string | string[]; account?: string | string[]; threads?: string | string[]; ai_reply?: string | string[]; schedule?: string | string[]; prefs?: string | string[]; yt?: string | string[]; api_key?: string | string[]; key?: string | string[]; payments?: string | string[]; webhook?: string | string[]; msg?: string | string[]; status?: string | string[] }> }) {
   // Workspace settings: owners and admins only (members are sent back to /app). Personal sections
   // (sign-in email, API keys, delete account) only show in the person's own workspace.
   const ctx = await requireWorkspace("admin");
@@ -145,7 +150,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const sections = SECTIONS.filter((s) => (own || !["api-keys", "danger", "plan"].includes(s.id)) && (ctx.role === "owner" || s.id !== "payments"));
   const mediaPending = isDbConfigured() ? await libraryUsage(user.id).catch(() => 0) : 0;
   const plan = await planForUser(user.id);
-  const { ig, voice: voiceParam, account: accountParam, threads: threadsParam, ai_reply: aiReplyParam, schedule: scheduleParam, yt: ytParam, api_key: apiKeyParam, key: keyParam, payments: paymentsParam, webhook: webhookParam, msg: msgParam, status: statusParam } = await searchParams;
+  const { ig, voice: voiceParam, account: accountParam, threads: threadsParam, ai_reply: aiReplyParam, schedule: scheduleParam, prefs: prefsParam, yt: ytParam, api_key: apiKeyParam, key: keyParam, payments: paymentsParam, webhook: webhookParam, msg: msgParam, status: statusParam } = await searchParams;
   const apiKey = typeof apiKeyParam === "string" ? apiKeyParam : null;
   const newKey = typeof keyParam === "string" && keyParam.startsWith("poskoo_") ? keyParam : null;
   const voiceSaved = voiceParam === "saved";
@@ -153,6 +158,10 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const aiReplySaved = aiReplyParam === "saved";
   const aiReplyFailed = aiReplyParam === "error";
   const scheduleSaved = scheduleParam === "saved";
+  const prefsSaved = prefsParam === "saved";
+  const prefsFailed = prefsParam === "error";
+  const prefs = await loadUserPrefs(user.id);
+  const prefZones = [...new Set(["UTC", ...(prefs.timezone ? [prefs.timezone] : []), ...Intl.supportedValuesOf("timeZone")])];
   const scheduleFailed = scheduleParam === "error";
   const account = typeof accountParam === "string" ? accountParam : null;
   const banner = typeof ig === "string" && Object.hasOwn(BANNERS, ig) ? BANNERS[ig] : null;
@@ -202,9 +211,15 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   let schedulesReadable = false;
   if (isDbConfigured()) {
     try {
+      // Platform-wide schedules only; per-account time slots live on each channel's page (migration 080).
       const schedRows = await query<{ platform: string; timezone: string; days: number[]; times: string[] }>(
-        "select platform, timezone, days, times from socialapp.posting_schedules where user_id=$1",
+        "select platform, timezone, days, times from socialapp.posting_schedules where user_id=$1 and social_account_id is null",
         [user.id],
+      ).catch(() =>
+        query<{ platform: string; timezone: string; days: number[]; times: string[] }>(
+          "select platform, timezone, days, times from socialapp.posting_schedules where user_id=$1",
+          [user.id],
+        ),
       );
       schedulesReadable = true;
       scheduleRowCount = schedRows.length;
@@ -593,12 +608,47 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         </section>
       </div>
 
+      <div id="preferences" className={local.group}>
+        <section className={styles.section} aria-labelledby="prefs-heading">
+          <h2 id="prefs-heading" className={styles.sectionTitle}>Preferences</h2>
+          <p className={ui.hint}>How the calendar shows your week. Posting times above keep their own time zones.</p>
+          <form action={saveCalendarPrefsAction} className={local.schedCard}>
+            <label className={local.schedField}>
+              <span className={local.schedLabel}>Calendar time zone</span>
+              <select name="timezone" defaultValue={prefs.timezone ?? ""} className={local.select}>
+                <option value="">Use my browser&apos;s time zone</option>
+                {prefZones.map((tz) => <option key={tz} value={tz}>{tz.replace(/_/g, " ")}</option>)}
+              </select>
+            </label>
+            <fieldset className={local.schedField}>
+              <legend className={local.schedLabel}>Week starts on</legend>
+              <div className={local.dayChips}>
+                {([[0, "Sunday"], [1, "Monday"]] as const).map(([value, label]) => (
+                  <label key={value} className={local.dayChip}>
+                    <input type="radio" name="weekStart" value={value} defaultChecked={prefs.weekStart === value} />
+                    <span>{label}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <div>
+              <SubmitButton label="Save preferences" size="sm" />
+            </div>
+          </form>
+          {prefsSaved && <p role="status" className={ui.notice}>Preferences saved.</p>}
+          {prefsFailed && <p role="alert" className={`${ui.notice} ${ui.noticeWarn}`}>We couldn&apos;t save your preferences. Pick a time zone from the list and try again.</p>}
+        </section>
+      </div>
+
       {/* Workspace composer presets (migration 058), managed by owners and admins like the rest of this page. */}
       <div id="signatures" className={local.group}>
         <SignaturesSection ownerId={user.id} />
       </div>
       <div id="sets" className={local.group}>
         <SetsSection ownerId={user.id} />
+      </div>
+      <div id="links" className={local.group}>
+        <LinkShorteningSection ownerId={user.id} />
       </div>
 
       {ctx.role === "owner" && <div id="payments" className={local.group}>

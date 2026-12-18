@@ -166,3 +166,29 @@ test("defaultSchedulesToSeed: never seeds over an existing schedule; bad zones f
   assert.equal(isValidTimeZone("Europe/Paris"), true);
   assert.equal(isValidTimeZone(""), false);
 });
+
+test("per-account slots: an account's own schedule wins, others fall back to the platform schedule", async () => {
+  const { nextSlotForAccounts, schedulesForAccounts, splitScheduleRows } = await import("./postingSchedule.ts");
+  const { platform, accounts } = splitScheduleRows([
+    { platform: "instagram", timezone: "UTC", days: [1], times: ["12:00"], social_account_id: null },
+    { platform: "instagram", timezone: "UTC", days: [1], times: ["10:00"], social_account_id: "acc-a" },
+    { platform: "threads", timezone: "UTC", days: [1], times: ["11:00"] },
+  ]);
+  assert.equal(platform.length, 2);
+  assert.deepEqual(accounts.map((a) => a.accountId), ["acc-a"]);
+  const at = (h: number) => Date.UTC(2026, 10, 9, h, 0);
+  const now = Date.UTC(2026, 10, 9, 8, 0); // Mon 08:00 UTC
+  // Account A has its own 10:00 slot.
+  assert.equal(nextSlotForAccounts({ instagram: ["acc-a"] }, platform, accounts, now), at(10));
+  // Account B has none: the Instagram schedule (12:00).
+  assert.equal(nextSlotForAccounts({ instagram: ["acc-b"] }, platform, accounts, now), at(12));
+  // No account picked = the default account = the platform schedule.
+  assert.equal(nextSlotForAccounts({ instagram: [] }, platform, accounts, now), at(12));
+  // Several networks: the earliest of them.
+  assert.equal(nextSlotForAccounts({ instagram: ["acc-b"], threads: [] }, platform, accounts, now), at(11));
+  // A platform schedule shared by two accounts counts once; no schedule at all = null.
+  assert.equal(schedulesForAccounts({ instagram: ["acc-b", "acc-c"] }, platform, accounts).length, 1);
+  assert.equal(nextSlotForAccounts({ x: ["acc-x"] }, platform, accounts, now), null);
+  // An account's slots on another platform do not leak (Facebook Page through the same Instagram login).
+  assert.equal(nextSlotForAccounts({ facebook: ["acc-a"] }, platform, accounts, now), null);
+});

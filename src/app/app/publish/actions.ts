@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 
 import { isDbConfigured, query } from "@/lib/db";
-import type { PlatformId } from "@/lib/platforms";
-import { nextSlot, nextSlotForChannel, upcomingSlots, type ChannelSchedule } from "@/lib/postingSchedule";
+import { nextSlot, nextSlotForChannel, schedulesForAccounts, upcomingSlots, type AccountTargets, type ChannelSchedule } from "@/lib/postingSchedule";
+import { loadWorkspaceSchedules } from "@/lib/channelPrefs";
 import { scheduledPostLimitError } from "@/lib/planLimits";
 import { deletePostForUser, reorderQueueForUser, sharePostNow, UUID_RE } from "@/lib/postMutations";
 import { ALLOWED_PLATFORMS, savePostForUser, type SavePostInput } from "@/lib/savePost";
@@ -77,24 +77,18 @@ export async function reorderQueue(orderedIds: string[]): Promise<{ ok: boolean;
   }
 }
 
-async function loadSchedules(userId: string, platforms: string[]): Promise<ChannelSchedule[]> {
-  let rows: { platform: string; timezone: string; days: number[]; times: string[] }[];
+// The schedules that decide the next slot: each picked account's own time slots (Channel
+// preferences, migration 080), else its platform's schedule. `accounts` = network → picked account ids.
+async function loadSchedules(userId: string, platforms: string[], accounts: AccountTargets = {}): Promise<ChannelSchedule[]> {
   try {
-    rows = await query(
-      "select platform, timezone, days, times from socialapp.posting_schedules where user_id=$1",
-      [userId],
+    const all = await loadWorkspaceSchedules(userId);
+    const targets: AccountTargets = Object.fromEntries(
+      platforms.map((p) => [p, Array.isArray(accounts?.[p]) ? (accounts[p] as unknown[]).filter((id): id is string => typeof id === "string").slice(0, 20) : []]),
     );
+    return schedulesForAccounts(targets, all.platform, all.accounts);
   } catch {
-    rows = [];
+    return [];
   }
-  return rows
-    .filter((row) => platforms.includes(row.platform))
-    .map((row) => ({
-      platform: row.platform as PlatformId,
-      timezone: row.timezone,
-      days: row.days ?? [],
-      times: row.times ?? [],
-    }));
 }
 
 const NO_SCHEDULE_ERROR = "Set a posting schedule in Settings → Channels first, then use “Next available”.";
@@ -103,6 +97,7 @@ const NO_SCHEDULE_ERROR = "Set a posting schedule in Settings → Channels first
 // platforms. The composer fills its time picker with the result.
 export async function nextAvailableSlot(
   platforms: string[],
+  accounts?: AccountTargets,
 ): Promise<{ ok: true; iso: string; timeZone: string } | { ok: false; error: string }> {
   if (!isDbConfigured()) {
     return { ok: false, error: "Database not configured" };
@@ -112,7 +107,7 @@ export async function nextAvailableSlot(
   if (valid.length === 0) {
     return { ok: false, error: "Select at least one platform." };
   }
-  const schedules = await loadSchedules(user.id, valid);
+  const schedules = await loadSchedules(user.id, valid, accounts);
   const nowMs = Date.now();
   const slotMs = nextSlot(schedules, nowMs);
   const schedule = schedules.find((candidate) => nextSlotForChannel(candidate, nowMs) === slotMs);
@@ -126,6 +121,7 @@ export async function nextAvailableSlot(
 export async function nextAvailableSlots(
   platforms: string[],
   count = 3,
+  accounts?: AccountTargets,
 ): Promise<{ ok: true; slots: { iso: string; timeZone: string }[] } | { ok: false; error: string }> {
   if (!isDbConfigured()) {
     return { ok: false, error: "Database not configured" };
@@ -135,7 +131,7 @@ export async function nextAvailableSlots(
   if (valid.length === 0) {
     return { ok: false, error: "Select at least one platform." };
   }
-  const schedules = await loadSchedules(user.id, valid);
+  const schedules = await loadSchedules(user.id, valid, accounts);
   let taken: number[] = [];
   try {
     const rows = await query<{ scheduled_at: Date }>(

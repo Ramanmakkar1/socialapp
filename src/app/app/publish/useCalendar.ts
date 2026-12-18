@@ -12,15 +12,18 @@ import { isValidTimeZone } from "@/lib/postingSchedule";
 // rescheduling (through the guarded reschedulePost action) and the open post popover.
 // A dropped post moves at once (optimistic); the action's revalidatePath brings the saved state, and a
 // failed move snaps back when the transition ends.
-export function useCalendar(serverPosts: CalendarPost[]) {
+// `userTz` = the calendar time zone saved in Settings → Preferences (null = follow the browser).
+export function useCalendar(serverPosts: CalendarPost[], userTz?: string | null) {
   const [isPending, startTransition] = useTransition();
   const [posts, movePost] = useOptimistic(serverPosts, (cur, move: { id: string; at: string }) => withMovedPost(cur, move.id, move.at));
   const [error, setError] = useState<string | null>(null);
   const [dragOverKey, setDragOverKey] = useState<string | null>(null);
   const [browserTz, setTz] = useState("");
-  // ?tz= (toolbar time zone picker) overrides the browser zone once that is known.
+  // ?tz= (toolbar time zone picker) overrides the Settings zone, which overrides the browser zone,
+  // once that is known (the server renders without a zone, so the first client render matches).
   const tzParam = useSearchParams()?.get("tz") ?? "";
-  const tz = browserTz && tzParam && isValidTimeZone(tzParam) ? tzParam : browserTz;
+  const saved = userTz && isValidTimeZone(userTz) ? userTz : "";
+  const tz = !browserTz ? "" : tzParam && isValidTimeZone(tzParam) ? tzParam : saved || browserTz;
   const [open, setOpen] = useState<{ post: CalendarPost; anchor: HTMLElement } | null>(null);
 
   useEffect(() => {

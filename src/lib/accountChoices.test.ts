@@ -30,3 +30,29 @@ test("initialPicks keeps a saved pick that is still connected, else starts on th
   assert.deepEqual(initialPicks(choices, { instagram: ["b"] }), { instagram: ["b"] });
   assert.deepEqual(initialPicks(choices, { instagram: ["gone"] }), { instagram: ["a"] });
 });
+
+test("channel preferences: disabled accounts are left out, custom names win, choices carry their customer", async () => {
+  const { groupChoicesByCustomer } = await import("./accountChoices.ts");
+  const choices = buildAccountChoices(
+    [
+      { ...row("ig1", "instagram", { username: "brand" }), display_name: "Brand HQ" },
+      { ...row("ig2", "instagram", { username: "client" }), customer_name: "Acme" },
+      { ...row("ig3", "instagram", { username: "old" }), disabled_at: new Date() },
+      { ...row("x1", "x", { username: "a" }), disabled_at: "2026-12-01T00:00:00Z" },
+      row("x2", "x", { username: "b" }),
+    ],
+    [{ id: "yt1", title: "Main", display_name: "Main TV" }, { id: "yt2", title: "Old", disabled_at: new Date() }],
+  );
+  assert.deepEqual(choices.instagram, [{ id: "ig1", name: "Brand HQ" }, { id: "ig2", name: "@client", customer: "Acme" }]);
+  // One enabled X account left: no picker, like any single account.
+  assert.equal(choices.x, undefined);
+  assert.equal(choices.youtube, undefined);
+  assert.deepEqual(
+    groupChoicesByCustomer([{ id: "1", name: "a", customer: "Zed" }, { id: "2", name: "b" }, { id: "3", name: "c", customer: "Acme" }, { id: "4", name: "d", customer: "Zed" }]),
+    [
+      { customer: null, choices: [{ id: "2", name: "b" }] },
+      { customer: "Acme", choices: [{ id: "3", name: "c", customer: "Acme" }] },
+      { customer: "Zed", choices: [{ id: "1", name: "a", customer: "Zed" }, { id: "4", name: "d", customer: "Zed" }] },
+    ],
+  );
+});

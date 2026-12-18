@@ -151,3 +151,27 @@ export function weekMonthLabel(weekStart: Date, weekEndDay: Date): string {
   if (weekStart.getUTCFullYear() === weekEndDay.getUTCFullYear()) return `${short(weekStart, false)} – ${short(weekEndDay, true)}`;
   return `${short(weekStart, true)} – ${short(weekEndDay, true)}`;
 }
+
+const WEEKDAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+/** Column headers of the month grid, starting on Sunday (0) or Monday (1). */
+export function weekdayNames(weekStart: number = 0): string[] {
+  return weekStart === 1 ? [...WEEKDAY_SHORT.slice(1), WEEKDAY_SHORT[0]] : [...WEEKDAY_SHORT];
+}
+
+/**
+ * Day keys of the month grid for "YYYY-MM": from the first week-start day on or before the 1st
+ * through the last day of the week holding the month's last day (whole weeks).
+ */
+export function monthGridDays(monthKey: string, weekStart: number = 0): string[] {
+  const start = weekStart === 1 ? 1 : 0;
+  const firstKey = `${monthKey}-01`;
+  const [y, m] = monthKey.split("-").map(Number);
+  const lastKey = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+  const dow = (key: string) => new Date(`${key}T12:00:00Z`).getUTCDay();
+  const gridStart = addDays(firstKey, -((dow(firstKey) - start + 7) % 7));
+  const gridEnd = addDays(lastKey, (start + 6 - dow(lastKey)) % 7);
+  const days: string[] = [];
+  for (let k = gridStart; k <= gridEnd; k = addDays(k, 1)) days.push(k);
+  return days;
+}

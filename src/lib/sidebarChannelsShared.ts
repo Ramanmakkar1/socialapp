@@ -10,7 +10,31 @@ export type SidebarChannel = {
   id?: string;
   /** Readable URL part of the channel page: /app/channels/instagram-trailandtide (see assignChannelSlugs). */
   slug?: string;
+  /** Channel preferences (migration 080): switched off by the user (stays connected, never posted to). */
+  disabled?: boolean;
+  /** Customer (client) the channel belongs to. */
+  customerId?: string;
+  customer?: string;
+  /** The network's own name when the user gave the channel a custom name. */
+  originalName?: string;
 };
+
+/**
+ * Sidebar groups: channels without a customer first, then one group per customer (A-Z). Order inside
+ * a group is kept. A single null group when nobody uses customers.
+ */
+export function groupChannelsByCustomer<T extends { customer?: string }>(channels: T[]): { customer: string | null; channels: T[] }[] {
+  const groups = new Map<string, T[]>();
+  for (const c of channels) {
+    const key = c.customer ?? "";
+    const g = groups.get(key);
+    if (g) g.push(c);
+    else groups.set(key, [c]);
+  }
+  return [...groups.entries()]
+    .sort(([a], [b]) => (a === "" ? -1 : b === "" ? 1 : a.localeCompare(b)))
+    .map(([customer, list]) => ({ customer: customer || null, channels: list }));
+}
 
 /** Lowercase a-z0-9 words joined by "-": "@Trail.And_Tide " → "trail-and-tide". */
 export function slugPart(s: string): string {
