@@ -10,7 +10,12 @@ import { PlanCards, PlanCompareTable } from "@/components/PlanCta";
 import PublicShell from "@/components/PublicShell";
 import { AnimArt } from "@/components/AnimArt";
 import s from "@/components/site.module.css";
-import { FinalCta } from "@/components/site/FinalCta";
+import { Check } from "lucide-react";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { SITE } from "@/components/site/media";
+import { MockConnect } from "@/components/home/HomeMocks";
+import { SiteCta } from "@/components/help/SiteCta";
+import h from "@/components/help/help.module.css";
 
 const PATH = "/pricing";
 // Plan buttons follow the RUNTIME env (src/lib/featureReadiness.ts; the Docker build has no env):
@@ -116,20 +121,21 @@ export default async function PricingPage() {
         </div>
       </section>
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="split">
-            <div className="copy">
-              <p className="eyebrow">Every plan</p>
-              <h2>What you get, <em className="s">whatever you pay</em></h2>
-              <div className={`pains ${s.included}`}>
-                {includes.map((t) => (
-                  <div key={t} className="pain"><b>Included</b><span>{t}</span></div>
-                ))}
-              </div>
-            </div>
-            <div className="art">
-              <AnimArt name="multichannel" />
+      <section id="included">
+        <div className="wrap split ipRow">
+          <MediaBlock media={SITE.ordersPackingBoxes} mock={<MockConnect />} />
+          <div className="copy">
+            <p className="eyebrow">Every plan</p>
+            <h2>What you get, <em className="s">whatever you pay</em></h2>
+            <div>
+            <ul className={h.checks}>
+              {includes.map((t) => (
+                <li key={t} className={h.checkItem}>
+                  <span className={h.checkIcon} aria-hidden="true"><Check width={14} height={14} strokeWidth={2.6} /></span>
+                  <span><b className="sr-only">Included</b>{t}</span>
+                </li>
+              ))}
+            </ul>
             </div>
           </div>
         </div>
@@ -152,7 +158,7 @@ export default async function PricingPage() {
         </div>
       </section>
 
-      <FinalCta />
+      <SiteCta id="pricing-cta" title="Start free, grow when you are ready" text={`Schedule your Instagram posts and turn comments into leads with ${BRAND.name}.`} />
     </PublicShell>
   );
 }
