@@ -128,7 +128,7 @@ export async function getPostPerformance(
         group by p.id
         )
         select rp.id, rp.caption,
-          to_json(rp.published_ts) #>> '{}' as "publishedAt",
+          to_char(rp.published_ts at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as "publishedAt",
           rp.platforms,
           rp.networks,
           rp.reach::int as reach,
