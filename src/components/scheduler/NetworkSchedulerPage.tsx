@@ -132,8 +132,9 @@ export function SchedFaqSection({ faq }: { faq: NetworkSchedulerProps["faq"] }) 
             </details>
           ))}
         </div>
-        {faq.links?.length ? (faq.links.length === 1 ? <div className={c.note}><p className="small">{faq.links[0]}</p></div> : <KeepExploring items={faq.links} label="Guides and free tools" />) : null}
       </div>
+      {/* Outside the FAQ grid: the sticky FAQ heading must not slide over this list. */}
+      {faq.links?.length ? <div className="wrap">{faq.links.length === 1 ? <div className={c.note}><p className="small">{faq.links[0]}</p></div> : <KeepExploring items={faq.links} label="Guides and free tools" />}</div> : null}
     </section>
   );
 }
