@@ -1,7 +1,7 @@
 // Real brand marks (Simple Icons, CC0) for the "Works with" strip and anywhere a network's actual logo
 // is wanted. Server-safe: only the path strings of the brands used are bundled.
 import {
-  siBluesky, siDiscord, siDribbble, siFacebook, siFarcaster, siInstagram, siKick, siLemmy, siMastodon, siMedium,
+  siBluesky, siDiscord, siDribbble, siFacebook, siFarcaster, siGoogle, siInstagram, siKick, siLemmy, siMastodon, siMedium,
   siMewe, siPinterest, siReddit, siTelegram, siThreads, siTiktok, siTumblr, siVk, siX, siYoutube,
 } from "simple-icons";
 
@@ -35,6 +35,10 @@ const MARKS: Record<string, Mark> = {
   kick: { path: siKick.path, color: "#111111" },
   mewe: { path: siMewe.path, color: `#${siMewe.hex}` },
   tiktok_business: { path: siTiktok.path, color: "#111111" },
+  // 2026-12-18: Google mark for Google Business Profile (scheduler page mock-ups).
+  google: { path: siGoogle.path, color: `#${siGoogle.hex}` },
+  "google-business": { path: siGoogle.path, color: `#${siGoogle.hex}` },
+  gbp: { path: siGoogle.path, color: `#${siGoogle.hex}` },
 };
 
 export function hasBrandLogo(id: string): boolean {
