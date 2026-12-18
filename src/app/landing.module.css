@@ -2961,3 +2961,5 @@
 /* A product mock-up passed into a picture's floating slot keeps its card, not the tinted panel. */
 .landing:global(.ipSite) :global(.ipMediaMock) :global(.ipArt){min-height:0 !important;padding:0 !important;background:none !important;border-radius:0}
 .landing:global(.ipSite) :global(.ipMediaMock) :global(.ipArt) > *{zoom:1 !important}
+/* Phones: the demo tabs keep their whole label (the second one was cut off). */
+@media (max-width:640px){ .landing:global(.ipSite) :global(.ipShowCard) :global(.demoTab){white-space:normal;font-size:.8rem;line-height:1.2;padding:4px 8px} }
