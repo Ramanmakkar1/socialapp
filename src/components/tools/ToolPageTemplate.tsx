@@ -1,15 +1,15 @@
 import { isValidElement, type CSSProperties, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, BookOpen } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import PublicShell from "@/components/PublicShell";
-import { AnimArt, type AnimName } from "@/components/AnimArt";
+import { type AnimName } from "@/components/AnimArt";
 import { BRAND } from "@/lib/brand";
 import { LIVE_PLATFORMS_TEXT } from "@/lib/platform-support";
 import { networkAvailability, availabilityPhrase } from "@/components/ChannelStatusNote";
 import { LoopVideo } from "@/components/home/LoopVideo";
 import { MediaBlock } from "@/components/site/MediaBlock";
-import { StackTables } from "@/components/site/StackTables";
+import { FaqSection, FinalCtaPanel, StepsPanel } from "@/components/site/sections";
 import { TOOLS, categoryLabel, toolByHref, toolPlatform, type ToolEntry, type ToolIconName, type ToolPlatform } from "./registry";
 import { ToolIcon } from "./ToolIcon";
 import { HeroMock, StepVisual, pickStepKinds, spareKinds, type VisualCtx } from "./ToolVisuals";
@@ -205,29 +205,12 @@ export function HowItWorks({ title, steps, path }: { title: string; steps: ToolP
   const ctx = visualCtx(path, title);
   const kinds = pickStepKinds(steps);
   return (
-    <section id="how-to" className={`howSection ipPanel ipGrad ${t.how}`}>
-      <div className="wrap">
-        <div className="head">
-          <p className="eyebrow">How to use it</p>
-          <h2>{title}</h2>
-        </div>
-        <ol className={`howGrid ${t.howGrid}`}>
-          {steps.map((st, i) => (
-            <li key={st.title} className="howStep">
-              <div className={`howArt ${t.howArt}`}>
-                <StepVisual kind={kinds[i]} ctx={ctx} />
-              </div>
-              <span className="howHead">
-                <span className="howNum" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-                <span className="howNo">Step {i + 1}</span>
-              </span>
-              <h3>{st.title}</h3>
-              <p>{st.text}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
+    <StepsPanel
+      id="how-to"
+      eyebrow="How to use it"
+      title={title}
+      steps={steps.map((st, i) => ({ art: <StepVisual kind={kinds[i]} ctx={ctx} />, title: st.title, text: st.text }))}
+    />
   );
 }
 
@@ -373,33 +356,20 @@ export function ToolGuide({ guide, path }: { guide: ToolPageConfig["guide"]; pat
 
 export function ToolFaqSection({ title, faqs }: { title: string; faqs: ToolFaq[] }) {
   return (
-    <section id="faq" className={t.section}>
-      <div className={t.faqLayout}>
-        <div className="head">
-          <p className="eyebrow">Questions</p>
-          <h2>{title}</h2>
-          <p className={t.faqNote}>
-            <BookOpen size={16} aria-hidden="true" />
-            {faqs.length} quick answers. Tap a question to open it.
-          </p>
-        </div>
-        <div className="faq">
-          {faqs.map((f) => (
-            <details key={f.q}>
-              <summary>{f.q}</summary>
-              <p>{f.aNode ?? f.a}</p>
-            </details>
-          ))}
-        </div>
-      </div>
-    </section>
+    <FaqSection
+      title={title}
+      lede={<>{faqs.length} quick answers. Tap a question to open it.</>}
+      faqs={faqs.map((f) => ({ q: f.q, a: f.aNode ?? f.a }))}
+    />
   );
 }
 
 /** Related tools as icon-tile cards, like the hub. */
 export function ToolCardGrid({ tools, label }: { tools: ToolEntry[]; label: string }) {
+  const n = tools.length;
+  const cols = n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : n % 4 === 3 ? 4 : 3;
   return (
-    <ul className={t.relGrid} aria-label={label}>
+    <ul className={t.relGrid} aria-label={label} style={{ ["--rc" as string]: cols } as CSSProperties}>
       {tools.map((tool) => (
         <li key={tool.href}>
           <Link href={tool.href} className={t.relCard}>
@@ -460,37 +430,13 @@ export function ToolCta({ cta }: { cta?: ToolPageConfig["cta"] }) {
     text: `Schedule the post with ${BRAND.name}, and send your link to everyone who comments a keyword, on the official Meta API.`,
   };
   return (
-    <section className={t.section}>
-      <div className="cta">
-        <div className="ctaCopy">
-          <p className="ctaEyebrow">Free plan · no credit card</p>
-          <h2>
-            {/* Site rule: no trailing period on H1/H2. */}
-            {c.title} <em className="s">{c.mark.replace(/\.$/, "")}</em>
-          </h2>
-          <p>{c.text}</p>
-          <form className="glassBar ctaBar" action="/signup" method="get">
-            <label className="sr-only" htmlFor="tool-cta-email">Email</label>
-            <input id="tool-cta-email" name="email" type="email" placeholder="Enter your email..." autoComplete="email" required />
-            <button type="submit">Get started free <ArrowRight size={18} aria-hidden="true" /></button>
-          </form>
-          <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
-            <defs>
-              <symbol id="tool-cta-ok" viewBox="0 0 18 18">
-                <circle cx="9" cy="9" r="9" fill="var(--poskoo-green)" />
-                <path d="M5 9.3l2.6 2.5L13 6.4" stroke="#fff" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-              </symbol>
-            </defs>
-          </svg>
-          <ul className="ctaChecks">
-            <li><svg width="18" height="18" aria-hidden="true"><use href="#tool-cta-ok" /></svg>Free plan</li>
-            <li><svg width="18" height="18" aria-hidden="true"><use href="#tool-cta-ok" /></svg>No credit card</li>
-            <li><svg width="18" height="18" aria-hidden="true"><use href="#tool-cta-ok" /></svg>Official Meta API</li>
-          </ul>
-        </div>
-        <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
-      </div>
-    </section>
+    <FinalCtaPanel
+      eyebrow="Free plan · no credit card"
+      // Site rule: no trailing period on H1/H2.
+      title={<>{c.title} <em className="s">{c.mark.replace(/\.$/, "")}</em></>}
+      text={c.text}
+      inputId="tool-cta-email"
+    />
   );
 }
 
@@ -558,7 +504,6 @@ export function ToolPageTemplate({
           </symbol>
         </defs>
       </svg>
-      <StackTables />
       <div className={`${t.page} ${t.toolFirst}`}>
         <div className={t.heroPanel}>
           <ToolHero config={config} />

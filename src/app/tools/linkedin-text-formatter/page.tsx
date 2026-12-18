@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AnimArt } from "@/components/AnimArt";
+import { FinalCtaPanel } from "@/components/site/sections";
 import {
   ToolCardGrid,
   ToolPageTemplate,
@@ -289,20 +289,18 @@ export default function LinkedInTextFormatterPage() {
         </>
       }
       cta={
-        <section className={t.section}>
-          <div className="cta">
-            <div className="ctaCopy">
-              <p className="ctaEyebrow">Free plan · no credit card</p>
-              <h2>Formatted your post? <em className="s">Put it on the calendar.</em></h2>
-              <p>Copy your finished text, choose a time and let Poskoo publish through LinkedIn&apos;s official API.</p>
-              <div className={t.ctaBtns}>
-                <Link className="btn" href="/linkedin-scheduler">schedule LinkedIn posts with Poskoo <span aria-hidden="true">→</span></Link>
-                <Link className={`btn ${t.ctaGhost}`} href="/signup">Sign up free</Link>
-              </div>
+        <FinalCtaPanel
+          eyebrow="Free plan · no credit card"
+          title={<>Formatted your post? <em className="s">Put it on the calendar.</em></>}
+          text={<>Copy your finished text, choose a time and let Poskoo publish through LinkedIn&apos;s official API.</>}
+          inputId="linkedin-cta-email"
+          after={
+            <div className={t.ctaBtns}>
+              <Link className="btn" href="/linkedin-scheduler">schedule LinkedIn posts with Poskoo <span aria-hidden="true">→</span></Link>
+              <Link className={`btn ${t.ctaGhost}`} href="/signup">Sign up free</Link>
             </div>
-            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
-          </div>
-        </section>
+          }
+        />
       }
     >
       <FormatterTool />

@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
-import { AnimArt } from "@/components/AnimArt";
 import Link from "next/link";
+import { BrandLogo } from "@/components/BrandLogo";
+import { MockPickTime } from "@/components/home/HomeMocks";
 import PublicShell from "@/components/PublicShell";
-import s from "@/components/site.module.css";
+import { SITE } from "@/components/site/media";
+import { FaqSection, FinalCtaPanel, MediaHero, StepsPanel } from "@/components/site/sections";
+import { HeroMock, StepVisual } from "@/components/tools/ToolVisuals";
 import { faqJsonLd, ldJson } from "@/components/tools/seo";
+import t from "@/components/tools/tools.module.css";
 import { withSocial } from "@/lib/page-metadata";
 
 const PATH = "/tools/best-time-to-post-on-social-media";
@@ -83,10 +87,11 @@ const faqs = [
   },
 ];
 
+const ctx = { kind: "time" as const, net: "other" as const, icon: "calendar" as const, name: "Best time to post" };
+
 export default function BestTimeToPostOnSocialMediaPage() {
   return (
     <PublicShell
-      className={`${s.sched} ${s.pub}`}
       breadcrumbs={[
         { name: "Free social media tools", path: "/tools" },
         { name: "Best time to post (all platforms)", path: PATH },
@@ -94,20 +99,19 @@ export default function BestTimeToPostOnSocialMediaPage() {
     >
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(faqJsonLd(faqs)) }} />
 
-      <header className="hero">
-        <div className={s.heroText}>
-          <span className="pill">Free · eight platforms · no signup</span>
-          <h1>Best time to post on social media</h1>
-          <p className="lede">
+      <MediaHero
+        badge="Free · eight platforms · no signup"
+        title="Best time to post on social media"
+        lede={
+          <>
             Most platforms do best on weekdays in the late morning and early evening in your audience&apos;s time zone,
             though each platform peaks a little differently (see the table below). Pick a starting slot and test it for
             2 weeks to see what works for your account.
-          </p>
-        </div>
-        <div className="hero-art">
-          <AnimArt hero name="card-schedule" />
-        </div>
-      </header>
+          </>
+        }
+        media={SITE.threadsPhoneOnBalcony}
+        mock={<HeroMock ctx={ctx} />}
+      />
 
       <section id="best-times-by-platform">
         <div className="wrap">
@@ -119,95 +123,67 @@ export default function BestTimeToPostOnSocialMediaPage() {
               best times. Use them as a first test, then let your own analytics decide.
             </p>
           </div>
-          <div className={s.tableWrap}>
-            <table className={s.table}>
-              <caption className="sr-only">Default weekday and weekend starting post times by platform</caption>
-              <thead>
-                <tr className={s.tr}>
-                  <th scope="col" className={s.th}>Platform</th>
-                  <th scope="col" className={s.th}>Good starting windows</th>
-                  <th scope="col" className={s.th}>Free finder</th>
+          <table className={t.timeCards}>
+            <caption className="sr-only">Default weekday and weekend starting post times by platform</caption>
+            <thead>
+              <tr>
+                <th scope="col">Platform</th>
+                <th scope="col">Good starting windows</th>
+                <th scope="col">Free finder</th>
+              </tr>
+            </thead>
+            <tbody>
+              {platforms.map((platform) => (
+                <tr key={platform.href}>
+                  <td>
+                    <span className={t.platLogo} aria-hidden="true"><BrandLogo id={platform.name.toLowerCase()} size={22} /></span>
+                    <b>{platform.name}</b>
+                  </td>
+                  <td>{platform.windows}</td>
+                  <td>
+                    <Link href={platform.href}>Best time to post on {platform.name}</Link>
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {platforms.map((platform) => (
-                  <tr key={platform.href} className={s.tr}>
-                    <td className={s.td}>{platform.name}</td>
-                    <td className={s.td}>{platform.windows}</td>
-                    <td className={s.td}>
-                      <Link href={platform.href}>Best time to post on {platform.name}</Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
 
-      <section id="how-to-find-your-own-best-time">
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">A simple two-week test</p>
-            <h2>How to find your own best time</h2>
-          </div>
-          <ol className="pains">
-            <li className="pain">
-              <b>1. Use your audience&apos;s time zone</b>
-              <span>
-                Pick the zone where most followers live. The <Link href="/tools/instagram-time-zone-converter">Instagram time zone converter</Link> handles the time difference and daylight saving.
-              </span>
-            </li>
-            <li className="pain">
-              <b>2. Test one slot for two weeks</b>
-              <span>Choose a starting window and keep your posting days and content style as consistent as you can.</span>
-            </li>
-            <li className="pain">
-              <b>3. Compare reach per post</b>
-              <span>After two weeks, check the platform&apos;s analytics and compare this slot with your earlier posts.</span>
-            </li>
-            <li className="pain">
-              <b>4. Keep the winner</b>
-              <span>
-                Save the best-performing slot in your <Link href="/tools/social-media-content-calendar">social media content calendar</Link>, then test another time when you are ready.
-              </span>
-            </li>
-          </ol>
-        </div>
-      </section>
+      <StepsPanel
+        id="how-to-find-your-own-best-time"
+        eyebrow="A simple two-week test"
+        title="How to find your own best time"
+        steps={[
+          {
+            art: <StepVisual kind="pick" ctx={ctx} />,
+            title: <>1. Use your audience&apos;s time zone</>,
+            text: <>Pick the zone where most followers live. The <Link href="/tools/instagram-time-zone-converter">Instagram time zone converter</Link> handles the time difference and daylight saving.</>,
+          },
+          { art: <MockPickTime />, title: "2. Test one slot for two weeks", text: "Choose a starting window and keep your posting days and content style as consistent as you can." },
+          { art: <StepVisual kind="meter" ctx={ctx} />, title: "3. Compare reach per post", text: <>After two weeks, check the platform&apos;s analytics and compare this slot with your earlier posts.</> },
+          {
+            art: <StepVisual kind="result" ctx={ctx} />,
+            title: "4. Keep the winner",
+            text: <>Save the best-performing slot in your <Link href="/tools/social-media-content-calendar">social media content calendar</Link>, then test another time when you are ready.</>,
+          },
+        ]}
+      />
 
-      <section id="faq">
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Questions</p>
-            <h2>FAQ</h2>
-          </div>
-          <div className="faq">
-            {faqs.map((faq) => (
-              <details key={faq.q}>
-                <summary>{faq.q}</summary>
-                <p>{faq.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
+      <FaqSection title="FAQ" faqs={faqs} />
 
-      <section>
-        <div className="wrap">
-          <div className="cta">
-            <div>
-              <p className="ctaEyebrow">Free plan · no credit card</p>
-              <h2>Schedule posts for your best times <em className="s">free</em></h2>
-              <p>Turn your winning slots into a reliable publishing schedule, or compare schedulers before you choose.</p>
-              <div className="ctas">
-                <Link className="btn btn-dark" href="/signup">Schedule posts for your best times - free</Link>
-                <Link className="btn btn-line" href="/social-media-scheduler-comparison">Compare social media schedulers</Link>
-              </div>
-            </div>
+      <FinalCtaPanel
+        eyebrow="Free plan · no credit card"
+        title={<>Schedule posts for your best times <em className="s">free</em></>}
+        text="Turn your winning slots into a reliable publishing schedule, or compare schedulers before you choose."
+        inputId="best-time-cta-email"
+        after={
+          <div className={t.ctaBtns}>
+            <Link className="btn" href="/signup">Schedule posts for your best times - free</Link>
+            <Link className={`btn ${t.ctaGhost}`} href="/social-media-scheduler-comparison">Compare social media schedulers</Link>
           </div>
-        </div>
-      </section>
+        }
+      />
     </PublicShell>
   );
 }
