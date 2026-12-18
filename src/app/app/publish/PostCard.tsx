@@ -74,9 +74,9 @@ export default function PostCard({ post, tz, compact = false, row = false, onOpe
         )}
         <p className={styles.cardTop}>
           <span className={styles.cardIcons} aria-hidden="true">
-            {platforms.slice(0, compact ? 1 : 3).map((p) => {
+            {platforms.slice(0, compact ? 1 : 3).map((p, i) => {
               const Icon = PLATFORM_ICON[p] ?? PLATFORM_ICON.threads;
-              return <Icon key={p} width={13} height={13} className={styles[`ico_${p}`]} />;
+              return <Icon key={`${p}-${i}`} width={13} height={13} className={styles[`ico_${p}`]} />;
             })}
           </span>
           {reminder && !compact && (

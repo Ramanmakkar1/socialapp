@@ -1763,7 +1763,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
               <button type="button" disabled={extrasPending || !hashtagGroupName.trim() || !hashtagText.trim()} onClick={handleHashtagGroupSave} className="mt-2 rounded-full border border-[var(--poskoo-line)] px-3 py-2 text-sm font-medium text-[var(--poskoo-ink)] disabled:opacity-60">Save hashtag group</button>
             </details>
 
-            {igFormat !== "story" && (
+            {enabled.instagram && igFormat !== "story" && (
               <div>
                 <label htmlFor={firstCommentId} className="text-sm font-medium text-[var(--poskoo-ink)]">
                   First comment (Instagram) (optional)
