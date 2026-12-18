@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import PublicShell from "@/components/PublicShell";
 import site from "@/components/site.module.css";
-import { AnimArt } from "@/components/AnimArt";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { SITE } from "@/components/site/media";
+import { MockComposer } from "@/components/home/HomeMocks";
+import { SiteCta } from "@/components/help/SiteCta";
 import { GuidesDirectory } from "@/components/guides/GuidesDirectory";
-import { ToolCta } from "@/components/tools/ToolPageTemplate";
 import g from "@/components/guides/guides.module.css";
 import t from "@/components/tools/tools.module.css";
 import { BRAND } from "@/lib/brand";
@@ -54,7 +56,7 @@ export default function GuidesPage() {
             leads. Sourced, honest and written for beginners and small businesses.
           </p>
           <div className="hero-art">
-            <AnimArt hero name="writing" label="A creator writes on a giant phone screen with a big pencil while a puppy watches" />
+            <MediaBlock priority media={SITE.planningNotebookAndLaptop} mock={<MockComposer />} />
           </div>
         </header>
 
@@ -62,12 +64,11 @@ export default function GuidesPage() {
           <GuidesDirectory />
         </section>
 
-        <ToolCta
-          cta={{
-            title: "Turn what you learn",
-            mark: "into scheduled posts.",
-            text: `Plan your week, publish automatically and DM everyone who comments a keyword with ${BRAND.name}. Start on the free plan.`,
-          }}
+        <SiteCta
+          id="tool-cta"
+          eyebrow="Free plan · no credit card"
+          title={<>Turn what you learn <em className="s">into scheduled posts</em></>}
+          text={`Plan your week, publish automatically and DM everyone who comments a keyword with ${BRAND.name}. Start on the free plan.`}
         />
       </div>
     </PublicShell>

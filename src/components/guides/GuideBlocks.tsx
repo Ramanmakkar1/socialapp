@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, CheckCircle2, Lightbulb, MessageSquareQuote } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, Lightbulb, MessageSquareQuote } from "lucide-react";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import type { Media } from "@/components/site/media";
 import g from "./guides.module.css";
 
 /* Building blocks for guide article bodies (src/content/guides/*.tsx). Server components only. */
@@ -15,17 +17,17 @@ export function Ext({ href, children }: { href: string; children: ReactNode }) {
 }
 
 const CALLOUT_ICON = {
-  tip: <Lightbulb size={22} aria-hidden="true" />,
-  example: <MessageSquareQuote size={22} aria-hidden="true" />,
-  warning: <AlertTriangle size={22} aria-hidden="true" />,
+  tip: <Lightbulb size={18} />,
+  example: <MessageSquareQuote size={18} />,
+  warning: <AlertTriangle size={18} />,
 };
 
 /** Tip / example / warning box. `title` is announced as the box label. */
 export function Callout({ kind, title, children }: { kind: "tip" | "example" | "warning"; title: string; children: ReactNode }) {
   return (
     <aside className={`${g.callout} ${g[kind]}`} aria-label={title}>
-      {CALLOUT_ICON[kind]}
-      <div>
+      <span className={g.calloutIcon} aria-hidden="true">{CALLOUT_ICON[kind]}</span>
+      <div className={g.calloutBody}>
         <b>{title}</b>
         {children}
       </div>
@@ -60,7 +62,16 @@ export function GuideTable({ caption, head, rows }: { caption?: string; head: st
   );
 }
 
-/** Dark inline CTA card: sign up + (optionally) a free tool. */
+/** A photo with a product mock-up floating over a corner (the homepage media style), inside the article. */
+export function GuideFigure({ media, mock }: { media: Media; mock?: ReactNode }) {
+  return (
+    <figure className={g.figure}>
+      <MediaBlock media={media} mock={mock} ratio="16 / 10" />
+    </figure>
+  );
+}
+
+/** Soft inline card: a free tool + sign up: sign up + (optionally) a free tool. */
 export function InlineCta({ title, text, tool }: { title: string; text: string; tool?: { href: string; label: string } }) {
   return (
     <aside className={g.inlineCta} aria-label={title}>
@@ -89,7 +100,7 @@ export function Takeaways({ items }: { items: string[] }) {
       <ul>
         {items.map((t) => (
           <li key={t}>
-            <CheckCircle2 size={20} aria-hidden="true" />
+            <span className={g.tick} aria-hidden="true"><Check size={14} strokeWidth={2.6} /></span>
             <span>{t}</span>
           </li>
         ))}

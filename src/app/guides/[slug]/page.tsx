@@ -5,8 +5,12 @@ import { notFound } from "next/navigation";
 import PublicShell from "@/components/PublicShell";
 import site from "@/components/site.module.css";
 import PoskooMark from "@/components/PoskooMark";
-import { RelatedTools, ToolCta } from "@/components/tools/ToolPageTemplate";
-import { Takeaways } from "@/components/guides/GuideBlocks";
+import { RelatedTools } from "@/components/tools/ToolPageTemplate";
+import { GuideFigure, Takeaways } from "@/components/guides/GuideBlocks";
+import { GUIDE_ART } from "@/components/guides/guideArt";
+import { EXTRA_PHOTO, FALLBACK_PHOTO, guidePhoto } from "@/components/guides/guidePhotos";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { SiteCta } from "@/components/help/SiteCta";
 import { ShareLinks } from "@/components/guides/ShareLinks";
 import g from "@/components/guides/guides.module.css";
 import t from "@/components/tools/tools.module.css";
@@ -85,10 +89,13 @@ export default async function GuidePage({ params }: Props) {
   const relatedGuides = (guide.related ?? [])
     .map(guideBySlug)
     .filter((x) => x !== undefined)
-    .map((r) => ({ href: guidePath(r.slug), label: categoryLabel(r.category), title: r.crumb, text: r.excerpt }));
-  const keepReading = [...relatedGuides, ...FURTHER_READING].slice(0, 3);
+    .map((r) => ({ href: guidePath(r.slug), label: categoryLabel(r.category), title: r.crumb, text: r.excerpt, photo: guidePhoto(r.slug) }));
+  const keepReading = [...relatedGuides, ...FURTHER_READING.map((r) => ({ ...r, photo: EXTRA_PHOTO[r.href] ?? FALLBACK_PHOTO }))].slice(0, 3);
+  const art = GUIDE_ART[guide.slug];
 
   const articleJsonLd = guideArticleJsonLd(guide);
+  const ctaTitle = guide.category === "auto-dm" ? "Ready to automate?" : guide.category === "money" ? "Ready to earn?" : guide.category === "growth" ? "Found your niche?" : "Ready to grow?";
+  const ctaMark = guide.category === "auto-dm" ? "Send your link to every commenter." : "Now post it on schedule.";
 
   const tocList = (
     <ol>
@@ -119,26 +126,25 @@ export default async function GuidePage({ params }: Props) {
         </defs>
       </svg>
       <div className={`${t.page} ${g.page}`}>
-        <header className={g.articleHero}>
-          <div className={g.heroCopy}>
-            <Link className={g.chip} href="/guides">{categoryLabel(guide.category)}</Link>
-            <h1>{guide.h1}</h1>
-            <p className={g.subtitle}>{guide.subtitle}</p>
-            <div className={g.byline}>
-              <span className={g.avatar} aria-hidden="true"><PoskooMark size={26} animated={false} /></span>
-              <div>
-                <b>By {guide.author}</b>
-                <p className={g.meta}>
-                  <span>Published <time dateTime={guide.published}>{formatDate(guide.published)}</time></span>
-                  <span>Updated <time dateTime={guide.updated}>{formatDate(guide.updated)}</time></span>
-                  <span>{minutes} min read</span>
-                </p>
-              </div>
+        <header className={`hero ${g.articleHero}`}>
+          <Link className={g.chip} href="/guides">{categoryLabel(guide.category)}</Link>
+          <h1>{guide.h1}</h1>
+          <p className={`lede ${g.subtitle}`}>{guide.subtitle}</p>
+          <div className={g.byline}>
+            <span className={g.avatar} aria-hidden="true"><PoskooMark size={26} animated={false} /></span>
+            <div>
+              <b>By {guide.author}</b>
+              <p className={g.meta}>
+                <span>Published <time dateTime={guide.published}>{formatDate(guide.published)}</time></span>
+                <span>Updated <time dateTime={guide.updated}>{formatDate(guide.updated)}</time></span>
+                <span>{minutes} min read</span>
+              </p>
             </div>
           </div>
-          <figure className={g.cover}>
-            <GuideCover title={guide.h1} category={categoryLabel(guide.category)} large priority />
-          </figure>
+          <div className="hero-art">
+            <MediaBlock priority media={guidePhoto(guide.slug)} mock={art?.hero} />
+            <span className={g.heroPill} aria-hidden="true">{categoryLabel(guide.category)}</span>
+          </div>
         </header>
 
         <div className={g.layout}>
@@ -160,6 +166,7 @@ export default async function GuidePage({ params }: Props) {
               <section key={s.id} aria-labelledby={s.id}>
                 <h2 id={s.id}>{s.title}</h2>
                 {s.body}
+                {art?.inline.after === s.id ? <GuideFigure media={art.inline.media} mock={art.inline.mock} /> : null}
               </section>
             ))}
             <section aria-labelledby="faq">
@@ -206,7 +213,9 @@ export default async function GuidePage({ params }: Props) {
             {keepReading.map((r) => (
               <li key={r.href}>
                 <Link className={g.card} href={r.href}>
-                  <span className={g.chip}>{r.label}</span>
+                  <div className={g.cardArt}>
+                    <GuideCover photo={r.photo} category={r.label} />
+                  </div>
                   <b>{r.title}</b>
                   <p>{r.text}</p>
                   <span className={g.go}>Read <span aria-hidden="true">→</span></span>
@@ -217,13 +226,11 @@ export default async function GuidePage({ params }: Props) {
         </section>
 
         <RelatedTools hrefs={guide.tools} self={path} />
-        <ToolCta
-          cta={{
-            title: guide.category === "auto-dm" ? "Ready to automate?" : guide.category === "money" ? "Ready to earn?" : guide.category === "growth" ? "Found your niche?" : "Ready to grow?",
-            mark: guide.category === "auto-dm" ? "Send your link to every commenter." : "Now post it on schedule.",
-            text: `Plan a week of posts in ${BRAND.name}, publish them automatically and DM everyone who comments your keyword.`,
-            art: "card-schedule",
-          }}
+        <SiteCta
+          id="tool-cta"
+          eyebrow="Free plan · no credit card"
+          title={<>{ctaTitle} <em className="s">{ctaMark.replace(/\.$/, "")}</em></>}
+          text={`Plan a week of posts in ${BRAND.name}, publish them automatically and DM everyone who comments your keyword.`}
         />
       </div>
     </PublicShell>
