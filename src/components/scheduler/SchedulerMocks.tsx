@@ -227,3 +227,17 @@ export function NetDetails({ net, fields }: { net: NetMock; fields: [string, str
     </Mock>
   );
 }
+
+/** Sign-up card: an e-mail field, the Free plan picked, no card asked for. */
+export function NetSignup() {
+  return (
+    <Mock label="The sign-up card with an e-mail field and the Free plan selected, with no credit card needed">
+      <div className={m.card}>
+        <div className={m.rowTight}><p className={m.title}>Create your account</p><span className={`${m.pill} ${m.mint}`}><Ok />Free plan</span></div>
+        <div className={m.field}>you@example.com</div>
+        <div className={m.rowTight}><span className={m.sub}>Credit card</span><span className={`${m.pill} ${m.line}`}>Not needed</span></div>
+        <span className={`${m.pill} ${m.red} ${m.center}`}>Start free</span>
+      </div>
+    </Mock>
+  );
+}

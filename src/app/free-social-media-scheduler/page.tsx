@@ -7,7 +7,14 @@ import { BRAND } from "@/lib/brand";
 import { PLANS, PLANS_NOTE, softwareOffers } from "@/lib/plans";
 import { planReadiness } from "@/lib/featureReadiness";
 import { faqJsonLd, ldJson, toolSoftwareJsonLd } from "@/lib/tool-schema";
-import { AnimArt } from "@/components/AnimArt";
+import { BrandLogo } from "@/components/BrandLogo";
+import { MockConnect, MockPickTime, MockWeek } from "@/components/home/HomeMocks";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { MEDIA, SITE } from "@/components/site/media";
+import { Ok, OkSymbol, SchedCta, SchedFaqSection, SchedTableSection, TallTiles } from "@/components/scheduler/NetworkSchedulerPage";
+import { NetSignup } from "@/components/scheduler/SchedulerMocks";
+import c from "@/components/scheduler/scheduler.module.css";
+import { Clock } from "lucide-react";
 import { getPlatformCopy, listText } from "@/lib/platform-support";
 
 // Readiness / platform copy follows the RUNTIME env (the Docker build has no env): regenerate at most every 10 minutes.
@@ -98,6 +105,7 @@ const appJsonLd = {
 export default function FreeSocialMediaSchedulerPage() {
   const pc = getPlatformCopy();
   const pending = [...pc.awaiting, ...pc.soon];
+  const stepArt = [<NetSignup key="1" />, <MockConnect key="2" />, <MockPickTime key="3" />];
   return (
     <PublicShell
       className={s.sched}
@@ -110,6 +118,7 @@ export default function FreeSocialMediaSchedulerPage() {
           dangerouslySetInnerHTML={{ __html: ldJson(data) }}
         />
       ))}
+      <OkSymbol />
 
       <header className="hero">
         <div className={s.heroText}>
@@ -131,32 +140,28 @@ export default function FreeSocialMediaSchedulerPage() {
               See plans and pricing
             </Link>
           </div>
-          <p className="small">Free plan included. No credit card needed.</p>
+          <p className="heroFine schedFine"><svg width="16" height="16" aria-hidden="true"><use href="#sched-ok" /></svg>Free plan included. No credit card needed.</p>
         </div>
         <div className="hero-art">
-          <AnimArt hero
-            name="multichannel"
-            label="A creator schedules free social media posts for several platforms from one calendar"
-          />
+          <MediaBlock priority media={MEDIA.smilingAtPhone} mock={<MockWeek />} />
         </div>
       </header>
 
       <section>
-        <div className="wrap">
-          <div className="head">
+        <div className="wrap split ipRow">
+          <MediaBlock media={SITE.facebookFloristOnPhone} />
+          <div className={`copy ${c.rowCopy}`}>
             <p className="eyebrow">Free plan limits</p>
             <h2>What the free plan includes</h2>
             <p>
               These are the real limits of the Free plan, read straight from Poskoo&apos;s pricing so they never
               drift. Everything below is included at $0 forever.
             </p>
-          </div>
-          <div className="cards">
-            <article className="pcard">
+            <div className={c.planCard}>
               <h3>Included on Free</h3>
               <ul>
                 {freePlan.items.map((item) => (
-                  <li key={item.text}>{item.text}</li>
+                  <li key={item.text}><Ok />{item.text}</li>
                 ))}
               </ul>
               <p className="small">
@@ -164,128 +169,93 @@ export default function FreeSocialMediaSchedulerPage() {
                   Compare Free, Pro and Agency plans
                 </Link>
               </p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="band">
-            <div className="copy">
-              <p className="eyebrow">Supported platforms</p>
-              <h2>Which platforms can I schedule to for free?</h2>
-              <p>
-                {listText(pc.live.social)} publish today.{pending.length ? ` ${listText(pending)} ${pending.length === 1 ? "is" : "are"} not live yet.` : ""}
-              </p>
-              <ul>
-                {platforms.map((platform) => (
-                  <li key={platform.name}>
-                    {platform.href ? (
-                      <Link className={s.vlink} href={platform.href}>
-                        {platform.name}
-                      </Link>
-                    ) : (
-                      <strong>{platform.name}</strong>
-                    )}
-                    : {platform.text}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="art">
-              <AnimArt
-                name="demo-schedule"
-                label="A weekly calendar fills with free posts for Instagram, Facebook, Threads and other channels"
-              />
             </div>
           </div>
         </div>
       </section>
 
-      <section style={{ paddingTop: 20 }}>
+      <section>
         <div className="wrap">
           <div className="head">
-            <p className="eyebrow">Free vs paid</p>
-            <h2>When should I upgrade?</h2>
+            <p className="eyebrow">Supported platforms</p>
+            <h2>Which platforms can I schedule to for free?</h2>
             <p>
-              Stay on Free while you post a few times a month. Upgrade when you need more accounts, unlimited
-              scheduling or more auto-DMs.
+              {listText(pc.live.social)} publish today.{pending.length ? ` ${listText(pending)} ${pending.length === 1 ? "is" : "are"} not live yet.` : ""}
             </p>
           </div>
-          <div className={s.tableWrap}>
-            <table className={s.table}>
-              <thead>
-                <tr className={s.tr}>
-                  <th scope="col" className={s.th}>Plan</th>
-                  <th scope="col" className={s.th}>Accounts</th>
-                  <th scope="col" className={s.th}>Scheduled posts</th>
-                  <th scope="col" className={s.th}>Auto-DMs</th>
-                </tr>
-              </thead>
-              <tbody>
-                {PLANS.map((plan) => (
-                  <tr key={plan.name} className={s.tr}>
-                    <th scope="row" className={s.td}>{plan.name}</th>
-                    <td className={s.td}>{planValue(plan, /social accounts/)}</td>
-                    <td className={s.td}>{planValue(plan, /scheduled posts|Unlimited scheduling/)}</td>
-                    <td className={s.td}>{planValue(plan, /auto-DMs/)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="small" style={{ marginTop: 20, textAlign: "center" }}>
+          <ul className={`${c.plats} ${c.plats4}`}>
+            {platforms.map((platform) => (
+              <li key={platform.name} className={c.plat}>
+                <span className={c.platLogo} aria-hidden="true">{platform.href ? <BrandLogo id={platform.href.slice(1).replace("-scheduler", "")} size={22} /> : <Clock width={20} height={20} />}</span>
+                <h3>
+                  {platform.href ? (
+                    <Link className={s.vlink} href={platform.href}>
+                      {platform.name}
+                    </Link>
+                  ) : (
+                    <strong>{platform.name}</strong>
+                  )}
+                </h3>
+                <p>{platform.text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <SchedTableSection table={{
+        eyebrow: "Free vs paid",
+        title: "When should I upgrade?",
+        intro: (
+          <p>
+            Stay on Free while you post a few times a month. Upgrade when you need more accounts, unlimited
+            scheduling or more auto-DMs.
+          </p>
+        ),
+        head: ["Plan", "Accounts", "Scheduled posts", "Auto-DMs"],
+        rows: PLANS.map((plan) => [plan.name, planValue(plan, /social accounts/), planValue(plan, /scheduled posts|Unlimited scheduling/), planValue(plan, /auto-DMs/)]),
+        after: (
+          <>
             Paid plans unlock unlimited scheduling. Compare every limit on the{" "}
             <Link className={s.vlink} href="/pricing">
               pricing page
             </Link>
             .
-          </p>
-        </div>
-      </section>
+          </>
+        ),
+      }} />
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="split">
-            <div className="copy">
-              <p className="eyebrow">Get started</p>
-              <h2>How to schedule your first post free</h2>
-              <div className="cards">
-                {steps.map((step) => (
-                  <article key={step.n} className="pcard">
-                    <span className="no">{step.n}</span>
-                    <h3>{step.title}</h3>
-                    <p>{step.text}</p>
-                  </article>
-                ))}
-              </div>
-            </div>
-            <div className="art">
-              <AnimArt
-                name="feat-calendar"
-                label="A friendly calendar illustration shows a week of free scheduled social posts"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
+      <section id="how-it-works" className="howSection ipPanel ipGrad">
         <div className="wrap">
           <div className="head">
-            <p className="eyebrow">Free plan FAQs</p>
-            <h2>Free forever, limits and safety</h2>
+            <p className="eyebrow">Get started</p>
+            <h2>How to schedule your first post free</h2>
           </div>
-          <div className="faq">
-            {faqs.map((faq, index) => (
-              <details key={faq.q} open={index === 0}>
-                <summary>{faq.q}</summary>
-                <p>{faq.a}</p>
-              </details>
+          <div className="howGrid">
+            {steps.map((step, i) => (
+              <article key={step.n} className="howStep">
+                <div className="howArt">{stepArt[i]}</div>
+                <span className="howHead"><span className="howNum" aria-hidden="true">0{step.n}</span><span className="howNo">Step {step.n}</span></span>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </article>
             ))}
           </div>
-          <p className="small" style={{ marginTop: 20, textAlign: "center" }}>
+        </div>
+      </section>
+
+      <TallTiles
+        media={[MEDIA.barista, SITE.creatorsTalkingToCameraTall, SITE.threadsTextingByWindowTall]}
+        captions={["Free social media scheduling", "Instagram comment-to-DM automation", "Link-in-bio page"]}
+        label="Free scheduling at work"
+      />
+
+      <SchedFaqSection faq={{
+        eyebrow: "Free plan FAQs",
+        title: "Free forever, limits and safety",
+        items: faqs,
+        links: [
+          <>
             Browse the{" "}
             <Link className={s.vlink} href="/tools">
               free social media tools
@@ -303,24 +273,20 @@ export default function FreeSocialMediaSchedulerPage() {
               Buffer alternative
             </Link>
             .
-          </p>
-        </div>
-      </section>
+          </>,
+        ],
+      }} />
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="cta">
-            <div>
-              <h2>Schedule your first post <em className="s">for free.</em></h2>
-              <p>Start free, connect your accounts and schedule your first posts in a few minutes.</p>
-              <Link className="btn" href="/signup">
-                Start free <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-            <AnimArt name="card-leads" label="Two friends high-five next to a board of new leads" />
-          </div>
-        </div>
-      </section>
+      <SchedCta cta={{
+        title: <>Schedule your first post <em className="s">for free.</em></>,
+        text: "Start free, connect your accounts and schedule your first posts in a few minutes.",
+        actions: (
+          <Link className="btn" href="/signup">
+            Start free <span aria-hidden="true">→</span>
+          </Link>
+        ),
+        alt: "Two friends high-five next to a board of new leads",
+      }} />
     </PublicShell>
   );
 }

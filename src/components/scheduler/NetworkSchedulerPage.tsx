@@ -20,7 +20,7 @@ export type SchedStep = { n: string; title: string; text: ReactNode };
 export type SchedFaq = { q: string; a: string };
 /** A copy row: a heading with paragraphs (`body`) and/or numbered items, set beside a photo. */
 export type SchedRow = { eyebrow?: ReactNode; title: ReactNode; body?: ReactNode; items?: SchedFeature[]; beforeSteps?: boolean; id?: string };
-export type SchedTable = { eyebrow?: ReactNode; title: ReactNode; head: ReactNode[]; rows: ReactNode[][] };
+export type SchedTable = { eyebrow?: ReactNode; title: ReactNode; intro?: ReactNode; head: ReactNode[]; rows: ReactNode[][]; after?: ReactNode };
 
 export type NetworkSchedulerProps = {
   network: NetworkKey;
@@ -46,7 +46,7 @@ export function OkSymbol() {
     </defs></svg>
   );
 }
-const Ok = () => <svg width="18" height="18" aria-hidden="true"><use href="#sched-ok" /></svg>;
+export const Ok = () => <svg width="18" height="18" aria-hidden="true"><use href="#sched-ok" /></svg>;
 
 /** Footage or a photo filling its box (big bento tiles, tall tiles). */
 export function Footage({ media, sizes = "(max-width: 760px) 92vw, 46vw" }: { media: Media; sizes?: string }) {
@@ -98,6 +98,7 @@ export function SchedTableSection({ table }: { table: SchedTable }) {
         <div className="head">
           {table.eyebrow ? <p className="eyebrow">{table.eyebrow}</p> : null}
           <h2>{table.title}</h2>
+          {table.intro}
         </div>
         <div className="cmpWrap">
           <table className="cmpTable">
@@ -109,6 +110,7 @@ export function SchedTableSection({ table }: { table: SchedTable }) {
             </tbody>
           </table>
         </div>
+        {table.after ? <div className={c.note}><p className="small">{table.after}</p></div> : null}
       </div>
     </section>
   );

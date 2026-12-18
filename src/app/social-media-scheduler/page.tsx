@@ -2,12 +2,17 @@ import type { Metadata } from "next";
 import { withSocial } from "@/lib/page-metadata";
 import Link from "next/link";
 import PublicShell from "@/components/PublicShell";
+import { BrandLogo } from "@/components/BrandLogo";
+import { MockComposer, MockConnect, MockPickTime, MockQueue, MockThread } from "@/components/home/HomeMocks";
+import { MediaBlock } from "@/components/site/MediaBlock";
+import { MEDIA, SITE } from "@/components/site/media";
+import { OkSymbol, SchedCta, SchedFaqSection, SchedRowSection, TallTiles } from "@/components/scheduler/NetworkSchedulerPage";
+import c from "@/components/scheduler/scheduler.module.css";
 import s from "@/components/site.module.css";
 import { BRAND } from "@/lib/brand";
 import { softwareOffers } from "@/lib/plans";
 import { planReadiness } from "@/lib/featureReadiness";
 import { faqJsonLd, ldJson, toolSoftwareJsonLd } from "@/lib/tool-schema";
-import { AnimArt } from "@/components/AnimArt";
 import { LandingDemo } from "@/app/LandingDemo";
 import { PLATFORMS_ANSWER } from "@/lib/platform-support";
 import { networkAvailability } from "@/components/ChannelStatusNote";
@@ -189,6 +194,7 @@ function webPageJsonLd(desc: string) {
 
 export default function SocialMediaSchedulerPage() {
   const desc = pageDescription();
+  const stepArt = [<MockConnect key="1" />, <MockComposer key="2" />, <MockPickTime key="3" />];
   return (
     <PublicShell className={s.sched} breadcrumbs={[{ name: "Social media scheduler", path: PATH }]}>
       {[appJsonLd(desc), webPageJsonLd(desc), howToJsonLd(desc), faqJsonLd(faqs)].map((data) => (
@@ -198,6 +204,7 @@ export default function SocialMediaSchedulerPage() {
           dangerouslySetInnerHTML={{ __html: ldJson(data) }}
         />
       ))}
+      <OkSymbol />
 
       <header className="hero">
         <div className={s.heroText}>
@@ -213,9 +220,9 @@ export default function SocialMediaSchedulerPage() {
             <Link className="btn btn-dark" href="/signup">Start free <span aria-hidden="true">→</span></Link>
             <Link className="btn btn-line" href="/pricing">Compare plans</Link>
           </div>
-          <p className="small">Free plan included. No credit card needed.</p>
+          <p className="heroFine schedFine"><svg width="16" height="16" aria-hidden="true"><use href="#sched-ok" /></svg>Free plan included. No credit card needed.</p>
         </div>
-        <div className="hero-art"><AnimArt hero name="multichannel" label="A creator at a laptop sends one scheduled post to several phones and social platforms" /></div>
+        <div className="hero-art"><MediaBlock priority media={SITE.planningNotebookAndLaptop} mock={<MockQueue />} /></div>
       </header>
 
       <section>
@@ -224,28 +231,29 @@ export default function SocialMediaSchedulerPage() {
             <p className="eyebrow">Supported platforms</p>
             <h2>Which platforms can you schedule?</h2>
           </div>
-          <div className="cards">
+          <ul className={c.plats}>
             {platforms.map((platform) => (
-              <article key={platform.name} className="pcard">
+              <li key={platform.name} className={c.plat}>
+                <span className={c.platLogo} aria-hidden="true"><BrandLogo id={platform.href.slice(1).replace("-scheduler", "")} size={22} /></span>
                 <h3><Link className={s.vlink} href={platform.href}>{platform.name} scheduler</Link></h3>
                 <p>{platform.text}</p>
-              </article>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
 
-      <section id="how-it-works" style={{ paddingTop: 20 }}>
+      <section id="how-it-works" className="howSection ipPanel ipGrad">
         <div className="wrap">
           <div className="head">
             <p className="eyebrow">How it works</p>
             <h2>How does scheduling work in Poskoo?</h2>
           </div>
           <div className="howGrid">
-            {steps.map((step) => (
+            {steps.map((step, i) => (
               <article key={step.n} className="howStep">
-                <div className="howArt"><AnimArt name={step.art} /></div>
-                <span className="howNo">Step {step.n}</span>
+                <div className="howArt">{stepArt[i]}</div>
+                <span className="howHead"><span className="howNum" aria-hidden="true">0{step.n}</span><span className="howNo">Step {step.n}</span></span>
                 <h3>{step.title}</h3>
                 <p>{step.text}</p>
               </article>
@@ -254,23 +262,37 @@ export default function SocialMediaSchedulerPage() {
         </div>
       </section>
 
-      <section style={{ paddingTop: 20 }}>
+      <SchedRowSection
+        media={SITE.replyingTypingCloseup}
+        mock={<MockThread />}
+        row={{
+          eyebrow: "Why Poskoo",
+          title: "What makes Poskoo different from other schedulers?",
+          body: (
+            <p className="lede">
+              Instagram comment-to-DM automation and lead capture are built in. When someone comments your keyword,
+              Poskoo sends them a private DM with your link and can collect their email first, all from the same
+              workspace as your calendar. See{" "}
+              <Link className={s.vlink} href="/instagram-auto-dm">Instagram auto-DM</Link>{" "}
+              or <Link className={s.vlink} href="/social-media-scheduler-comparison">compare social media schedulers</Link>.{" "}Running a shop or local business? See the <Link className={s.vlink} href="/social-media-scheduler-for-small-business">social media scheduler for small business</Link>. Managing clients? Try the <Link className={s.vlink} href="/social-media-scheduler-for-agencies">social media scheduler for agencies</Link>.
+            </p>
+          ),
+        }}
+      />
+
+      <section id="demo">
         <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Why Poskoo</p>
-            <h2>What makes Poskoo different from other schedulers?</h2>
-          </div>
-          <p className="lede">
-            Instagram comment-to-DM automation and lead capture are built in. When someone comments your keyword,
-            Poskoo sends them a private DM with your link and can collect their email first, all from the same
-            workspace as your calendar. See{" "}
-            <Link className={s.vlink} href="/instagram-auto-dm">Instagram auto-DM</Link>{" "}
-            or <Link className={s.vlink} href="/social-media-scheduler-comparison">compare social media schedulers</Link>.{" "}Running a shop or local business? See the <Link className={s.vlink} href="/social-media-scheduler-for-small-business">social media scheduler for small business</Link>. Managing clients? Try the <Link className={s.vlink} href="/social-media-scheduler-for-agencies">social media scheduler for agencies</Link>.
-          </p>
+          <div className="ipShowCard"><LandingDemo hideLink={PATH} /></div>
         </div>
       </section>
 
-      <section style={{ paddingTop: 20 }}>
+      <TallTiles
+        media={[MEDIA.creatorKitchen, SITE.planningAtDeskTall, MEDIA.friendsOnPhones]}
+        captions={["Official platform APIs and OAuth login", "Week and month content calendar plus publishing queue", "Per-channel captions and media"]}
+        label="Scheduling at work"
+      />
+
+      <section>
         <div className="wrap">
           <div className="head">
             <p className="eyebrow">Free tools</p>
@@ -285,42 +307,19 @@ export default function SocialMediaSchedulerPage() {
         </div>
       </section>
 
-      <section id="demo" style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <LandingDemo hideLink={PATH} />
-        </div>
-      </section>
+      <SchedFaqSection faq={{ eyebrow: "Social media scheduler FAQs", title: "Accounts, platforms and publishing", items: faqs }} />
 
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">Social media scheduler FAQs</p>
-            <h2>Accounts, platforms and publishing</h2>
-          </div>
-          <div className="faq">
-            {faqs.map((faq, index) => (
-              <details key={faq.q} open={index === 0}>
-                <summary>{faq.q}</summary>
-                <p>{faq.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 20 }}>
-        <div className="wrap">
-          <div className="cta">
-            <div>
-              <h2>Put your next post <em className="s">on the calendar</em></h2>
-              <p>Start free, connect your accounts with official login, and manage every platform in one queue.</p>
-              <Link className="btn" href="/signup">Start scheduling free <span aria-hidden="true">→</span></Link>
-              {" "}
-              <Link className="btn" href="/pricing">Compare plans</Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      <SchedCta cta={{
+        title: <>Put your next post <em className="s">on the calendar</em></>,
+        text: "Start free, connect your accounts with official login, and manage every platform in one queue.",
+        actions: (
+          <>
+            <Link className="btn" href="/signup">Start scheduling free <span aria-hidden="true">→</span></Link>
+            <Link className="btn" href="/pricing">Compare plans</Link>
+          </>
+        ),
+        alt: "Two friends high-five next to a board of new leads",
+      }} />
     </PublicShell>
   );
 }
