@@ -24,7 +24,9 @@ export function normalizeInsights(raw: unknown): NetworkInsights {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Dispatcher: refresh post stats for every network whose adapter has `insights` (registry.ts).
+// Dispatcher: refresh post stats for every network whose adapter has `insights` (registry.ts),
+// plus Facebook Pages and Threads (not in the registry: their stats functions take a token) and
+// YouTube (its own table and token flow, refreshYouTubeInsights below).
 // Instagram keeps its own loop (refreshRecentInsights in src/lib/insights.ts). Server only; the
 // registry / db / store are imported lazily so adapters can import this file without a cycle.
 
@@ -66,6 +68,28 @@ export function isTransientInsightsError(err: unknown): boolean {
   return s === 429 || s === 0 || (s != null && s >= 500);
 }
 
+type TokenStats = (token: string, id: string, fetchImpl?: Fetch) => Promise<Record<string, number> | null>;
+
+/** Facebook Page and Threads stats as adapter-shaped functions (absent when the module has none). */
+async function metaInsights(): Promise<Record<string, InsightsFn>> {
+  const out: Record<string, InsightsFn> = {};
+  const fb = ((await import("@/lib/facebookPublish")) as { fetchFacebookPostInsights?: (id: string, token: string, f?: Fetch) => Promise<Record<string, number> | null> }).fetchFacebookPostInsights;
+  if (fb) out.facebook = (account, id, f) => fb(id, account.accessToken, f);
+  const th = ((await import("@/lib/threadsPublish")) as { fetchThreadsInsights?: TokenStats }).fetchThreadsInsights;
+  if (th) out.threads = (account, id, f) => th(account.accessToken, id, f);
+  return out;
+}
+
+function inBackoff(platform: string, now: number): boolean {
+  const b = backoffUntil.get(platform);
+  return !!b && b.until > now;
+}
+
+function startBackoff(platform: string, now: number): void {
+  const step = (backoffUntil.get(platform)?.step ?? 0) + 1;
+  backoffUntil.set(platform, { until: now + Math.min(BACKOFF_BASE_MS * 2 ** (step - 1), BACKOFF_MAX_MS), step });
+}
+
 /**
  * Fetch stats for published targets from the last 30 days (at most every 6 hours per target).
  * One failing target or network never stops the others.
@@ -78,17 +102,22 @@ export async function refreshNetworkInsights(limit = 100, deps: RefreshNetworkIn
   if (!insightsFor || !platforms) {
     const { NETWORKS } = await import("@/lib/networks/registry");
     const table = NETWORKS as Record<string, { insights?: InsightsFn }>;
-    insightsFor ??= (p) => table[p]?.insights;
-    platforms ??= Object.keys(table);
+    const meta = await metaInsights();
+    insightsFor ??= (p) => table[p]?.insights ?? meta[p];
+    platforms ??= [...Object.keys(table), ...Object.keys(meta)];
   }
   const loadAccount = deps.loadAccount ?? (await import("@/lib/networks/store")).loadAccountById;
-  const ensureFresh = deps.ensureFresh ?? (await import("@/lib/networks/publish")).ensureFreshAccount;
+  let ensureFresh = deps.ensureFresh;
+  if (!ensureFresh) {
+    // Facebook / Threads tokens are kept fresh by the refresh-tokens job; only registry networks refresh here.
+    const [{ ensureFreshAccount }, { NETWORKS }] = await Promise.all([import("@/lib/networks/publish"), import("@/lib/networks/registry")]);
+    ensureFresh = (a) => (a.platform in NETWORKS ? ensureFreshAccount(a) : Promise.resolve(a));
+  }
 
   const result: RefreshNetworkInsightsResult = { updated: 0, failed: 0, backedOff: [] };
   const active = platforms.filter((p) => {
     if (p === "instagram" || !insightsFor!(p)) return false;
-    const b = backoffUntil.get(p);
-    if (b && b.until > now()) {
+    if (inBackoff(p, now())) {
       result.backedOff.push(p);
       return false;
     }
@@ -142,14 +171,83 @@ export async function refreshNetworkInsights(limit = 100, deps: RefreshNetworkIn
       result.failed += 1;
       if (isTransientInsightsError(err)) {
         stopped.add(row.platform);
-        const step = (backoffUntil.get(row.platform)?.step ?? 0) + 1;
-        backoffUntil.set(row.platform, { until: now() + Math.min(BACKOFF_BASE_MS * 2 ** (step - 1), BACKOFF_MAX_MS), step });
+        startBackoff(row.platform, now());
         result.backedOff.push(row.platform);
       } else {
         // Permission / auth / bad id: wait the normal 6 h before asking about this post again.
         await touch(row.id).catch(() => undefined);
       }
       console.error(`refreshNetworkInsights: ${row.platform} target ${row.id} failed (status ${errStatus(err) ?? "n/a"})`);
+    }
+  }
+  return result;
+}
+
+export type RefreshYouTubeInsightsDeps = {
+  query?: <T>(sql: string, params: unknown[]) => Promise<T[]>;
+  /** Stats for one video with an access token (default: fetchYouTubeVideoStats in youtubeAuth.ts). */
+  stats?: TokenStats;
+  /** Encrypted refresh token → access token (default: decryptToken + refreshYouTubeToken). */
+  accessTokenFor?: (refreshTokenEnc: string) => Promise<string>;
+  fetchImpl?: Fetch;
+  now?: () => number;
+};
+
+/**
+ * YouTube video stats (views, likes, comments) for published targets from the last 30 days. YouTube
+ * channels live in youtube_channels with a refresh token, so they get their own pass. Same rules as
+ * the dispatcher: 6 hours between reads per video, back-off on 429 / 5xx, one failure never stops the rest.
+ */
+export async function refreshYouTubeInsights(limit = 50, deps: RefreshYouTubeInsightsDeps = {}): Promise<RefreshNetworkInsightsResult> {
+  const now = deps.now ?? Date.now;
+  const result: RefreshNetworkInsightsResult = { updated: 0, failed: 0, backedOff: [] };
+  if (inBackoff("youtube", now())) return { ...result, backedOff: ["youtube"] };
+  const yt = (await import("@/lib/youtubeAuth")) as { fetchYouTubeVideoStats?: TokenStats; refreshYouTubeToken: (refreshToken: string) => Promise<string> };
+  const stats = deps.stats ?? yt.fetchYouTubeVideoStats;
+  if (!stats) return result;
+  const q = deps.query ?? (await import("@/lib/db")).query;
+  const accessTokenFor = deps.accessTokenFor ?? (async (enc: string) => yt.refreshYouTubeToken((await import("@/lib/crypto")).decryptToken(enc)));
+
+  const rows = await q<{ id: string; external_post_id: string; channel: string; refresh_token_enc: string }>(
+    `select t.id, t.external_post_id, y.id::text as channel, y.refresh_token_enc
+     from socialapp.post_targets t
+     join socialapp.youtube_channels y on y.id = t.youtube_channel_id
+     where t.platform = 'youtube'
+       and t.status = 'published'
+       and t.published_at > now() - interval '30 days'
+       and t.external_post_id is not null
+       and y.status = 'active'
+       and (t.insights_at is null or t.insights_at < now() - interval '6 hours')
+     order by t.insights_at nulls first, t.published_at desc
+     limit $1`,
+    [limit],
+  );
+  const touch = (id: string) => q(`update socialapp.post_targets set insights_at=now() where id=$1`, [id]);
+  const tokens = new Map<string, string | null>();
+  for (const row of rows) {
+    try {
+      if (!tokens.has(row.channel)) {
+        tokens.set(row.channel, null); // a failed token refresh is not retried this run
+        tokens.set(row.channel, await accessTokenFor(row.refresh_token_enc));
+      }
+      const token = tokens.get(row.channel);
+      const raw = token ? await stats(token, row.external_post_id, deps.fetchImpl) : null;
+      if (raw == null) {
+        await touch(row.id);
+        continue;
+      }
+      await q(`update socialapp.post_targets set insights=$2::jsonb, insights_at=now() where id=$1`, [row.id, JSON.stringify(normalizeInsights(raw))]);
+      result.updated += 1;
+      backoffUntil.delete("youtube");
+    } catch (err) {
+      result.failed += 1;
+      console.error(`refreshYouTubeInsights: target ${row.id} failed (status ${errStatus(err) ?? "n/a"})`);
+      if (isTransientInsightsError(err)) {
+        startBackoff("youtube", now());
+        result.backedOff.push("youtube");
+        break;
+      }
+      await touch(row.id).catch(() => undefined);
     }
   }
   return result;

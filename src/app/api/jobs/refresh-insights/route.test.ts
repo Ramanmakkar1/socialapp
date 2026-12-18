@@ -20,6 +20,7 @@ test("refresh-insights: Instagram, follower snapshots and the other networks all
     { match: /where t\.platform = 'instagram'/, reply: () => { seen.push("ig"); throw new Error("ig query broke"); } },
     { match: /from socialapp\.social_accounts\s+where platform = 'instagram'/, reply: () => { seen.push("snap"); return []; } },
     { match: /where t\.platform = any\(\$1::text\[\]\)/, reply: () => { seen.push("networks"); return []; } },
+    { match: /where t\.platform = 'youtube'/, reply: () => { seen.push("youtube"); return []; } },
   ]);
   const restore = installFakePool(pool);
   const prev = console.error;
@@ -27,10 +28,11 @@ test("refresh-insights: Instagram, follower snapshots and the other networks all
   try {
     const res = await POST(req("s3cret-value"));
     assert.equal(res.status, 200);
-    const body = (await res.json()) as { status: string; updated: number; snapshotted: number };
+    const body = (await res.json()) as { status: string; updated: number; snapshotted: number; youtube: unknown };
     assert.equal(body.status, "ok");
     assert.equal(body.updated, 0);
-    assert.ok(seen.includes("ig") && seen.includes("snap"));
+    assert.ok(seen.includes("ig") && seen.includes("snap") && seen.includes("networks") && seen.includes("youtube"));
+    assert.deepEqual(body.youtube, { updated: 0, failed: 0, backedOff: [] });
   } finally {
     console.error = prev;
     restore();
