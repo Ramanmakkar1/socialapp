@@ -19,6 +19,7 @@ import {
 } from "@/lib/inbox";
 import { BtnLink } from "@/components/ui/kit";
 import ui from "@/components/ui/ui.module.css";
+import AutoDmNotice from "../AutoDmNotice";
 import EmptyState from "../EmptyState";
 import { hideCommentAction, likeCommentAction, privateReplyAction, replyToCommentAction, toggleDoneAction } from "./actions";
 import CommentReplyBox from "./CommentReplyBox";
@@ -182,6 +183,7 @@ export default async function InboxPage({
           </nav>
         )}
       </header>
+      <AutoDmNotice userId={user.id} />
       {ok && <p className={ui.notice} role="status">{ok}</p>}
       {error && <p className={`${ui.notice} ${ui.noticeWarn}`}>{error}</p>}
       {loadFailed ? (

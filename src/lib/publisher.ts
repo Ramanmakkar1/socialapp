@@ -217,30 +217,40 @@ async function publishCreationId(
   return { ok: true, externalPostId };
 }
 
-async function waitForVideoContainerReady(
+/** 5-second waits allowed per post while Instagram prepares its containers (about 2 minutes). */
+const MAX_CONTAINER_WAITS = 23;
+
+/**
+ * Poll a container until status_code=FINISHED: media_publish on an unfinished one (image, video or
+ * carousel) fails with "Media ID is not available". Nothing is published here, so giving up is safe to
+ * retry. A carousel passes one `budget` for all its containers, which keeps the run under
+ * STUCK_PUBLISHING_MS.
+ */
+async function waitForContainerReady(
   base: string,
   creationId: string,
   token: string,
   fetchImpl: typeof fetch = fetch,
   wait: (ms: number) => Promise<void> = sleep,
+  budget: { left: number } = { left: MAX_CONTAINER_WAITS },
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-  const maxTries = 24;
-  for (let attempt = 0; attempt < maxTries; attempt += 1) {
+  for (;;) {
+    // No answer to a status check (null) counts as "not ready yet".
     const statusRes = await fetchImpl(
       `${base}/${encodeURIComponent(creationId)}?fields=status_code`,
       {
         headers: { Authorization: `Bearer ${token}` },
         signal: AbortSignal.timeout(PUBLISH_TIMEOUT_MS),
       },
-    );
-    const statusText = await statusRes.text().catch(() => "");
+    ).catch(() => null);
+    const statusText = statusRes ? await statusRes.text().catch(() => "") : "";
     let statusBody: unknown = statusText;
     try {
       statusBody = JSON.parse(statusText);
     } catch {
       // keep raw text
     }
-    if (!statusRes.ok) {
+    if (statusRes && !statusRes.ok) {
       return {
         ok: false,
         error: cleanError(
@@ -258,23 +268,23 @@ async function waitForVideoContainerReady(
       return {
         ok: false,
         error: cleanError(
-          `Instagram could not process the video (status ${String(statusCode)})`,
+          `Instagram could not process the media (status ${String(statusCode)})`,
           token,
         ),
       };
     }
-    if (attempt === maxTries - 1) {
+    if (budget.left <= 0) {
       return {
         ok: false,
         error: cleanError(
-          "Instagram is still processing the video, try Retry in a few minutes",
+          "Instagram is still processing the media, try Retry in a few minutes",
           token,
         ),
       };
     }
+    budget.left -= 1;
     await wait(5000);
   }
-  return { ok: false, error: cleanError("Instagram video processing failed", token) };
 }
 
 export type FailInfo = {
@@ -380,7 +390,7 @@ export async function refreshPostStatus(postId: string): Promise<void> {
 }
 
 /**
- * Content publishing: POST {ig-user-id}/media (container), wait for video containers, then
+ * Content publishing: POST {ig-user-id}/media (container), wait until it is FINISHED, then
  * POST {ig-user-id}/media_publish. `base` is graph.facebook.com for Facebook-login accounts
  * (Page token) and graph.instagram.com for older Instagram-login accounts.
  */
@@ -413,11 +423,9 @@ export async function publishToInstagram(
       }
       const creationId = created.id;
 
-      if (media.type === "video") {
-        const ready = await waitForVideoContainerReady(base, creationId, token, fetchImpl, wait);
-        if (!ready.ok) {
-          return ready;
-        }
+      const ready = await waitForContainerReady(base, creationId, token, fetchImpl, wait);
+      if (!ready.ok) {
+        return ready;
       }
 
       return publishCreationId(base, igUserId, token, creationId, fetchImpl);
@@ -444,6 +452,13 @@ export async function publishToInstagram(
         }
         childIds.push(child.id);
       }
+      const budget = { left: MAX_CONTAINER_WAITS };
+      for (const childId of childIds) {
+        const ready = await waitForContainerReady(base, childId, token, fetchImpl, wait, budget);
+        if (!ready.ok) {
+          return { ok: false, error: cleanError(`Carousel slide failed: ${ready.error}`, token) };
+        }
+      }
       const carousel = await postForId(base, igPath, token, {
         media_type: "CAROUSEL",
         children: childIds.join(","),
@@ -451,6 +466,10 @@ export async function publishToInstagram(
       }, fetchImpl);
       if (!carousel.ok) {
         return carousel;
+      }
+      const ready = await waitForContainerReady(base, carousel.id, token, fetchImpl, wait, budget);
+      if (!ready.ok) {
+        return ready;
       }
       return publishCreationId(base, igUserId, token, carousel.id, fetchImpl);
     } catch (err) {
@@ -476,11 +495,9 @@ export async function publishToInstagram(
     }
     const creationId = created.id;
 
-    if (media.type === "video") {
-      const ready = await waitForVideoContainerReady(base, creationId, token, fetchImpl, wait);
-      if (!ready.ok) {
-        return ready;
-      }
+    const ready = await waitForContainerReady(base, creationId, token, fetchImpl, wait);
+    if (!ready.ok) {
+      return ready;
     }
 
     return publishCreationId(base, igUserId, token, creationId, fetchImpl);

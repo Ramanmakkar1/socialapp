@@ -97,3 +97,29 @@ test("a failed Threads refresh is counted and the stored token is left alone for
     restore();
   }
 });
+
+test("a refreshed Instagram Login token is used to switch the account's webhooks on (accounts connected before that existed)", async () => {
+  const { encryptToken } = await import("./crypto.ts");
+  const { pool } = createFakePool([
+    {
+      match: /^select .*external_id.*auth_type='instagram_login'/,
+      reply: () => [{ id: "a1", external_id: "ig-1", access_token_enc: encryptToken("old"), token_expires_at: new Date(Date.now() + 3 * day) }],
+    },
+    { match: /auth_type='facebook_login'/, reply: () => [] },
+    { match: /platform='threads'/, reply: () => [] },
+    { match: /^update socialapp\.social_accounts/, reply: () => [] },
+  ]);
+  const restore = installFakePool(pool);
+  try {
+    const { refreshExpiringTokens } = await import("./tokenRefresh.ts");
+    const subscribed: string[][] = [];
+    const result = await refreshExpiringTokens(50, {
+      refreshInstagram: async () => ({ access_token: "new", expires_in: 5_184_000 }),
+      subscribeInstagram: async (...args) => void subscribed.push(args),
+    });
+    assert.equal(result.refreshed, 1);
+    assert.deepEqual(subscribed, [["a1", "ig-1", "new"]]);
+  } finally {
+    restore();
+  }
+});

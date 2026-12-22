@@ -4,6 +4,7 @@ import { BtnA, PageHero } from "@/components/ui/kit";
 import ui from "@/components/ui/ui.module.css";
 import { query } from "@/lib/db";
 import { DM_TEMPLATES } from "@/lib/dmTemplates";
+import AutoDmNotice from "../AutoDmNotice";
 import { AutoDmView, type DbRuleRow, type InstagramAccountOption, type RuleFormDefaults, type RuleStats } from "./RuleForm";
 import type { RuleTrigger } from "./actions";
 import { DmDeliveryStatus, loadDmDeliveryRows, type DmDeliveryRow } from "./DmDeliveryStatus";
@@ -134,6 +135,7 @@ export default async function AutoDmPage({
 
   return (
     <>
+      <AutoDmNotice userId={user.id} />
       <AutoDmView
         rules={rules}
         instagramAccounts={instagramAccounts}

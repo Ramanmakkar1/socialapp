@@ -3,22 +3,37 @@
 // Secrets only from env vars; errors never carry a token.
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { BRAND } from "./brand.ts";
-import { FB_GRAPH, GRAPH_VERSION } from "./graphHost.ts";
+import { FB_GRAPH, GRAPH_VERSION, IG_GRAPH, isFacebookLogin } from "./graphHost.ts";
 
 export const META_GRAPH = FB_GRAPH;
 
 /**
- * Permissions the Instagram features need. The config_id in the Meta dashboard decides what the
+ * Permissions connecting (publishing) needs. The config_id in the Meta dashboard decides what the
  * dialog asks for; these are checked after login so a user who unticks one gets a clear message.
  */
 export const REQUIRED_META_SCOPES = [
   "instagram_basic",
-  "instagram_manage_comments",
-  "instagram_manage_messages",
   "instagram_content_publish",
   "pages_show_list",
   "pages_read_engagement",
 ] as const;
+
+/**
+ * Permissions Auto-DM and the inbox need. Not in REQUIRED_META_SCOPES (Meta grants them only after App
+ * Review), so a user can still connect for publishing; a missing one is saved on the account
+ * (social_accounts.meta.webhook_error) and shown as "Auto-DM unavailable".
+ */
+export const AUTO_DM_META_SCOPES = ["instagram_manage_comments", "instagram_manage_messages"] as const;
+export type AutoDmScope = (typeof AUTO_DM_META_SCOPES)[number];
+
+export function missingAutoDmScopes(granted: readonly string[]): AutoDmScope[] {
+  return AUTO_DM_META_SCOPES.filter((s) => !granted.includes(s));
+}
+
+/** True when a Facebook Login account was connected without this permission (unknown scopes = allowed). */
+export function lacksAutoDmScope(account: { auth_type?: string | null; scopes?: string[] | null }, scope: AutoDmScope): boolean {
+  return isFacebookLogin(account.auth_type) && Array.isArray(account.scopes) && missingAutoDmScopes(account.scopes).includes(scope);
+}
 
 /**
  * Permissions the Page webhook subscription (POST /{page-id}/subscribed_apps) needs. The Facebook Login
@@ -32,14 +47,18 @@ export function missingWebhookScopes(granted: readonly string[]): string[] {
   return WEBHOOK_META_SCOPES.filter((s) => !granted.includes(s));
 }
 
-/** Why the Page webhook subscription failed: stored on the account and explained in Settings. */
-export type WebhookError = "missing_permission" | "subscribe_failed";
+/** Why comment and DM webhooks can't work: stored on the account and explained in Settings. */
+export type WebhookError = "missing_permission" | "subscribe_failed" | "auto_dm_unavailable" | "ig_subscribe_failed";
 
 export const WEBHOOK_ERROR_TEXT: Record<WebhookError, string> = {
   missing_permission:
     "Comment and DM alerts are off: Facebook did not grant \"Manage your Page\" (pages_manage_metadata). Reconnect and allow it so auto-DMs and the inbox work. Posting still works.",
   subscribe_failed:
     "Comment and DM alerts are off: Facebook refused to switch on webhooks for this Page. Reconnect, and check you are an admin of the Page. Posting still works.",
+  auto_dm_unavailable:
+    "Auto-DM unavailable: Facebook did not grant access to this account's comments and messages, so auto-DMs and the inbox are off. Posting still works. If you switched those permissions off, reconnect and allow them.",
+  ig_subscribe_failed:
+    "Comment and DM alerts are off: Instagram refused to switch on webhooks for this account. Reconnect and allow comments and messages so auto-DMs and the inbox work. Posting still works.",
 };
 
 export function webhookErrorText(meta: unknown): string | null {
@@ -275,6 +294,18 @@ export async function subscribePage(pageId: string, pageToken: string): Promise<
   await metaPost(`${META_GRAPH}/${encodeURIComponent(pageId)}/subscribed_apps`, {
     subscribed_fields: PAGE_SUBSCRIBED_FIELDS,
     access_token: pageToken,
+  });
+}
+
+/** Webhook fields for Instagram Login accounts. Meta then delivers every field the app itself is subscribed to. */
+export const IG_SUBSCRIBED_FIELDS = "comments,messages";
+
+// Instagram Login accounts have no Page: the app is switched on for the account itself, on graph.instagram.com.
+// https://developers.facebook.com/documentation/instagram-platform/webhooks/setup
+export async function subscribeInstagramAccount(igUserId: string, token: string): Promise<void> {
+  await metaPost(`${IG_GRAPH}/${encodeURIComponent(igUserId)}/subscribed_apps`, {
+    subscribed_fields: IG_SUBSCRIBED_FIELDS,
+    access_token: token,
   });
 }
 

@@ -1,12 +1,14 @@
 import { decryptToken, encryptToken } from "@/lib/crypto";
 import { query } from "@/lib/db";
 import { refreshLongLivedToken } from "@/lib/instagram";
+import { resubscribeInstagramAccount } from "@/lib/metaAccounts";
 import { checkPageToken, type PageTokenCheck } from "@/lib/metaLogin";
 import { refreshThreadsToken } from "@/lib/threadsAuth";
 import { refreshNetworkTokens, type NetworkRefreshResult } from "@/lib/networks/refresh";
 
 type AccountRow = {
   id: string;
+  external_id: string;
   access_token_enc: string;
   token_expires_at: Date;
 };
@@ -29,6 +31,7 @@ type Refresher = (token: string) => Promise<{ access_token: string; expires_in: 
 export type RefreshDeps = {
   checkPage?: (token: string) => Promise<PageTokenCheck>;
   refreshInstagram?: Refresher;
+  subscribeInstagram?: (accountId: string, igUserId: string, token: string) => Promise<void>;
   refreshThreads?: Refresher;
   refreshNetworks?: () => Promise<NetworkRefreshResult>;
 };
@@ -46,9 +49,10 @@ async function refreshPlatformTokens(
   platformWhere: string,
   limit: number,
   refresh: Refresher,
+  onRefreshed?: (accountId: string, externalId: string, token: string) => Promise<void>,
 ): Promise<{ refreshed: number; failed: number; expired: number }> {
   const rows = await query<AccountRow>(
-    `select id, access_token_enc, token_expires_at from socialapp.social_accounts where ${platformWhere} and status='active' and access_token_enc is not null and token_expires_at is not null and token_expires_at < now() + interval '10 days' order by token_expires_at limit $1`,
+    `select id, external_id, access_token_enc, token_expires_at from socialapp.social_accounts where ${platformWhere} and status='active' and access_token_enc is not null and token_expires_at is not null and token_expires_at < now() + interval '10 days' order by token_expires_at limit $1`,
     [limit]
   );
 
@@ -73,6 +77,7 @@ async function refreshPlatformTokens(
         [row.id, encryptToken(access_token), String(expires_in || DEFAULT_LIFETIME_SECONDS)]
       );
       refreshed++;
+      await onRefreshed?.(row.id, row.external_id, access_token);
     } catch {
       console.error(`refreshExpiringTokens: ${label} refresh failed for account`, row.id);
       failed++;
@@ -83,7 +88,8 @@ async function refreshPlatformTokens(
 
 /**
  * Daily token job.
- * - Instagram-login accounts: long-lived user tokens (60 days) are refreshed before they expire.
+ * - Instagram-login accounts: long-lived user tokens (60 days) are refreshed before they expire, and
+ *   comment / DM webhooks are switched on again with the new token.
  * - Threads accounts: long-lived tokens (60 days) are refreshed the same way (th_refresh_token).
  * - Facebook-login accounts: long-lived Page tokens do not expire, but Meta invalidates them when the
  *   user changes their password, removes the app or loses the Page. Each one is checked with
@@ -98,6 +104,7 @@ export async function refreshExpiringTokens(limit = 50, deps: RefreshDeps = {}):
     "platform='instagram' and auth_type='instagram_login'",
     limit,
     deps.refreshInstagram ?? refreshLongLivedToken,
+    deps.subscribeInstagram ?? resubscribeInstagramAccount,
   );
   const th = await refreshPlatformTokens("threads", "platform='threads'", limit, deps.refreshThreads ?? refreshThreadsToken);
 

@@ -71,11 +71,12 @@ const RULES: Partial<Record<string, Rule[]>> = {
     r("2207001", "bad_body", "Instagram flagged this post as spam. Change the content and try again."),
     r("2207082", "bad_body", "Instagram couldn't process this video's audio. Set the original volume to 0 if you added music to a silent video."),
     r("2207077", "retry", "Instagram failed to download the video."),
-    r("2207027", "retry", "Instagram hadn't finished preparing the media."),
+    // The publisher keeps only Meta's message text, not the 9007 / 2207027 codes. Nothing was published.
+    r(/2207027|Media ID is not available|media is not ready for publishing/i, "retry", "Instagram hadn't finished preparing the media."),
     r("too little or too many attachments", "bad_body", "An Instagram carousel needs between 2 and 10 items."),
     r("param collaborators is not allowed", "bad_body", "Instagram doesn't allow collaborators on carousels."),
     // Poskoo's own wrapper messages (src/lib/publisher.ts): nothing was published yet.
-    r("Instagram is still processing the video", "retry", "Instagram was still processing the video."),
+    r("Instagram is still processing the media", "retry", "Instagram was still processing the media."),
     r("190,", "refresh_token", "This account is missing permissions. Reconnect it and allow every permission."),
     ...META_COMMON,
   ],

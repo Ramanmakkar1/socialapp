@@ -232,7 +232,7 @@ export default function ScheduleInstagramStoriesHelpPage() {
             and retry.
           </li>
           <li>
-            <strong>Instagram is still processing the video.</strong> {BRAND.name} waits until Instagram finishes
+            <strong>Instagram is still processing the media.</strong> {BRAND.name} waits until Instagram finishes
             processing, but if it takes too long, wait a few minutes and press <strong>Retry</strong>.
           </li>
           <li>

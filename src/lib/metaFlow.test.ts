@@ -6,8 +6,8 @@ import { createHmac } from "node:crypto";
 import { afterEach, test } from "node:test";
 import { createFakePool, installFakePool } from "../test-utils/fakePool.ts";
 import { verifyAnySignature, verifySignature } from "./meta.ts";
-import { checkPageToken, discoverMetaAccounts, fetchMetaPages, subscribePage } from "./metaLogin.ts";
-import { classifyMetaError } from "./sendPolicy.ts";
+import { checkPageToken, discoverMetaAccounts, fetchMetaPages, lacksAutoDmScope, subscribeInstagramAccount, subscribePage } from "./metaLogin.ts";
+import { classifyMetaError, isTokenError } from "./sendPolicy.ts";
 
 process.env.META_APP_ID = "12345";
 process.env.META_LOGIN_CONFIG_ID = "67890";
@@ -93,14 +93,37 @@ test("callback exchange: code -> user token -> long-lived token, all on graph.fa
 });
 
 test("discovery: declined permissions, no Page shared, and a Page without Instagram give clear reasons", async () => {
-  mockGraph(graphRoutes({ scopes: ALL_SCOPES.filter((s) => s !== "instagram_manage_messages"), declined: ["instagram_manage_messages"] }));
-  assert.deepEqual(await discoverMetaAccounts("c"), { ok: false, reason: "missing_permissions", missing: ["instagram_manage_messages"] });
+  mockGraph(graphRoutes({ scopes: ALL_SCOPES.filter((s) => s !== "instagram_content_publish"), declined: ["instagram_content_publish"] }));
+  assert.deepEqual(await discoverMetaAccounts("c"), { ok: false, reason: "missing_permissions", missing: ["instagram_content_publish"] });
 
   mockGraph(graphRoutes({ pages: [] }));
   assert.deepEqual(await discoverMetaAccounts("c"), { ok: false, reason: "no_pages" });
 
   mockGraph(graphRoutes({ pages: [{ id: "p", name: "Only FB", access_token: "t" }] }));
   assert.deepEqual(await discoverMetaAccounts("c"), { ok: false, reason: "no_ig_business" });
+});
+
+test("discovery: comment and message permissions not granted (awaiting Meta approval) still connects for publishing", async () => {
+  const scopes = ALL_SCOPES.filter((s) => s !== "instagram_manage_messages" && s !== "instagram_manage_comments");
+  mockGraph(graphRoutes({ scopes }));
+  const found = await discoverMetaAccounts("c");
+  assert.equal(found.ok, true);
+  if (found.ok) assert.deepEqual(found.scopes, scopes);
+});
+
+test("lacksAutoDmScope: only a Facebook Login account with known scopes can lack one", () => {
+  assert.equal(lacksAutoDmScope({ auth_type: "facebook_login", scopes: ["instagram_basic"] }, "instagram_manage_messages"), true);
+  assert.equal(lacksAutoDmScope({ auth_type: "facebook_login", scopes: ALL_SCOPES }, "instagram_manage_messages"), false);
+  assert.equal(lacksAutoDmScope({ auth_type: "facebook_login", scopes: null }, "instagram_manage_messages"), false);
+  assert.equal(lacksAutoDmScope({ auth_type: "instagram_login", scopes: ["instagram_business_basic"] }, "instagram_manage_comments"), false);
+});
+
+test("a DM refused for a missing permission fails for good and never expires the account", () => {
+  for (const code of [10, 200]) {
+    const body = { error: { code, message: "Application does not have permission for this action" } };
+    assert.equal(classifyMetaError(403, body), "fatal");
+    assert.equal(isTokenError(403, body), false);
+  }
 });
 
 test("discovery: several Instagram accounts are all returned so the user can pick", async () => {
@@ -152,6 +175,17 @@ test("subscribePage installs the app on the Page with the Page token", async () 
   const body = new URLSearchParams(String(calls[0].init?.body));
   assert.equal(body.get("subscribed_fields"), "feed");
   assert.equal(body.get("access_token"), "page-token-1");
+});
+
+test("subscribeInstagramAccount switches webhooks on for the account itself, on graph.instagram.com", async () => {
+  const calls = mockGraph(() => ({ success: true }));
+  await subscribeInstagramAccount("ig-1", "ig-token");
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url.href, "https://graph.instagram.com/v23.0/ig-1/subscribed_apps");
+  assert.equal(calls[0].init?.method, "POST");
+  const body = new URLSearchParams(String(calls[0].init?.body));
+  assert.equal(body.get("subscribed_fields"), "comments,messages");
+  assert.equal(body.get("access_token"), "ig-token");
 });
 
 test("checkPageToken: valid, invalidated and unknown (network) Page tokens", async () => {
@@ -208,24 +242,25 @@ test("webhook X-Hub-Signature-256: Meta app secret and the old Instagram app sec
   assert.equal(verifySignature(raw, sign("meta-secret").replace("sha256=", "sha1="), "meta-secret"), false);
 });
 
-test("publish call shape (facebook login): container on graph.facebook.com/{ig-id}/media, then media_publish with creation_id", async () => {
+test("publish call shape (facebook login): container on graph.facebook.com/{ig-id}/media, status check, then media_publish with creation_id", async () => {
   const calls: Call[] = [];
   globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
     const url = new URL(String(input));
     calls.push({ url, init });
-    const body = url.pathname.endsWith("/media") ? { id: "container-1" } : { id: "post-1" };
+    const body = url.pathname.endsWith("/media") ? { id: "container-1" } : url.pathname.endsWith("/container-1") ? { status_code: "FINISHED" } : { id: "post-1" };
     return new Response(JSON.stringify(body), { status: 200 });
   }) as typeof fetch;
   const { publishToInstagram } = await import("./publisher.ts");
   const { graphBaseFor } = await import("./graphHost.ts");
   const out = await publishToInstagram(graphBaseFor("facebook_login"), "ig-1", "page-token", [{ type: "image", url: "https://cdn/x.jpg" }], "Hello");
   assert.deepEqual(out, { ok: true, externalPostId: "post-1" });
-  assert.equal(calls.length, 2);
+  assert.equal(calls.length, 3);
   assert.equal(calls[0].url.href, "https://graph.facebook.com/v23.0/ig-1/media");
   assert.equal((calls[0].init?.headers as Record<string, string>).Authorization, "Bearer page-token");
   assert.deepEqual(JSON.parse(String(calls[0].init?.body)), { image_url: "https://cdn/x.jpg", caption: "Hello" });
-  assert.equal(calls[1].url.href, "https://graph.facebook.com/v23.0/ig-1/media_publish");
-  assert.deepEqual(JSON.parse(String(calls[1].init?.body)), { creation_id: "container-1" });
+  assert.equal(calls[1].url.href, "https://graph.facebook.com/v23.0/container-1?fields=status_code");
+  assert.equal(calls[2].url.href, "https://graph.facebook.com/v23.0/ig-1/media_publish");
+  assert.deepEqual(JSON.parse(String(calls[2].init?.body)), { creation_id: "container-1" });
   // Old Instagram-login accounts keep their host.
   assert.equal(graphBaseFor("instagram_login"), "https://graph.instagram.com/v23.0");
   assert.equal(graphBaseFor(undefined), "https://graph.instagram.com/v23.0");

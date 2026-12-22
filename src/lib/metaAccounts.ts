@@ -2,7 +2,16 @@
 // and the short-lived "choose an account" hand-off when the user has more than one.
 import { decryptToken, encryptToken } from "@/lib/crypto";
 import { query } from "@/lib/db";
-import { missingWebhookScopes, subscribePage, type MetaPageWithInstagram, type WebhookError } from "@/lib/metaLogin";
+import {
+  MetaApiError,
+  missingAutoDmScopes,
+  missingWebhookScopes,
+  subscribeInstagramAccount,
+  subscribePage,
+  webhookErrorText,
+  type MetaPageWithInstagram,
+  type WebhookError,
+} from "@/lib/metaLogin";
 
 /** Cookie holding the encrypted long-lived user token while the user picks an account. */
 export const PICK_COOKIE = "ig_pick";
@@ -49,12 +58,13 @@ export async function isInstagramTakenByOther(userId: string, igUserId: string):
 /**
  * Saves (or re-connects) an account connected through Instagram Login (instagram.com OAuth).
  * A row owned by another Poskoo user is never taken over: returns "taken" (the upsert's WHERE
- * also guards the race between the ownership check and the write).
+ * also guards the race between the ownership check and the write). Then switches on comment and DM
+ * webhooks: "no_webhooks" = saved and fine for publishing, but that step failed.
  */
 export async function saveInstagramLoginAccount(
   userId: string,
   input: { igUserId: string; username: string | null; accessToken: string; expiresIn: number | string; scopes: string[]; appUserId: string | null },
-): Promise<"ok" | "taken"> {
+): Promise<"ok" | "no_webhooks" | "taken"> {
   if (await isInstagramTakenByOther(userId, input.igUserId)) return "taken";
   const saved = await query<{ id: string }>(
     `insert into socialapp.social_accounts (user_id, platform, external_id, username, access_token_enc, token_expires_at, scopes, status)
@@ -73,13 +83,37 @@ export async function saveInstagramLoginAccount(
       input.appUserId,
     ]).catch(() => undefined);
   }
+  try {
+    await subscribeInstagramAccount(input.igUserId, input.accessToken);
+  } catch {
+    console.error("subscribeInstagramAccount failed for account", saved[0].id);
+    await recordWebhookError(saved[0].id, "ig_subscribe_failed").catch(() => undefined);
+    return "no_webhooks";
+  }
+  await recordWebhookError(saved[0].id, null).catch(() => undefined);
   return "ok";
 }
 
 /**
+ * Daily token job: switches webhooks on for Instagram Login accounts connected before
+ * saveInstagramLoginAccount did it. Only a refusal by Meta is recorded; a timeout or 5xx says nothing
+ * about an account that may already be subscribed. Never throws.
+ */
+export async function resubscribeInstagramAccount(accountId: string, igUserId: string, token: string): Promise<void> {
+  try {
+    await subscribeInstagramAccount(igUserId, token);
+    await recordWebhookError(accountId, null);
+  } catch (err) {
+    console.error("resubscribeInstagramAccount failed for account", accountId);
+    if (err instanceof MetaApiError && err.status < 500) await recordWebhookError(accountId, "ig_subscribe_failed").catch(() => undefined);
+  }
+}
+
+/**
  * Saves (or re-connects) one Instagram professional account with its Page token (encrypted),
- * then installs the app on the Page so comment and DM webhooks arrive. Returns false when the
- * webhook subscription failed (the account still works for publishing; the caller can warn).
+ * then installs the app on the Page so comment and DM webhooks arrive. subscribed is false when the
+ * webhook subscription failed or the comment / message permissions were not granted (the account still
+ * works for publishing; the caller can warn).
  * Returns { taken: true } (and writes nothing) when another Poskoo user owns the account.
  */
 export async function saveFacebookLoginAccount(
@@ -113,12 +147,14 @@ export async function saveFacebookLoginAccount(
     console.error("subscribePage failed for page", page.pageId);
     error = missingWebhookScopes(scopes).length > 0 ? "missing_permission" : "subscribe_failed";
   }
+  // Without comment and message access Auto-DM can't work, whatever the Page subscription said.
+  if (missingAutoDmScopes(scopes).length > 0) error = "auto_dm_unavailable";
   // Remembered on the account so Settings keeps showing why auto-DMs can't run (not only a one-time banner).
   await recordWebhookError(saved[0].id, error).catch(() => undefined);
   return { subscribed: error === null };
 }
 
-/** Saves (or clears, with null) the Page webhook subscription error in social_accounts.meta. */
+/** Saves (or clears, with null) the webhook error in social_accounts.meta. */
 export async function recordWebhookError(accountId: string, error: WebhookError | null): Promise<void> {
   if (error) {
     await query(
@@ -128,4 +164,16 @@ export async function recordWebhookError(accountId: string, error: WebhookError 
   } else {
     await query("update socialapp.social_accounts set meta = meta - 'webhook_error' - 'webhook_error_at' where id=$1 and meta ? 'webhook_error'", [accountId]);
   }
+}
+
+/** Connected Instagram accounts whose Auto-DM and inbox can't work, with the reason (Auto-DM and Inbox pages). */
+export async function webhookNotices(userId: string): Promise<{ id: string; username: string | null; text: string }[]> {
+  const rows = await query<{ id: string; username: string | null; meta: unknown }>(
+    "select id, username, meta from socialapp.social_accounts where user_id=$1 and platform='instagram' and status='active' and meta ? 'webhook_error' order by created_at",
+    [userId],
+  );
+  return rows.flatMap((r) => {
+    const text = webhookErrorText(r.meta);
+    return text ? [{ id: r.id, username: r.username, text }] : [];
+  });
 }

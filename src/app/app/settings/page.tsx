@@ -111,9 +111,9 @@ const BANNERS: Record<string, { tone: "ok" | "warn"; text: string }> = {
   not_configured: { tone: "warn", text: "Instagram connection isn't set up on this server yet." },
   disconnected: { tone: "ok", text: "Account disconnected. Its access token was deleted." },
   disconnect_error: { tone: "warn", text: "We couldn't disconnect that account. Please try again." },
-  connected_no_webhooks: { tone: "warn", text: "Instagram account connected, but Facebook did not let us switch on comment and DM alerts for its Page. Posting works; reconnect and allow \"Manage your Page\" so auto-DMs can start." },
+  connected_no_webhooks: { tone: "warn", text: "Instagram account connected and ready for posting. Auto-DM and the inbox are not available for it yet; the note on the account below says why." },
   declined: { tone: "warn", text: "You declined the permissions Poskoo needs. Try again and keep all boxes ticked." },
-  missing_permissions: { tone: "warn", text: "Some permissions were turned off in the Facebook window (Pages, Instagram messages, comments or publishing). Connect again and keep every option switched on." },
+  missing_permissions: { tone: "warn", text: "Some permissions were turned off in the Facebook window (Pages or publishing). Connect again and keep every option switched on." },
   no_pages: { tone: "warn", text: "You didn't share any Facebook Page with Poskoo. Connect again and select the Page your Instagram professional account is linked to." },
   no_ig_business: { tone: "warn", text: "We couldn't find an Instagram professional account linked to your Facebook Page. Link one in Instagram settings, then reconnect." },
   expired_code: { tone: "warn", text: "Your Facebook login expired before we could finish. Please connect again." },
@@ -443,7 +443,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                         {[a.page_name ? `Via Facebook Page ${a.page_name}` : null, a.token_expires_at ? `Token valid until ${new Date(a.token_expires_at).toLocaleDateString()}` : null].filter(Boolean).join(" · ")}
                       </p>
                     ) : null}
-                    {state === "ok" && a.platform === "instagram" && a.auth_type === "facebook_login" && webhookErrorText(a.meta) ? (
+                    {state === "ok" && a.platform === "instagram" && webhookErrorText(a.meta) ? (
                       <p role="alert" className={`${ui.hint} ${styles.accountNote}`}>
                         {webhookErrorText(a.meta)}{" "}
                         {can ? <a href={connectHref(a.platform)}>Reconnect Instagram</a> : null}

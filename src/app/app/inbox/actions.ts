@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import { isDbConfigured, query } from "@/lib/db";
 import { GraphError, graphCall, likeComment, replyToCommentPublicly, sendDirectMessage, userAccount } from "@/lib/igGraph";
+import { lacksAutoDmScope } from "@/lib/metaLogin";
 import { guardedDmSend } from "@/lib/dmCooldown";
 import {
   DM_WINDOW_MS,
@@ -32,6 +33,9 @@ function back(params: Record<string, string>, formData?: FormData): never {
   redirect(qs ? `/app/inbox?${qs}` : "/app/inbox");
 }
 
+const NO_COMMENT_ACCESS = "Facebook did not grant access to this account's comments. Reconnect Instagram in Settings and allow it.";
+const NO_MESSAGE_ACCESS = "Facebook did not grant access to this account's messages. Reconnect Instagram in Settings and allow it.";
+
 function failMessage(err: unknown): string {
   if (err instanceof GraphError) return err.message;
   return "Instagram didn't accept the reply. Please try again.";
@@ -46,6 +50,7 @@ export async function replyToCommentAction(formData: FormData): Promise<void> {
   if (!isDbConfigured() || !accountId || !commentId || !message) back({ error: "Write a reply first." }, formData);
   const account = await userAccount(user.id, accountId);
   if (!account) back({ error: "Reconnect Instagram in Settings to reply." }, formData);
+  if (lacksAutoDmScope(account, "instagram_manage_comments")) back({ error: NO_COMMENT_ACCESS }, formData);
   const comment = await commentReceivedAt(account.external_id, commentId);
   if (!comment) back({ error: "We couldn't find that comment." }, formData);
   let error = "";
@@ -74,6 +79,7 @@ export async function privateReplyAction(formData: FormData): Promise<void> {
   if (!isDbConfigured() || !accountId || !commentId || !message) back({ error: "Write a message first." }, formData);
   const account = await userAccount(user.id, accountId);
   if (!account) back({ error: "Reconnect Instagram in Settings to send DMs." }, formData);
+  if (lacksAutoDmScope(account, "instagram_manage_messages")) back({ error: NO_MESSAGE_ACCESS }, formData);
   const comment = await commentReceivedAt(account.external_id, commentId);
   if (!comment || !withinWindow(comment.at, PRIVATE_REPLY_WINDOW_MS)) {
     back({ error: "Instagram only allows a private reply within 7 days of the comment." }, formData);
@@ -118,6 +124,7 @@ export async function replyInThreadAction(formData: FormData): Promise<void> {
   if (!isDbConfigured() || !accountId || !senderId || !message) back({ thread, error: "Write a message first." });
   const account = await userAccount(user.id, accountId);
   if (!account) back({ thread, error: "Reconnect Instagram in Settings to send DMs." });
+  if (lacksAutoDmScope(account, "instagram_manage_messages")) back({ thread, error: NO_MESSAGE_ACCESS });
   const last = await lastInboundMessageAt(account.external_id, senderId);
   if (!withinWindow(last, DM_WINDOW_MS)) {
     back({ thread, error: "Instagram only allows replies within 24 hours of this person's last message." });
@@ -159,6 +166,7 @@ export async function likeCommentAction(formData: FormData): Promise<void> {
   if (!isDbConfigured() || !accountId || !commentId) back({ error: "We couldn't find that comment." }, formData);
   const account = await userAccount(user.id, accountId);
   if (!account) back({ error: "Reconnect Instagram in Settings to like comments." }, formData);
+  if (lacksAutoDmScope(account, "instagram_manage_comments")) back({ error: NO_COMMENT_ACCESS }, formData);
   let error = "";
   try {
     await likeComment(account, commentId);

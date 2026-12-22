@@ -10,7 +10,7 @@ const RATE_LIMIT_CODES = new Set([4, 17, 32, 613]);
 const TOKEN_CODES = new Set([102, 190]);
 
 /** auth_type picks the host: facebook_login = graph.facebook.com + Page token, else graph.instagram.com. */
-export type GraphAccount = { id: string; external_id: string; access_token_enc: string | null; auth_type?: string | null };
+export type GraphAccount = { id: string; external_id: string; access_token_enc: string | null; auth_type?: string | null; scopes?: string[] | null };
 
 export class GraphError extends Error {
   readonly kind: "token" | "rate_limited" | "other";
@@ -212,7 +212,7 @@ export async function sendDirectMessage(account: GraphAccount, recipientId: stri
 
 export async function userAccount(userId: string, accountId: string): Promise<GraphAccount | null> {
   const rows = await query<GraphAccount>(
-    "select id, external_id, access_token_enc, auth_type from socialapp.social_accounts where id=$1 and user_id=$2 and platform='instagram' and status='active'",
+    "select id, external_id, access_token_enc, auth_type, scopes from socialapp.social_accounts where id=$1 and user_id=$2 and platform='instagram' and status='active'",
     [accountId, userId]
   );
   return rows[0] ?? null;

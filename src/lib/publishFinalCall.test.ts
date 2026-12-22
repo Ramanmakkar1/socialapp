@@ -46,8 +46,9 @@ test("classifier: unconfirmed wins over every text rule and is never auto-retrie
 
 test("Instagram: 5xx / no answer on media_publish is unconfirmed; on the container it retries", async () => {
   const container = { match: /POST .*\/17890\/media$/, reply: () => json({ id: "c1" }) };
+  const ready = { match: /GET .*\/c1\?fields=status_code$/, reply: () => json({ status_code: "FINISHED" }) };
   for (const reply of [() => metaErr(500), () => metaErr(502), () => metaErr(504), drop]) {
-    const m = mockFetch([container, { match: /media_publish/, reply }]);
+    const m = mockFetch([container, ready, { match: /media_publish/, reply }]);
     const out = await publishToInstagram(IG, "17890", TOKEN, IMG, "hi", "feed", m.fetchImpl, noSleep);
     assert.equal(out.ok, false);
     if (out.ok) continue;
@@ -59,7 +60,7 @@ test("Instagram: 5xx / no answer on media_publish is unconfirmed; on the contain
   }
   // 503 = refused before doing anything, 4xx = refused: both are clear answers.
   for (const [status, retried] of [[503, true], [400, false]] as const) {
-    const m = mockFetch([container, { match: /media_publish/, reply: () => metaErr(status, status === 503 ? "Service Unavailable" : "Invalid parameter", 100) }]);
+    const m = mockFetch([container, ready, { match: /media_publish/, reply: () => metaErr(status, status === 503 ? "Service Unavailable" : "Invalid parameter", 100) }]);
     const out = await publishToInstagram(IG, "17890", TOKEN, IMG, "hi", "feed", m.fetchImpl, noSleep);
     assert.equal(out.ok, false);
     if (out.ok) continue;
@@ -73,6 +74,72 @@ test("Instagram: 5xx / no answer on media_publish is unconfirmed; on the contain
   if (!out.ok) {
     assert.equal(out.unconfirmed, undefined);
     assert.equal(isRetried("instagram", out.error, { unconfirmed: out.unconfirmed }), true);
+  }
+});
+
+test("Instagram: every container (image, image story, carousel slides and parent) is FINISHED before media_publish", async () => {
+  const two = [...IMG, { type: "image", url: "https://cdn.example/b.jpg" }];
+  const cases: [string, unknown, "feed" | "story", string[]][] = [
+    ["image", IMG, "feed", ["c0"]],
+    ["image story", IMG, "story", ["c0"]],
+    ["carousel", two, "feed", ["c0", "c1", "c2"]],
+  ];
+  for (const [name, media, format, containers] of cases) {
+    const polls = new Map<string, number>();
+    const m = mockFetch([
+      { match: /POST .*\/17890\/media$/, reply: (_c, n) => json({ id: `c${n}` }) },
+      {
+        match: /GET .*fields=status_code$/,
+        reply: (c) => {
+          const id = new URL(c.url).pathname.split("/").pop()!;
+          const n = polls.get(id) ?? 0;
+          polls.set(id, n + 1);
+          // Not ready, then a dropped status check, then ready.
+          if (n === 1) return drop();
+          return json({ status_code: n === 0 ? "IN_PROGRESS" : "FINISHED" });
+        },
+      },
+      { match: /media_publish/, reply: () => json({ id: "post-1" }) },
+    ]);
+    const out = await publishToInstagram(IG, "17890", TOKEN, media, "hi", format, m.fetchImpl, noSleep);
+    assert.deepEqual(out, { ok: true, externalPostId: "post-1" }, name);
+    assert.deepEqual([...polls.keys()], containers, name);
+    assert.ok([...polls.values()].every((n) => n === 3), name);
+    assert.match(m.calls.at(-1)!.url, /media_publish$/, name);
+  }
+});
+
+test("Instagram: a container that never gets ready is not published, says so neutrally and retries", async () => {
+  const two = [...IMG, { type: "image", url: "https://cdn.example/b.jpg" }];
+  for (const media of [IMG, two]) {
+    let waits = 0;
+    const m = mockFetch([
+      { match: /\/17890\/media$/, reply: (_c, n) => json({ id: `c${n}` }) },
+      { match: /status_code/, reply: () => json({ status_code: "IN_PROGRESS" }) },
+    ]);
+    const out = await publishToInstagram(IG, "17890", TOKEN, media, "hi", "feed", m.fetchImpl, async () => void (waits += 1));
+    assert.equal(waits, 23);
+    assert.equal(m.calls.some((c) => c.url.includes("media_publish")), false);
+    assert.equal(out.ok, false);
+    if (out.ok) continue;
+    assert.match(out.error, /still processing the media/);
+    assert.equal(isRetried("instagram", out.error, { unconfirmed: out.unconfirmed }), true);
+  }
+});
+
+test("Instagram: 'Media ID is not available' published nothing, so it retries; an unclear answer with that text never does", async () => {
+  const run = (status: number) =>
+    publishToInstagram(IG, "17890", TOKEN, IMG, "hi", "feed", mockFetch([
+      { match: /\/17890\/media$/, reply: () => json({ id: "c1" }) },
+      { match: /status_code/, reply: () => json({ status_code: "FINISHED" }) },
+      { match: /media_publish/, reply: () => metaErr(status, "Media ID is not available", 9007) },
+    ]).fetchImpl, noSleep);
+  for (const [status, retried] of [[400, true], [500, false]] as const) {
+    const out = await run(status);
+    assert.equal(out.ok, false);
+    if (out.ok) continue;
+    assert.equal(out.error, `HTTP ${status}: Media ID is not available`);
+    assert.equal(isRetried("instagram", out.error, { unconfirmed: out.unconfirmed }), retried, String(status));
   }
 });
 

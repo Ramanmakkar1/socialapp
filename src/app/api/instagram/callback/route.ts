@@ -116,7 +116,7 @@ export async function GET(request: Request) {
       appUserId: short.user_id || null,
     });
     if (saved === "taken") return back("taken");
-    return back("connected");
+    return back(saved === "ok" ? "connected" : "connected_no_webhooks");
   } catch {
     return back("error");
   }
