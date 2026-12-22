@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Download, Mail, Search, Users, Zap } from "lucide-react";
 
 import { isDbConfigured, query } from "@/lib/db";
-import { buildContactQuery, parseContactFilters } from "@/lib/contactsQuery";
+import { buildContactQuery, CONTACT_UUID_RE, parseContactFilters } from "@/lib/contactsQuery";
 import EmptyState from "../EmptyState";
 import LoadFailed from "../publish/LoadFailed";
 import ExportLeadsLink from "../leads/ExportLeadsLink";
@@ -76,6 +76,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
   if (filters.search) reloadParams.set("q", filters.search);
   if (filters.onlyWithEmail) reloadParams.set("email", "1");
   if (filters.rule) reloadParams.set("rule", filters.rule);
+  if (filters.channel) reloadParams.set("channel", filters.channel);
   if (requestedPage) reloadParams.set("page", requestedPage);
   const reloadQuery = reloadParams.toString();
   const loadFailure = (
@@ -89,7 +90,15 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
     </>
   );
   let rules: { id: string; name: string }[];
+  let channelName: string | undefined;
   try {
+    if (configured && filters.channel && CONTACT_UUID_RE.test(filters.channel)) {
+      const [channel] = await query<{ username: string | null; platform: string }>(
+        "select username, platform from socialapp.social_accounts where user_id=$1 and id=$2",
+        [user.id, filters.channel],
+      );
+      if (channel) channelName = channel.username ? `@${channel.username.replace(/^@/, "")}` : channel.platform;
+    }
     rules = configured ? await query<{ id: string; name: string }>(
       "select id, name from socialapp.dm_rules where user_id=$1 order by name",
       [user.id]
@@ -101,10 +110,11 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
   const selectedRule = rules.some((item) => item.id === filters.rule) ? filters.rule : "";
   const selectedRuleName = selectedRule ? rules.find((item) => item.id === selectedRule)?.name : undefined;
   const pageFilters = { ...filters, rule: selectedRule };
-  const filterActive = filters.search.length > 0 || filters.onlyWithEmail || selectedRule.length > 0;
+  const filterActive = filters.search.length > 0 || filters.onlyWithEmail || selectedRule.length > 0 || Boolean(filters.channel);
   const leadsWithoutRuleParams = new URLSearchParams();
   if (filters.search) leadsWithoutRuleParams.set("q", filters.search);
   if (filters.onlyWithEmail) leadsWithoutRuleParams.set("email", "1");
+  if (filters.channel) leadsWithoutRuleParams.set("channel", filters.channel);
   const showAllContactsHref = leadsWithoutRuleParams.toString()
     ? `/app/contacts?${leadsWithoutRuleParams.toString()}`
     : "/app/contacts";
@@ -138,9 +148,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
     return loadFailure;
   }
 
-  const exportParams = new URLSearchParams();
-  if (filters.search) exportParams.set("q", filters.search);
-  if (filters.onlyWithEmail) exportParams.set("email", "1");
+  const exportParams = new URLSearchParams(leadsWithoutRuleParams);
   if (selectedRule) exportParams.set("rule", selectedRule);
   const exportQuery = exportParams.toString();
   const exportHref = exportQuery ? `/app/contacts/export?${exportQuery}` : "/app/contacts/export";
@@ -180,6 +188,12 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
       </div>
       <section className={styles.panel} aria-label="Contact list">
       <form method="get" className={styles.filters}>
+        {filters.channel && (
+          <>
+            <input type="hidden" name="channel" value={filters.channel} />
+            <span className={ui.pill}>{channelName ?? "Channel unavailable"}</span>
+          </>
+        )}
         <div className={styles.searchField}>
           <label htmlFor="contacts-search" className="sr-only">Search contacts</label>
           <Search width={16} height={16} aria-hidden="true" />
@@ -231,6 +245,8 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
               Back to this Auto-DM
             </Link>
           </div>
+        ) : filters.channel && !filters.search && !filters.onlyWithEmail ? (
+          <p className={styles.emptyText}>{channelName ? `No leads for ${channelName} yet.` : "This channel is unavailable."}</p>
         ) : filterActive ? (
           <p className={styles.emptyText}>No contacts match your search.</p>
         ) : (

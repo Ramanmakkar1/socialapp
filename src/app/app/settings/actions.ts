@@ -79,6 +79,28 @@ export async function disconnectAccountAction(formData: FormData): Promise<void>
   redirect("/app/settings?ig=disconnected");
 }
 
+// Delete: same ownership check as Disconnect, then remove the channel row and its stored data.
+export async function deleteChannelAction(formData: FormData): Promise<void> {
+  const user = await requireWorkspaceUser("admin");
+  const raw = formData.get("account_id");
+  const accountId = typeof raw === "string" ? raw.trim().slice(0, 64) : "";
+  if (!isDbConfigured() || !accountId) return;
+  try {
+    const owned = await query<{ id: string }>(
+      "select id from socialapp.social_accounts where id::text=$1 and user_id=$2",
+      [accountId, user.id]
+    );
+    if (owned.length === 0) return;
+    await deleteAccountData([owned[0].id]);
+  } catch (err) {
+    console.error("deleteChannelAction failed for account", accountId, err instanceof Error ? err.message : err);
+    redirect("/app/settings?ig=disconnect_error");
+  }
+  revalidatePath("/app", "layout");
+  revalidatePath("/app/settings");
+  redirect("/app/publish");
+}
+
 // Disconnect YouTube: marks the stored channel disconnected and clears the encrypted refresh token.
 export async function disconnectYouTubeAction(): Promise<void> {
   const user = await requireWorkspaceUser("admin");

@@ -35,9 +35,22 @@ export default function ComposerDialog({ title, children }: { title: string; chi
   }, [urlOpen]);
 
   useEffect(() => {
-    // Old links to /app/publish#new still open the composer.
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the hash is only known in the browser
-    if (window.location.hash === "#new") setOpen(true);
+    // Old links to /app/publish#new still open the composer, including in-page hash changes.
+    const openIfNew = () => {
+      if (window.location.hash === "#new") setOpen(true);
+    };
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.("a[href]");
+      const href = a?.getAttribute("href") ?? "";
+      if (href === "#new" || href.endsWith("#new")) setOpen(true);
+    };
+    openIfNew();
+    window.addEventListener("hashchange", openIfNew);
+    document.addEventListener("click", onClick);
+    return () => {
+      window.removeEventListener("hashchange", openIfNew);
+      document.removeEventListener("click", onClick);
+    };
   }, []);
 
   // `href` lets the composer pick where to land (e.g. also dropping ?idea= after a save).

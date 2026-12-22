@@ -21,7 +21,8 @@ import { accountLimitMessage, PLAN_LIMITS, planForUser } from "@/lib/planLimits"
 import { libraryUsage } from "@/lib/mediaLibrary";
 import { PLAN_MEDIA_LIMITS, formatBytes, libraryStorageLabel } from "@/lib/mediaLimits";
 import { isYouTubeConfigured } from "@/lib/youtubeAuth";
-import { connectHref } from "@/lib/networks/registry";
+import { connectHref, networkAvailability } from "@/lib/networks/registry";
+import { isNetworkId } from "@/lib/networks/common";
 import { createApiKeyAction, deleteMyAccountAction, disconnectAccountAction, disconnectYouTubeAction, revokeApiKeyAction, saveAiReplySettings, saveBrandVoice } from "./actions";
 import AccountProfile from "./AccountProfile";
 import AiReplyPreview from "./AiReplyPreview";
@@ -108,7 +109,7 @@ const BANNERS: Record<string, { tone: "ok" | "warn"; text: string }> = {
   connected: { tone: "ok", text: "Instagram account connected." },
   error: { tone: "warn", text: "We couldn't connect your Instagram account. Please try again." },
   not_configured: { tone: "warn", text: "Instagram connection isn't set up on this server yet." },
-  disconnected: { tone: "ok", text: "Instagram account disconnected. Its access token was deleted." },
+  disconnected: { tone: "ok", text: "Account disconnected. Its access token was deleted." },
   disconnect_error: { tone: "warn", text: "We couldn't disconnect that account. Please try again." },
   connected_no_webhooks: { tone: "warn", text: "Instagram account connected, but Facebook did not let us switch on comment and DM alerts for its Page. Posting works; reconnect and allow \"Manage your Page\" so auto-DMs can start." },
   declined: { tone: "warn", text: "You declined the permissions Poskoo needs. Try again and keep all boxes ticked." },
@@ -200,7 +201,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   // AI DM replies need the AI key (env or saved in Admin → Settings) AND the owner's separate
   // AI_REPLIES_ENABLED=1 switch, because they send messages without a human (featureReadiness "ai_replies").
   const [aiConfigured, aiKeyReady] = await Promise.all([isFeatureReadyNow("ai_replies"), isFeatureReadyNow("ai")]);
-  const viewerIsAdmin = isAdmin(user);
+  const viewerIsAdmin = isAdmin(ctx.user);
   const emailReady = isFeatureReady("email");
   // Instagram login needs the Meta app keys on the server; until then show a clear "not yet" state.
   const connectReady = isMetaLoginConfigured() || isIgConfigured();
@@ -250,8 +251,17 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     : null;
   const apiKeys = isDbConfigured() && own ? await listApiKeys(ctx.user.id) : [];
   // Reconnect only works when the server has that network's keys; otherwise show one "not switched on" note instead.
+  const netsReady = networkAvailability();
   const canConnect = (platform: string) =>
-    platform === "instagram" || platform === "facebook" ? connectReady : platform === "threads" ? isThreadsConfigured() : platform === "youtube" ? isYouTubeConfigured() : true;
+    platform === "instagram" || platform === "facebook"
+      ? connectReady
+      : platform === "threads"
+        ? isThreadsConfigured()
+        : platform === "youtube"
+          ? isYouTubeConfigured()
+          : isNetworkId(platform)
+            ? netsReady[platform]
+            : true;
   const youtubeReady = isYouTubeConfigured();
   const code = { fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" } as const;
   return (

@@ -5,6 +5,7 @@ export type ContactFilters = {
   search: string;
   onlyWithEmail: boolean;
   rule: string;
+  channel?: string;
 };
 
 export const CONTACT_UUID_RE =
@@ -20,12 +21,14 @@ function firstValue(value: string | string[] | undefined): string {
   return value ?? "";
 }
 
-/** Reads the contact filter params (q, email, rule) from a searchParams object. */
+/** Reads the contact filter params from a searchParams object. */
 export function parseContactFilters(params: Record<string, string | string[] | undefined>): ContactFilters {
+  const channel = firstValue(params.channel);
   return {
     search: firstValue(params.q).trim().slice(0, 100),
     onlyWithEmail: firstValue(params.email) === "1",
     rule: firstValue(params.rule),
+    ...(channel && { channel }),
   };
 }
 
@@ -55,13 +58,19 @@ export function buildContactQuery(
     conditions.push(`c.source_rule_id = $${params.length + 1}`);
     params.push(filters.rule);
   }
+  if (filters.channel) {
+    // Never fall back to all workspace contacts on a malformed channel link.
+    if (!CONTACT_UUID_RE.test(filters.channel)) return { where: "false", params: [] };
+    conditions.push(`c.social_account_id = $${params.length + 1}`);
+    params.push(filters.channel);
+  }
   return { where: conditions.join(" and "), params };
 }
 
 /** Converts the old /app/leads search params into a /app/contacts query string. */
 export function contactRedirectQuery(params: Record<string, string | string[] | undefined>): string {
   const out = new URLSearchParams();
-  for (const key of ["q", "email", "rule", "page"]) {
+  for (const key of ["q", "email", "rule", "channel", "page"]) {
     const value = firstValue(params[key]);
     if (value) out.set(key, value);
   }

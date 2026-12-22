@@ -7,7 +7,7 @@ import type { AiAvailability } from "@/components/AiOffNote";
 import { generateDmIdeas, type DmIdeasResult } from "@/lib/ai";
 import { consumeAiRequest } from "@/lib/aiQuota";
 import { isDbConfigured, query } from "@/lib/db";
-import { requireWorkspaceUser } from "@/lib/workspace";
+import { requireWorkspace, requireWorkspaceUser } from "@/lib/workspace";
 
 export async function suggestDmMessages(input: {
   goal: string;
@@ -61,6 +61,6 @@ export async function suggestDmMessages(input: {
 
 /** Whether AI is on (env or stored key), and whether this user may switch it on (admin). */
 export async function dmAiAvailable(): Promise<AiAvailability> {
-  const user = await requireWorkspaceUser();
-  return { ready: await isFeatureReadyNow("ai"), isAdmin: isAdmin(user) };
+  const ctx = await requireWorkspace();
+  return { ready: await isFeatureReadyNow("ai"), isAdmin: isAdmin(ctx.user) };
 }

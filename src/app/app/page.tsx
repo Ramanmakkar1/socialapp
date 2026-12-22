@@ -24,7 +24,7 @@ import UpcomingPosts from "./UpcomingPosts";
 import AiTools from "./AiTools";
 import { isAdmin } from "@/lib/admin";
 import { isFeatureReadyNow } from "@/lib/featureReadinessNow";
-import { getWorkspaceUser } from "@/lib/workspace";
+import { asOwnerUser, getWorkspaceContext } from "@/lib/workspace";
 
 export const metadata = { title: "Dashboard" };
 
@@ -173,7 +173,8 @@ const n = (v: number | null | undefined) => (v == null ? "–" : v.toLocaleStrin
 
 export default async function AppHome() {
   await connection();
-  const user = await getWorkspaceUser();
+  const ctx = await getWorkspaceContext();
+  const user = ctx ? asOwnerUser(ctx) : null;
   // Database only: nothing here calls Instagram, so the page shell renders at once. Graph reads stream in below.
   const [stats, upcoming, snapshot, automations, account, postCreated, unanswered, recentPosts, followers, scopes, dbHandle, nextWeek, anyChannel] = user
     ? await Promise.all([
@@ -413,7 +414,7 @@ export default async function AppHome() {
         />
       </section>
 
-      <AiTools ready={aiReady} repliesReady={aiRepliesReady} isAdmin={isAdmin(user)} />
+      <AiTools ready={aiReady} repliesReady={aiRepliesReady} isAdmin={isAdmin(ctx?.user ?? null)} />
     </div>
   );
 }

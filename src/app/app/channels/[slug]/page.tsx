@@ -227,9 +227,11 @@ export default async function ChannelPage({ params, searchParams }: { params: Pr
       <ChannelPreferences
         channelId={channel.id}
         platform={account.platform}
+        leadsHref={account.platform === "pinterest" ? `/app/contacts?channel=${encodeURIComponent(channel.id)}` : undefined}
         originalName={channel.originalName ?? channel.name}
         displayName={channel.originalName ? channel.name : null}
         disabled={Boolean(channel.disabled)}
+        connected={account.status !== "disconnected"}
         canEdit={canEdit}
         customers={customers}
         customerId={channel.customerId ?? null}

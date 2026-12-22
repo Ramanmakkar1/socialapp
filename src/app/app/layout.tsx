@@ -325,7 +325,18 @@ async function AppShell({ children }: { children: ReactNode }) {
               <SidebarNav failedPosts={failedPosts} scheduledPosts={scheduledPosts} pendingOrders={pendingOrders} isMember={ctx.role === "member"} />
               <SidebarChannels
                 channels={channels}
-                reconnectHrefs={Object.fromEntries(channels.filter((c) => c.status !== "active").map((c) => [c.platform, connectHref(c.platform)]))}
+                reconnectHrefs={Object.fromEntries(
+                  channels
+                    .filter((c) => c.status !== "active")
+                    .filter((c) => {
+                      if (c.platform === "instagram" || c.platform === "facebook") return Boolean(availability.instagram);
+                      if (c.platform === "threads") return Boolean(availability.threads);
+                      if (c.platform === "youtube") return Boolean(availability.youtube);
+                      const ready = availability[c.platform as keyof typeof availability];
+                      return typeof ready === "boolean" ? ready : true;
+                    })
+                    .map((c) => [c.platform, connectHref(c.platform)]),
+                )}
                 connect={ctx.role === "member" ? null : <ConnectChannelDialog availability={availability} slots={{ used: connectedAccounts, limit: limits.socialAccounts }} label={channels.length ? "Connect more channels" : "Connect a channel"} />}
               />
               <details className={styles.usage}>

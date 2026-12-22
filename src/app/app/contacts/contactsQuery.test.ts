@@ -49,6 +49,15 @@ test("buildContactQuery adds the rule condition", () => {
   assert.deepEqual(params, ["user-1", "rule-9"]);
 });
 
+test("channel leads stay scoped to the workspace and channel when filtered or exported", () => {
+  const channel = "12345678-1234-4abc-8abc-123456789abc";
+  const filters = parseContactFilters({ channel, rule: "rule-9" });
+  const { where, params } = buildContactQuery("user-1", filters);
+  assert.equal(where, "c.user_id = $1 and c.source_rule_id = $2 and c.social_account_id = $3");
+  assert.deepEqual(params, ["user-1", "rule-9", channel]);
+  assert.equal(buildContactQuery("user-1", { ...filters, channel: "invalid" }).where, "false");
+});
+
 test("buildContactQuery combines search, email and rule", () => {
   const { where, params } = buildContactQuery("user-1", { search: "ana", onlyWithEmail: true, rule: "rule-9" });
   assert.equal(

@@ -3,8 +3,10 @@
 import { useActionState, useState } from "react";
 import { Plus, X } from "lucide-react";
 import SubmitButton from "@/components/ui/SubmitButton";
+import { BtnLink } from "@/components/ui/kit";
 import { ALL_DAYS, DAY_LABELS, DEFAULT_SCHEDULE_DAYS, DEFAULT_SCHEDULE_TIMES, TIMEZONES } from "@/lib/postingSchedule";
 import { renameChannelAction, saveChannelSlotsAction, setCustomerAction, toggleChannelAction, type PrefsState } from "../actions";
+import { deleteChannelAction } from "../../settings/actions";
 import p from "../channelPrefs.module.css";
 import s from "../../settings/settings.module.css";
 
@@ -12,10 +14,12 @@ export type ChannelPrefsProps = {
   /** Sidebar channel id: social_accounts uuid or "yt-" + youtube_channels uuid. */
   channelId: string;
   platform: string;
+  leadsHref?: string;
   /** The network's own name (placeholder for the custom name). */
   originalName: string;
   displayName: string | null;
   disabled: boolean;
+  connected: boolean;
   canEdit: boolean;
   customers: { id: string; name: string }[];
   customerId: string | null;
@@ -155,12 +159,21 @@ export default function ChannelPreferences(props: ChannelPrefsProps) {
 
         <div className={p.row}>
           <p className={p.rowLabel}>Status<span className={p.rowHint}><br />{props.disabled ? "Off: not offered in the composer and never posted to." : "On: Poskoo can post here."}</span></p>
-          <form action={toggleAction} className={p.inline}>
-            <input type="hidden" name="channelId" value={props.channelId} />
-            <input type="hidden" name="disable" value={props.disabled ? "0" : "1"} />
-            {!ro && (props.disabled ? <SubmitButton label="Turn channel on" size="sm" /> : <SubmitButton label="Turn channel off" size="sm" variant="line" />)}
-            <Status state={toggleState} />
-          </form>
+          <div className={p.inline}>
+            <form action={toggleAction} className={p.inline}>
+              <input type="hidden" name="channelId" value={props.channelId} />
+              <input type="hidden" name="disable" value={props.disabled ? "0" : "1"} />
+              {!ro && (props.disabled ? <SubmitButton label="Turn channel on" size="sm" /> : <SubmitButton label="Turn channel off" size="sm" variant="line" />)}
+              <Status state={toggleState} />
+            </form>
+            {props.leadsHref && <BtnLink href={props.leadsHref} variant="line" size="sm">Leads</BtnLink>}
+            {!ro && isSocial && props.connected && (
+              <form action={deleteChannelAction}>
+                <input type="hidden" name="account_id" value={props.channelId} />
+                <SubmitButton label="Delete" pendingLabel="Deleting…" variant="ghost" size="sm" />
+              </form>
+            )}
+          </div>
         </div>
       </div>
     </section>
