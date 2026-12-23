@@ -56,7 +56,17 @@ const STEPS: { title: string; permission: string; href: string; cta: string; bod
     href: "/app/publish#new",
     cta: "Open Calendar",
     body: [
-      "Only for accounts connected with Facebook Login for Business: in the composer, tick Facebook as well as Instagram. At the scheduled time the post is published to the linked Facebook Page with the Page token.",
+      "Only for accounts connected with Facebook Login for Business: in the composer, select Facebook and check the Page name shown under the channels. At the scheduled time the post is published to that Facebook Page with the Page token.",
+    ],
+  },
+  {
+    title: "Read, edit and delete Page posts",
+    permission: "pages_read_engagement · pages_manage_posts",
+    href: "/app/publish",
+    cta: "Open the app",
+    body: [
+      "Click the connected channel in the sidebar, then Facebook posts. The tab lists the Page's own published posts (pages_read_engagement). Click View on Facebook on one of them to compare it with the live post.",
+      "On a test post, click Edit, change the text and click Save changes; then click Delete and Delete from Facebook (pages_manage_posts). Only a workspace owner or admin can do this. Refresh Facebook to see each change.",
     ],
   },
   {
@@ -111,6 +121,16 @@ const STEPS: { title: string; permission: string; href: string; cta: string; bod
     ],
   },
   {
+    title: "Pinterest: connect and create a Pin",
+    permission: "user_accounts:read · boards:read · pins:write",
+    href: "/app/publish#new",
+    cta: "Open Calendar",
+    body: [
+      "In the sidebar click Connect a channel → Pinterest and approve the permissions on Pinterest's consent screen. The connected username and picture appear in Settings (user_accounts:read).",
+      "Create a post, select Pinterest, upload an image, pick one of your boards in the Pinterest options (boards:read), add a title and link and schedule it. At the scheduled time the Pin is created on that board (pins:write).",
+    ],
+  },
+  {
     title: "Disconnect and delete data",
     permission: "Deauthorize + data deletion callbacks",
     href: "/data-deletion",
@@ -132,7 +152,7 @@ export default async function ReviewGuidePage() {
         accent="guide"
         lede={
           <>
-            A walkthrough of every Meta, Threads, TikTok and YouTube permission {BRAND.name} uses, in the order of the review screencasts. See the{" "}
+            A walkthrough of the Meta, Threads, TikTok, YouTube and Pinterest permissions {BRAND.name} uses, in the order of the review screencasts. See the{" "}
             <Link href="/privacy#instagram" className={ui.link}>privacy policy</Link> for how this data is stored.
           </>
         }
