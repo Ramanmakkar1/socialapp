@@ -39,6 +39,7 @@ import { isExtraNetwork, EXTRA_NETWORK_IDS } from "@/lib/networks/tokenNetworks"
 import { requireWorkspaceUser, getWorkspaceContext, roleAtLeast } from "@/lib/workspace";
 import { countPendingApprovals, listPendingApprovals } from "@/lib/team";
 import ApprovalsPanel from "./ApprovalsPanel";
+import StatusRefresh from "./StatusRefresh";
 import { followupPlatforms } from "@/lib/postChain";
 import { PLATFORM_IDS } from "@/lib/platforms";
 import approvalStyles from "./approvals.module.css";
@@ -565,6 +566,7 @@ export default async function CalendarPage({
 
   return (
     <div className={styles.calendarPage}>
+      <StatusRefresh dueAt={rows.filter((r) => r.scheduled_at && ["scheduled", "publishing"].includes(r.status)).map((r) => new Date(r.scheduled_at!).getTime())} />
       <ScheduleSeeder needed={seedSchedule} />
       <header className={styles.pubHeader}>
         <div className={styles.pubTitleWrap}>
