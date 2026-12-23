@@ -45,10 +45,23 @@ function niceStep(raw: number): number {
   return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * pow;
 }
 
-export function GrowthChart({ series }: { series: { day: string; followers: number }[] }) {
+type GrowthPoint = { day: string; followers: number | null };
+
+/** Hover text for one day; a null total is unknown, not zero. */
+export function growthTip(point: GrowthPoint): { value: string | null; label: string; day: string } {
+  return point.followers == null
+    ? { value: null, label: "No follower data", day: shortDay(point.day) }
+    : { value: fmt(point.followers), label: "followers", day: shortDay(point.day) };
+}
+
+export function GrowthChart({ series }: { series: GrowthPoint[] }) {
   const [hover, setHover] = useState<number | null>(null);
-  if (series.length === 0) return null;
-  const values = series.map((s) => s.followers);
+  // Unknown days keep their place on the x-axis but are never drawn.
+  const known = series.flatMap((s, i) => (s.followers == null ? [] : [{ i, day: s.day, followers: s.followers }]));
+  if (known.length === 0) return null;
+  const first = known[0];
+  const last = known[known.length - 1];
+  const values = known.map((s) => s.followers);
   const lo = Math.min(...values);
   const hi = Math.max(...values);
   // Non-zero baseline: zoom to the data range so growth is visible.
@@ -60,8 +73,8 @@ export function GrowthChart({ series }: { series: { day: string; followers: numb
   const n = series.length;
   const x = (i: number) => (n === 1 ? 50 : (i / (n - 1)) * 100);
   const y = (v: number) => 100 - ((v - yMin) / (yMax - yMin || 1)) * 100;
-  const line = series.map((s, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(2)},${y(s.followers).toFixed(2)}`).join(" ");
-  const area = `${line} L${x(n - 1).toFixed(2)},100 L${x(0).toFixed(2)},100 Z`;
+  const line = known.map((s, k) => `${k === 0 ? "M" : "L"}${x(s.i).toFixed(2)},${y(s.followers).toFixed(2)}`).join(" ");
+  const area = `${line} L${x(last.i).toFixed(2)},100 L${x(first.i).toFixed(2)},100 Z`;
   const labelIdx = n > 2 ? [0, Math.floor((n - 1) / 2), n - 1] : n === 2 ? [0, 1] : [0];
 
   function onMove(e: PointerEvent<HTMLDivElement>) {
@@ -71,8 +84,9 @@ export function GrowthChart({ series }: { series: { day: string; followers: numb
   }
 
   const active = hover == null ? null : series[hover];
+  const tip = active ? growthTip(active) : null;
   return (
-    <figure className={styles.growth} aria-label={`Followers from ${fmt(series[0].followers)} on ${shortDay(series[0].day)} to ${fmt(series[n - 1].followers)} on ${shortDay(series[n - 1].day)}`}>
+    <figure className={styles.growth} aria-label={`Followers from ${fmt(first.followers)} on ${shortDay(first.day)} to ${fmt(last.followers)} on ${shortDay(last.day)}`}>
       <div className={styles.growthYAxis} aria-hidden="true">
         {[...ticks].reverse().map((t) => (
           <span key={t} style={{ top: `${y(t)}%` }}>{fmt(t)}</span>
@@ -92,14 +106,14 @@ export function GrowthChart({ series }: { series: { day: string; followers: numb
           <path d={area} fill="url(#growthFill)" />
           <path d={line} fill="none" stroke="var(--poskoo-violet)" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
         </svg>
-        <span className={styles.endDot} style={{ left: `${x(n - 1)}%`, top: `${y(series[n - 1].followers)}%` }} aria-hidden="true" />
-        {active && hover != null ? (
+        <span className={styles.endDot} style={{ left: `${x(last.i)}%`, top: `${y(last.followers)}%` }} aria-hidden="true" />
+        {active && tip && hover != null ? (
           <>
             <span className={styles.crosshair} style={{ left: `${x(hover)}%` }} aria-hidden="true" />
-            <span className={styles.hoverDot} style={{ left: `${x(hover)}%`, top: `${y(active.followers)}%` }} aria-hidden="true" />
+            {active.followers == null ? null : <span className={styles.hoverDot} style={{ left: `${x(hover)}%`, top: `${y(active.followers)}%` }} aria-hidden="true" />}
             <span className={`${styles.tooltip} ${x(hover) > 70 ? styles.tooltipLeft : ""}`} style={{ left: `${x(hover)}%` }} role="status">
-              <strong>{fmt(active.followers)}</strong> followers
-              <span>{shortDay(active.day)}</span>
+              {tip.value == null ? <strong>{tip.label}</strong> : <><strong>{tip.value}</strong> {tip.label}</>}
+              <span>{tip.day}</span>
             </span>
           </>
         ) : null}
@@ -115,7 +129,7 @@ export function GrowthChart({ series }: { series: { day: string; followers: numb
         <caption>Followers per day</caption>
         <tbody>
           {series.map((s) => (
-            <tr key={s.day}><th scope="row">{shortDay(s.day)}</th><td>{fmt(s.followers)}</td></tr>
+            <tr key={s.day}><th scope="row">{shortDay(s.day)}</th><td>{s.followers == null ? "No data" : fmt(s.followers)}</td></tr>
           ))}
         </tbody>
       </table>

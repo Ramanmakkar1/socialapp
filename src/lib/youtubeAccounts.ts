@@ -52,11 +52,27 @@ export async function getYouTubeChannel(userId: string): Promise<YouTubeChannelR
 }
 
 /** Marks the user's YouTube channel disconnected and deletes the stored refresh token, channel title and
- * avatar (YouTube API Services Developer Policies III.E.4; the channel id stays so post history keeps its link). */
+ * avatar (YouTube API Services Developer Policies III.E.4; the channel id stays so post history keeps its link).
+ * Saved video statistics go too. */
 export async function disconnectYouTubeChannel(userId: string): Promise<void> {
   await query(
     "update socialapp.youtube_channels set status='disconnected', refresh_token_enc='', title='', avatar_url=null, updated_at=now() where user_id=$1 and status='active'",
     [userId],
+  );
+  await purgeYouTubeStats();
+}
+
+/** Days a video's statistics may be kept: they are only refreshed for this long after publishing. */
+export const YOUTUBE_STATS_DAYS = 30;
+
+/** Deletes saved statistics of videos published over YOUTUBE_STATS_DAYS ago and of channels no longer connected. */
+export async function purgeYouTubeStats(): Promise<void> {
+  await query(
+    `update socialapp.post_targets t set insights=null
+     where t.platform='youtube' and t.insights is not null
+       and (t.published_at is null or t.published_at < now() - make_interval(days => $1)
+            or not exists (select 1 from socialapp.youtube_channels y where y.id = t.youtube_channel_id and y.status='active'))`,
+    [YOUTUBE_STATS_DAYS],
   );
 }
 
@@ -76,7 +92,8 @@ export const YOUTUBE_REFRESH_DAYS = 7;
  * - re-fetches title and avatar of active channels not refreshed for YOUTUBE_REFRESH_DAYS, so stored channel
  *   data is never older than 30 days;
  * - a revoked grant (invalid_grant) disconnects the channel and deletes its data the same day, well inside the
- *   7 days the policy allows after revocation.
+ *   7 days the policy allows after revocation;
+ * - deletes video statistics that are too old or belong to a disconnected channel.
  */
 export async function refreshYouTubeChannels(limit = 200, deps: YouTubeRefreshDeps = {}): Promise<YouTubeRefreshResult> {
   const refresh = deps.refreshToken ?? refreshYouTubeToken;
@@ -125,5 +142,6 @@ export async function refreshYouTubeChannels(limit = 200, deps: YouTubeRefreshDe
       }
     }
   }
+  await purgeYouTubeStats(); // last, so channels revoked in this run are covered
   return result;
 }

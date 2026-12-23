@@ -1,5 +1,5 @@
 
-import { buildGrowthSeries, getGrowthSnapshots, getInsightsFilters, getPostPerformance, parsePeriod, PERIOD_OPTIONS } from "@/lib/analytics";
+import { buildGrowthSeries, formatChange, getGrowthSnapshots, getInsightsFilters, getPostPerformance, growthSpan, parsePeriod, PERIOD_OPTIONS, summarizeGrowth } from "@/lib/analytics";
 import { platformName } from "@/lib/analyticsCsv";
 import { CommentTimes, GrowthChart } from "../Charts";
 import { getCommentTimeCells } from "../commentTimes";
@@ -45,9 +45,7 @@ export default async function AnalyticsReportPage({ searchParams }: { searchPara
   ]);
 
   const growthSeries = buildGrowthSeries(period.lastDay, period.days, growthSnapshots);
-  const growthMax = growthSeries.reduce((max, row) => Math.max(max, row.followers), 0);
-  const growthStart = growthSeries[0]?.followers ?? 0;
-  const growthEnd = growthSeries[growthSeries.length - 1]?.followers ?? 0;
+  const growth = summarizeGrowth(growthSeries, growthSnapshots);
 
   const generatedAt = new Date();
 
@@ -66,12 +64,11 @@ export default async function AnalyticsReportPage({ searchParams }: { searchPara
 
       <section className={styles.section}>
         <h2 className={styles.h2}>Account growth</h2>
-        {growthMax > 0 ? (
+        {growth ? (
           <>
             <p className={styles.summary}>
-              {growthEnd.toLocaleString("en-US")} followers now ·{" "}
-              {growthEnd - growthStart >= 0 ? "+" : ""}
-              {(growthEnd - growthStart).toLocaleString("en-US")} over {period.phrase}
+              {growth.end.toLocaleString("en-US")} followers now
+              {growth.change == null ? "" : ` · ${formatChange(growth.change)} ${growthSpan(growth, `over ${period.phrase}`)}`}
             </p>
             <GrowthChart series={growthSeries} />
           </>

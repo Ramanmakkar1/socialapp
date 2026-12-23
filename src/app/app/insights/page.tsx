@@ -3,7 +3,7 @@ import { postThumbUrl } from "@/lib/mediaUpload";
 import { Suspense } from "react";
 import { BarChart3, Download, Info, Instagram, MessageCircle, TrendingDown, TrendingUp, Trophy } from "lucide-react";
 
-import { buildGrowthSeries, getGrowthSnapshots, getInsightsFilters, getPostPerformance, parsePeriod, PERIOD_OPTIONS, sumMetric } from "@/lib/analytics";
+import { buildGrowthSeries, formatChange, getGrowthSnapshots, getInsightsFilters, getPostPerformance, growthSpan, parsePeriod, PERIOD_OPTIONS, summarizeGrowth, sumMetric } from "@/lib/analytics";
 import { isDbConfigured, query } from "@/lib/db";
 import { platformName } from "@/lib/analyticsCsv";
 import { getDailyActivity, getDashboardStats, getRecentPosts, getRuleStats } from "@/lib/stats";
@@ -120,10 +120,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
     }
   }
   const growthSeries = buildGrowthSeries(period.lastDay, period.days, growthSnapshots);
-  const growthMax = growthSeries.reduce((max, row) => Math.max(max, row.followers), 0);
-  const growthStart = growthSeries[0]?.followers ?? 0;
-  const growthEnd = growthSeries[growthSeries.length - 1]?.followers ?? 0;
-  const hasGrowth = growthMax > 0;
+  const growth = summarizeGrowth(growthSeries, growthSnapshots);
 
   let missingInsightsScope = false;
   if (isDbConfigured()) {
@@ -154,7 +151,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const topPost = hasLikes
     ? [...postPerformance].sort((a, b) => (b.likes ?? 0) + (b.comments ?? 0) - ((a.likes ?? 0) + (a.comments ?? 0)))[0]
     : undefined;
-  const growthChange = hasGrowth ? growthEnd - growthStart : null;
+  const growthChange = growth?.change ?? null;
   const fmt = (n: number | null | undefined) => (n == null ? "—" : n.toLocaleString("en-US"));
   // Previous period totals (same metrics, same channel filter).
   const prevReach = sumMetric(prevPerformance, "reach");
@@ -171,7 +168,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const shortDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   const compareLine = `${shortDate(period.range.from)} – ${shortDate(period.range.to)} · Compared to ${shortDate(prevRange.from)} – ${shortDate(prevRange.to)}`;
   const summary: { label: string; value: string; tip: string; change?: string }[] = [
-    { label: "Followers", value: hasGrowth ? fmt(growthEnd) : "—", change: growthChange == null ? undefined : `${growthChange >= 0 ? "+" : ""}${growthChange.toLocaleString("en-US")}`, tip: "Followers on your connected Instagram accounts from daily snapshots; change over the selected period." },
+    { label: "Followers", value: fmt(growth?.end), change: growth == null || growthChange == null ? undefined : `${formatChange(growthChange)}${growth.partial ? ` ${growthSpan(growth, period.phrase)}` : ""}`, tip: "Followers on your connected Instagram accounts from daily snapshots; change over the selected period." },
     { label: "Posts", value: fmt(postPerformance.length), change: pct(postPerformance.length, prevPerformance.length), tip: "Posts published through Poskoo in the selected period." },
     { label: "Likes", value: fmt(totalLikes), change: pct(totalLikes, prevLikes), tip: "Likes, reactions and favourites on those posts, from every network that reports them." },
     { label: "Comments", value: fmt(totalComments), change: pct(totalComments, prevComments), tip: "Comments and replies on those posts, from every network that reports them." },
@@ -307,11 +304,11 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                   <p>No post insights for {period.phrase} yet.</p>
                 )}
               </article>
-              {growthChange != null && (
+              {growth && growthChange != null && (
                 <article className={styles.takeCard}>
                   <TrendingUp width={18} height={18} aria-hidden="true" className={styles.takeIcon} />
                   <h3>Audience growth</h3>
-                  <p>{growthChange >= 0 ? `+${growthChange.toLocaleString("en-US")}` : growthChange.toLocaleString("en-US")} followers, {period.phrase} ({growthEnd.toLocaleString("en-US")} now).</p>
+                  <p>{formatChange(growthChange)} followers, {growthSpan(growth, period.phrase)} ({fmt(growth.end)} now).</p>
                 </article>
               )}
             </div>
@@ -359,9 +356,9 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         <h2>Account growth</h2>
         <p className={styles.subtle}>
           Followers {channel ? `on @${channel.username ?? channel.platform}` : "across your connected accounts"}, {period.phrase}
-          {hasGrowth ? ` · ${growthEnd.toLocaleString("en-US")} now, ${growthEnd - growthStart >= 0 ? "+" : ""}${(growthEnd - growthStart).toLocaleString("en-US")} in period` : ""}
+          {growth ? ` · ${fmt(growth.end)} now${growthChange == null ? "" : `, ${formatChange(growthChange)} ${growthSpan(growth, "in period")}`}` : ""}
         </p>
-        {hasGrowth ? (
+        {growth ? (
           <GrowthChart series={growthSeries} />
         ) : (
           <p className={styles.emptyCopy}>

@@ -2,8 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   buildGrowthSeries,
+  formatChange,
+  growthSpan,
   parseRangeDays,
   performanceCsvRows,
+  summarizeGrowth,
   toCsv,
   type PostPerformanceRow,
 } from "./analytics.ts";
@@ -71,23 +74,86 @@ test("buildGrowthSeries sums accounts and forward-fills missing days", () => {
   ]);
 });
 
-test("buildGrowthSeries is zero before the first snapshot", () => {
-  const series = buildGrowthSeries("2026-11-08", 3, [
-    { day: "2026-11-07", account: "a", followers: 42 },
-  ]);
-  assert.deepEqual(series, [
-    { day: "2026-11-06", followers: 0 },
-    { day: "2026-11-07", followers: 42 },
-    { day: "2026-11-08", followers: 42 },
-  ]);
+test("buildGrowthSeries: days before the first snapshot are unknown, not zero", () => {
+  const rows = [
+    { day: "2026-11-07", account: "a", followers: 5000 },
+    { day: "2026-11-08", account: "a", followers: 5010 },
+  ];
+  const series = buildGrowthSeries("2026-11-08", 3, rows);
+  assert.deepEqual(series.map((d) => d.followers), [null, 5000, 5010]);
+  const summary = summarizeGrowth(series, rows);
+  assert.deepEqual(summary, { startDay: "2026-11-07", start: 5000, end: 5010, change: 10, partial: true });
+  assert.equal(growthSpan(summary!, "last 3 days"), "since Nov 7");
 });
 
-test("buildGrowthSeries handles no snapshots and bad today", () => {
-  assert.deepEqual(buildGrowthSeries("2026-11-08", 2, []), [
-    { day: "2026-11-07", followers: 0 },
-    { day: "2026-11-08", followers: 0 },
+test("buildGrowthSeries keeps a real zero", () => {
+  const rows = [
+    { day: "2026-11-07", account: "a", followers: 0 },
+    { day: "2026-11-08", account: "a", followers: 5 },
+  ];
+  const series = buildGrowthSeries("2026-11-08", 2, rows);
+  assert.deepEqual(series.map((d) => d.followers), [0, 5]);
+  const summary = summarizeGrowth(series, rows);
+  assert.equal(summary?.change, 5);
+  assert.equal(growthSpan(summary!, "last 2 days"), "last 2 days");
+
+  const flat = rows.map((r) => ({ ...r, followers: 0 }));
+  assert.equal(summarizeGrowth(buildGrowthSeries("2026-11-08", 2, flat), flat)?.change, 0);
+});
+
+test("buildGrowthSeries uses a pre-period snapshot as the baseline", () => {
+  const rows = [
+    { day: "2026-10-01", account: "a", followers: 100 },
+    { day: "2026-11-08", account: "a", followers: 120 },
+  ];
+  const series = buildGrowthSeries("2026-11-08", 3, rows);
+  assert.deepEqual(series.map((d) => d.followers), [100, 100, 120]);
+  const summary = summarizeGrowth(series, rows);
+  assert.equal(summary?.change, 20);
+  assert.equal(summary?.partial, false);
+});
+
+test("buildGrowthSeries: the total is unknown until every account is known", () => {
+  const rows = [
+    { day: "2026-11-05", account: "a", followers: 100 },
+    { day: "2026-11-08", account: "a", followers: 103 },
+    { day: "2026-11-07", account: "b", followers: 9000 },
+  ];
+  const series = buildGrowthSeries("2026-11-08", 4, rows);
+  assert.deepEqual(series.map((d) => d.followers), [null, null, 9100, 9103]);
+  assert.equal(summarizeGrowth(series, rows)?.change, 3);
+});
+
+test("growth carries gaps forward and reports a decline", () => {
+  const rows = [
+    { day: "2026-11-05", account: "a", followers: 1200 },
+    { day: "2026-11-08", account: "a", followers: 190 },
+  ];
+  const series = buildGrowthSeries("2026-11-08", 4, rows);
+  assert.deepEqual(series.map((d) => d.followers), [1200, 1200, 1200, 190]);
+  assert.equal(summarizeGrowth(series, rows)?.change, -1010);
+  assert.equal(formatChange(-1010), "-1,010");
+  assert.equal(formatChange(0), "+0");
+});
+
+test("summarizeGrowth: a single reading has no change", () => {
+  for (const day of ["2026-11-07", "2026-10-01"]) {
+    const rows = [{ day, account: "a", followers: 42 }];
+    const summary = summarizeGrowth(buildGrowthSeries("2026-11-08", 3, rows), rows);
+    assert.equal(summary?.end, 42);
+    assert.equal(summary?.change, null);
+  }
+});
+
+test("growth with no snapshots is unknown; a bad end day gives no series", () => {
+  const series = buildGrowthSeries("2026-11-08", 2, []);
+  assert.deepEqual(series, [
+    { day: "2026-11-07", followers: null },
+    { day: "2026-11-08", followers: null },
   ]);
+  assert.equal(summarizeGrowth(series, []), null);
   assert.deepEqual(buildGrowthSeries("not-a-date", 3, []), []);
+  assert.equal(summarizeGrowth([], []), null);
 });
 
 test("parsePeriod: month to date and last month are UTC calendar ranges; day counts keep working", async () => {
@@ -145,6 +211,10 @@ test("getPostPerformance / getGrowthSnapshots accept a day count or a range and 
   assert.equal(calls[1].params[3], null);
   assert.equal((calls[1].params[2] as Date).getTime() - (calls[1].params[1] as Date).getTime(), 30 * 86_400_000);
   assert.deepEqual(calls[2].params, ["u1", "2026-10-01", "2026-10-31", null]);
+  // Latest (not highest) snapshot per account and day, plus one bucket for everything before the period.
+  assert.match(calls[2].sql, /distinct on \(account_id, greatest\(.*\$2::date - 1\)\)/);
+  assert.match(calls[2].sql, /taken_at desc$/);
+  assert.doesNotMatch(calls[2].sql, /max\(/);
 });
 
 test("getPostPerformance sums every network's insights, filters by platform, counts caption link clicks", async () => {

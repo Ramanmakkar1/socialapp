@@ -7,11 +7,17 @@ import { disconnectYouTubeChannel, refreshYouTubeChannels } from "./youtubeAccou
 import { YouTubeAuthError } from "./youtubeAuth.ts";
 
 test("disconnect deletes the refresh token, title and avatar", async () => {
-  const { pool, calls } = createFakePool([{ match: /update socialapp\.youtube_channels/, reply: () => [] }]);
+  const { pool, calls } = createFakePool([
+    { match: /update socialapp\.youtube_channels/, reply: () => [] },
+    { match: /update socialapp\.post_targets t set insights=null/, reply: () => [] },
+  ]);
   const restore = installFakePool(pool);
   try {
     await disconnectYouTubeChannel("u1");
     assert.match(calls[0].sql, /refresh_token_enc='', title='', avatar_url=null/);
+    // Saved statistics go too: too old, or the channel is no longer connected.
+    assert.match(calls[1].sql, /set insights=null[\s\S]*platform='youtube'[\s\S]*not exists[\s\S]*status='active'/);
+    assert.deepEqual(calls[1].params, [30]);
   } finally {
     restore();
   }
@@ -29,6 +35,7 @@ test("daily refresh: updates live channels, disconnects revoked ones, wipes disc
       ],
     },
     { match: /update socialapp\.youtube_channels/, reply: () => [] },
+    { match: /update socialapp\.post_targets t set insights=null/, reply: () => [] },
   ]);
   const restore = installFakePool(pool);
   try {

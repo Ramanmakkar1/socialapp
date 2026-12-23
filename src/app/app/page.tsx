@@ -107,8 +107,11 @@ async function followerTrend(userId: string): Promise<{ now: number | null; prev
   if (!isDbConfigured()) return { now: null, prev: null };
   try {
     const rows = await query<{ now: number | null; prev: number | null }>(
-      `select (select followers::int from socialapp.account_snapshots where user_id=$1 order by taken_at desc limit 1) as now,
-              (select followers::int from socialapp.account_snapshots where user_id=$1 and taken_at <= now() - interval '7 days' order by taken_at desc limit 1) as prev`,
+      // Totals of each account's own latest / week-old snapshot; no trend until every account has a week-old one.
+      `select sum(now)::int as now, case when count(prev) = count(*) then sum(prev)::int end as prev
+       from (select (array_agg(followers order by taken_at desc))[1] as now,
+                    (array_agg(followers order by taken_at desc) filter (where taken_at <= now() - interval '7 days'))[1] as prev
+             from socialapp.account_snapshots where user_id=$1 group by account_id) a`,
       [userId],
     );
     return rows[0] ?? { now: null, prev: null };

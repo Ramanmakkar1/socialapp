@@ -163,21 +163,22 @@ export async function getPostPerformance(
 export type GrowthSnapshotRow = { day: string; account: string; followers: number };
 
 // Latest follower snapshot per account per day (UTC) in the last `days` days (today included)
-// or the UTC days of a {from,to} range, optionally for one account.
+// or the UTC days of a {from,to} range, optionally for one account. Each account also gets its
+// latest snapshot from before the period, if any (all earlier days share one bucket), as the baseline.
 export async function getGrowthSnapshots(userId: string, period: RangeInput, accountId: string | null = null): Promise<GrowthSnapshotRow[]> {
   if (!isDbConfigured()) return [];
   const { firstDay, lastDay } = growthDays(period);
   try {
     return await query<GrowthSnapshotRow>(
-      `select to_char((taken_at at time zone 'UTC')::date, 'YYYY-MM-DD') as day,
+      `select distinct on (account_id, greatest((taken_at at time zone 'UTC')::date, $2::date - 1))
+        to_char((taken_at at time zone 'UTC')::date, 'YYYY-MM-DD') as day,
         account_id::text as account,
-        max(followers)::int as followers
+        followers::int as followers
        from socialapp.account_snapshots
        where user_id = $1
-         and (taken_at at time zone 'UTC')::date between $2::date and $3::date
+         and (taken_at at time zone 'UTC')::date <= $3::date
          and ($4::uuid is null or account_id = $4::uuid)
-       group by 1, 2
-       order by 1, 2`,
+       order by account_id, greatest((taken_at at time zone 'UTC')::date, $2::date - 1), taken_at desc`,
       [userId, firstDay, lastDay, accountId]
     );
   } catch {
@@ -198,9 +199,12 @@ export function growthDays(period: RangeInput, now: Date = new Date()): { firstD
   };
 }
 
-export type GrowthDay = { day: string; followers: number };
+/** `followers` is null when the total is unknown that day; 0 is a real zero. */
+export type GrowthDay = { day: string; followers: number | null };
 
 // Pure: forward-fill each account's latest snapshot and sum across accounts, one row per day.
+// The total stays null until every account in `rows` has a snapshot, so an account that starts
+// mid-period never looks like growth. Rows from before the period act as the baseline.
 // `rows` must be sorted by day asc within each account (the query guarantees this).
 export function buildGrowthSeries(today: string, days: number, rows: GrowthSnapshotRow[]): GrowthDay[] {
   const base = new Date(`${today}T00:00:00Z`);
@@ -216,17 +220,54 @@ export function buildGrowthSeries(today: string, days: number, rows: GrowthSnaps
     byAccount.set(row.account, list);
   }
   return dayList.map((day) => {
-    let total = 0;
+    let total: number | null = byAccount.size > 0 ? 0 : null;
     for (const list of byAccount.values()) {
       let latest: number | null = null;
       for (const row of list) {
         if (row.day <= day) latest = row.followers;
         else break;
       }
-      if (latest != null) total += latest;
+      total = total == null || latest == null ? null : total + latest;
     }
     return { day, followers: total };
   });
+}
+
+export type GrowthSummary = {
+  /** First day with a known total. */
+  startDay: string;
+  start: number;
+  end: number;
+  /** end - start, or null when nothing was recorded after startDay (one reading is not "no change"). */
+  change: number | null;
+  /** True when the total only becomes known after the period's first day. */
+  partial: boolean;
+};
+
+/** Pure: headline numbers for a series built from `rows`; null when no day is known. */
+export function summarizeGrowth(series: GrowthDay[], rows: GrowthSnapshotRow[]): GrowthSummary | null {
+  const first = series.find((d) => d.followers != null);
+  const last = series[series.length - 1];
+  if (first?.followers == null || last?.followers == null) return null;
+  const compared = rows.some((r) => r.day > first.day && r.day <= last.day);
+  return {
+    startDay: first.day,
+    start: first.followers,
+    end: last.followers,
+    change: compared ? last.followers - first.followers : null,
+    partial: first.day !== series[0].day,
+  };
+}
+
+/** "since Nov 7" when the change covers only part of the period, else the period's own phrase. */
+export function growthSpan(summary: GrowthSummary, phrase: string): string {
+  if (!summary.partial) return phrase;
+  return `since ${new Date(`${summary.startDay}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}`;
+}
+
+/** Signed change for display: "+5", "-3", "+0". */
+export function formatChange(change: number): string {
+  return `${change >= 0 ? "+" : ""}${change.toLocaleString("en-US")}`;
 }
 
 // CSV helpers + the row type live in the client-safe analyticsCsv.ts; re-exported here for server callers.
