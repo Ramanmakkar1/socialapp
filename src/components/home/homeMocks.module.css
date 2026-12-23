@@ -180,3 +180,9 @@
 .inner:has(.term),.inner:has(.sheet){grid-template-columns:minmax(0, 1fr)}
 .term,.code{min-width:0;max-width:100%}
 .frameDim{white-space:nowrap}
+
+/* Phones: a post row with a time and a status is wider than its card; drop the small icons and the last tab. */
+@media (max-width:480px){
+  .row:has(.line){gap:5px}
+  .row:has(.line) .pill svg{display:none}
+}

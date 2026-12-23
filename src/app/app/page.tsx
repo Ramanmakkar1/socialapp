@@ -242,21 +242,21 @@ export default async function AppHome() {
               <Link href="/app/publish" className={home.bandStat}>
                 <span className={home.bandStatIcon} aria-hidden="true"><CalendarDays width={16} height={16} /></span>
                 <span className={home.bandStatNum}>{nextWeek.toLocaleString("en-US")}</span>
-                <span className={home.bandStatLabel}>{nextWeek === 1 ? "post" : "posts"} scheduled<br />next 7 days</span>
+                <span className={home.bandStatLabel}>{nextWeek === 1 ? "post" : "posts"} scheduled <br />next 7 days</span>
               </Link>
             </li>
             <li>
               <Link href="/app/auto-dm" className={home.bandStat}>
                 <span className={`${home.bandStatIcon} ${home.bandStatLime}`} aria-hidden="true"><MessageCircleHeart width={16} height={16} /></span>
                 <span className={home.bandStatNum}>{activeCount.toLocaleString("en-US")}</span>
-                <span className={home.bandStatLabel}>{activeCount === 1 ? "Auto-DM" : "Auto-DMs"} live<br />right now</span>
+                <span className={home.bandStatLabel}>{activeCount === 1 ? "Auto-DM" : "Auto-DMs"} live <br />right now</span>
               </Link>
             </li>
             <li>
               <Link href="/app/inbox?filter=unanswered" className={home.bandStat}>
                 <span className={`${home.bandStatIcon} ${home.bandStatCoral}`} aria-hidden="true"><Inbox width={16} height={16} /></span>
                 <span className={home.bandStatNum}>{unanswered.toLocaleString("en-US")}</span>
-                <span className={home.bandStatLabel}>{unanswered === 1 ? "comment" : "comments"} waiting<br />for a reply</span>
+                <span className={home.bandStatLabel}>{unanswered === 1 ? "comment" : "comments"} waiting <br />for a reply</span>
               </Link>
             </li>
           </ul>

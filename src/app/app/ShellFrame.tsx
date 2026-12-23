@@ -141,7 +141,7 @@ export default function ShellFrame({
           <p className={styles.topbarTitle}>{title}</p>
           {tools}
           <Link href="/app/publish?compose=1" className={styles.topbarNew}>
-            <Plus width={16} height={16} aria-hidden="true" /> New
+            <Plus width={16} height={16} aria-hidden="true" /> <span className={styles.topbarNewText}>New</span>
           </Link>
           <Link href="/app/settings" className={styles.topbarAvatar} aria-label="Account settings">
             {initial}

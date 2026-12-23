@@ -94,7 +94,8 @@
   .stepTop { flex-direction: column; }
   .permission { max-width: 100%; text-align: left; }
   .step { padding: 20px; }
-  .body, .stepAction { margin-left: 0; padding-left: 0; }
+  .body { padding-left: 0; }
+  .stepAction { margin-left: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

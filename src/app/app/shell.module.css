@@ -941,3 +941,15 @@ a.connectCard:hover { border-color: var(--poskoo-pill-border); box-shadow: 0 6px
 @media (prefers-reduced-motion: reduce) {
   .sidebar, .channelChevron, .moreChevron { transition: none; }
 }
+
+/* ---- 2026-12-23 phones: a calmer, slightly smaller dashboard ---------------------------- */
+@media (max-width: 640px) {
+  /* Everything in the dashboard is sized in rem, so this scales it down as one. */
+  :global(html):has(.shell) { font-size: 15px; }
+  .content { padding: 14px 14px calc(76px + env(safe-area-inset-bottom)); }
+  /* Room for the page title: no logo mark, and "New" is an icon. */
+  .topbar { gap: 4px; min-height: 52px; padding-inline: 10px; }
+  .topbarLogo { display: none; }
+  .topbarNew { width: 38px; justify-content: center; padding: 0; }
+  .topbarNewText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}

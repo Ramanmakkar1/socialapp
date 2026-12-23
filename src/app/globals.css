@@ -235,3 +235,8 @@ body {
   --sp-card: clamp(22px, 1.9vw, 32px);
   --sp-gap: clamp(14px, 1.3vw, 24px);
 }
+
+/* iOS zooms the page (and leaves it shifted sideways) when a focused field is under 16px. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), select, textarea { font-size: 16px !important; }
+}

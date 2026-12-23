@@ -74,9 +74,22 @@
   .bandArt { display: none; }
 }
 @media (max-width: 520px) {
-  .bandStats { grid-template-columns: 1fr; }
-  .bandStat { grid-template-columns: auto auto 1fr; grid-template-areas: "icon num label"; }
+  /* Three small tiles in one row, number over label; the three actions share the next row. */
+  .page { gap: 20px; }
+  .band { border-radius: 18px; padding: 16px 14px; }
+  .bandMain { gap: 12px; }
+  .bandAvatar { width: 42px; height: 42px; font-size: 1.1rem; }
+  .welcome { font-size: 1.4rem; }
+  .welcomeSub { font-size: .88rem; font-weight: 500; }
+  .bandStats { gap: 8px; }
+  .bandStat { align-content: start; gap: 4px 6px; border-radius: 12px; padding: 10px; }
+  .bandStatIcon { width: 24px; height: 24px; border-radius: 8px; }
+  .bandStatIcon svg { width: 14px; height: 14px; }
+  .bandStatNum { font-size: 1.3rem; }
+  .bandStatLabel { font-size: .74rem; font-weight: 500; }
   .bandStatLabel br { display: none; }
+  .actions { flex-wrap: nowrap; gap: 6px; }
+  .actions > * { min-width: 0; flex: 1 1 auto; justify-content: center; gap: 4px; padding-inline: 8px; font-size: .84rem; white-space: nowrap; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .welcome .wave { animation: wave 1.6s ease-in-out 1 .4s; }
@@ -246,7 +259,11 @@ a.more:hover { background: rgba(255, 255, 255, .1); }
 @container (max-width: 460px) {
   .table th.num, .table td.num { display: none; }
   .table th, .table td { padding: 10px 8px; }
-  .rowActions { flex-wrap: wrap; }
+  .rowActions { flex-wrap: nowrap; }
+  .table { table-layout: fixed; }
+  .table th:nth-child(5) { width: 90px; }
+  .table th:nth-child(6) { width: 88px; }
+  .rowActions .rowMenu { display: none; } /* both links are on the Auto-DM page */
 }
 .table th { padding: 10px 14px; border-bottom: 1px solid var(--poskoo-line); background: var(--poskoo-paper); color: var(--poskoo-muted); font-size: .76rem; font-weight: 600; text-align: left; }
 .table td { padding: 12px 14px; border-bottom: 1px solid var(--poskoo-line); color: var(--poskoo-ink); vertical-align: middle; }

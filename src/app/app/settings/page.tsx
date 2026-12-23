@@ -641,7 +641,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                 ))}
               </div>
             </fieldset>
-            <div>
+            <div className={local.schedField}>
               <SubmitButton label="Save preferences" size="sm" />
             </div>
           </form>

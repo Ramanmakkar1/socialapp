@@ -81,3 +81,9 @@
   .inline { grid-template-columns: minmax(0, 1fr); }
   .inline .actions { grid-column: 1; grid-row: auto; justify-content: flex-start; margin-top: 8px; }
 }
+
+@media (max-width: 640px) {
+  .empty:not(.inline) { margin-top: 14px; padding: 18px 16px; }
+  .art, .artWide { max-width: 170px; }
+  .title { margin-top: 10px; font-size: 1.15rem; }
+}

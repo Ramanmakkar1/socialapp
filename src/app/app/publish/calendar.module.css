@@ -1216,3 +1216,18 @@
   .pubActions .campaignBtn, .pubActions .newPostBtn { flex: 1 1 0; width: auto; justify-content: center; padding: 0 .9rem; white-space: nowrap; }
   .pubActions .newPostText { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
 }
+
+/* Phones: the dates and the range share one row, the filters the next; the time zone is an icon. */
+@media (max-width: 639px) {
+  .toolbar { gap: 8px; padding: 10px 0; }
+  .toolbarNav { width: 100%; flex-wrap: nowrap; gap: 6px; }
+  .toolbarNav .rangeLabel { min-width: 0; flex: 1; overflow: hidden; margin: 0 2px; font-size: 1rem; white-space: nowrap; }
+  .toolbarNav .rangeSub { display: none; }
+  .toolbarNav .todayBtn[aria-disabled] { display: none; }
+  .toolbarFilters { width: 100%; gap: 6px; }
+  .toolbarFilters .toolSelect { padding-left: .6rem; }
+  .toolbarFilters > .selectWrap:last-child .toolSelect { width: 38px; padding: 0; color: transparent; }
+  .toolbarFilters > .selectWrap:last-child .toolSelect option { color: var(--poskoo-ink); }
+  .toolbarFilters > .selectWrap:last-child > svg:last-child { display: none; }
+  .toolbarFilters > .selectWrap:last-child > .selectIconLeft { left: 12px; }
+}
