@@ -400,11 +400,13 @@ export async function savePostForUser(
         }
       }
       if (platforms.includes("facebook")) {
-        const [fbRow] = await query<{ scopes: string[] | null; auth_type: string | null }>(
-          "select scopes, auth_type from socialapp.social_accounts where user_id=$1 and platform='instagram' and auth_type='facebook_login' and status='active' and (to_jsonb(social_accounts)->>'disabled_at') is null and page_id is not null and access_token_enc is not null limit 1",
+        const fbRows = await query<{ id: string; scopes: string[] | null; auth_type: string | null; has_token: boolean }>(
+          "select id, scopes, auth_type, access_token_enc is not null as has_token from socialapp.social_accounts where user_id=$1 and platform='instagram' and auth_type='facebook_login' and status='active' and (to_jsonb(social_accounts)->>'disabled_at') is null and page_id is not null order by created_at",
           [userId],
         );
-        if (!fbRow || !canPublishToFacebook(fbRow.scopes, fbRow.auth_type)) {
+        const ids = input.accounts?.facebook ?? [fbRows[0]?.id];
+        if (!Array.isArray(ids) || !ids.length || !ids.every((id) => fbRows.some((row) =>
+          row.id === id && row.has_token && canPublishToFacebook(row.scopes, row.auth_type)))) {
           return {
             ok: false,
             error:

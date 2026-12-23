@@ -558,6 +558,8 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
   }
 
   const selected = PLATFORM_ORDER.filter((p) => enabled[p]);
+  const facebookPages = (accountChoices.facebook ?? []).filter((page) => picked.facebook?.includes(page.id));
+  const facebookDestination = facebookPages.map((page) => page.name).join(", ");
   // "Add to queue" / "Next available" need at least one selected channel with a saved schedule.
   const queueReady = selected.some((p) => schedulePlatforms.includes(p));
   const selectedScheduleDate = scheduledAt ? new Date(scheduledAt) : null;
@@ -615,7 +617,8 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
       ytShorts: enabled.youtube ? ytShorts : undefined,
       ytMadeForKids: enabled.youtube ? ytMadeForKids : undefined,
       netOptions: Object.fromEntries(NEW_NETWORKS.filter((n) => enabled[n]).map((n) => [n, netOptions[n] ?? {}])),
-      accounts: Object.fromEntries(platforms.filter((p) => (accountChoices[p]?.length ?? 0) > 1 && picked[p]?.length).map((p) => [p, picked[p]])),
+      accounts: Object.fromEntries(platforms.filter((p) => p === "facebook" || ((accountChoices[p]?.length ?? 0) > 1 && picked[p]?.length))
+        .map((p) => [p, p === "facebook" ? facebookPages.map((page) => page.id) : picked[p]])),
       // Always sent (also when empty / off), so removing them from a saved post really clears them.
       thread: thread.filter((part) => part.text.trim() !== ""),
       repeat: repeatRule,
@@ -1158,6 +1161,11 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
                     Poskoo will remind you to post this to{" "}
                     {PLATFORM_ORDER.filter((p) => enabled[p] && isReminderNetwork(p)).map((p) => PLATFORMS[p].label).join(" and ")}. At the scheduled time you get an e-mail with the caption and files, ready to post.
                   </span>
+                </p>
+              )}
+              {enabled.facebook && (
+                <p className="mt-2 text-sm text-[var(--poskoo-muted)]">
+                  Facebook {facebookPages.length > 1 ? "Pages" : "Page"}: <strong>{facebookDestination || "Select a connected Page"}</strong>
                 </p>
               )}
               {PLATFORM_ORDER.filter((p) => enabled[p] && livePlatforms.includes(p) && (accountChoices[p]?.length ?? 0) > 1).map((platform) => (
@@ -2421,7 +2429,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
               selected={selected}
               captions={Object.fromEntries(selected.map((p) => [p, effectiveCaption(p, mainCaption, customize, customCaption)]))}
               mediaUrls={mediaUrls}
-              accountNames={accountNames}
+              accountNames={facebookDestination ? { ...accountNames, facebook: facebookDestination } : accountNames}
               netOptions={netOptions}
               thread={filledThread}
               threadPlatforms={threadPlatforms}

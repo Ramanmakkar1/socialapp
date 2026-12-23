@@ -28,7 +28,7 @@ import GridView from "./GridView";
 import { planForUser, scheduledPostsUsage } from "@/lib/planLimits";
 import { topHours } from "@/lib/bestTime";
 import { isDbConfigured, query } from "@/lib/db";
-import { facebookPageStatus, type FacebookSourceAccount } from "@/lib/facebookPublish";
+import { canPublishToFacebook } from "@/lib/facebookPublish";
 import { IDEA_BY_ID_SQL, IDEAS_LIST_SQL, ideaComposerPrefill, normalizeIdeaStatus, type IdeaRow } from "@/lib/ideas";
 import { allPostTags, hasColumn } from "@/lib/tagFilter";
 import { filterPosts, parseChannels, parseStatus, postKind, weekStartOnOrBefore } from "./weekGrid";
@@ -335,15 +335,6 @@ export default async function CalendarPage({
       }
     }
     try {
-      const fbRows = await query<FacebookSourceAccount>(
-        "select platform, status, auth_type, page_id, page_name, (access_token_enc is not null) as has_token, scopes from socialapp.social_accounts where user_id=$1 and platform in ('instagram','facebook')",
-        [user.id],
-      );
-      facebookReady = facebookPageStatus(fbRows).ready;
-    } catch {
-      facebookReady = false;
-    }
-    try {
       const rows = await query<{ 1: unknown }>(
         "select 1 from socialapp.social_accounts where user_id=$1 and platform='threads' and status='active' and access_token_enc is not null limit 1",
         [user.id],
@@ -356,6 +347,25 @@ export default async function CalendarPage({
       accountChoices = await loadAccountChoices(user.id);
     } catch {
       accountChoices = {};
+    }
+    // Facebook uses the linked Instagram row, even when there is just one Page.
+    // Keep its id so a later connection cannot silently change the scheduled destination.
+    const pages = await query<{ id: string; page_id: string; page_name: string | null; scopes: string[] | null; auth_type: string }>(
+      `select id, page_id, page_name, scopes, auth_type from socialapp.social_accounts
+        where user_id=$1 and platform='instagram' and auth_type='facebook_login'
+          and status='active' and access_token_enc is not null and page_id is not null
+          and (to_jsonb(social_accounts)->>'disabled_at') is null order by created_at`,
+      [user.id],
+    ).catch(() => []);
+    const choices = accountChoices.facebook;
+    accountChoices.facebook = pages.filter((p) => canPublishToFacebook(p.scopes, p.auth_type)).map((p) => ({
+      id: p.id, name: p.page_name?.trim() || `Facebook Page ${p.page_id}`,
+      customer: choices?.find((c) => c.id === p.id)?.customer,
+    }));
+    facebookReady = accountChoices.facebook.length > 0;
+    if (facebookReady) {
+      previewAccountNames.facebook = accountChoices.facebook[0].name;
+      accountNames.facebook = accountChoices.facebook[0].name;
     }
     try {
       const ytRows = await query<{ 1: unknown }>(

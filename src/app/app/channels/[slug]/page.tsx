@@ -7,6 +7,7 @@ import { isExtraNetwork } from "@/lib/networks/tokenNetworks";
 import { channelSlugForId, findChannelBySlug } from "@/lib/sidebarChannels";
 import { PLATFORM_ICON, PLATFORM_LABEL } from "../../publish/calendarUtils";
 import ChannelPosts, { type ChannelPost } from "./ChannelPosts";
+import FacebookPosts from "./FacebookPosts";
 import ChannelPreferences from "./ChannelPreferences";
 import styles from "./channel.module.css";
 import { getWorkspaceContext, requireWorkspaceUser, roleAtLeast } from "@/lib/workspace";
@@ -24,7 +25,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "sent", label: "Sent" },
 ];
 
-type Account = { id: string; platform: string; name: string; status: string; avatar: string | null; accountId: string | null };
+type Account = { id: string; platform: string; name: string; status: string; avatar: string | null; accountId: string | null; facebook?: { id: string; name: string } };
 
 async function loadAccount(id: string, userId: string): Promise<Account | null> {
   if (id.startsWith("yt-")) {
@@ -37,14 +38,16 @@ async function loadAccount(id: string, userId: string): Promise<Account | null> 
     return row ? { id, platform: "youtube", name: row.title || "YouTube channel", status: row.status, avatar: row.avatar_url, accountId: null } : null;
   }
   if (!UUID_RE.test(id)) return null;
-  const [row] = await query<{ platform: string; username: string | null; page_name: string | null; status: string }>(
-    "select platform, username, page_name, status from socialapp.social_accounts where id=$1 and user_id=$2",
+  const [row] = await query<{ platform: string; username: string | null; page_name: string | null; page_id: string | null; auth_type: string; status: string }>(
+    "select platform, username, page_name, page_id, auth_type, status from socialapp.social_accounts where id=$1 and user_id=$2",
     [id, userId],
   );
   if (!row) return null;
   const plain = row.platform === "linkedin" || row.platform === "gbp" || row.platform === "fb_group" || isExtraNetwork(row.platform);
   const name = row.username ? (plain ? row.username : `@${row.username.replace(/^@/, "")}`) : (row.page_name ?? row.platform);
-  return { id, platform: row.platform, name, status: row.status, avatar: null, accountId: id };
+  const facebook = row.platform === "instagram" && row.auth_type === "facebook_login" && row.page_id
+    ? { id: row.page_id, name: row.page_name?.trim() || `Facebook Page ${row.page_id}` } : undefined;
+  return { id, platform: row.platform, name, status: row.status, avatar: null, accountId: id, facebook };
 }
 
 /** "HH:MM" of an instant in a time zone (24h), for matching posting-schedule times. */
@@ -59,9 +62,9 @@ function hhmm(at: Date, timeZone: string): string {
 // One channel (connected account): Queue / Drafts / Sent, like a per-channel publishing view.
 // Posts are matched by post_targets.social_account_id; older targets saved without an account id
 // fall back to the platform (the composer targets one account per network today).
-export default async function ChannelPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ tab?: string }> }) {
+export default async function ChannelPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ tab?: string; after?: string }> }) {
   const { slug: rawSlug } = await params;
-  const { tab: tabParam } = await searchParams;
+  const { tab: tabParam, after } = await searchParams;
   const tab: Tab = tabParam === "drafts" || tabParam === "sent" ? tabParam : "queue";
   const user = await requireWorkspaceUser();
   if (!isDbConfigured()) notFound();
@@ -70,7 +73,7 @@ export default async function ChannelPage({ params, searchParams }: { params: Pr
   if (UUID_RE.test(key) || (key.startsWith("yt-") && UUID_RE.test(key.slice(3)))) {
     const slug = await channelSlugForId(user.id, key).catch(() => null);
     if (!slug) redirect("/app/publish");
-    permanentRedirect(`/app/channels/${slug}${tab !== "queue" ? `?tab=${tab}` : ""}`);
+    permanentRedirect(`/app/channels/${slug}${tabParam === "facebook" ? "?tab=facebook" : tab !== "queue" ? `?tab=${tab}` : ""}`);
   }
   // Slugs are resolved among the signed-in user's own channels only.
   const channel = await findChannelBySlug(user.id, key).catch(() => null);
@@ -169,6 +172,8 @@ export default async function ChannelPage({ params, searchParams }: { params: Pr
 
   const Icon = PLATFORM_ICON[account.platform] ?? PLATFORM_ICON.threads;
   const base = `/app/channels/${channel.slug}`;
+  const facebookHref = `${base}?tab=facebook`;
+  const facebook = tabParam === "facebook" ? account.facebook : undefined;
   const calendarHref = `/app/publish?view=month&channel=${encodeURIComponent(account.platform)}`;
 
   return (
@@ -210,19 +215,26 @@ export default async function ChannelPage({ params, searchParams }: { params: Pr
 
       <nav className={styles.tabs} aria-label="Posts">
         {TABS.map((t) => (
-          <Link key={t.id} href={t.id === "queue" ? base : `${base}?tab=${t.id}`} aria-current={tab === t.id ? "page" : undefined} className={`${styles.tab} ${tab === t.id ? styles.tabActive : ""}`}>
+          <Link key={t.id} href={t.id === "queue" ? base : `${base}?tab=${t.id}`} aria-current={!facebook && tab === t.id ? "page" : undefined} className={`${styles.tab} ${!facebook && tab === t.id ? styles.tabActive : ""}`}>
             {t.label} <span className={styles.tabCount}>{counts[t.id]}</span>
           </Link>
         ))}
+        {account.facebook && (
+          <Link href={facebookHref} prefetch={false} aria-current={facebook ? "page" : undefined} className={`${styles.tab} ${facebook ? styles.tabActive : ""}`}>
+            Facebook posts
+          </Link>
+        )}
       </nav>
 
-      <ChannelPosts
+      {facebook ? (
+        <FacebookPosts accountId={account.id} pageId={facebook.id} pageName={facebook.name} href={facebookHref} after={after} canEdit={canEdit} />
+      ) : <ChannelPosts
         posts={posts}
         tab={tab}
         loadFailed={loadFailed}
         reloadHref={tab === "queue" ? base : `${base}?tab=${tab}`}
         account={{ name: account.name, platform: account.platform, avatar: account.avatar }}
-      />
+      />}
 
       <ChannelPreferences
         channelId={channel.id}

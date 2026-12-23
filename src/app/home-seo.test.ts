@@ -128,12 +128,17 @@ test("home page imports the exported homePageJsonLd helper and renders its scrip
     "page.tsx must call the imported homePageJsonLd helper with the homepage title",
   );
   assert.ok(
-    pageSource.includes('type="application/ld+json"'),
-    "home page must render an application/ld+json script",
+    pageSource.includes("<HomeSchema data={jsonLd} />"),
+    "home page must render the JSON-LD graph through HomeSchema",
+  );
+  const homeSchemaSource = readFileSync("src/components/HomeSchema.tsx", "utf8");
+  assert.ok(
+    homeSchemaSource.includes('type="application/ld+json"'),
+    "HomeSchema must render an application/ld+json script",
   );
   assert.ok(
-    pageSource.includes("dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd)"),
-    "home page must serialise the JSON-LD graph into the script",
+    homeSchemaSource.includes("dangerouslySetInnerHTML={{ __html: ldJson(data) }}"),
+    "HomeSchema must serialise the JSON-LD graph into the script",
   );
 });
 

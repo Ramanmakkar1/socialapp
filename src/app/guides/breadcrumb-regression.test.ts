@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { BRAND } from "@/lib/brand";
+import { breadcrumbJsonLd as trailJsonLd } from "@/lib/breadcrumb-schema";
+import { guideArticleJsonLd } from "@/lib/guide-schema";
 import { breadcrumbJsonLd } from "@/lib/tool-schema";
 import { GUIDES, guidePath } from "@/content/guides/registry";
 
@@ -41,8 +43,9 @@ test("PublicShell renders BreadcrumbList JSON-LD from absolute BRAND.canonicalUr
     "PublicShell must prepend the Home breadcrumb",
   );
   assert.ok(breadcrumbsSource.includes("breadcrumbJsonLd("), "Breadcrumbs must render BreadcrumbList JSON-LD");
-  assert.ok(
-    breadcrumbsSource.includes('BRAND.canonicalUrl + (c.href === "/" ? "/" : c.href)'),
+  assert.deepEqual(
+    trailJsonLd([{ name: "Home", path: "/" }, { name: "Guides", path: "/guides" }]).itemListElement.map((i) => i.item),
+    [`${BRAND.canonicalUrl}/`, `${BRAND.canonicalUrl}/guides`],
     "BreadcrumbList item URLs must be absolute on BRAND.canonicalUrl",
   );
 });
@@ -70,6 +73,10 @@ test("every guide's breadcrumb items are absolute and match its route", () => {
 });
 
 test("guide pages keep BlogPosting and FAQPage schema alongside breadcrumbs", () => {
-  assert.ok(guideSource.includes('"@type": "BlogPosting"'), "guide page must keep BlogPosting JSON-LD");
-  assert.ok(guideSource.includes("faqJsonLd(guide.faqs)"), "guide page must keep FAQPage JSON-LD");
+  assert.ok(guideSource.includes("guideArticleJsonLd(guide)"), "guide page must build the article JSON-LD");
+  assert.ok(guideSource.includes("[articleJsonLd, faqJsonLd(faqs)].map("), "guide page must render article and FAQPage JSON-LD");
+  for (const guide of GUIDES) {
+    const types = guideArticleJsonLd(guide)["@graph"].map((node) => node["@type"]);
+    assert.ok(types.includes("BlogPosting"), `${guide.slug} must keep BlogPosting JSON-LD`);
+  }
 });
