@@ -111,6 +111,11 @@ async function pngToJpeg(file: File): Promise<File> {
   }
 }
 
+/** The server wants a time more than one minute away; the rest is room for a slow request or clock. */
+const POST_NOW_DELAY_MS = 90_000;
+/** What the date box shows (whole minutes), always safely over that minute. */
+const POST_NOW_SHOWN_MS = 180_000;
+
 export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, initialIdea, facebookReady = false, threadsReady = false, schedulePlatforms = [], youtubeReady = false, scheduledUsage = null, accountNames = {}, networkReady = {}, captionMaxOverrides = {}, networkData = {}, mediaPlan = "Free", accountChoices = {}, needsApproval = false, threadNetworks, shortenLinksDefault = false }: { /** Networks whose thread parts are really sent (server list); default = every network that can take them. */ threadNetworks?: string[]; shortenLinksDefault?: boolean; needsApproval?: boolean; accountChoices?: AccountChoices; mediaPlan?: PlanName; networkReady?: Partial<Record<string, boolean>>; captionMaxOverrides?: Partial<Record<string, number>>; networkData?: NetworkPanelData; rules?: RuleOption[]; bestHoursUtc?: number[]; initialDraft?: ComposerDraftInitial; initialIdea?: { id: string; caption: string; mediaUrls: string[] }; facebookReady?: boolean; threadsReady?: boolean; schedulePlatforms?: string[]; youtubeReady?: boolean; scheduledUsage?: { used: number; limit: number | null } | null; accountNames?: Record<string, string> }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -330,6 +335,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
     setPicked(initialPicks(accountChoices, undefined));
     setActiveTab("instagram");
     setScheduledAt("");
+    setPostNow(false);
     setNextSlotLabel("");
     setDraftId(undefined);
     setYtTitle("");
@@ -585,8 +591,18 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
     setPostNow(false);
   }
 
+  // "Post now" keeps meaning now while the rest of the post is being filled in.
+  useEffect(() => {
+    if (!postNow) return;
+    const t = window.setInterval(() => setScheduledAt(toLocalInputValue(new Date(Date.now() + POST_NOW_SHOWN_MS))), 20_000);
+    return () => window.clearInterval(t);
+  }, [postNow]);
+
   function buildSaveInput(mode: "draft" | "schedule" | "queue") {
-    const schedule = scheduleInstantForSave(scheduledAt, scheduleOriginRef.current);
+    // "Post now" is timed when it is sent, not when the button was pressed.
+    const schedule = postNow && mode === "schedule"
+      ? { ok: true as const, iso: new Date(Date.now() + POST_NOW_DELAY_MS).toISOString() }
+      : scheduleInstantForSave(scheduledAt, scheduleOriginRef.current);
     if (!schedule.ok) return null;
     if (mode === "schedule" && !schedule.iso) return null;
     const platforms = PLATFORM_ORDER.filter((p) => enabled[p]);
@@ -934,6 +950,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
         const slot = new Date(result.iso);
         scheduleOriginRef.current = null;
         setScheduledAt(toLocalInputValue(slot));
+        setPostNow(false);
         setNextSlotLabel(`${slot.toLocaleString(undefined, {
           timeZone: result.timeZone,
           dateStyle: "medium",
@@ -950,6 +967,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
     const slot = new Date(iso);
     scheduleOriginRef.current = null;
     setScheduledAt(toLocalInputValue(slot));
+    setPostNow(false);
     setNextSlotLabel(`${slot.toLocaleString(undefined, { timeZone: zone, dateStyle: "medium", timeStyle: "short" })} (${zone})`);
     setOpenTool(null);
   }
@@ -2336,7 +2354,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
                     type="button"
                     disabled={isPending}
                     onClick={() => {
-                      changeScheduledAt(toLocalInputValue(new Date(Date.now() + 2 * 60 * 1000)));
+                      changeScheduledAt(toLocalInputValue(new Date(Date.now() + POST_NOW_SHOWN_MS)));
                       setPostNow(true);
                     }}
                     className="inline-flex items-center gap-1.5 rounded-full border border-[var(--poskoo-line)] px-3 py-1 text-xs font-medium text-[var(--poskoo-violet)] hover:bg-[var(--poskoo-band)] disabled:opacity-60"

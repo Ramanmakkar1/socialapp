@@ -153,6 +153,7 @@ const RULES: Partial<Record<string, Rule[]>> = {
     r(/\(422\b/, "bad_body", "LinkedIn rejected the post content. Check the text, mentions and images."),
   ],
   pinterest: [
+    r("authorized with the correct set of scopes", "refresh_token", "Poskoo is missing a Pinterest permission. Reconnect Pinterest in Settings and allow every permission."),
     r("constraint: maxItems=5", "bad_body", "Pinterest allows at most 5 images per Pin."),
     r(/Something went wrong on our end|Unable to reach the URL/, "retry", "Pinterest is temporarily unavailable."),
     r("Board not found", "bad_body", "That Pinterest board was not found. Pick another board."),

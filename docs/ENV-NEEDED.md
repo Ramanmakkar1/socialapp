@@ -172,7 +172,7 @@ Every redirect URI below uses `NEXT_PUBLIC_SITE_URL` (production: `https://posko
 |---|---|---|---|
 | TikTok | `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET` | `<site>/api/tiktok/callback` | Login Kit (web) + Content Posting API; scopes `user.info.basic`, `video.publish`, `video.upload` |
 | LinkedIn | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` (`LINKEDIN_API_VERSION` optional, default `202605`; `LINKEDIN_COMPANY_PAGES=1` only after Community Management approval) | `<site>/api/linkedin/callback` | Products "Sign In with LinkedIn using OpenID Connect" + "Share on LinkedIn"; scopes `openid profile email w_member_social` (+ `w_organization_social r_organization_admin` with the flag) |
-| Pinterest | `PINTEREST_APP_ID`, `PINTEREST_APP_SECRET` (`PINTEREST_SANDBOX=1` while on Trial access) | `<site>/api/pinterest/callback` | `boards:read`, `pins:write`, `user_accounts:read` |
+| Pinterest | `PINTEREST_APP_ID`, `PINTEREST_APP_SECRET` (`PINTEREST_SANDBOX=1` while on Trial access) | `<site>/api/pinterest/callback` | `boards:read`, `boards:write`, `pins:read`, `pins:write`, `user_accounts:read` |
 | X | `X_CLIENT_ID`, `X_CLIENT_SECRET` (OAuth 2.0 client id/secret, app type "Web App, Confidential client") | `<site>/api/x/callback` | OAuth 2.0 with PKCE; `tweet.read tweet.write users.read offline.access media.write` |
 | Mastodon | none | `<site>/api/mastodon/callback` (registered automatically per server via `POST /api/v1/apps`) | `read:accounts write:statuses write:media` |
 | Bluesky | none | none (handle + app password, stored encrypted) | - |

@@ -27,10 +27,10 @@ const account: NetAccount = {
   secret: {},
 };
 
-test("authorize URL with boards:read, pins:write, user_accounts:read", () => {
+test("authorize URL asks for every scope that creating a pin needs", () => {
   const url = new URL(pinterestAuthorizeUrl("st"));
   assert.equal(url.origin + url.pathname, "https://www.pinterest.com/oauth/");
-  assert.equal(url.searchParams.get("scope"), "boards:read,pins:write,user_accounts:read");
+  assert.equal(url.searchParams.get("scope"), "boards:read,boards:write,pins:read,pins:write,user_accounts:read");
   assert.equal(url.searchParams.get("redirect_uri"), "https://poskoo.com/api/pinterest/callback");
 });
 

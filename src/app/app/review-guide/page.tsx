@@ -122,12 +122,12 @@ const STEPS: { title: string; permission: string; href: string; cta: string; bod
   },
   {
     title: "Pinterest: connect and create a Pin",
-    permission: "user_accounts:read · boards:read · pins:write",
+    permission: "user_accounts:read · boards:read · boards:write · pins:read · pins:write",
     href: "/app/publish#new",
     cta: "Open Calendar",
     body: [
       "In the sidebar click Connect a channel → Pinterest and approve the permissions on Pinterest's consent screen. The connected username and picture appear in Settings (user_accounts:read).",
-      "Create a post, select Pinterest, upload an image, pick one of your boards in the Pinterest options (boards:read), add a title and link and schedule it. At the scheduled time the Pin is created on that board (pins:write).",
+      "Create a post, select Pinterest, upload an image, pick one of your boards in the Pinterest options (boards:read), add a title and link and schedule it. At the scheduled time the Pin is created on that board (pins:write, boards:write). Its statistics appear in Insights (pins:read).",
     ],
   },
   {

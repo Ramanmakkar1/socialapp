@@ -131,8 +131,8 @@ export default function Page() {
         <p>When you connect a Pinterest account through Pinterest&apos;s official login, you choose to give {BRAND.name} these permissions. We only use them to publish the Pins you schedule:</p>
         <ul className={l.list}>
         <li><strong>Account</strong> (user_accounts:read): your Pinterest username and profile picture, to show which account is connected.</li>
-        <li><strong>Boards</strong> (boards:read): the names of your own boards, so you can pick the board a Pin goes to.</li>
-        <li><strong>Pins</strong> (pins:write): to create the Pins you schedule (image or video, title, description and link) on the board you chose, at the time you pick.</li>
+        <li><strong>Boards</strong> (boards:read, boards:write): the names of your own boards, so you can pick the board a Pin goes to. Pinterest also asks for boards:write to add a Pin to a board; we never create, change or delete your boards.</li>
+        <li><strong>Pins</strong> (pins:read, pins:write): to show the statistics of the Pins you published with {BRAND.name}, and to create the Pins you schedule (image or video, title, description and link) on the board you chose, at the time you pick.</li>
         </ul>
         <p>We never read other Pinners&apos; data, never change or delete Pins you did not create with {BRAND.name}, and never post anything you did not schedule.</p>
         <p><strong>Storage and retention.</strong> Pinterest access and refresh tokens are encrypted (AES-256-GCM) before they are stored and are never shown to anyone. We keep them only while your Pinterest account is connected; when you disconnect, we delete them straight away, and when you delete your {BRAND.name} account we delete all Pinterest data within 30 days.</p>

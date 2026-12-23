@@ -46,12 +46,18 @@ const field =
 const check = "rounded border-[var(--poskoo-line)] text-[var(--poskoo-violet)] focus:ring-[var(--poskoo-violet)]";
 const linkCls = "text-[var(--poskoo-violet)] underline";
 
+/** The parsers trim, which would eat the space being typed between two words: text boxes show the raw value. */
+function withRawText<T extends object>(parsed: T, raw: Record<string, unknown> | undefined, keys: (keyof T & string)[]): T {
+  const typed = Object.fromEntries(keys.filter((k) => typeof raw?.[k] === "string").map((k) => [k, raw![k]]));
+  return { ...parsed, ...typed };
+}
+
 export default function NetworkOptionsPanel({ enabled, options, onChange, mediaUrls, data }: Props) {
   return (
     <>
       {enabled.tiktok && <TikTokPanel value={parseTikTokOptions(options.tiktok)} onChange={(v) => onChange("tiktok", v)} mediaUrls={mediaUrls} />}
       {enabled.pinterest && <PinterestPanel value={options.pinterest ?? {}} onChange={(v) => onChange("pinterest", v)} />}
-      {enabled.gbp && <GbpPanel value={parseGbpOptions(options.gbp)} onChange={(v) => onChange("gbp", v)} mediaUrls={mediaUrls} />}
+      {enabled.gbp && <GbpPanel value={withRawText(parseGbpOptions(options.gbp), options.gbp, ["title", "couponCode", "redeemUrl", "terms", "ctaUrl"])} onChange={(v) => onChange("gbp", v)} mediaUrls={mediaUrls} />}
       {enabled.linkedin && (data.linkedinOrgs?.length ?? 0) > 0 && (
         <LinkedInPanel value={options.linkedin ?? {}} orgs={data.linkedinOrgs ?? []} onChange={(v) => onChange("linkedin", v)} />
       )}
@@ -278,7 +284,7 @@ function TikTokPanel({ value, onChange, mediaUrls }: { value: TikTokOptions; onC
 
 function PinterestPanel({ value, onChange }: { value: Record<string, unknown>; onChange: (v: Record<string, unknown>) => void }) {
   const id = useId();
-  const opts = parsePinterestOptions(value);
+  const opts = withRawText(parsePinterestOptions(value), value, ["title", "link"]);
   const [boards, setBoards] = useState<PinterestBoardsResult | null>(null);
   useEffect(() => {
     let active = true;

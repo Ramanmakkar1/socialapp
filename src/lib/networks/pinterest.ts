@@ -1,4 +1,4 @@
-// Server only: Pinterest API v5. OAuth (boards:read pins:write user_accounts:read), board list for
+// Server only: Pinterest API v5. OAuth (see PINTEREST_SCOPES), board list for
 // the composer, and pin creation from an image URL with title + description + link.
 // Trial-access apps can only create pins in the sandbox: set PINTEREST_SANDBOX=1 until Pinterest
 // grants Standard access.
@@ -21,9 +21,10 @@ import { PINTEREST_DESCRIPTION_MAX, PINTEREST_TITLE_MAX, parsePinterestOptions, 
 
 export { PINTEREST_DESCRIPTION_MAX, PINTEREST_TITLE_MAX, parsePinterestOptions, pinterestOptionsError, type PinterestOptions } from "@/lib/networks/options";
 
-// Per-Pin analytics (pinterestInsights) also need pins:read; it is not requested yet because the
-// privacy page and the Pinterest review list these scopes. Until then stats calls get 403 (skipped).
-export const PINTEREST_SCOPES = ["boards:read", "pins:write", "user_accounts:read"];
+// POST /pins needs all four board and pin scopes: with only boards:read + pins:write Pinterest answers
+// "Missing: ['boards:write', 'pins:read']" (seen live 2026-12-23). pins:read also covers per-Pin statistics.
+// The privacy page and the review guide list these scopes: change them together.
+export const PINTEREST_SCOPES = ["boards:read", "boards:write", "pins:read", "pins:write", "user_accounts:read"];
 export function pinterestConfig() {
   return {
     appId: (process.env.PINTEREST_APP_ID ?? "").trim(),
