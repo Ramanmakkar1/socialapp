@@ -28,7 +28,7 @@ function publisherDb(posts: Post[], targets: Target[], accounts: Account[] = [])
     {
       // stuck-claim recovery
       match: /update socialapp\.post_targets t set status='failed'.*t\.status='publishing'/,
-      reply: (params) => {
+      reply: (params, sql) => {
         const staleMs = Number(params[1]);
         const out: { post_id: string }[] = [];
         for (const t of targets) {
@@ -40,6 +40,7 @@ function publisherDb(posts: Post[], targets: Target[], accounts: Account[] = [])
           if (stale) {
             t.status = "failed";
             t.error = String(params[0]);
+            t.error_kind = /error_kind='(\w+)'/.exec(sql)?.[1] ?? t.error_kind;
             out.push({ post_id: t.post_id });
           }
         }
@@ -96,7 +97,7 @@ function publisherDb(posts: Post[], targets: Target[], accounts: Account[] = [])
       match: /update socialapp\.post_targets set status='retrying'/,
       reply: (params) => {
         const t = targets.find((x) => x.id === params[0]);
-        if (t) {
+        if (t?.status === "publishing") {
           t.status = "retrying";
           t.error = String(params[1]);
           t.error_kind = String(params[2]);
@@ -110,8 +111,9 @@ function publisherDb(posts: Post[], targets: Target[], accounts: Account[] = [])
       match: /update socialapp\.post_targets set status='failed', error=\$2/,
       reply: (params) => {
         const t = targets.find((x) => x.id === params[0]);
-        if (t) { t.status = "failed"; t.error = String(params[1]); t.error_kind = params[2] === undefined ? undefined : String(params[2]); }
-        return [];
+        if (t?.status !== "publishing") return [];
+        t.status = "failed"; t.error = String(params[1]); t.error_kind = params[2] === undefined ? undefined : String(params[2]);
+        return [{ id: t.id }];
       },
     },
     {
@@ -446,5 +448,101 @@ test("publisher: the fetchImpl seam reaches the hand-written loops, the real fet
   } finally {
     globalThis.fetch = realFetch;
     restore();
+  }
+});
+
+/** One due Threads post; `breakOn` makes the first matching SQL throw once (a dropped database connection). */
+async function runThreadsWithDbError(breakOn: RegExp, publishStatus: number) {
+  const posts: Post[] = [{ id: "db", user_id: "u1", status: "scheduled", scheduled_at: Date.now() - MIN, updated_at: Date.now() - 10 * MIN }];
+  const targets: Target[] = [{ id: "t-db", post_id: "db", platform: "threads", status: "pending", error: null }];
+  const accounts: Account[] = [];
+  let broken = false;
+  const { pool } = createFakePool([
+    {
+      match: (sql) => !broken && targets[0].status !== "pending" && breakOn.test(sql),
+      reply: () => {
+        broken = true;
+        throw new Error("Connection terminated unexpectedly");
+      },
+    },
+    ...publisherDb(posts, targets, accounts),
+  ]);
+  const restore = installFakePool(pool);
+  accounts.push({ id: "acc-th", external_id: "12345", access_token_enc: encryptToken("th-token"), status: "active" });
+  let sent = 0;
+  const fetchImpl = (async (url: string) => {
+    if (String(url).endsWith("/threads")) return new Response(JSON.stringify({ id: "container-1" }));
+    sent += 1;
+    return new Response(JSON.stringify(publishStatus === 200 ? { id: "thread-post-1" } : {}), { status: publishStatus });
+  }) as typeof fetch;
+  const errors = console.error;
+  console.error = () => undefined;
+  try {
+    const { publishDuePosts } = await import("./publisher.ts");
+    const result = await publishDuePosts(20, { fetchImpl, sleep: async () => undefined });
+    await publishDuePosts(20, { fetchImpl, sleep: async () => undefined }); // the next minute's run
+    return { broken, sent, result, post: posts[0], target: targets[0] };
+  } finally {
+    console.error = errors;
+    restore();
+  }
+}
+
+test("publisher: a live Threads post never reads as failed because our own save failed", async () => {
+  for (const breakOn of [/set status='published'/, /update socialapp\.scheduled_posts p set status = case/]) {
+    const r = await runThreadsWithDbError(breakOn, 200);
+    assert.equal(r.broken, true);
+    assert.equal(r.sent, 1);
+    assert.equal(r.target.status, "published", String(breakOn));
+    assert.equal(r.post.status, "published");
+    assert.deepEqual([r.result.published, r.result.failed], [1, 0]);
+  }
+});
+
+test("publisher: an unconfirmed Threads post stays 'ambiguous' when saving that fails once", async () => {
+  for (const breakOn of [/set status='failed', error=\$2/, /update socialapp\.scheduled_posts p set status = case/]) {
+    const r = await runThreadsWithDbError(breakOn, 502);
+    assert.equal(r.broken, true);
+    assert.equal(r.sent, 1);
+    assert.equal(r.target.status, "failed", String(breakOn));
+    assert.equal(r.target.error_kind, "ambiguous");
+    assert.match(r.target.error ?? "", /may or may not be live/);
+    assert.equal(r.post.status, "failed");
+  }
+});
+
+test("publisher: an interrupted attempt is 'ambiguous' and names no wrong network, whatever failed before it", async () => {
+  const posts: Post[] = [{ id: "s", user_id: "u1", status: "publishing", scheduled_at: Date.now() - 60 * MIN, updated_at: Date.now() - 45 * MIN }];
+  const targets: Target[] = [{ id: "t-s", post_id: "s", platform: "threads", status: "publishing", error: "old", error_kind: "retry", attempt_count: 1 }];
+  const { pool } = createFakePool(publisherDb(posts, targets));
+  const restore = installFakePool(pool);
+  try {
+    const { recoverStuckPublishing } = await import("./publisher.ts");
+    assert.equal(await recoverStuckPublishing(), 1);
+    assert.equal(targets[0].error_kind, "ambiguous");
+    assert.doesNotMatch(targets[0].error ?? "", /Instagram/);
+  } finally {
+    restore();
+  }
+});
+
+test("markTargetFailed: a late failure leaves a target alone once it is published or queued again", async () => {
+  for (const status of ["published", "pending", "failed"]) {
+    const posts: Post[] = [{ id: "late", user_id: "u1", status: "scheduled", scheduled_at: Date.now(), updated_at: Date.now() }];
+    const targets: Target[] = [{ id: "t-late", post_id: "late", platform: "threads", status, error: null, error_kind: "ambiguous" }];
+    const { pool, calls } = createFakePool(publisherDb(posts, targets));
+    const restore = installFakePool(pool);
+    try {
+      const { markTargetFailed } = await import("./publisher.ts");
+      await markTargetFailed("t-late", "late", "HTTP 400", "", { kind: "bad_body" });
+      await markTargetFailed("t-late", "late", "HTTP 503", "", { kind: "retry", attempts: 0 });
+      assert.equal(targets[0].status, status);
+      assert.equal(targets[0].error_kind, "ambiguous");
+      const writes = calls.filter((c) => /^update socialapp\.post_targets set/.test(c.sql));
+      assert.ok(writes.length === 2 && writes.every((c) => /where id=\$1 and status='publishing'/.test(c.sql)));
+      assert.ok(!calls.some((c) => /webhook_/.test(c.sql)), "nobody is told about it");
+    } finally {
+      restore();
+    }
   }
 });

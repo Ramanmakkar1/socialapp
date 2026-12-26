@@ -51,6 +51,15 @@ async function graphErrorMessage(res: Response): Promise<string> {
   return "";
 }
 
+/**
+ * Threads ids have 17+ digits. When one arrives as a JSON number above 2^53, JSON.parse has already
+ * rounded it to a different id, so it is dropped ("") instead of being used as somebody's account.
+ */
+function idString(id: unknown): string {
+  if (typeof id === "string") return id;
+  return typeof id === "number" && Number.isSafeInteger(id) ? String(id) : "";
+}
+
 export async function exchangeThreadsCode(
   code: string,
   fetchImpl: typeof fetch = fetch
@@ -77,7 +86,7 @@ export async function exchangeThreadsCode(
   }
   const json = (await res.json()) as { access_token?: string; user_id?: string | number };
   if (!json.access_token) throw new Error("Threads code exchange returned no token");
-  return { access_token: json.access_token, user_id: String(json.user_id ?? "") };
+  return { access_token: json.access_token, user_id: idString(json.user_id) };
 }
 
 export async function threadsLongLivedToken(
@@ -141,5 +150,5 @@ export async function fetchThreadsProfile(
     );
   }
   const json = (await res.json()) as { id?: string | number; username?: string };
-  return { user_id: String(json.id ?? ""), username: json.username ?? "" };
+  return { user_id: idString(json.id), username: json.username ?? "" };
 }

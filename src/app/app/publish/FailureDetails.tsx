@@ -11,6 +11,7 @@ import { duplicatePost } from "./duplicateActions";
 import { retryPost } from "./retryActions";
 import { formatDateTime, PLATFORM_LABEL, type CalendarPost } from "./calendarUtils";
 import { failureAction, KIND_SUMMARY, type PublishErrorKind } from "@/lib/publishErrorKinds";
+import { retryWithConfirm } from "@/lib/retryConfirm";
 import styles from "./calendar.module.css";
 
 type Props = {
@@ -93,7 +94,7 @@ export default function FailureDetails({ post, tz, onDone }: Props) {
                 type="button"
                 className={action === "retry" ? styles.popPrimary : styles.linkBtn}
                 disabled={pending}
-                onClick={() => run(() => retryPost(post.id))}
+                onClick={() => run(() => retryWithConfirm((confirm) => retryPost(post.id, confirm)))}
               >
                 {pending ? "Retrying…" : retrying ? "Retry now" : "Retry"}
               </button>

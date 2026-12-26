@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { nextRetryDelayMs } from "./publishRetry.ts";
+import { classifyPublishError } from "./publishErrors.ts";
 import {
   THREADS_GRAPH,
   buildThreadsContainerParams,
@@ -81,8 +83,14 @@ test("publishToThreads: text post creates a container, waits, then publishes", a
   assert.equal(calls[1].body?.get("access_token"), TOKEN);
 });
 
-test("publishToThreads: image post sends media_type IMAGE with image_url", async () => {
-  const { calls, fetchImpl } = makeFetch([json({ id: "creation-2" }), json({ id: "thread-456" })]);
+test("publishToThreads: image post waits until its container is FINISHED, then publishes", async () => {
+  const { calls, fetchImpl } = makeFetch([
+    json({ id: "creation-2" }),
+    json({ status: "IN_PROGRESS" }),
+    new Error("ECONNRESET"), // a dropped status check is "not ready yet"
+    json({ status: "FINISHED" }),
+    json({ id: "thread-456" }),
+  ]);
   const out = await publishToThreads({
     threadsUserId: USER,
     accessToken: TOKEN,
@@ -92,7 +100,9 @@ test("publishToThreads: image post sends media_type IMAGE with image_url", async
     sleep: noSleep,
   });
   assert.deepEqual(out, { ok: true, id: "thread-456" });
-  assert.equal(calls.length, 2);
+  assert.equal(calls.length, 5);
+  assert.match(calls[3].url, /\/creation-2\?fields=status/);
+  assert.match(calls[4].url, /\/threads_publish$/);
   assert.equal(calls[0].body?.get("media_type"), "IMAGE");
   assert.equal(calls[0].body?.get("image_url"), "https://cdn.example/a.jpg");
 });
@@ -272,4 +282,82 @@ test("publishToThreads: text over 500 characters fails without calling fetch", a
     assert.match(out.error, /over the 500 limit/);
   }
   assert.equal(calls.length, 0);
+});
+
+test("publishToThreads: an image Threads cannot process is never published", async () => {
+  const { calls, fetchImpl } = makeFetch([json({ id: "creation-6" }), json({ status: "ERROR", error_message: "FAILED_DOWNLOADING_IMAGE" })]);
+  const out = await publishToThreads({
+    threadsUserId: USER,
+    accessToken: TOKEN,
+    text: "pic",
+    imageUrl: "https://cdn.example/a.jpg",
+    fetchImpl,
+    sleep: noSleep,
+  });
+  assert.equal(out.ok, false);
+  if (!out.ok) assert.match(out.error, /process the image \(status ERROR\): FAILED_DOWNLOADING_IMAGE/);
+  assert.equal(calls.length, 2);
+});
+
+test("publishToThreads: a video gets about 2 minutes to finish processing", async () => {
+  let waited = 0;
+  const { fetchImpl } = makeFetch([
+    json({ id: "creation-7" }),
+    ...Array.from({ length: 35 }, () => json({ status: "IN_PROGRESS" })),
+    json({ status: "FINISHED" }),
+    json({ id: "thread-slow" }),
+  ]);
+  const out = await publishToThreads({
+    threadsUserId: USER,
+    accessToken: TOKEN,
+    text: "clip",
+    videoUrl: "https://cdn.example/v.mp4",
+    fetchImpl,
+    sleep: async (ms) => void (waited += ms),
+  });
+  assert.deepEqual(out, { ok: true, id: "thread-slow" });
+  assert.ok(waited > 100_000 && waited < 180_000, String(waited));
+});
+
+test("publishToThreads: Meta's error_subcode reaches the classifier", async () => {
+  const cases = [
+    { code: 24, error_subcode: 4279009, message: "The requested resource does not exist", kind: "retry" },
+    { code: 100, error_subcode: 4279047, message: "Invalid parameter", kind: "bad_body" },
+  ];
+  for (const { kind, ...error } of cases) {
+    const { fetchImpl } = makeFetch([json({ id: "creation-8" }), json({ error }, 400)]);
+    const out = await publishToThreads({ threadsUserId: USER, accessToken: TOKEN, text: "hi", fetchImpl, sleep: noSleep });
+    assert.equal(out.ok, false);
+    if (out.ok) continue;
+    assert.ok(out.error.startsWith(`(#${error.code}) `));
+    const c = classifyPublishError("threads", out.error, { unconfirmed: out.unconfirmed });
+    assert.equal(c.kind, kind);
+    if (error.error_subcode === 4279047) assert.match(c.message, /rejected the link/);
+  }
+});
+
+test("publishToThreads: a 2xx without a post id is unconfirmed, so a Retry warns about double-posting", async () => {
+  for (const reply of [json({}), new Response("<html>ok</html>", { status: 200 })]) {
+    const { fetchImpl } = makeFetch([json({ id: "creation-9" }), reply]);
+    const out = await publishToThreads({ threadsUserId: USER, accessToken: TOKEN, text: "hi", fetchImpl, sleep: noSleep });
+    assert.equal(out.ok, false);
+    if (out.ok) continue;
+    assert.equal(out.unconfirmed, true);
+    const c = classifyPublishError("threads", out.error, { unconfirmed: out.unconfirmed });
+    assert.equal(c.kind, "ambiguous");
+    assert.equal(nextRetryDelayMs(c.kind, 0), null);
+    assert.match(c.message, /may or may not be live/);
+  }
+});
+
+test("publishToThreads: every request has a timeout", async () => {
+  const signals: unknown[] = [];
+  const replies = [json({ id: "creation-10" }), json({ status: "FINISHED" }), json({ id: "thread-10" })];
+  const fetchImpl = (async (_url: string, init?: RequestInit) => {
+    signals.push(init?.signal);
+    return replies[signals.length - 1];
+  }) as unknown as typeof fetch;
+  await publishToThreads({ threadsUserId: USER, accessToken: TOKEN, text: "pic", imageUrl: "https://cdn.example/a.jpg", fetchImpl, sleep: noSleep });
+  assert.equal(signals.length, 3);
+  assert.ok(signals.every((x) => x instanceof AbortSignal));
 });

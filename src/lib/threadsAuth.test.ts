@@ -124,3 +124,17 @@ test("fetchThreadsProfile: parses id and username", async () => {
   const out = await fetchThreadsProfile(TOKEN, fetchImpl);
   assert.deepEqual(out, { user_id: "1784140000000001", username: "poskoo" });
 });
+
+test("a numeric id JSON.parse has rounded is dropped, never used as the account id", async () => {
+  process.env.THREADS_APP_ID = APP_ID;
+  process.env.THREADS_APP_SECRET = APP_SECRET;
+  const raw = (body: string) => new Response(body, { status: 200 });
+  const { fetchImpl } = makeFetch([
+    raw(`{"access_token":"${TOKEN}","user_id":17841405793187219}`),
+    raw(`{"id":17841405793187219,"username":"poskoo"}`),
+    raw(`{"id":"17841405793187219","username":"poskoo"}`),
+  ]);
+  assert.equal((await exchangeThreadsCode("code-1", fetchImpl)).user_id, "");
+  assert.equal((await fetchThreadsProfile(TOKEN, fetchImpl)).user_id, "");
+  assert.equal((await fetchThreadsProfile(TOKEN, fetchImpl)).user_id, "17841405793187219");
+});

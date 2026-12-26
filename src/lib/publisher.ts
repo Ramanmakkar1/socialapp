@@ -14,7 +14,7 @@ import { captionForTarget } from "@/lib/captionLinks";
 import { expireReminders } from "@/lib/networks/reminderSend";
 import { releasePostMedia, releasePublishedMediaSweep } from "@/lib/mediaLifecycle";
 import { turnedOffReason } from "@/lib/networks/store";
-import { classifyPublishError, isUnconfirmedStatus, type PublishErrorHints, type PublishErrorKind } from "@/lib/publishErrors";
+import { classifyPublishError, isUnconfirmedStatus, unconfirmedMessage, type PublishErrorHints, type PublishErrorKind } from "@/lib/publishErrors";
 import { gaveUpNote, nextRetryDelayMs } from "@/lib/publishRetry";
 import { notifyPostTarget } from "@/lib/webhookDelivery";
 
@@ -62,7 +62,7 @@ export type PublishResult = {
 /** A claim older than this is treated as an interrupted run (worst real publish is ~10 min: video polling / 10-slide carousel). */
 export const STUCK_PUBLISHING_MS = 20 * 60 * 1000;
 export const STUCK_PUBLISHING_ERROR =
-  "Publishing was interrupted before Instagram confirmed this post. Check your Instagram profile first: if the post is not there, press Retry.";
+  "Publishing was interrupted before the network confirmed this post, so it may or may not be live. Check your profile first: if the post is not there, press Retry.";
 
 function cleanError(message: string, token: string): string {
   const safe = token ? message.split(token).join("[redacted]") : message;
@@ -301,6 +301,8 @@ export type FailInfo = {
 /**
  * Fail a target, or put it in 'retrying' when the category allows another automatic attempt
  * (src/lib/publishRetry.ts). Only a final failure e-mails the owner.
+ * Only a target still 'publishing' changes: a run that was already recovered as interrupted (and maybe
+ * retried since) must not turn a published or requeued target into a failure that can be sent again.
  */
 export async function markTargetFailed(
   targetId: string,
@@ -320,19 +322,20 @@ export async function markTargetFailed(
       `update socialapp.post_targets set status='retrying', error=$2, error_kind=$3, error_raw=$4,
        attempt_count=attempt_count+1,
        next_retry_at=greatest(now() + ($5::bigint * interval '1 millisecond'), $6::timestamptz),
-       published_at=null, external_post_id=null where id=$1`,
+       published_at=null, external_post_id=null where id=$1 and status='publishing'`,
       // greatest() ignores null: without a reset time from the network this is the plain backoff.
       [targetId, cleaned, kind, raw, delay, info.retryAt ?? null],
     );
     await refreshPostStatus(postId);
     return "retrying";
   }
-  await pool.query(
+  const updated = await pool.query(
     `update socialapp.post_targets set status='failed', error=$2, error_kind=$3, error_raw=$4, next_retry_at=null,
-     published_at=null, external_post_id=null where id=$1`,
+     published_at=null, external_post_id=null where id=$1 and status='publishing' returning id`,
     [targetId, cleanError(cleaned + gaveUpNote(kind, attempts), token), kind, raw],
   );
   await refreshPostStatus(postId);
+  if (updated.rows.length === 0) return "failed"; // no longer ours: nothing failed now, so nobody is told
   // Outgoing webhook (src/lib/webhookDelivery.ts); never throws.
   await notifyPostTarget(targetId, "post.failed");
   // Owner alert e-mail, at most one per post (src/lib/emailNotify.ts). Never blocks publishing.
@@ -805,12 +808,13 @@ export function parseYtMetadata(raw: unknown): YouTubeVideoMeta {
 /**
  * Recovers targets left in 'publishing' by a run that crashed or timed out (bug a).
  * We cannot know whether Instagram received the post, so we never auto-repost: the
- * target is failed with a clear reason and the owner decides to Retry.
+ * target is failed as 'ambiguous' (whatever an earlier attempt left there) and the owner decides to Retry.
  */
 export async function recoverStuckPublishing(staleMs = STUCK_PUBLISHING_MS): Promise<number> {
   const pool = getPool();
   const res = await pool.query<{ id?: string; post_id: string }>(
-    `update socialapp.post_targets t set status='failed', error=$1, published_at=null
+    `update socialapp.post_targets t set status='failed', error=$1, error_kind='ambiguous', error_raw=null,
+       next_retry_at=null, published_at=null
      from socialapp.scheduled_posts p
      where t.post_id=p.id and t.status='publishing'
        and ((p.status='publishing' and p.updated_at < now() - ($2::int * interval '1 millisecond'))
@@ -1118,6 +1122,9 @@ export async function publishDuePosts(limit = 20, opts: PublishSeam = {}): Promi
   for await (const row of claimEach(limit, "threads")) {
     let token = "";
     let counted = false;
+    /** Set once Threads accepted the post: from here on this target must never read as failed. */
+    let saveLive: (() => Promise<void>) | null = null;
+    let unconfirmed = false;
     try {
       if (pickedAccountGone(row)) {
         await markTargetFailed(row.id, row.post_id, PICKED_ACCOUNT_GONE, token, { kind: "reconnect" });
@@ -1176,15 +1183,19 @@ export async function publishDuePosts(limit = 20, opts: PublishSeam = {}): Promi
       });
 
       if (outcome.ok) {
-        await pool.query(
-          `update socialapp.post_targets set status='published', external_post_id=$2,
+        saveLive = async () => {
+          await pool.query(
+            `update socialapp.post_targets set status='published', external_post_id=$2,
            published_at=now(), error=null, error_kind=null, error_raw=null, next_retry_at=null, social_account_id=$3 where id=$1`,
-          [row.id, outcome.id, account.id],
-        );
+            [row.id, outcome.id, account.id],
+          );
+        };
+        await saveLive();
         await notifyPostTarget(row.id, "post.published");
         await refreshPostStatus(row.post_id);
         result.published += 1;
       } else {
+        unconfirmed = outcome.unconfirmed === true;
         const tokenDead = outcome.error === RECONNECT_MESSAGE;
         // 429 = Threads' rate limit (long backoff). A 5xx on the container / status steps is retryable
         // (nothing posted yet); "Could not reach Threads" (no response) stays ambiguous, and an unclear
@@ -1197,11 +1208,23 @@ export async function publishDuePosts(limit = 20, opts: PublishSeam = {}): Promi
         result.failed += 1;
       }
     } catch (err) {
-      if (!counted) {
-        const message = err instanceof Error ? err.message : String(err);
-        await markTargetFailed(row.id, row.post_id, `Threads publishing failed: ${message}`, token).catch(
-          () => undefined,
-        );
+      const message = err instanceof Error ? err.message : String(err);
+      if (saveLive) {
+        // The post is live and only our own bookkeeping failed: save it again. If the database is still
+        // down the target stays 'publishing' and recoverStuckPublishing flags it as "may be live".
+        console.error("publisher: saving a live Threads post failed, target", row.id, cleanError(message, token));
+        await saveLive()
+          .then(() => refreshPostStatus(row.post_id))
+          .catch(() => undefined);
+        result.published += 1;
+      } else if (!counted) {
+        await markTargetFailed(
+          row.id,
+          row.post_id,
+          unconfirmed ? unconfirmedMessage("threads") : `Threads publishing failed: ${message}`,
+          token,
+          unconfirmed ? { kind: "ambiguous" } : {},
+        ).catch(() => undefined);
         result.failed += 1;
       }
     }
