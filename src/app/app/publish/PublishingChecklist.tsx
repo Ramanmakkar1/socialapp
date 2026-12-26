@@ -273,12 +273,14 @@ export default function PublishingChecklist({
   // Media other networks need before they can publish (Instagram/YouTube rules come from the checks above).
   const tiktokNeedsVideo = selected.includes("tiktok") && !mediaItems.some((m) => m.type === "video");
   const pinterestNeedsImage = selected.includes("pinterest") && !mediaItems.some((m) => m.type === "image");
-  const mediaRequired = (instagramOn && igFormat !== "story") || youtubeOn || selected.includes("tiktok") || selected.includes("pinterest");
-  const mediaOk = mediaComplete && !tiktokNeedsVideo && !pinterestNeedsImage;
+  const dribbbleNeedsImage = selected.includes("dribbble") && !mediaItems.some((m) => m.type === "image");
+  const mediaRequired = (instagramOn && igFormat !== "story") || youtubeOn || selected.includes("tiktok") || selected.includes("pinterest") || selected.includes("dribbble");
+  const mediaOk = mediaComplete && !tiktokNeedsVideo && !pinterestNeedsImage && !dribbbleNeedsImage;
   let mediaHint: string;
   if (mediaError) mediaHint = mediaError;
   else if (tiktokNeedsVideo) mediaHint = "TikTok needs a video";
   else if (pinterestNeedsImage) mediaHint = "Pinterest needs an image";
+  else if (dribbbleNeedsImage) mediaHint = "Dribbble needs an image";
   else if (!mediaComplete) mediaHint = mediaDetail;
   else if (urlList.length === 0) mediaHint = selected.length === 0 ? "optional" : mediaRequired ? "required" : `optional for ${listLabel}`;
   else mediaHint = `${urlList.length} ${urlList.length === 1 ? "file" : "files"} added`;

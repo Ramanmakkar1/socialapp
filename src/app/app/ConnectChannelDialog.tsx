@@ -582,11 +582,11 @@ export default function ConnectChannelDialog({
               <p className={styles.connectLead}>Connect Bluesky with an app password.</p>
               <label className={styles.connectLabel}>
                 Handle
-                <input name="handle" required autoComplete="username" placeholder="yourname.bsky.social" className={styles.connectInput} />
+                <input name="handle" required autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="yourname.bsky.social" className={styles.connectInput} />
               </label>
               <label className={styles.connectLabel}>
                 App password
-                <input name="app_password" type="password" required autoComplete="off" placeholder="xxxx-xxxx-xxxx-xxxx" className={styles.connectInput} />
+                <input name="app_password" type="password" required autoComplete="new-password" placeholder="xxxx-xxxx-xxxx-xxxx" className={styles.connectInput} />
               </label>
               <p className={styles.connectFoot}>
                 Create one in Bluesky: <a href="https://bsky.app/settings/app-passwords" target="_blank" rel="noreferrer">Settings → Privacy and security → App passwords</a>. Don&apos;t use your main password.

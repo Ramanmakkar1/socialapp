@@ -40,7 +40,7 @@ export function errorText(body: unknown, status: number): string {
   const o = obj(body);
   const nested = obj(o.error);
   const errors = Array.isArray(o.errors) ? o.errors : [];
-  const first = errors.length > 0 ? (typeof errors[0] === "string" ? errors[0] : str(obj(errors[0]).message)) : "";
+  const first = errors.length > 0 ? (typeof errors[0] === "string" ? errors[0] : str(obj(errors[0]).message) || str(obj(errors[0]).detail) || str(obj(errors[0]).title)) : "";
   return (
     str(nested.message) ||
     str(o.error) ||

@@ -95,7 +95,8 @@ test("Tumblr: NPF text blocks per paragraph, images uploaded as multipart parts"
   assert.deepEqual(out, { ok: true, id: "123", url: "https://www.tumblr.com/myblog/123" });
   const form = calls[1].body as FormData;
   assert.ok(form.get("f0") instanceof Blob);
-  assert.equal(JSON.parse(await (form.get("json") as Blob).text()).state, "published");
+  // A string, not a Blob: a file part named "json" makes Tumblr answer 400.
+  assert.equal(JSON.parse(form.get("json") as string).state, "published");
 });
 
 test("WordPress.com: the token response names the site; posts go to /wp/v2/sites/<id>", async () => {

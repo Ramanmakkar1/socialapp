@@ -89,7 +89,8 @@ export async function publishToTumblr(input: PublishInput): Promise<PublishOutco
     if (!dl.ok) return dl;
     const content = tumblrContent(input.text, dl.files.map((f) => f.contentType));
     const form = new FormData();
-    form.set("json", new Blob([JSON.stringify({ content, state: "published" })], { type: "application/json" }));
+    // A plain field: a Blob gets filename="blob" and Tumblr then answers 400.
+    form.set("json", JSON.stringify({ content, state: "published" }));
     dl.files.forEach((file, i) => form.set(`f${i}`, blobOf(file), file.filename));
     body = form;
   }
