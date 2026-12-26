@@ -101,7 +101,8 @@ export function networks(a: ConnectAvailability): Network[] {
   return [
     { id: "instagram", name: "Instagram", sub: "Business, Creator, or Personal", icon: icon(Instagram), step: "instagram", status: a.instagram ? undefined : unavailableStatus("Instagram") },
     { id: "threads", name: "Threads", sub: "Profile", icon: icon(AtSign), href: "/api/threads/connect", status: off(a.threads, "Threads") },
-    { id: "linkedin", name: "LinkedIn", sub: "Page or Profile", icon: icon(LinkedInIcon), step: "linkedin", status: a.linkedin ? undefined : unavailableStatus("LinkedIn") },
+    // Until Pages are approved the profile is the only choice, so the card goes straight to LinkedIn.
+    { id: "linkedin", name: "LinkedIn", sub: a.linkedinPages ? "Page or Profile" : "Profile (Pages soon)", icon: icon(LinkedInIcon), ...(a.linkedinPages ? { step: "linkedin" as const } : { href: "/api/linkedin/connect" }), status: a.linkedin ? undefined : unavailableStatus("LinkedIn") },
     { id: "facebook", name: "Facebook", sub: "Page or Group", icon: icon(Facebook), step: "facebook", status: a.facebook ? undefined : unavailableStatus("Facebook") },
     { id: "bluesky", name: "Bluesky", sub: "Profile", icon: icon(BlueskyIcon), step: "bluesky", status: off(a.bluesky, "Bluesky") },
     { id: "youtube", name: "YouTube", sub: "Channel", icon: icon(Youtube), href: "/api/youtube/connect", status: off(a.youtube, "YouTube") },
@@ -611,9 +612,9 @@ export default function ConnectChannelDialog({
               <p className={styles.connectLead}>Which Mastodon server is your account on?</p>
               <label className={styles.connectLabel}>
                 Server
-                <input name="instance" required inputMode="url" autoCapitalize="none" placeholder="mastodon.social" className={styles.connectInput} />
+                <input name="instance" required inputMode="url" autoCapitalize="none" defaultValue="mastodon.social" placeholder="mastodon.social" className={styles.connectInput} />
               </label>
-              <p className={styles.connectFoot}>The part after the second @ in your handle, e.g. @you@<b>mastodon.social</b>. You&apos;ll approve Poskoo on your server next.</p>
+              <p className={styles.connectFoot}>Most accounts are on mastodon.social. On another server? Type the part after the second @ in your handle.</p>
               <button type="submit" className={styles.connectPrimary}>
                 <MastodonIcon width={16} height={16} aria-hidden="true" /> Continue
               </button>
