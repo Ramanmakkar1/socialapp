@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId } from "react";
+import NumberInput from "@/components/NumberInput";
 import { describeRepeatRule, MAX_REPEAT_COUNT, MAX_REPEAT_INTERVAL, nextOccurrenceAt, type RepeatEvery, type RepeatRule } from "@/lib/repeatPosts";
 
 const FIELD = "rounded-lg border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-2.5 py-2 text-sm text-[var(--poskoo-ink)] focus:border-[var(--poskoo-violet)] focus:outline-none";
@@ -37,8 +38,6 @@ export default function RepeatControl({ value, onChange, firstAt, timeZone, disa
     onChange({ ...value, until: null, count: null });
   }
 
-  const [countText, setCountText] = useState<string | null>(null);
-
   return (
     <div data-repeat-control>
       <label htmlFor={`${id}-every`} className="text-sm font-medium text-[var(--poskoo-ink)]">Repeat (optional)</label>
@@ -52,13 +51,12 @@ export default function RepeatControl({ value, onChange, firstAt, timeZone, disa
         {value && (
           <label className="flex items-center gap-2 text-sm text-[var(--poskoo-ink)]">
             <span>every</span>
-            <input
-              type="number"
+            <NumberInput
               min={1}
               max={MAX_REPEAT_INTERVAL}
               value={value.interval}
               disabled={disabled}
-              onChange={(e) => onChange({ ...value, interval: Math.min(Math.max(Math.round(Number(e.target.value) || 1), 1), MAX_REPEAT_INTERVAL) })}
+              onChange={(interval) => onChange({ ...value, interval })}
               aria-label={`Repeat every how many ${value.every}s`}
               className={`w-16 ${FIELD}`}
             />
@@ -86,18 +84,12 @@ export default function RepeatControl({ value, onChange, firstAt, timeZone, disa
           )}
           {ends === "count" && (
             <label className="flex items-center gap-2 text-sm text-[var(--poskoo-ink)]">
-              <input
-                type="number"
+              <NumberInput
                 min={2}
                 max={MAX_REPEAT_COUNT}
-                value={countText ?? String(value.count ?? 2)}
+                value={value.count ?? 2}
                 disabled={disabled}
-                onChange={(e) => {
-                  // Shown as typed ("1" on the way to "12"); the rule itself always holds an allowed number.
-                  setCountText(e.target.value);
-                  onChange({ ...value, count: Math.min(Math.max(Math.round(Number(e.target.value) || 2), 2), MAX_REPEAT_COUNT) });
-                }}
-                onBlur={() => setCountText(null)}
+                onChange={(count) => onChange({ ...value, count })}
                 aria-label="Number of posts in the repeat, the first one included"
                 className={`w-20 ${FIELD}`}
               />

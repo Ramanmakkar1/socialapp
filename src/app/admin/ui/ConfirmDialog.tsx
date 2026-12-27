@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useKeepTabInside } from "@/components/dialogKeys";
 import styles from "../admin.module.css";
 
 type ConfirmDialogProps = {
@@ -23,6 +24,8 @@ export default function ConfirmDialog(props: ConfirmDialogProps) {
 
 function DialogBody({ open, title, message, confirmLabel = "Confirm", requireText, action, onClose }: ConfirmDialogProps) {
   const [typed, setTyped] = useState("");
+  const panelRef = useRef<HTMLDivElement>(null);
+  useKeepTabInside(panelRef, open);
 
   useEffect(() => {
     if (!open) return;
@@ -39,7 +42,7 @@ function DialogBody({ open, title, message, confirmLabel = "Confirm", requireTex
 
   return (
     <div className={styles.overlay} role="presentation" onMouseDown={onClose}>
-      <div className={styles.dialog} role="dialog" aria-modal="true" aria-label={title} onMouseDown={(e) => e.stopPropagation()}>
+      <div ref={panelRef} className={styles.dialog} role="dialog" aria-modal="true" aria-label={title} onMouseDown={(e) => e.stopPropagation()}>
         <h3>{title}</h3>
         <p>{message}</p>
         <form

@@ -10,6 +10,7 @@ import type { MediaAssetView } from "@/lib/mediaLibrary";
 import { UploadCancelled, probeMediaFile, uploadWithProgress } from "@/lib/mediaUploadClient";
 import { validateMediaFile } from "@/lib/mediaUpload";
 import type { PlanName } from "@/lib/planLimits";
+import { useKeepTabInside } from "@/components/dialogKeys";
 import styles from "./media.module.css";
 
 type Kind = "all" | "image" | "video" | "gif";
@@ -341,6 +342,8 @@ function Details({
   onDelete: () => void;
   onAlt: (alt: string) => void;
 }) {
+  const panelRef = useRef<HTMLElement>(null);
+  useKeepTabInside(panelRef);
   const [alt, setAlt] = useState(asset.alt);
   const [saved, setSaved] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [copied, setCopied] = useState(false);
@@ -376,7 +379,7 @@ function Details({
 
   return (
     <div className={styles.backdrop} onClick={onClose}>
-      <aside className={styles.panel} role="dialog" aria-modal="true" aria-label={asset.name || "Media details"} onClick={(e) => e.stopPropagation()}>
+      <aside ref={panelRef} className={styles.panel} role="dialog" aria-modal="true" aria-label={asset.name || "Media details"} onClick={(e) => e.stopPropagation()}>
         <div className={styles.panelHead}>
           <strong className={styles.panelTitle}>{asset.name || (asset.kind === "video" ? "Video" : "Image")}</strong>
           <button type="button" className={styles.iconBtn} onClick={onClose} aria-label="Close"><X width={18} height={18} /></button>

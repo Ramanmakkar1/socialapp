@@ -9,6 +9,8 @@ import { PLATFORMS, type PlatformId } from "@/lib/platforms";
 import { validateMediaFile } from "@/lib/mediaUpload";
 import { uploadWithProgress } from "@/lib/mediaUploadClient";
 import type { PlanName } from "@/lib/planLimits";
+import { useKeepTabInside } from "@/components/dialogKeys";
+import NumberInput from "@/components/NumberInput";
 import styles from "./calendar.module.css";
 import { AI_SETTINGS_HREF } from "@/components/AiOffNote";
 
@@ -59,6 +61,8 @@ export default function CampaignDialog({
   const [created, setCreated] = useState<Created | null>(null);
   const [pending, startTransition] = useTransition();
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  useKeepTabInside(panelRef, open);
 
   useEffect(() => {
     if (!open) return;
@@ -149,7 +153,7 @@ export default function CampaignDialog({
         <Sparkles width={16} height={16} aria-hidden="true" /> <span>Campaign from brief</span>
       </button>
       <div className={styles.dialogBackdrop} hidden={!open} onMouseDown={(e) => { if (e.target === e.currentTarget && !pending) setOpen(false); }}>
-        <div role="dialog" aria-modal="true" aria-labelledby={`${ids}-title`} className={styles.dialogPanel} data-preview="off">
+        <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby={`${ids}-title`} className={styles.dialogPanel} data-preview="off">
           <div className={styles.dialogHead}>
             <h2 id={`${ids}-title`} ref={titleRef} tabIndex={-1} className={styles.dialogTitle}>Campaign from a brief</h2>
             <div className={styles.dialogTools}>
@@ -222,11 +226,11 @@ export default function CampaignDialog({
                     </div>
                     <div>
                       <label htmlFor={`${ids}-days`} className={label}>Days</label>
-                      <input id={`${ids}-days`} type="number" min={1} max={60} value={days} onChange={(e) => setDays(Number(e.target.value))} className={field} />
+                      <NumberInput id={`${ids}-days`} min={1} max={60} value={days} onChange={setDays} className={field} />
                     </div>
                     <div>
                       <label htmlFor={`${ids}-count`} className={label}>Posts</label>
-                      <input id={`${ids}-count`} type="number" min={1} max={14} value={postCount} onChange={(e) => setPostCount(Number(e.target.value))} className={field} />
+                      <NumberInput id={`${ids}-count`} min={1} max={14} value={postCount} onChange={setPostCount} className={field} />
                     </div>
                     <div>
                       <label htmlFor={`${ids}-tone`} className={label}>Tone</label>

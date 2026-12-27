@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Film, ImageIcon, Images, Search, X } from "lucide-react";
 
+import { useKeepTabInside } from "@/components/dialogKeys";
 import type { MediaAssetView } from "@/lib/mediaLibrary";
 
 /** Media-library picker for the composer: pick one or more files of the current workspace. */
@@ -17,6 +18,8 @@ export default function LibraryPicker({
   onPick: (assets: MediaAssetView[]) => void;
   onClose: () => void;
 }) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  useKeepTabInside(panelRef);
   const [items, setItems] = useState<MediaAssetView[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [q, setQ] = useState("");
@@ -57,6 +60,7 @@ export default function LibraryPicker({
   return (
     <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/35 p-0 sm:items-center sm:p-6" onClick={onClose}>
       <div
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-label="Add from media library"
