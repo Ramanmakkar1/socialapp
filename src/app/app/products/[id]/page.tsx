@@ -68,7 +68,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
       </section>
       <section className={styles.section} aria-labelledby="delete-heading">
         <h2 id="delete-heading" className={styles.sectionTitle}>Delete</h2>
-        <p className={ui.hint}>Past orders stay in Orders. To stop sales but keep the product, untick Active instead.</p>
+        <p className={ui.hint}>Past orders stay in Orders, but buyers can no longer open their download page, and Auto-DMs that send this buy link are paused. To stop sales but keep the product, untick Active instead.</p>
         <form action={deleteProductAction}>
           <input type="hidden" name="id" value={product.id} />
           <SubmitButton label="Delete product" pendingLabel="Deleting…" variant="line" size="sm" />

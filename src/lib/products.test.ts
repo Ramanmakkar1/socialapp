@@ -71,3 +71,18 @@ test("cardCheckoutSoon: card-routed products say 'coming soon' only while card p
   assert.equal(cardCheckoutSoon({ ...card, payout_country: null, stripe_account_id: "acct_1" }, false), true);
   assert.equal(cardCheckoutSoon({ ...card, payout_country: "BR" }, false), false);
 });
+
+test("deleting a product pauses the automations that send its buy link; a changed link detaches the product", async () => {
+  const { createFakePool, installFakePool } = await import("../test-utils/fakePool.ts");
+  const { deleteProduct, detachProductIfLinkChanged } = await import("./products.ts");
+  const { pool, calls } = createFakePool([{ match: /^(with gone as|update socialapp\.dm_rules r set product_id = null)/, reply: () => [{ id: "x" }] }]);
+  const restore = installFakePool(pool);
+  try {
+    assert.equal(await deleteProduct(product.user_id, product.id), true);
+    assert.equal(await detachProductIfLinkChanged(product.user_id, "rule-1"), true);
+  } finally {
+    restore();
+  }
+  assert.match(calls[0].sql, /set status='paused', link_url=null, updated_at=now\(\) from gone where r\.user_id=\$2 and r\.link_url like '%\/p\/' \|\| gone\.slug/);
+  assert.match(calls[1].sql, /coalesce\(r\.link_url, ''\) not like '%\/p\/' \|\| p\.slug/);
+});
