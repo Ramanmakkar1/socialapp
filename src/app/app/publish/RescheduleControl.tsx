@@ -1,11 +1,11 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import { reschedulePost } from "./rescheduleActions";
+import { reschedulePostAt } from "./rescheduleActions";
 import { Btn } from "@/components/ui/kit";
 import ui from "@/components/ui/ui.module.css";
 import styles from "./calendar.module.css";
-import { formatTime, utcDateForLocalDay, zonedParts } from "./calendarUtils";
+import { formatTime, movedToLocalDay, zonedParts } from "./calendarUtils";
 
 // Date picker for touch devices. Days are shown and picked in the browser's time zone (`tz`,
 // "" = UTC before hydration), the same zone the calendar grid uses; the post keeps its local time.
@@ -41,12 +41,12 @@ export default function RescheduleControl({ id, scheduledAt, caption, tz = "", o
           setError(null);
           startTransition(async () => {
             try {
-              const result = await reschedulePost(id, utcDateForLocalDay(scheduledAt, date, tz));
+              const result = await reschedulePostAt(id, movedToLocalDay(scheduledAt, date, tz));
               if (!result.ok) {
                 setError(result.error ?? "Could not move post. Please try again.");
                 return;
               }
-              // reschedulePost revalidates the calendar, so the moved post is already on screen here.
+              // reschedulePostAt revalidates the calendar, so the moved post is already on screen here.
               onMoved?.();
             } catch {
               setError("Could not move post. Please try again.");

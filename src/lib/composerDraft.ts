@@ -1,7 +1,6 @@
 // Pure helpers for the post composer: draft -> initial state, and the exact schedule instant.
 // No React, no DB: safe to unit test.
 import { PLATFORM_IDS, type PlatformId } from "@/lib/platforms";
-import { EXTRA_NETWORK_IDS } from "@/lib/networks/tokenNetworks";
 import { parseRepeatRule, type RepeatRule } from "@/lib/repeatPosts";
 import { parseThread, type ThreadPart } from "@/lib/threadParts";
 
@@ -31,6 +30,8 @@ export type ComposerDraftInitial = {
   repeat?: unknown;
   /** Per-post link shortening (scheduled_posts.shorten_links): null = follow the Settings default. */
   shortenLinks?: boolean | null;
+  /** YouTube title / tags / privacy / Shorts / made for kids (post_targets.yt_metadata). */
+  youtube?: unknown;
 };
 
 export type ComposerState = {
@@ -48,10 +49,6 @@ export type ComposerState = {
   repeat: RepeatRule | null;
   shortenLinks: boolean | null;
 };
-
-/** Networks added 2026-11-11: restored from a draft like YouTube (enabled + custom caption). */
-const NEW_NETWORKS: PlatformId[] = ["tiktok", "bluesky", "mastodon", "linkedin", "pinterest", "x", "gbp", "ig_personal", "fb_group", ...EXTRA_NETWORK_IDS];
-const LIVE: PlatformId[] = ["instagram", "youtube", ...NEW_NETWORKS];
 
 function fill<T>(value: T, over: Partial<Record<PlatformId, T>> = {}): Record<PlatformId, T> {
   const out = {} as Record<PlatformId, T>;
@@ -85,20 +82,20 @@ export function blankComposerState(): ComposerState {
 export function composerStateFromDraft(draft?: ComposerDraftInitial | null): ComposerState {
   if (!draft) return blankComposerState();
   const overrides = draft.overrides ?? {};
-  const hasOverride = (p: PlatformId) => LIVE.includes(p) && Object.prototype.hasOwnProperty.call(overrides, p);
+  const hasOverride = (p: PlatformId) => Object.prototype.hasOwnProperty.call(overrides, p);
   return {
     draftId: draft.id,
     mainCaption: draft.caption ?? "",
     firstComment: draft.firstComment ?? "",
     tags: [...(draft.tags ?? [])],
-    // A draft saved with no platform (or only "coming soon" ones) still opens with Instagram on.
+    // Every saved network is restored: saving rewrites the targets, so one left out here is lost.
+    // A draft saved with no platform still opens with Instagram on.
     enabled: fill(false, {
-      instagram: draft.platforms.includes("instagram") || draft.platforms.length === 0,
-      youtube: draft.platforms.includes("youtube"),
-      ...Object.fromEntries(NEW_NETWORKS.map((p) => [p, draft.platforms.includes(p)])),
+      ...Object.fromEntries(PLATFORM_IDS.map((p) => [p, draft.platforms.includes(p)])),
+      ...(draft.platforms.length === 0 ? { instagram: true } : {}),
     }),
-    customize: fill(false, Object.fromEntries(LIVE.map((p) => [p, hasOverride(p)]))),
-    customCaption: fill("", Object.fromEntries(LIVE.map((p) => [p, overrides[p] ?? ""]))),
+    customize: fill(false, Object.fromEntries(PLATFORM_IDS.map((p) => [p, hasOverride(p)]))),
+    customCaption: fill("", Object.fromEntries(PLATFORM_IDS.map((p) => [p, overrides[p] ?? ""]))),
     mediaUrls: draft.mediaUrls.length ? [...draft.mediaUrls] : [""],
     igFormat: draft.igFormat === "story" ? "story" : "feed",
     selectedRuleId: draft.dmRuleId ?? "",
@@ -106,6 +103,30 @@ export function composerStateFromDraft(draft?: ComposerDraftInitial | null): Com
     thread: parseThread(draft.thread),
     repeat: parseRepeatRule(draft.repeat),
     shortenLinks: typeof draft.shortenLinks === "boolean" ? draft.shortenLinks : null,
+  };
+}
+
+/** A network that is not connected (any more) can't be switched on, but one a saved post still has can be switched off. */
+export function canToggleNetwork(connected: boolean, on: boolean): boolean {
+  return connected || on;
+}
+
+/** Threads publishes one image (src/lib/publisher.ts): said before saving when a post has more. */
+export function threadsImageWarning(threadsOn: boolean, mediaCount: number): string | null {
+  return threadsOn && mediaCount > 1 ? "Threads gets only the first image of this post." : null;
+}
+
+export type YouTubeFields = { title: string; tags: string; privacy: "public" | "unlisted" | "private"; shorts: boolean; madeForKids: boolean | null };
+
+/** The composer's YouTube fields from a saved post (a new post starts empty and public). */
+export function youtubeFieldsFromDraft(raw: unknown): YouTubeFields {
+  const o = (typeof raw === "object" && raw !== null ? raw : {}) as Record<string, unknown>;
+  return {
+    title: typeof o.title === "string" ? o.title : "",
+    tags: Array.isArray(o.tags) ? o.tags.filter((t): t is string => typeof t === "string").join(", ") : "",
+    privacy: o.privacy === "unlisted" || o.privacy === "private" ? o.privacy : "public",
+    shorts: o.shorts === true,
+    madeForKids: typeof o.madeForKids === "boolean" ? o.madeForKids : null,
   };
 }
 

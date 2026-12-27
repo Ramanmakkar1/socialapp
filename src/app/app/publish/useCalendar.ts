@@ -3,13 +3,13 @@
 import { useCallback, useEffect, useOptimistic, useState, useTransition } from "react";
 import type { DragEvent } from "react";
 import { useSearchParams } from "next/navigation";
-import { reschedulePost, reschedulePostAt } from "./rescheduleActions";
+import { reschedulePostAt } from "./rescheduleActions";
 import { movedToLocalDay, withMovedPost, type CalendarPost } from "./calendarUtils";
 import { movedToSlot, slotId } from "./weekGrid";
 import { isValidTimeZone } from "@/lib/postingSchedule";
 
 // Shared state for the week and month calendars: browser time zone, drag-and-drop
-// rescheduling (through the guarded reschedulePost action) and the open post popover.
+// rescheduling (through the guarded reschedulePostAt action) and the open post popover.
 // A dropped post moves at once (optimistic); the action's revalidatePath brings the saved state, and a
 // failed move snaps back when the transition ends.
 // `userTz` = the calendar time zone saved in Settings → Preferences (null = follow the browser).
@@ -61,7 +61,7 @@ export function useCalendar(serverPosts: CalendarPost[], userTz?: string | null)
         startTransition(async () => {
           movePost({ id, at });
           try {
-            const res = hour === undefined ? await reschedulePost(id, at.slice(0, 10)) : await reschedulePostAt(id, at);
+            const res = await reschedulePostAt(id, at);
             if (!res.ok) setError(res.error ?? "Could not move post.");
           } catch {
             setError("Could not move post. Please try again.");

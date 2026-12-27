@@ -122,6 +122,7 @@ type DraftRow = Omit<ComposerDraftInitial, "scheduledAt" | "firstComment" | "med
   thread: unknown;
   repeat_rule: unknown;
   shorten_links: boolean | null;
+  youtube: unknown;
 };
 
 // The week grid starts on the workspace's week start (Settings → Preferences): 0 = Sunday, 1 = Monday.
@@ -231,6 +232,7 @@ export default async function CalendarPage({
   // TikTok, Bluesky, Mastodon, LinkedIn, Pinterest, X: connected + per-account composer data.
   const networkReady: Partial<Record<string, boolean>> = {};
   const captionMaxOverrides: Partial<Record<string, number>> = {};
+  const mastodonMaxByAccount: Record<string, number> = {};
   const networkData: NetworkPanelData = {};
   let hasTags = false;
   let accountNames: AccountNames = {};
@@ -275,6 +277,7 @@ export default async function CalendarPage({
            to_jsonb(p)->'thread' as thread, to_jsonb(p)->'repeat_rule' as repeat_rule, (to_jsonb(p)->>'shorten_links')::boolean as shorten_links,
            coalesce(array_agg(distinct t.platform) filter (where t.platform is not null), '{}') as platforms,
            coalesce(jsonb_object_agg(t.platform, t.caption_override) filter (where t.caption_override is not null), '{}'::jsonb) as overrides,
+           (select yt_metadata from post_targets where post_id = p.id and platform = 'youtube' limit 1) as youtube,
            (select coalesce(jsonb_object_agg(x.platform, x.ids), '{}'::jsonb) from (
               select platform, jsonb_agg(coalesce(social_account_id, youtube_channel_id)) as ids from post_targets
               where post_id = p.id and account_locked and coalesce(social_account_id, youtube_channel_id) is not null group by platform
@@ -300,7 +303,7 @@ export default async function CalendarPage({
               dmRuleId: row.dm_rule_id, igFormat: row.ig_format,
               status: row.status,
               accounts: row.accounts ?? {},
-              thread: row.thread, repeat: row.repeat_rule, shortenLinks: row.shorten_links,
+              thread: row.thread, repeat: row.repeat_rule, shortenLinks: row.shorten_links, youtube: row.youtube,
             };
             draftFailed = false;
           }
@@ -378,11 +381,12 @@ export default async function CalendarPage({
       youtubeReady = false;
     }
     try {
-      const netRows = await query<{ platform: string; meta: Record<string, unknown> | null }>(
-        "select platform, meta from socialapp.social_accounts where user_id=$1 and status='active' and access_token_enc is not null and platform = any($2::text[]) order by created_at",
+      const netRows = await query<{ id: string; platform: string; meta: Record<string, unknown> | null }>(
+        "select id, platform, meta from socialapp.social_accounts where user_id=$1 and status='active' and access_token_enc is not null and platform = any($2::text[]) order by created_at",
         [user.id, NETWORK_IDS],
       );
       for (const r of netRows) {
+        if (r.platform === "mastodon" && Number(r.meta?.maxChars) > 0) mastodonMaxByAccount[r.id] = Number(r.meta?.maxChars);
         if (networkReady[r.platform]) continue;
         networkReady[r.platform] = true;
         const meta = r.meta ?? {};
@@ -632,7 +636,7 @@ export default async function CalendarPage({
         </section>
       ) : (
         <ComposerDialog title={initialIdea ? "Create post from idea" : initialDraft ? (initialDraft.status === "scheduled" ? "Edit scheduled post" : "Edit draft") : "Create post"}>
-          <Composer key={initialIdea ? `idea-${initialIdea.id}` : (initialDraft?.id ?? "new")} rules={rules} bestHoursUtc={bestHoursUtc} initialDraft={initialDraft} initialIdea={initialIdea} facebookReady={facebookReady} threadsReady={threadsReady} schedulePlatforms={schedulePlatforms} youtubeReady={youtubeReady} scheduledUsage={scheduledUsage} accountNames={previewAccountNames} networkReady={networkReady} captionMaxOverrides={captionMaxOverrides} networkData={networkData} mediaPlan={mediaPlan} accountChoices={accountChoices} needsApproval={wctx?.needsApproval ?? false} threadNetworks={threadNetworks} shortenLinksDefault={shortenLinksDefault} />
+          <Composer key={initialIdea ? `idea-${initialIdea.id}` : (initialDraft?.id ?? "new")} rules={rules} bestHoursUtc={bestHoursUtc} initialDraft={initialDraft} initialIdea={initialIdea} facebookReady={facebookReady} threadsReady={threadsReady} schedulePlatforms={schedulePlatforms} youtubeReady={youtubeReady} scheduledUsage={scheduledUsage} accountNames={previewAccountNames} networkReady={networkReady} captionMaxOverrides={captionMaxOverrides} mastodonMaxByAccount={mastodonMaxByAccount} networkData={networkData} mediaPlan={mediaPlan} accountChoices={accountChoices} needsApproval={wctx?.needsApproval ?? false} threadNetworks={threadNetworks} shortenLinksDefault={shortenLinksDefault} />
         </ComposerDialog>
       )}
       {view === "month" ? (

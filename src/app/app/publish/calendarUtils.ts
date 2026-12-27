@@ -3,7 +3,7 @@ import { AtSign, Facebook, Instagram, Youtube } from "lucide-react";
 import { NEW_NETWORK_ICON } from "@/components/brandIcons";
 import { engagementRate } from "@/lib/engagementRate";
 import { EXTRA_NETWORK_LABEL } from "@/lib/networks/tokenNetworks";
-import type { PostKind } from "./weekGrid";
+import { slotOf, zonedInstant, type PostKind } from "./weekGrid";
 
 export type CalendarPost = {
   id: string;
@@ -101,21 +101,10 @@ export function addDays(key: string, n: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-/**
- * The UTC date to send to reschedulePost() so a post lands on `targetKey` in `tz`.
- * reschedulePost keeps the UTC time of day, so this picks the UTC date of
- * "targetKey at the post's current local time".
- */
-export function utcDateForLocalDay(scheduledAt: Date | string, targetKey: string, tz: string): string {
-  return movedToLocalDay(scheduledAt, targetKey, tz).slice(0, 10);
-}
-
-/** The post's new time (ISO) after moving it to local day `targetKey`, keeping its time of day: what the calendar shows optimistically. */
+/** The post's new time (ISO) after moving it to local day `targetKey`, keeping its local time of day (also across a daylight-saving change). */
 export function movedToLocalDay(scheduledAt: Date | string, targetKey: string, tz: string): string {
-  const at = new Date(scheduledAt);
-  const fromKey = zonedParts(at, tz).key;
-  const diff = Math.round((Date.parse(`${targetKey}T00:00:00Z`) - Date.parse(`${fromKey}T00:00:00Z`)) / 86_400_000);
-  return new Date(at.getTime() + diff * 86_400_000).toISOString();
+  const { hour, minute } = slotOf(scheduledAt, tz);
+  return zonedInstant(targetKey, hour, minute, tz);
 }
 
 /** Same list with one post moved to a new time (optimistic drag-and-drop / reschedule). */

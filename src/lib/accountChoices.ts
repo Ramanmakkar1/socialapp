@@ -63,6 +63,28 @@ export function initialPicks(choices: AccountChoices, saved: Partial<Record<stri
 }
 
 /**
+ * Saved picks the composer cannot show as they are: an account of the post is not among the connected
+ * ones any more, or its network has no picker (a single account). They are sent back unchanged until the
+ * user picks again, so the server names the account that needs reconnecting instead of the post quietly
+ * moving to another account.
+ */
+export function heldPicks(choices: AccountChoices, saved: Partial<Record<string, string[]>> | undefined): Record<string, string[]> {
+  const held: Record<string, string[]> = {};
+  for (const [platform, ids] of Object.entries(saved ?? {})) {
+    if (!ids?.length) continue;
+    const list = choices[platform];
+    if (!list?.length || ids.some((id) => !list.some((c) => c.id === id))) held[platform] = ids;
+  }
+  return held;
+}
+
+/** The caption limit for the picked accounts: the strictest of theirs; undefined when none is known. */
+export function pickedCaptionMax(ids: string[] | undefined, maxByAccount: Record<string, number>): number | undefined {
+  const known = (ids ?? []).map((id) => maxByAccount[id]).filter((n) => n > 0);
+  return known.length > 0 ? Math.min(...known) : undefined;
+}
+
+/**
  * A picker list grouped by customer, for the composer: accounts without a customer first, then each
  * customer A-Z. Order inside a group is kept (oldest first), so list[0] stays the default pick.
  */
