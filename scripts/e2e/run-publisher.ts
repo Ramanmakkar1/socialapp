@@ -208,7 +208,7 @@ async function safety(list: Target[]): Promise<string[]> {
   // 2. Simulated crash: targets stuck in 'publishing' > 20 min are failed, never sent again.
   {
     const userId = await seed(real, "e2e-crash");
-    await pool.query(`update socialapp.scheduled_posts set status='publishing', updated_at=now() - interval '30 minutes' where user_id=$1`, [userId]);
+    await pool.query(`update socialapp.scheduled_posts set status='publishing', updated_at=now() - interval '50 minutes' where user_id=$1`, [userId]);
     await pool.query(`update socialapp.post_targets t set status='publishing' from socialapp.scheduled_posts p where p.id=t.post_id and p.user_id=$1`, [userId]);
     const s = seam("ok");
     const res = await publishDuePosts(100, s.opts);

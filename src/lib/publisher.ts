@@ -7,7 +7,7 @@ import { canPublishToFacebook, publishToFacebookPage } from "@/lib/facebookPubli
 import { RECONNECT_MESSAGE, publishToThreads } from "@/lib/threadsPublish";
 import { YouTubeAuthError, refreshYouTubeToken } from "@/lib/youtubeAuth";
 import { downloadMedia, isNetworkId } from "@/lib/networks/common";
-import { publishNetworkTargets, type ClaimedNetworkRow, type NetworkPublishDeps } from "@/lib/networks/publish";
+import { forceRefreshAccount, publishNetworkTargets, type ClaimedNetworkRow, type NetworkPublishDeps } from "@/lib/networks/publish";
 import { NETWORKS } from "@/lib/networks/registry";
 import { publishDueFollowups } from "@/lib/postChain";
 import { captionForTarget } from "@/lib/captionLinks";
@@ -1300,6 +1300,8 @@ export async function publishDuePosts(limit = 20, opts: PublishSeam = {}): Promi
     claim: (n, platform) => claimDueTargets(n, platform) as Promise<ClaimedNetworkRow[]>,
     markFailed: markTargetFailed,
     refreshPostStatus,
+    // An injected (test) fetch must cover the token refresh too, or a "mocked" run calls the real networks.
+    ...(opts.fetchImpl ? { forceRefresh: (account) => forceRefreshAccount(account, opts.fetchImpl) } : {}),
     publish:
       opts.publish ??
       (opts.fetchImpl || opts.sleep

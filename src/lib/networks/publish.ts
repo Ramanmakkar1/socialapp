@@ -1,7 +1,7 @@
 // Server only: the publish worker loop for the new networks. publisher.ts claims due targets per
 // platform and hands them here with its helpers, so claiming / status rules stay in one place.
 import { getPool } from "@/lib/db";
-import { NETWORK_IDS, NETWORK_LABEL, NetworkAuthError, mediaItems, obj, type NetAccount, type NetworkId, type PublishOutcome } from "@/lib/networks/common";
+import { NETWORK_IDS, NETWORK_LABEL, NetworkAuthError, mediaItems, obj, type Fetch, type NetAccount, type NetworkId, type PublishOutcome } from "@/lib/networks/common";
 import { NETWORKS } from "@/lib/networks/registry";
 import { holdTargetMedia } from "@/lib/mediaLifecycle";
 import { expiresWithin, loadActiveAccount, loadUserAccount, markAccountExpired, refreshUnderLock, turnedOffReason } from "@/lib/networks/store";
@@ -63,10 +63,18 @@ export async function ensureFreshAccount(account: NetAccount): Promise<NetAccoun
 }
 
 /** Refresh now, whatever the stored expiry says (the network just rejected the token). */
-export async function forceRefreshAccount(account: NetAccount): Promise<NetAccount> {
+export async function forceRefreshAccount(account: NetAccount, fetchImpl?: Fetch): Promise<NetAccount> {
   const adapter = NETWORKS[account.platform];
   if (!adapter.refresh) throw new NetworkAuthError("no_refresh", "this network has no token refresh", true);
-  return refreshUnderLock(account.id, () => true, (a) => adapter.refresh!(a));
+  return refreshUnderLock(account.id, () => true, (a) => adapter.refresh!(a, fetchImpl));
+}
+
+/**
+ * The network answered the refresh and said no (a 4xx other than "slow down"), so trying again later will not
+ * help. No answer, a 5xx and a rate limit are outages.
+ */
+function refreshRefused(err: NetworkAuthError): boolean {
+  return err.tokenDead || /\((?!408|429)4\d\d\)/.test(err.message);
 }
 
 async function defaultMarkPublished(targetId: string, externalId: string, accountId: string, replyRef?: { id: string; meta?: Record<string, unknown> }): Promise<void> {
@@ -168,7 +176,7 @@ export async function publishNetworkTargets(limit: number, deps: NetworkPublishD
             try {
               refreshed = await forceRefresh(account);
             } catch (err) {
-              if (err instanceof NetworkAuthError && !err.tokenDead) {
+              if (err instanceof NetworkAuthError && !refreshRefused(err)) {
                 // The network could not refresh right now: the account is fine, try the post again later.
                 await deps.markFailed(row.id, row.post_id, `${label}: could not refresh access. Poskoo will try again.`, token, { kind: "retry", raw: err.message, attempts: row.attempt_count ?? 0 });
                 result.failed += 1;

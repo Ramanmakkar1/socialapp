@@ -67,7 +67,7 @@ How it works: `seed.ts` creates the e2e user on the Agency plan, one fake connec
 
 1. Three overlapping `publishDuePosts` runs: the runs' publish counts add up to the number of targets, every
    target is published, and no caption-carrying request appears more often than in a single run.
-2. Simulated crash: targets left in `publishing` for 30 minutes are failed by the stuck recovery with zero
+2. Simulated crash: targets left in `publishing` for 50 minutes are failed by the stuck recovery with zero
    network requests; a second recovery touches nothing; a claim younger than 20 minutes is left alone.
 3. Published targets are not claimed again, even with the post back in `scheduled` and a stale `next_retry_at`.
 4. Retry (`retryFailedPost`) on a published post is refused and sends nothing.

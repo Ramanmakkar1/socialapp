@@ -147,6 +147,21 @@ test("publish loop: a refresh the network can't do right now is retried later an
   assert.equal(h.failed[0].info?.attempts, 0);
 });
 
+test("publish loop: a refresh the network refuses asks for a reconnect instead of retrying", async () => {
+  for (const message of ["X token request failed (401) unauthorized_client", "Google token request failed (400) invalid_request"]) {
+    const h = harness([row({ id: "t1" })]);
+    await publishNetworkTargets(10, {
+      ...h.deps,
+      loadAccount: async () => ({ ...acct(), platform: "bluesky" as const }),
+      ensureFresh: async (a) => a,
+      forceRefresh: async () => { throw new NetworkAuthError("refresh_failed", message); },
+      publish: async () => ({ ok: false, error: "post failed: expired", tokenDead: true, status: 401 }),
+    }, ["bluesky"]);
+    assert.equal(h.expired.length, 1, message);
+    assert.notEqual(h.failed[0].info?.kind, "retry", message);
+  }
+});
+
 test("publish loop: a picked account is loaded by id; a removed picked account fails without posting elsewhere", async () => {
   const h = harness([row({ id: "t1", social_account_id: "acc-2", account_locked: true }), row({ id: "t2", social_account_id: null, account_locked: true })]);
   const asked: (string | null | undefined)[] = [];
