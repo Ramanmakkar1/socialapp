@@ -43,7 +43,7 @@ export type FeedFormState = { error: string | null };
 /** Adds a feed, or saves changes when the form carries a feed_id. Redirects on success. */
 export async function saveFeedAction(_prev: FeedFormState, formData: FormData): Promise<FeedFormState> {
   const user = await requireWorkspaceUser("admin");
-  if (!isDbConfigured()) return { error: "Auto Post is available once the database is set up on this server." };
+  if (!isDbConfigured()) return { error: "Auto post is available once the database is set up on this server." };
   const text = (name: string) => {
     const v = formData.get(name);
     return typeof v === "string" ? v : "";

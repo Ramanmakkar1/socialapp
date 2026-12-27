@@ -624,7 +624,7 @@ describe("settings", () => {
     world({ extra: [...base, { match: /select count\(\*\)::int as n from socialapp\.autopost_feeds/, reply: () => [{ n: 1 }] }] });
     const { fetchImpl, calls } = okFetch();
     const r = await createAutoPostFeed(OWNER, form, { fetchImpl });
-    assert.match(r.ok ? "" : r.error, /The Free plan includes 1 Auto Post feed and it is in use/);
+    assert.match(r.ok ? "" : r.error, /The Free plan includes 1 Auto post feed and it is in use/);
     assert.equal(calls.length, 0);
   });
 

@@ -58,7 +58,7 @@ function isMissingSchema(err: unknown): boolean {
   return code === "42P01" || code === "42703";
 }
 
-const NOT_READY = "Auto Post is still being set up on this server. Please try again in a few minutes.";
+const NOT_READY = "Auto post is still being set up on this server. Please try again in a few minutes.";
 
 export type AutoPostDeps = {
   /** Must be SSRF-safe. Defaults to netGuard's safeFetch with at most 3 redirects. */
