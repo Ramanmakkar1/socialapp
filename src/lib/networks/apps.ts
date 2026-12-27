@@ -243,7 +243,7 @@ export const isTwitchConfigured = () => twitchConfig().clientId !== "" && twitch
 
 export function twitchAuthorizeUrl(state: string): string {
   const c = twitchConfig();
-  const p = new URLSearchParams({ response_type: "code", client_id: c.clientId, redirect_uri: c.redirectUri, scope: TWITCH_SCOPES.join(" "), state });
+  const p = new URLSearchParams({ response_type: "code", client_id: c.clientId, redirect_uri: c.redirectUri, scope: TWITCH_SCOPES.join(" "), state, force_verify: "true" });
   return `https://id.twitch.tv/oauth2/authorize?${p.toString()}`;
 }
 

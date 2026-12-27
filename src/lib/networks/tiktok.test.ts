@@ -57,6 +57,7 @@ test("authorize URL: web Login Kit v2 with the three scopes, our callback and st
   assert.equal(url.searchParams.get("response_type"), "code");
   assert.equal(url.searchParams.get("redirect_uri"), `${SITE}/api/tiktok/callback`);
   assert.equal(url.searchParams.get("state"), "st4te");
+  assert.equal(url.searchParams.get("disable_auto_auth"), "1");
 });
 
 test("code exchange posts the form to /v2/oauth/token/ and returns tokens + lifetimes", async () => {

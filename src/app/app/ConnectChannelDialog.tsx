@@ -389,6 +389,9 @@ export default function ConnectChannelDialog({
                   </li>
                 ))}
               </ul>
+              <p className={styles.connectFoot}>
+                Adding a different account? LinkedIn, Threads, Facebook, X and Pinterest use the account you&apos;re signed in to in this browser, so switch there first. The others let you choose while connecting.
+              </p>
               <details className={cc.more}>
                 <summary className={cc.moreSummary}>
                   <span>Chat, blogs and self-hosted</span>

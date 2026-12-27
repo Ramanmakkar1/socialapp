@@ -85,6 +85,7 @@ export function mastodonAuthorizeUrl(instance: string, clientId: string, state: 
     state,
     code_challenge: pkceS256(verifier),
     code_challenge_method: "S256",
+    force_login: "true", // lets a second account on the same server be connected
   });
   return `https://${instance}/oauth/authorize?${params.toString()}`;
 }

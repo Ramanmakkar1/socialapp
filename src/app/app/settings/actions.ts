@@ -9,6 +9,7 @@ import { endSession } from "@/lib/auth";
 import { requireOwnWorkspaceUser, requireWorkspaceUser } from "@/lib/workspace";
 import { isDbConfigured, query } from "@/lib/db";
 import { defaultSchedulesToSeed, isValidTimeZone, SCHEDULABLE_PLATFORMS } from "@/lib/postingSchedule";
+import { revokeNetworkAccess } from "@/lib/networks/revoke";
 import { disconnectYouTubeChannel } from "@/lib/youtubeAccounts";
 import { normalizeWeekStart, parseTimezoneInput, saveUserPrefs } from "@/lib/userPrefs";
 import {
@@ -70,6 +71,7 @@ export async function disconnectAccountAction(formData: FormData): Promise<void>
       [accountId, user.id]
     );
     if (owned.length === 0) return;
+    await revokeNetworkAccess(owned[0].id);
     await disconnectAccounts([owned[0].id]);
   } catch (err) {
     console.error("disconnectAccountAction failed for account", accountId, err instanceof Error ? err.message : err);
@@ -91,6 +93,7 @@ export async function deleteChannelAction(formData: FormData): Promise<void> {
       [accountId, user.id]
     );
     if (owned.length === 0) return;
+    await revokeNetworkAccess(owned[0].id);
     await deleteAccountData([owned[0].id]);
   } catch (err) {
     console.error("deleteChannelAction failed for account", accountId, err instanceof Error ? err.message : err);

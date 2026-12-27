@@ -6,6 +6,7 @@ import SubmitButton from "@/components/ui/SubmitButton";
 import { BtnLink } from "@/components/ui/kit";
 import { ALL_DAYS, DAY_LABELS, DEFAULT_SCHEDULE_DAYS, DEFAULT_SCHEDULE_TIMES, TIMEZONES } from "@/lib/postingSchedule";
 import { renameChannelAction, saveChannelSlotsAction, setCustomerAction, toggleChannelAction, type PrefsState } from "../actions";
+import ConfirmAction from "../../settings/ConfirmAction";
 import { deleteChannelAction } from "../../settings/actions";
 import p from "../channelPrefs.module.css";
 import s from "../../settings/settings.module.css";
@@ -168,10 +169,7 @@ export default function ChannelPreferences(props: ChannelPrefsProps) {
             </form>
             {props.leadsHref && <BtnLink href={props.leadsHref} variant="line" size="sm">Leads</BtnLink>}
             {!ro && isSocial && props.connected && (
-              <form action={deleteChannelAction}>
-                <input type="hidden" name="account_id" value={props.channelId} />
-                <SubmitButton label="Delete" pendingLabel="Deleting…" variant="ghost" size="sm" />
-              </form>
+              <ConfirmAction action={deleteChannelAction} accountId={props.channelId} label="Delete" pendingLabel="Deleting…" title={`Delete ${props.displayName ?? props.originalName}?`} text="This removes the channel from Poskoo along with its scheduled posts, history and contacts. It can't be undone. Posts already published stay on the network." />
             )}
           </div>
         </div>

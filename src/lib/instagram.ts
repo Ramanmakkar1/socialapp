@@ -30,6 +30,7 @@ export function authorizeUrl(state: string): string {
     response_type: "code",
     scope: IG_SCOPES.join(","),
     state,
+    force_reauth: "true", // ask which account, even with an open Instagram session
   });
   return `https://www.instagram.com/oauth/authorize?${params.toString()}`;
 }

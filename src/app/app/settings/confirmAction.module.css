@@ -1,0 +1,19 @@
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: min(420px, calc(100vw - 32px));
+  height: fit-content;
+  margin: auto;
+  border: 0;
+  border-radius: 20px;
+  background: var(--poskoo-card);
+  padding: 0;
+  color: var(--poskoo-ink);
+  text-align: left;
+  box-shadow: 0 30px 80px -30px rgba(30, 22, 49, .6);
+}
+.dialog::backdrop { background: rgba(30, 22, 49, .45); }
+.inner { padding: 22px; }
+.title { margin: 0 0 8px; font-size: 1.15rem; letter-spacing: -.01em; }
+.text { margin: 0; color: var(--poskoo-muted); font-size: .92rem; line-height: 1.55; }
+.actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }

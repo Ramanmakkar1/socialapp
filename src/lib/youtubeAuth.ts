@@ -71,7 +71,7 @@ export function youtubeAuthorizeUrl(flow: YouTubeFlow): string {
     code_challenge: pkceChallenge(flow.verifier),
     code_challenge_method: "S256",
     access_type: "offline",
-    prompt: "consent",
+    prompt: "select_account consent",
   });
   return `${AUTH_URL}?${params.toString()}`;
 }

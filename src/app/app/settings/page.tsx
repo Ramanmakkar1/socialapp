@@ -23,6 +23,7 @@ import { PLAN_MEDIA_LIMITS, formatBytes, libraryStorageLabel } from "@/lib/media
 import { isYouTubeConfigured } from "@/lib/youtubeAuth";
 import { connectHref, networkAvailability } from "@/lib/networks/registry";
 import { isNetworkId } from "@/lib/networks/common";
+import ConfirmAction from "./ConfirmAction";
 import { createApiKeyAction, deleteMyAccountAction, disconnectAccountAction, disconnectYouTubeAction, revokeApiKeyAction, saveAiReplySettings, saveBrandVoice } from "./actions";
 import AccountProfile from "./AccountProfile";
 import AiReplyPreview from "./AiReplyPreview";
@@ -397,10 +398,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                         <span className={fbOk ? `${ui.pill} ${ui.pillMint}` : `${ui.pill} ${ui.pillPeach}`}>{fbOk ? "Connected" : fbCan ? "Reconnect needed" : "Not posting"}</span>
                         {!fbOk && fbCan && <BtnA href="/api/instagram/connect" size="sm" variant="line">Reconnect</BtnA>}
                         {a.status !== "disconnected" && (
-                          <form action={disconnectAccountAction}>
-                            <input type="hidden" name="account_id" value={a.id} />
-                            <SubmitButton label="Disconnect" pendingLabel="Disconnecting…" variant="ghost" size="sm" />
-                          </form>
+                          <ConfirmAction action={disconnectAccountAction} accountId={a.id} label="Disconnect" pendingLabel="Disconnecting…" title={`Disconnect ${a.page_name ?? "your Facebook Page"}?`} text="Scheduled posts for this channel won't publish until you connect it again. Your post history stays." />
                         )}
                       </div>
                       {!fbOk && (
@@ -432,10 +430,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                         <BtnA href={connectHref(a.platform)} size="sm" variant="line">Reconnect</BtnA>
                       )}
                       {a.status !== "disconnected" && (
-                        <form action={disconnectAccountAction}>
-                          <input type="hidden" name="account_id" value={a.id} />
-                          <SubmitButton label="Disconnect" pendingLabel="Disconnecting…" variant="ghost" size="sm" />
-                        </form>
+                        <ConfirmAction action={disconnectAccountAction} accountId={a.id} label="Disconnect" pendingLabel="Disconnecting…" title={`Disconnect ${a.username ? `@${a.username}` : (a.page_name ?? `your ${platformLabel(a.platform)} account`)}?`} text="Scheduled posts for this channel won't publish until you connect it again. Your post history stays." />
                       )}
                     </div>
                     {state === "ok" && (a.page_name || a.token_expires_at) ? (
@@ -488,9 +483,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                   {youtubeChannel.status === "active" ? (
                     <>
                       <span className={`${ui.pill} ${ui.pillMint}`}>Connected</span>
-                      <form action={disconnectYouTubeAction}>
-                        <SubmitButton label="Disconnect" pendingLabel="Disconnecting…" variant="ghost" size="sm" />
-                      </form>
+                      <ConfirmAction action={disconnectYouTubeAction} label="Disconnect" pendingLabel="Disconnecting…" title="Disconnect your YouTube channel?" text="Scheduled videos won't upload until you connect it again. Videos already on YouTube stay there." />
                     </>
                   ) : youtubeReady ? (
                     <>

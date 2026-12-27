@@ -47,6 +47,7 @@ export function tiktokAuthorizeUrl(state: string): string {
     scope: TIKTOK_SCOPES.join(","),
     redirect_uri: c.redirectUri,
     state,
+    disable_auto_auth: "1", // always show the permission screen, so another account can be picked
   });
   return `${AUTH_URL}?${params.toString()}`;
 }

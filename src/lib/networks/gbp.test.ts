@@ -50,7 +50,7 @@ test("authorize URL: business.manage, offline access, consent, PKCE", () => {
   const url = new URL(gbpAuthorizeUrl("st", "verifier-1"));
   assert.equal(url.searchParams.get("scope"), "https://www.googleapis.com/auth/business.manage");
   assert.equal(url.searchParams.get("access_type"), "offline");
-  assert.equal(url.searchParams.get("prompt"), "consent");
+  assert.equal(url.searchParams.get("prompt"), "select_account consent");
   assert.equal(url.searchParams.get("code_challenge"), pkceS256("verifier-1"));
 });
 
