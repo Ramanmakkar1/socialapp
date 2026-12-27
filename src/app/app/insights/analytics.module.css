@@ -8,7 +8,7 @@
 /* Header + tabs. */
 .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
 .headWho { display: flex; min-width: 0; align-items: center; gap: 12px; }
-.headAvatar { position: relative; display: grid; flex: none; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--poskoo-lilac); color: #1e1631; font-weight: 700; }
+.headAvatar { position: relative; display: grid; flex: none; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--poskoo-lilac); color: var(--poskoo-ink); font-weight: 700; }
 .headBadge { position: absolute; right: -3px; bottom: -2px; display: grid; place-items: center; width: 18px; height: 18px; border: 2px solid var(--poskoo-card); border-radius: 50%; background: #d62976; color: #fff; }
 .headTitle { margin: 0; font-size: 1.45rem; letter-spacing: -.02em; }
 .headSub { margin: 2px 0 0; color: var(--poskoo-muted); font-size: .88rem; }

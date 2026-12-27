@@ -31,7 +31,7 @@
   background: var(--poskoo-card);
   color: var(--poskoo-ink);
 }
-.calendarPage :global(#new article) { border-color: var(--poskoo-line); border-radius: 14px; background: var(--poskoo-card); }
+.calendarPage :global(#new .composerEditor article) { border-color: var(--poskoo-line); border-radius: 14px; background: var(--poskoo-card); }
 @media (prefers-reduced-motion: no-preference) {
   .calendarPage :global(#new button),
   .calendarPage :global(#new a) { transition: transform .2s, background .2s, border-color .2s; }
@@ -82,7 +82,7 @@
 }
 .filterBtn:hover { border-color: var(--poskoo-ink); }
 .filterBtnActive,
-.filterBtnActive:hover { border-color: var(--poskoo-ink); background: var(--poskoo-ink); color: #fff; }
+.filterBtnActive:hover { border-color: var(--poskoo-ink); background: var(--poskoo-ink); color: var(--poskoo-card); }
 .search { margin-top: 16px; max-width: 28rem; }
 .count { margin: 16px 0 0; color: var(--poskoo-muted); font-size: .88rem; }
 .postList { display: grid; gap: 14px; margin-top: 12px; }
@@ -1073,10 +1073,10 @@
 }
 .dayTab strong { color: var(--poskoo-ink); font-size: .95rem; line-height: 1.2; }
 .dayTabToday, .dayTabToday strong { color: var(--poskoo-violet); }
-.dayTab[aria-selected="true"] { border-color: var(--poskoo-ink); background: var(--poskoo-ink); color: #fff; }
-.dayTab[aria-selected="true"] strong { color: #fff; }
+.dayTab[aria-selected="true"] { border-color: var(--poskoo-ink); background: var(--poskoo-ink); color: var(--poskoo-card); }
+.dayTab[aria-selected="true"] strong { color: var(--poskoo-card); }
 .dayTabDot { position: absolute; bottom: 5px; width: 4px; height: 4px; border-radius: 50%; background: var(--poskoo-violet); }
-.dayTab[aria-selected="true"] .dayTabDot { background: #fff; }
+.dayTab[aria-selected="true"] .dayTabDot { background: var(--poskoo-card); }
 @media (max-width: 767px) {
   .tgScroll { --tg-hour: 50px; max-height: 68vh; }
   .tgCell { min-height: 56px; }

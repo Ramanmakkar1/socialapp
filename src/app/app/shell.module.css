@@ -38,7 +38,7 @@
   --app-primary-hover: color-mix(in srgb, var(--poskoo-violet) 18%, transparent);
   --app-primary-subtle: var(--poskoo-lilac);
   --app-primary-selected: var(--accent-tint);
-  --app-primary-strong: var(--poskoo-violet);
+  --app-primary-strong: var(--fill-strong);
   --app-primary-strong-fg: #ffffff;
   --app-primary-text: var(--poskoo-violet);
   --app-primary-text-hover: #4a30d6;
@@ -79,6 +79,7 @@
     --poskoo-shadow-float: 0 22px 40px -18px rgba(0, 0, 0, .8);
     --ink-2: #cfc9dc;
     --fill-strong: #6d55f5;
+    --app-primary-subtle: var(--poskoo-band);
     --app-sidebar-hover: rgb(255 255 255 / .06);
   }
 }
@@ -105,6 +106,7 @@
   --poskoo-shadow-float: 0 22px 40px -18px rgba(0, 0, 0, .8);
   --ink-2: #cfc9dc;
   --fill-strong: #6d55f5;
+  --app-primary-subtle: var(--poskoo-band);
   --app-sidebar-hover: rgb(255 255 255 / .06);
 }
 
@@ -853,7 +855,7 @@ a.connectCard:hover { border-color: var(--poskoo-pill-border); box-shadow: 0 6px
 .badge_moltbook { background: #e8452c; }
 .badge_dribbble { background: #ea4c89; }
 .badge_vk { background: #0077ff; }
-.badge_kick { background: #53fc18; }
+.badge_kick { background: #111; }
 .badge_whop { background: #ff6243; }
 .badge_mewe { background: #17377f; }
 .badge_tiktok_business { background: #111111; }

@@ -175,7 +175,7 @@ details[open] .replyToggle::after { content: "–"; }
   height: 42px;
   border-radius: 50%;
   background: var(--poskoo-lilac);
-  color: #1e1631;
+  color: var(--poskoo-ink);
   font-weight: 700;
 }
 .headBadge {
