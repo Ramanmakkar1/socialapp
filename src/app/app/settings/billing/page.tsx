@@ -52,13 +52,13 @@ function fmtDate(d: Date | string | null | undefined): string | null {
   return Number.isNaN(t.getTime()) ? null : t.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 }
 
-function Meter({ label, used, limit, note }: { label: string; used: number; limit: number | null; note?: string }) {
+function Meter({ label, used, limit, note, value }: { label: string; used: number; limit: number | null; note?: string; /** Shown instead of "used / limit", for amounts with a unit. */ value?: string }) {
   const pct = limit === null ? 0 : Math.min(100, Math.round((used / Math.max(1, limit)) * 100));
   return (
     <div className={billing.meter}>
       <p className={billing.meterTop}>
         <span>{label}</span>
-        <span className={billing.meterNum}>{limit === null ? `${used.toLocaleString("en-US")} · unlimited` : `${used.toLocaleString("en-US")} / ${limit.toLocaleString("en-US")}`}</span>
+        <span className={billing.meterNum}>{value ? value : limit === null ? `${used.toLocaleString("en-US")} · unlimited` : `${used.toLocaleString("en-US")} / ${limit.toLocaleString("en-US")}`}</span>
       </p>
       {limit !== null && (
         <span className={billing.meterBar} role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={limit} aria-valuenow={used}>
@@ -235,7 +235,7 @@ export default async function BillingPage({
           <Meter label="Auto-DMs sent" used={usage.dms} limit={usage.dmLimit} note={usage.dmLimit > limits.autoDmsPerMonth ? "Includes your Refer-and-earn bonus." : undefined} />
           <Meter label="Connected accounts" used={usage.accounts} limit={limits.socialAccounts} note={usage.accounts > limits.socialAccounts ? "Over the limit: your accounts keep working. Disconnect one to connect a new one." : undefined} />
           <Meter label="Link-in-bio links" used={usage.bioLinks} limit={limits.bioLinks} note={usage.bioLinks > limits.bioLinks ? "Over the limit: your links stay. Remove one before adding another." : undefined} />
-          <Meter label="Media library (MB)" used={Math.round(usage.media / 1e6)} limit={Math.round(PLAN_MEDIA_LIMITS[plan].libraryBytes / 1e6)} note={libraryStorageLabel(usage.media, plan)} />
+          <Meter label="Media library" used={Math.round(usage.media / 1e6)} limit={Math.round(PLAN_MEDIA_LIMITS[plan].libraryBytes / 1e6)} value={libraryStorageLabel(usage.media, plan).replace("Media library: ", "")} />
         </div>
         <p className={ui.hint}>Auto-DM and scheduled-post counts reset on the 1st of each month (UTC). Nothing is ever deleted when you change plans.</p>
       </section>

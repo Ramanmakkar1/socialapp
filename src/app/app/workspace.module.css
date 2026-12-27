@@ -9,7 +9,7 @@
 .trigger:focus-visible, .item:focus-visible { outline: 2px solid var(--poskoo-violet); outline-offset: 2px; }
 .mark {
   flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px;
-  background: var(--poskoo-lilac); color: var(--poskoo-violet); font-weight: 700; font-size: .8rem;
+  background: var(--app-primary-subtle); color: var(--poskoo-violet); font-weight: 700; font-size: .8rem;
 }
 .label { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.2; }
 .label b { font-size: .88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

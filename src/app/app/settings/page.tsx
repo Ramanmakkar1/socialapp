@@ -58,7 +58,7 @@ const SECTIONS = [
   { id: "payments", label: "Payments" },
   { id: "plan", label: "Plan & billing" },
   { id: "api-keys", label: "API keys" },
-  { id: "autopost", label: "Auto Post" },
+  { id: "autopost", label: "Auto post" },
   { id: "webhooks", label: "Webhooks" },
   { id: "danger", label: "Danger zone" },
 ];
@@ -372,7 +372,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           </p>
           {!connectReady && (
             <p role="status" className={`${ui.notice} ${ui.noticeWarn}`}>
-              Connecting Instagram and Facebook isn’t switched on for this server yet. You can already write posts, save drafts and set up auto-DM rules; they start working once an account is connected.
+              Connecting Instagram and Facebook isn’t available yet. You can already write posts, save drafts and set up Auto-DMs; they start working once an account is connected.
             </p>
           )}
           {accounts.length === 0 && !connectReady ? null : accounts.length === 0 ? (
@@ -522,7 +522,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                 <p className={`${ui.hint} ${styles.accountNote}`}>
                   {youtubeReady
                     ? "Schedule video uploads. Poskoo asks for permission to upload videos and read your channel details; you can revoke access any time in your Google account settings."
-                    : "YouTube connecting isn’t switched on for this server yet."}
+                    : "Connecting YouTube isn’t available yet."}
                 </p>
               </li>
             )}
@@ -673,7 +673,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <section className={styles.section} aria-labelledby="media-heading">
           <h2 id="media-heading" className={styles.sectionTitle}>Media storage</h2>
           <p className={ui.hint}>
-            {libraryStorageLabel(mediaPending, plan)}. <Link href="/app/media">Open Media library</Link>
+            {libraryStorageLabel(mediaPending, plan)}. <Link href="/app/media" className={ui.link}>Open Media library</Link>
           </p>
           <p className={ui.hint}>
             Every upload is saved to your media library and stays there after its post is published, so you can reuse it.

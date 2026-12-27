@@ -349,7 +349,7 @@ export const APP_NETWORKS: Record<AppNetworkId, AppNetworkSpec> = {
   // VK wall posts (VK ID OAuth), text for now.
   vk: { label: "VK", sub: "Wall", color: "#0077ff", captionMax: 15000, media: "none", maxMedia: 0 },
   // Kick has no posts API: a chat message in your own channel (500 characters), like Twitch.
-  kick: { label: "Kick", sub: "Channel chat", color: "#53fc18", captionMax: 500, media: "none", maxMedia: 0 },
+  kick: { label: "Kick", sub: "Channel chat", color: "#111111", captionMax: 500, media: "none", maxMedia: 0 },
   // Whop forum posts in one of your experiences (forum picked per post).
   whop: { label: "Whop", sub: "Forum", color: "#ff6243", captionMax: 10000, media: "none", maxMedia: 0 },
   // MeWe timeline posts (MeWe developer API), text and up to 10 photos.

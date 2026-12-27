@@ -217,7 +217,7 @@ export function CommentTimes({ cells, showHourBars = true }: { cells: { dow: num
       <div className={styles.chartEmpty}>
         <span className={styles.chartEmptyIcon} aria-hidden="true"><MessageCircle width={18} height={18} /></span>
         <p className={styles.chartEmptyTitle}>No comments yet</p>
-        <p className={styles.chartEmptyText}>Once your Auto-DM rules start getting comments, your best posting times show up here.</p>
+        <p className={styles.chartEmptyText}>Once your Auto-DMs start getting comments, your best posting times show up here.</p>
       </div>
     );
   }

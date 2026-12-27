@@ -22,7 +22,7 @@ export default function LeadMagnetForm({ id, defaults, rules, selectedRules }: {
         prefix="magnet"
         rules={rules}
         selected={selectedRules}
-        legend="Deliver with these auto-DM rules"
+        legend="Deliver with these Auto-DMs"
         help="When a ticked rule's email gate collects an email, the DM sends this lead magnet and the lead is tagged with it. The rule's link is replaced by this one."
       />
       <div className={styles.actions}>

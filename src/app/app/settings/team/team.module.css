@@ -14,7 +14,7 @@
 .who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .avatar {
   flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
-  background: var(--poskoo-lilac); color: var(--poskoo-violet); font-weight: 700;
+  background: var(--app-primary-subtle); color: var(--poskoo-violet); font-weight: 700;
 }
 .manage { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
 .manage select { min-width: 0; }

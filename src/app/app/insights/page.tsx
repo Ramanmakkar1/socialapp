@@ -181,8 +181,8 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
       <header className={styles.head}>
         <div className={styles.headWho}>
           <span className={styles.headAvatar} aria-hidden="true">
-            {(igHandle ?? "P").slice(0, 1).toUpperCase()}
-            <span className={styles.headBadge}><Instagram width={10} height={10} /></span>
+            {igHandle ? igHandle.slice(0, 1).toUpperCase() : <BarChart3 width={20} height={20} />}
+            {igHandle && <span className={styles.headBadge}><Instagram width={10} height={10} /></span>}
           </span>
           <div className="min-w-0">
             <h1 className={styles.headTitle}>{igHandle ? `@${igHandle}` : "Insights"}</h1>
@@ -273,7 +273,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           <DmPerformance userId={user.id} period={period} rules={rules} sort={sortParam ?? "dms"} />
         ) : (
           <EmptyState icon={BarChart3} title="No Auto-DMs yet" text="Create your first Auto-DM to see results here." art="/landing/card-dm.webp">
-            <BtnLink href="/app/auto-dm" size="sm">Create auto-DM rule</BtnLink>
+            <BtnLink href="/app/auto-dm" size="sm">Create Auto-DM</BtnLink>
           </EmptyState>
         )
       ) : tab === "activity" ? (
@@ -283,12 +283,12 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
       ) : (
         <>
           <section className={styles.takeaways} aria-labelledby="takeaways-heading">
-            <h2 id="takeaways-heading" className={styles.blockTitle}>Weekly takeaways</h2>
+            <h2 id="takeaways-heading" className={styles.blockTitle}>Takeaways</h2>
             <div className={styles.takeGrid}>
               <article className={styles.takeCard}>
                 <MessageCircle width={18} height={18} aria-hidden="true" className={styles.takeIcon} />
                 <h3>Reply to your comments</h3>
-                <p>{unanswered == null ? "We couldn't count your comments right now." : unanswered > 0 ? `You have ${unanswered} unanswered ${unanswered === 1 ? "comment" : "comments"} from the last 30 days.` : "Every comment from the last 30 days is answered."}</p>
+                <p>{unanswered == null ? "We couldn't count your comments right now." : unanswered > 0 ? `You have ${unanswered} unanswered ${unanswered === 1 ? "comment" : "comments"} from the last 30 days.` : !igHandle ? "Connect Instagram to see comments that need a reply." : "Every comment from the last 30 days is answered."}</p>
                 {unanswered ? <Link href="/app/inbox?filter=unanswered" className={styles.inlineLink}>Open Inbox</Link> : null}
               </article>
               <article className={styles.takeCard}>
@@ -297,7 +297,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                 {topPost ? (
                   <p>“{shortCaption(topPost.caption)}” got {fmt(topPost.likes)} likes and {fmt(topPost.comments)} comments.</p>
                 ) : (
-                  <p>No post insights for {period.phrase} yet.</p>
+                  <p>No post results in this period yet.</p>
                 )}
               </article>
               {growth && growthChange != null && (
@@ -343,7 +343,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
               <PostPerformanceTable rows={postPerformance} thumbs={thumbs} />
             ) : (
               <p className={styles.emptyCopy}>
-                No published posts for {period.phrase}. Post something and its reach, impressions and engagement will show up here.
+                No published posts in this period. Post something and its results will show up here.
               </p>
             )}
           </section>
@@ -413,7 +413,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                     Saves
                   </th>
                   <th scope="col" className="px-4 py-3 font-medium">
-                    Auto-DM rule
+                    Auto-DM
                   </th>
                   <th scope="col" className="px-4 py-3 text-right font-medium">DMs</th>
                   <th scope="col" className="px-4 py-3 text-right font-medium">Clicks</th>
@@ -440,9 +440,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
             </table>
           </div>
         </div>
-      ) : (
-        <p className={`${styles.emptyCopy} ${styles.section}`}>No posts published in the last 30 days.</p>
-      )}
+      ) : null}
         </>
       )}
     </div>

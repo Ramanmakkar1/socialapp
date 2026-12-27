@@ -49,7 +49,7 @@ export default function ProductForm({ id, defaults, rules, selectedRules, upi = 
         prefix="product"
         rules={rules}
         selected={selectedRules}
-        legend="Send the buy link with these auto-DM rules"
+        legend="Send the buy link with these Auto-DMs"
         help="Ticked rules send this product's buy link instead of their current link."
       />
       <div className={styles.actions}>

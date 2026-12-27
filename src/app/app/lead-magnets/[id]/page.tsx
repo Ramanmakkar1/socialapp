@@ -32,10 +32,10 @@ export default async function LeadMagnetPage({ params, searchParams }: { params:
         <Stat label="Deliveries" value={magnet.deliveries} />
         <Stat label="Leads with email" value={magnet.leads} />
         <Stat label="Link clicks" value={magnet.clicks} />
-        <Stat label="Auto-DM rules" value={magnet.rules} />
+        <Stat label="Auto-DMs" value={magnet.rules} />
       </div>
       {magnet.rules === 0 ? (
-        <p className={`${ui.notice} ${ui.noticeWarn} mt-4`}>Not attached to any auto-DM rule yet: tick a rule below so leads receive it.</p>
+        <p className={`${ui.notice} ${ui.noticeWarn} mt-4`}>Not attached to any Auto-DM yet: tick one below so leads receive it.</p>
       ) : null}
 
       <section className={styles.section} aria-labelledby="deliveries-heading">

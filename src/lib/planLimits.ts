@@ -155,7 +155,7 @@ export function webhookEndpointAllowed(existing: number, plan: PlanName): boolea
 
 /** Shown in Settings when a new Auto Post feed would go over the plan's limit. */
 export function autoPostLimitMessage(limit: number, plan: PlanName): string {
-  return `The ${plan} plan includes ${limit} Auto Post feed${limit === 1 ? "" : "s"} and ${limit === 1 ? "it is" : "they are all"} in use. Delete one first.${upgradeHint(plan)}`;
+  return `The ${plan} plan includes ${limit} Auto post feed${limit === 1 ? "" : "s"} and ${limit === 1 ? "it is" : "they are all"} in use. Delete one first.${upgradeHint(plan)}`;
 }
 
 /** Pure decision: may another Auto Post feed be added? */

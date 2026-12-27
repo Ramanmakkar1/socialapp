@@ -27,7 +27,7 @@
 }
 .btn:disabled { opacity: .6; cursor: default; transform: none; }
 .btnDark { background: var(--fill-strong, var(--poskoo-ink)); color: #fff; }
-.btnDark:hover:not(:disabled) { background: var(--poskoo-violet); transform: translateY(-1px); }
+.btnDark:hover:not(:disabled) { background: var(--fill-strong, var(--poskoo-violet)); transform: translateY(-1px); }
 .btnLine { border-color: var(--poskoo-ink); background: transparent; color: var(--poskoo-ink); }
 .btnLine:hover:not(:disabled) { background: var(--poskoo-card); transform: translateY(-1px); }
 .btnGhost { border-color: var(--poskoo-line); background: var(--poskoo-card); color: var(--poskoo-ink); }
@@ -50,7 +50,7 @@
 }
 button.inkFill:hover:not(:disabled),
 a.inkFill:hover {
-  background: var(--poskoo-violet);
+  background: var(--fill-strong, var(--poskoo-violet));
   transform: translateY(-1px);
 }
 button.inkFill:disabled { transform: none; }
@@ -95,7 +95,7 @@ a.inkFill.inkFill:hover { color: #fff; }
   color: var(--poskoo-ink);
 }
 .pillInk { border-color: var(--fill-strong, var(--poskoo-ink)); background: var(--fill-strong, var(--poskoo-ink)); color: #fff; }
-.pillMint { border-color: var(--poskoo-green); color: var(--poskoo-green); }
+.pillMint { border-color: var(--poskoo-green); color: color-mix(in srgb, var(--poskoo-green) 70%, var(--poskoo-ink)); }
 .pillPeach { border-color: var(--poskoo-coral); color: var(--poskoo-coral); }
 /* "Coming soon" (src/lib/featureReadiness.ts): same look as the Trends "Coming soon" pill. */
 .pillSoon { border-color: transparent; background: var(--poskoo-band); color: var(--poskoo-violet); font-size: .72rem; font-weight: 700; padding: .2rem .6rem; }

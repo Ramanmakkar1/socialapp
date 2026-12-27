@@ -22,10 +22,10 @@ type Step = { label: string; detail: string; href: string; done: boolean };
 // step is done.
 export default function FirstSessionChecklist({ connected, postCreated, postScheduled, automationCreated }: FirstSessionChecklistProps) {
   const steps: Step[] = [
-    { label: "Connect a channel", detail: "Pick a network in the Connect window: one click, then approve on the network's own screen.", href: "/app#connect", done: connected },
+    { label: "Connect a channel", detail: "Pick a network and approve access.", href: "/app#connect", done: connected },
     { label: "Create a post", detail: "Compose a caption and add media.", href: "/app/publish#new", done: postCreated },
     { label: "Schedule it", detail: "Pick a date and time on the calendar.", href: "/app/publish", done: postScheduled },
-    { label: "Create an auto-DM rule", detail: "Turn a comment or keyword into an automatic DM.", href: "/app/auto-dm", done: automationCreated },
+    { label: "Create an Auto-DM", detail: "Turn a comment or keyword into an automatic DM.", href: "/app/auto-dm", done: automationCreated },
   ];
   const doneCount = steps.filter((s) => s.done).length;
   if (doneCount === steps.length) return null;
@@ -76,7 +76,7 @@ export default function FirstSessionChecklist({ connected, postCreated, postSche
             Your first session
           </h2>
           <p className={home.fscSub}>
-            {doneCount} of {steps.length} done — your first post is close.
+            {doneCount} of {steps.length} done. Your first post is close.
           </p>
         </div>
       </div>

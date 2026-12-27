@@ -8,7 +8,7 @@ import styles from "./shell.module.css";
 
 type NavItem = { href: string; icon: typeof LayoutDashboard; label: string; badge?: string };
 
-// TryPost-style: a short list of the main jobs (Create, Publish, Insights, Inbox, Automations),
+// TryPost-style: a short list of the main jobs (Create, Publish, Insights, Inbox, Auto-DM),
 // then everything else behind a compact "More" group so the channel list stays near the top.
 const primary: NavItem[] = [
   { href: "/app", icon: LayoutDashboard, label: "Home" },
@@ -16,7 +16,7 @@ const primary: NavItem[] = [
   { href: "/app/publish", icon: CalendarDays, label: "Publish" },
   { href: "/app/insights", icon: BarChart3, label: "Insights" },
   { href: "/app/inbox", icon: Inbox, label: "Inbox" },
-  { href: "/app/auto-dm", icon: MessageCircleHeart, label: "Automations" },
+  { href: "/app/auto-dm", icon: MessageCircleHeart, label: "Auto-DM" },
 ];
 
 const more: NavItem[] = [
@@ -29,7 +29,7 @@ const more: NavItem[] = [
   { href: "/app/trends", icon: Flame, label: "Trends", badge: "New" },
   { href: "/app/products", icon: Package, label: "Products" },
   { href: "/app/orders", icon: Receipt, label: "Orders" },
-  { href: "/app/lead-magnets", icon: Magnet, label: "Lead magnet", badge: "New" },
+  { href: "/app/lead-magnets", icon: Magnet, label: "Lead magnets", badge: "New" },
   { href: "/app/referrals", icon: Gift, label: "Refer and earn" },
 ];
 
@@ -41,7 +41,7 @@ const groups: { title: string | null; items: NavItem[] }[] = [
 
 const baseFooter: NavItem[] = [
   { href: "/app/settings", icon: Settings, label: "Settings" },
-  { href: "/app/review-guide", icon: BookOpenCheck, label: "Review guide" },
+  { href: "/app/review-guide", icon: BookOpenCheck, label: "App review guide" },
   { href: "/help/getting-started", icon: LifeBuoy, label: "Help" },
 ];
 
@@ -53,6 +53,8 @@ const TITLES: [string, string][] = [
   ["/app/insights/report", "Analytics report"],
   ["/app/leads", "Leads"],
   ["/app/settings/instagram", "Instagram settings"],
+  ["/app/settings/billing", "Plan & billing"],
+  ["/app/settings/team", "Team"],
 ];
 
 /** Short page name for the mobile top bar ("Home", "Calendar", ...); the longest matching href wins. */
@@ -164,7 +166,7 @@ export default function SidebarNav({
       </nav>
     );
   }
-  const moreOpen = more.some((i) => isActive(pathname, i.href));
+  const moreOpen = more.some((i) => i.href !== "/app/templates" && isActive(pathname, i.href)); // Templates highlights "Create"
   return (
     <nav ref={navRef} aria-label="Dashboard" className={styles.nav}>
       <div className={styles.navGroup}>

@@ -277,7 +277,7 @@ a.more:hover { background: rgba(255, 255, 255, .1); }
 .ruleSub { display: -webkit-box; margin-top: 2px; overflow: hidden; color: var(--poskoo-muted); font-size: .8rem; -webkit-box-orient: vertical; -webkit-line-clamp: 1; }
 .live, .paused { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 3px 10px; font-size: .76rem; font-weight: 700; white-space: nowrap; }
 .live { background: color-mix(in srgb, var(--poskoo-green) 14%, transparent); color: color-mix(in srgb, var(--poskoo-green) 70%, var(--poskoo-ink)); }
-.paused { background: color-mix(in srgb, #f5a524 16%, transparent); color: color-mix(in srgb, #b26b00 85%, var(--poskoo-ink)); }
+.paused { background: color-mix(in srgb, #f5a524 16%, transparent); color: color-mix(in srgb, #b26b00 70%, var(--poskoo-ink)); }
 .live::before, .paused::before { width: 7px; height: 7px; border-radius: 999px; background: currentColor; content: ""; }
 .rowActions { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
 .toggle {
@@ -472,3 +472,7 @@ a.more:hover { background: rgba(255, 255, 255, .1); }
 .aiCardHead > span:last-child:not(:first-child) { flex: none; }
 .aiCardText { margin: 0; color: var(--poskoo-muted); font-size: .84rem; line-height: 1.45; }
 .aiCard .textLink { margin-top: auto; }
+/* Touch screens: text links get a finger-sized target. */
+@media (pointer: coarse) {
+  .textLink, .fscLink { display: inline-flex; align-items: center; min-height: 40px; }
+}

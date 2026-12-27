@@ -1,18 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { AtSign, Bookmark, Facebook, Globe2, Heart, Image as ImageIcon, Instagram, MessageCircle, MoreHorizontal, Music2, Play, Repeat2, Send, Share2, ThumbsUp, Youtube } from "lucide-react";
+import { Bookmark, Facebook, Globe2, Heart, Image as ImageIcon, Instagram, MessageCircle, MoreHorizontal, Music2, Play, Repeat2, Send, Share2, ThumbsUp, Youtube } from "lucide-react";
 import { captionTokens, truncateCaption } from "@/lib/captionTokens";
 import { mediaKindFromUrl } from "@/lib/mediaUpload";
 import { PLATFORMS, type PlatformId } from "@/lib/platforms";
-import { NEW_NETWORK_COLOR, NEW_NETWORK_ICON } from "@/components/brandIcons";
+import { NEW_NETWORK_COLOR, NEW_NETWORK_ICON, ThreadsIcon } from "@/components/brandIcons";
 import { GBP_CTA_LABEL, GBP_TYPE_LABEL, parseGbpOptions, type GbpOptions } from "@/lib/networks/options";
 import { capabilitiesOf } from "@/lib/networks/capabilities";
 import { describeRepeatRule, type RepeatRule } from "@/lib/repeatPosts";
 import { threadDelayLabel, type ThreadPart } from "@/lib/threadParts";
 import styles from "./postPreview.module.css";
 
-const ICON: Record<PlatformId, typeof Instagram> = { instagram: Instagram, facebook: Facebook, threads: AtSign, youtube: Youtube, ...NEW_NETWORK_ICON };
+const ICON: Record<PlatformId, typeof Instagram> = { instagram: Instagram, facebook: Facebook, threads: ThreadsIcon, youtube: Youtube, ...NEW_NETWORK_ICON };
 const COLOR: Record<PlatformId, string> = { instagram: "#d62976", facebook: "#1877f2", threads: "#000", youtube: "#ff0000", ...NEW_NETWORK_COLOR };
 
 type Props = {

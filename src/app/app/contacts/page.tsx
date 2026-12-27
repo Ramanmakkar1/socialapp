@@ -260,7 +260,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
               artHeight={1024}
             >
               <BtnLink href={configured ? "/app/auto-dm" : "/app/settings"} size="sm">
-                {configured ? "Create an auto-DM rule" : "Go to Settings"}
+                {configured ? "Create an Auto-DM" : "Go to Settings"}
               </BtnLink>
             </EmptyState>
           </div>

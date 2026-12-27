@@ -16,7 +16,7 @@ function DeleteSubmitButton({ enabled }: { enabled: boolean }) {
 export default function DeleteAccountForm({ action }: { action: (fd: FormData) => Promise<void> }) {
   const [confirm, setConfirm] = useState("");
   return (
-    <form action={action}>
+    <form action={action} className="grid gap-3">
       <p className={ui.hint}>
         This permanently deletes your Poskoo account, connected account tokens, scheduled posts, auto-DM rules, contacts
         and links, and ends any paid plan right away. It can&apos;t be undone. Export your contacts first from Contacts → Export CSV.

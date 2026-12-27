@@ -117,7 +117,7 @@ export default async function AnalyticsReportPage({ searchParams }: { searchPara
             </table>
           </div>
         ) : (
-          <p className={styles.summary}>No published posts for {period.phrase}.</p>
+          <p className={styles.summary}>No published posts in this period.</p>
         )}
       </section>
 

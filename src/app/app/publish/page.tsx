@@ -35,7 +35,7 @@ import { filterPosts, parseChannels, parseStatus, postKind, weekStartOnOrBefore 
 import { listCustomers, loadWorkspaceSchedules, postIdsForCustomer, type Customer } from "@/lib/channelPrefs";
 import { DEFAULT_PREFS, loadUserPrefs } from "@/lib/userPrefs";
 import styles from "./calendar.module.css";
-import { isExtraNetwork, EXTRA_NETWORK_IDS } from "@/lib/networks/tokenNetworks";
+import { isExtraNetwork } from "@/lib/networks/tokenNetworks";
 import { requireWorkspaceUser, getWorkspaceContext, roleAtLeast } from "@/lib/workspace";
 import { countPendingApprovals, listPendingApprovals } from "@/lib/team";
 import ApprovalsPanel from "./ApprovalsPanel";
@@ -64,8 +64,6 @@ type WeekPost = {
   retry_at?: Date | string | null;
   warning?: string | null;
 };
-
-const CHANNEL_ORDER = ["instagram", "facebook", "threads", "youtube", "tiktok", "linkedin", "x", "bluesky", "mastodon", "pinterest", "gbp", "ig_personal", "fb_group", ...EXTRA_NETWORK_IDS];
 
 const MONTH_FMT = { month: "long", year: "numeric", timeZone: "UTC" } as const;
 
@@ -528,12 +526,7 @@ export default async function CalendarPage({
   // Channels the user can filter by: every connected channel (YouTube lives in its own table) plus any on loaded posts.
   const connectedChannels = [...new Set([...Object.keys(previewAccountNames), ...(youtubeReady ? ["youtube"] : [])])];
   const channelOptions = [...new Set([...connectedChannels, ...weekRows.flatMap((p) => p.platforms)])].sort();
-  const channelNames = connectedChannels
-    .sort((a, b) => CHANNEL_ORDER.indexOf(a) - CHANNEL_ORDER.indexOf(b))
-    .map((c) => PLATFORM_LABEL[c] ?? c);
-  const pubSub = channelNames.length
-    ? `Plan, schedule and publish posts to ${channelNames.length > 1 ? `${channelNames.slice(0, -1).join(", ")} and ${channelNames.at(-1)}` : channelNames[0]}.`
-    : "Plan, schedule and publish posts to your social channels.";
+  const pubSub = "Plan, schedule and publish posts to your social channels.";
   const listPosts: Post[] = rows.map(({ media, ...row }) => ({ ...row, ...thumbOf(media) }));
   const publishedPosts: CalendarPost[] = publishedRows.map((row) => ({
     id: row.id,

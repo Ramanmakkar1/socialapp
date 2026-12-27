@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import PoskooMark from "@/components/PoskooMark";
 import type { GraphAccount } from "@/lib/igGraph";
 import { cachedIgProfile, cachedRecentMedia } from "@/lib/igCached";
 import { ruleMatchesMedia } from "@/lib/ruleMedia";
@@ -71,7 +72,7 @@ export async function TodaysActionsFeed({
 export function InitialAvatar({ handle }: { handle: string | null }) {
   return (
     <span className={home.bandAvatar} aria-hidden="true">
-      {(handle ?? "P").replace(/^@/, "").slice(0, 1).toUpperCase()}
+      {handle ? handle.replace(/^@/, "").slice(0, 1).toUpperCase() : <PoskooMark size={30} animated={false} />}
     </span>
   );
 }

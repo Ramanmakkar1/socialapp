@@ -1,40 +1,49 @@
-// Simple line marks for networks lucide has no icon for. Built with createLucideIcon so they are
+// Network marks lucide has no icon for. The exported line marks (TikTokIcon ... XIcon) are for the public
+// home page; the app uses NEW_NETWORK_ICON. All are built with createLucideIcon so they are
 // drop-in replacements wherever a lucide icon is used (same props, same `typeof Instagram` type).
 import {
   Bot,
-  BookOpen,
-  Brackets,
-  Clapperboard,
-  Code,
-  Dribbble,
-  Earth,
   createLucideIcon,
   Facebook,
-  Gamepad2,
-  Ghost,
-  Globe,
   Hash,
-  Image as ImageIcon,
   Instagram,
   Linkedin,
-  Mail,
-  MessageCircle,
-  MessageSquareText,
   MessagesSquare,
-  Newspaper,
-  NotebookPen,
-  PenLine,
-  RadioTower,
-  Radio,
-  Send,
   ShoppingBag,
-  Smile,
-  Sparkles,
   Store,
-  Tv,
-  Users,
   Zap,
 } from "lucide-react";
+import {
+  siBluesky,
+  siDevdotto,
+  siDiscord,
+  siDiscourse,
+  siDribbble,
+  siFarcaster,
+  siGhost,
+  siHashnode,
+  siKick,
+  siLemmy,
+  siListmonk,
+  siMastodon,
+  siMatrix,
+  siMattermost,
+  siMedium,
+  siMisskey,
+  siPeertube,
+  siPinterest,
+  siPixelfed,
+  siPlurk,
+  siReddit,
+  siTelegram,
+  siThreads,
+  siTiktok,
+  siTumblr,
+  siTwitch,
+  siVk,
+  siWordpress,
+  siX,
+} from "simple-icons";
 import { EXTRA_NETWORK_COLOR } from "@/lib/networks/tokenNetworks";
 
 export const TikTokIcon = createLucideIcon("tiktok", [
@@ -67,6 +76,12 @@ export const XIcon = createLucideIcon("x-logo", [
   ["path", { d: "M4 20l6.8-7.2M20 4l-6.6 7", key: "x2" }],
 ]);
 
+/** A network's real mark as a filled icon with the same props and type as a lucide icon. */
+const brand = (name: string, icon: { path: string }) =>
+  createLucideIcon(name, [["path", { d: icon.path, fill: "currentColor", stroke: "none", key: name }]]);
+
+export const ThreadsIcon = brand("threads", siThreads);
+
 export const LinkedInIcon = Linkedin;
 
 /** Google Business Profile: a storefront (no Google logo). */
@@ -74,48 +89,48 @@ export const GbpIcon = Store;
 
 /** Icons and brand colours for the networks added 2026-11-11. */
 export const NEW_NETWORK_ICON = {
-  tiktok: TikTokIcon,
-  bluesky: BlueskyIcon,
-  mastodon: MastodonIcon,
+  tiktok: brand("tiktok", siTiktok),
+  bluesky: brand("bluesky", siBluesky),
+  mastodon: brand("mastodon", siMastodon),
   linkedin: LinkedInIcon,
-  pinterest: PinterestIcon,
-  x: XIcon,
+  pinterest: brand("pinterest", siPinterest),
+  x: brand("x", siX),
   gbp: GbpIcon,
   // Reminder channels (no posting API, Poskoo e-mails a reminder).
   ig_personal: Instagram,
   fb_group: Facebook,
-  // Token networks: plain line icons (no brand logos).
-  telegram: Send,
-  discord: Gamepad2,
+  // Real marks (Simple Icons). Slack, Nostr, Moltbook and Whop have none there, and MeWe's is an unreadable
+  // wordmark at this size: those keep a line icon.
+  telegram: brand("telegram", siTelegram),
+  discord: brand("discord", siDiscord),
   slack: Hash,
-  mattermost: MessagesSquare,
-  matrix: Brackets,
-  misskey: Sparkles,
-  pixelfed: ImageIcon,
-  peertube: Clapperboard,
-  devto: Code,
-  hashnode: PenLine,
-  ghost: Ghost,
-  wordpress: Globe,
-  discourse: MessageCircle,
-  listmonk: Mail,
+  mattermost: brand("mattermost", siMattermost),
+  matrix: brand("matrix", siMatrix),
+  misskey: brand("misskey", siMisskey),
+  pixelfed: brand("pixelfed", siPixelfed),
+  peertube: brand("peertube", siPeertube),
+  devto: brand("devto", siDevdotto),
+  hashnode: brand("hashnode", siHashnode),
+  ghost: brand("ghost", siGhost),
+  wordpress: brand("wordpress", siWordpress),
+  discourse: brand("discourse", siDiscourse),
+  listmonk: brand("listmonk", siListmonk),
   nostr: Zap,
-  tumblr: NotebookPen,
-  wpcom: Earth,
-  plurk: Smile,
-  twitch: Tv,
-  farcaster: RadioTower,
-  // 2026-11-24 (ported from Postiz). Line icons here; real marks live in src/components/BrandLogo.tsx.
-  medium: BookOpen,
-  lemmy: Users,
+  tumblr: brand("tumblr", siTumblr),
+  wpcom: brand("wpcom", siWordpress),
+  plurk: brand("plurk", siPlurk),
+  twitch: brand("twitch", siTwitch),
+  farcaster: brand("farcaster", siFarcaster),
+  medium: brand("medium", siMedium),
+  lemmy: brand("lemmy", siLemmy),
   moltbook: Bot,
-  reddit: MessageSquareText,
-  dribbble: Dribbble,
-  vk: Newspaper,
-  kick: Radio,
+  reddit: brand("reddit", siReddit),
+  dribbble: brand("dribbble", siDribbble),
+  vk: brand("vk", siVk),
+  kick: brand("kick", siKick),
   whop: ShoppingBag,
   mewe: MessagesSquare,
-  tiktok_business: TikTokIcon,
+  tiktok_business: brand("tiktok_business", siTiktok),
 };
 
 export const NEW_NETWORK_COLOR = {

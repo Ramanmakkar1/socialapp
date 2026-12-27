@@ -1,6 +1,6 @@
 // Client-safe helpers shared by the week / month calendar, post cards and the post popover.
-import { AtSign, Facebook, Instagram, Youtube } from "lucide-react";
-import { NEW_NETWORK_ICON } from "@/components/brandIcons";
+import { Facebook, Instagram, Youtube } from "lucide-react";
+import { NEW_NETWORK_ICON, ThreadsIcon } from "@/components/brandIcons";
 import { engagementRate } from "@/lib/engagementRate";
 import { EXTRA_NETWORK_LABEL } from "@/lib/networks/tokenNetworks";
 import { slotOf, zonedInstant, type PostKind } from "./weekGrid";
@@ -34,7 +34,7 @@ export type CalendarPost = {
 /** platform -> account handle shown in the popover ("@brewhouse.coffee"). */
 export type AccountNames = Record<string, string>;
 
-export const PLATFORM_ICON: Record<string, typeof Instagram> = { instagram: Instagram, facebook: Facebook, threads: AtSign, youtube: Youtube, ...NEW_NETWORK_ICON };
+export const PLATFORM_ICON: Record<string, typeof Instagram> = { instagram: Instagram, facebook: Facebook, threads: ThreadsIcon, youtube: Youtube, ...NEW_NETWORK_ICON };
 export const PLATFORM_LABEL: Record<string, string> = {
   instagram: "Instagram", facebook: "Facebook", threads: "Threads", youtube: "YouTube",
   tiktok: "TikTok", bluesky: "Bluesky", mastodon: "Mastodon", linkedin: "LinkedIn", pinterest: "Pinterest", x: "X", gbp: "Google Business Profile", ig_personal: "Instagram (personal)", fb_group: "Facebook Group",

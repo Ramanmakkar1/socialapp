@@ -112,6 +112,7 @@ export type MediaCheck = { errors: string[]; warnings: string[] };
 
 /** "412 MB", "1.5 GB", "800 KB". */
 export function formatBytes(bytes: number): string {
+  if (bytes <= 0) return "0 MB";
   if (bytes >= GB) return `${Number((bytes / GB).toFixed(1))} GB`;
   if (bytes >= MB) return `${Math.round(bytes / MB)} MB`;
   return `${Math.max(1, Math.round(bytes / 1000))} KB`;

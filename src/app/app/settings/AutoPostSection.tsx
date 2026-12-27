@@ -91,7 +91,7 @@ export default async function AutoPostSection({
   return (
     <section className={styles.section} aria-labelledby="autopost-heading">
       <div className={styles.sectionHeader}>
-        <h2 id="autopost-heading" className={styles.sectionTitle}>Auto Post</h2>
+        <h2 id="autopost-heading" className={styles.sectionTitle}>Auto post</h2>
         <span className={css.count}>{feeds.length} of {limit} feed{limit === 1 ? "" : "s"}</span>
       </div>
       <p className={ui.hint}>
@@ -193,14 +193,14 @@ export default async function AutoPostSection({
       )}
 
       {!isDbConfigured() ? (
-        <p className={ui.hint}>Auto Post is available once the database is set up on this server.</p>
+        <p className={ui.hint}>Auto post is available once the database is set up on this server.</p>
       ) : channels.length === 0 ? (
         <p className={`${ui.notice} ${ui.noticeSoon}`}>
           Connect a channel first, then add a feed. <a href="#channels" className={ui.link}>Go to Channels</a>
         </p>
       ) : atLimit ? (
         <p className={ui.hint}>
-          You are using {limit === 1 ? "the 1 Auto Post feed" : `all ${limit} Auto Post feeds`} on the {plan} plan. Delete one to add another{plan === "Agency" ? "" : ", or upgrade in Plan & billing"}.
+          You are using {limit === 1 ? "the 1 Auto post feed" : `all ${limit} Auto post feeds`} on the {plan} plan. Delete one to add another{plan === "Agency" ? "" : ", or upgrade in Plan & billing"}.
         </p>
       ) : (
         <details className={`${css.disclosure} ${css.addBox}`} open={feeds.length === 0 || status === "add"}>
