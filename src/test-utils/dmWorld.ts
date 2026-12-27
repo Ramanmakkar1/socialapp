@@ -92,9 +92,11 @@ export function createDmWorld(init: { accounts: WAccount[]; rules?: WRule[]; con
   const ruleOk = (r: WRule | undefined, q: WQueue) =>
     !!r && r.user_id === q.user_id && r.status === "active" &&
     (r.social_account_id === null || r.social_account_id === q.social_account_id);
-  const unlocked = (contactId: string | null, ruleId: string | null) =>
-    queue.some((g) => g.contact_id === contactId && g.rule_id === ruleId &&
-      (g.kind === "gated_link" || (g.kind === "follow_check" && g.status === "pending")));
+  // Mirrors linkAnswers in messages.ts: a waiting link, or one that (maybe) went out after the prompt.
+  const unlocked = (contactId: string | null, ruleId: string | null, promptAt: number) =>
+    queue.some((g) => g.contact_id === contactId && g.rule_id === ruleId && ["gated_link", "follow_check"].includes(g.kind) &&
+      (g.status === "pending" || (g.created_at >= promptAt && (g.status === "sent" ||
+        (g.kind === "gated_link" && ((g.status === "skipped" && g.attempts > 0) || (g.status === "failed" && g.attempts > 1)))))));
 
   const handlers: FakeHandler[] = [
     // STOP / START (dmOptOut.ts)
@@ -164,8 +166,8 @@ export function createDmWorld(init: { accounts: WAccount[]; rules?: WRule[]; con
       reply: (p) => accounts.filter((a) => a.id === p[0]).map((a) => ({ access_token_enc: a.access_token_enc, auth_type: a.auth_type ?? "instagram_login" })),
     },
     {
-      match: /^select id, email from socialapp\.contacts/,
-      reply: (p) => contacts.filter((c) => c.user_id === p[0] && c.external_id === p[1]).map((c) => ({ id: c.id, email: c.email })),
+      match: /^select id, email, phone from socialapp\.contacts/,
+      reply: (p) => contacts.filter((c) => c.user_id === p[0] && c.external_id === p[1]).map((c) => ({ id: c.id, email: c.email, phone: c.phone })),
     },
     {
       match: /from socialapp\.dm_queue q join socialapp\.dm_rules r/,
@@ -175,12 +177,12 @@ export function createDmWorld(init: { accounts: WAccount[]; rules?: WRule[]; con
             ["comment_reply", "story_reply", "dm_keyword"].includes(q.kind) && q.status === "sent")
           .filter((q) => {
             const r = rules.find((x) => x.id === q.rule_id);
-            return ruleOk(r, q) && (r!.email_gate || r!.follow_gate) && !!r!.link_url && !unlocked(q.contact_id, q.rule_id);
+            return ruleOk(r, q) && (r!.email_gate || r!.follow_gate) && !!r!.link_url && !unlocked(q.contact_id, q.rule_id, q.created_at) && !q.message.includes("/l/code");
           })
           .sort((a, b) => (b.sent_at ?? 0) - (a.sent_at ?? 0) || b.created_at - a.created_at);
         return hits.slice(0, 1).map((q) => {
           const r = rules.find((x) => x.id === q.rule_id)!;
-          return { rule_id: r.id, link_url: r.link_url, email_gate: r.email_gate, follow_gate: r.follow_gate };
+          return { prompt_id: q.id, rule_id: r.id, link_url: r.link_url, email_gate: r.email_gate, follow_gate: r.follow_gate };
         });
       },
     },
@@ -198,13 +200,15 @@ export function createDmWorld(init: { accounts: WAccount[]; rules?: WRule[]; con
       },
     },
     {
-      match: /^insert into socialapp\.contacts\(user_id, social_account_id, platform, external_id, username, source_rule_id\)/,
+      match: /^insert into socialapp\.contacts\(user_id, social_account_id, platform, external_id, username, source_rule_id(?:, email, phone)?\)/,
       reply: (p) => {
         let c = contacts.find((x) => x.user_id === p[0] && x.external_id === p[2]);
         if (!c) {
           c = { id: `contact-${++seq}`, user_id: String(p[0]), social_account_id: String(p[1]), external_id: String(p[2]), username: (p[3] as string | null), email: null, phone: null, source_rule_id: String(p[4]) };
           contacts.push(c);
         }
+        c.email = (p[5] as string | null | undefined) ?? c.email;
+        c.phone = (p[6] as string | null | undefined) ?? c.phone;
         return [{ id: c.id, email: c.email }];
       },
     },
@@ -238,19 +242,26 @@ export function createDmWorld(init: { accounts: WAccount[]; rules?: WRule[]; con
     { match: /^insert into socialapp\.short_links/, reply: (p) => [{ code: `code${String(p[2]).replace(/\W/g, "")}` }] },
     { match: /pg_advisory_xact_lock/, reply: () => [] },
     {
-      match: /^select 1 as recent from socialapp\.dm_queue where kind=\$3/,
-      reply: (p) => queue.filter((q) => q.kind === p[2] && q.contact_id === p[0] && q.rule_id === p[1] && q.created_at > Date.now() - 86_400_000).map(() => ({ recent: 1 })),
+      match: /^select 1 as recent from socialapp\.dm_queue where \(kind=\$3/,
+      reply: (p) => queue.filter((q) => (q.kind === p[2] || (p[3] === true && q.kind === "gated_link")) && q.contact_id === p[0] && q.rule_id === p[1] && q.created_at > Date.now() - 86_400_000).map(() => ({ recent: 1 })),
     },
     {
-      match: /^select 1 as ok from socialapp\.dm_queue where contact_id=\$1 and rule_id=\$2/,
+      match: /^select 1 as ok from socialapp\.dm_queue g where g\.contact_id=\$1 and g\.rule_id=\$2/,
       reply: async (p) => {
-        const result = unlocked(String(p[0]), String(p[1])) ? [{ ok: 1 }] : [];
+        const result = unlocked(String(p[0]), String(p[1]), queue.find((q) => q.id === p[2])?.created_at ?? 0) ? [{ ok: 1 }] : [];
         if (barrier.size > 0) {
           barrier.waiting += 1;
           if (barrier.waiting >= barrier.size) barrier.release.splice(0).forEach((r) => r());
           else await new Promise<void>((r) => barrier.release.push(r));
         }
         return result;
+      },
+    },
+    {
+      match: /^update socialapp\.dm_queue set kind='gated_link_previous' where contact_id=\$1 and rule_id=\$2/,
+      reply: (p) => {
+        for (const q of queue) if (q.contact_id === p[0] && q.rule_id === p[1] && q.kind === "gated_link") q.kind = "gated_link_previous";
+        return [];
       },
     },
     {

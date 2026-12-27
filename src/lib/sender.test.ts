@@ -273,7 +273,7 @@ function installSendDueDmsHarness(
       harnessEmailKeys.add(key);
       return { rows: [{ key }] };
     }
-    if (sql.startsWith("select email, name from socialapp.users where id=$1")) {
+    if (sql.includes("from socialapp.users u where u.id=$1")) {
       return { rows: [{ email: "owner@example.com", name: "Owner" }] };
     }
     if (sql.includes("insert into socialapp.lead_magnet_deliveries")) {
@@ -356,6 +356,11 @@ function installSendDueDmsHarness(
           opted_out: q.opted_out ?? false,
         })),
       };
+    }
+    if (sql.includes("from socialapp.dm_queue q where q.id=$1")) {
+      // The last look right before each send.
+      const row = queue.find((q) => q.id === params?.[0]);
+      return { rows: row ? [{ status: row.status, opted_out: row.opted_out ?? false }] : [] };
     }
     if (sql.includes("from socialapp.dm_rules where id=$1")) {
       const rule = rules.find((r) => r.id === params?.[0]);
@@ -1042,7 +1047,7 @@ test("sendDueDms: the monthly auto-DM plan limit is enforced on the server", asy
         const client = (await connect()) as unknown as { query: (sql: string, params?: unknown[]) => Promise<unknown> };
         const original = client.query;
         client.query = async (sql: string, params: unknown[] = []) =>
-          sql.includes("kind <> 'manual_reply'") ? { rows: [{ n: 500 }] } : original(sql, params);
+          sql.includes("kind not in ('manual_reply', 'opt_out_confirm')") ? { rows: [{ n: 500 }] } : original(sql, params);
         return client;
       };
       const { sendDueDms } = await import("./sender.ts");
@@ -1075,7 +1080,7 @@ test("sendDueDms: referral bonus DMs raise the monthly limit (500 + 2 x 500), th
             const client = (await connect()) as unknown as { query: (sql: string, params?: unknown[]) => Promise<unknown> };
             const original = client.query;
             client.query = async (sql: string, params: unknown[] = []) =>
-              sql.includes("kind <> 'manual_reply'") ? { rows: [{ n: used }] } : original(sql, params);
+              sql.includes("kind not in ('manual_reply', 'opt_out_confirm')") ? { rows: [{ n: used }] } : original(sql, params);
             return client;
           };
           const { sendDueDms } = await import("./sender.ts");
@@ -1389,7 +1394,7 @@ test("sendDueDms: hitting the monthly limit triggers one 'auto-DMs paused' e-mai
           const client = (await connect()) as unknown as { query: (sql: string, params?: unknown[]) => Promise<unknown> };
           const original = client.query;
           client.query = async (sql: string, params: unknown[] = []) =>
-            sql.includes("kind <> 'manual_reply'") ? { rows: [{ n: 500 }] } : original(sql, params);
+            sql.includes("kind not in ('manual_reply', 'opt_out_confirm')") ? { rows: [{ n: 500 }] } : original(sql, params);
           return client;
         };
         const { sendDueDms } = await import("./sender.ts");
@@ -1439,6 +1444,34 @@ test("sendDueDms: a person who replied STOP gets no automated DM; the confirmati
       assert.equal(queue.find((q) => q.id === "confirm")!.status, "sent");
       assert.equal(sentBodies.length, 2);
       assert.ok(!sentBodies.some((b) => b.includes('"text":"automated"')));
+    }
+  );
+});
+
+test("sendDueDms: a STOP that arrives while the run is sending cancels that person's DM", async () => {
+  const accountId = "acc-1";
+  const queue = [
+    baseQueueRow({ id: "a", social_account_id: accountId, comment_id: "ca", created_at: Date.now() - 2000 }),
+    baseQueueRow({ id: "b", social_account_id: accountId, comment_id: "cb", created_at: Date.now() - 1000 }),
+    baseQueueRow({ id: "c", social_account_id: accountId, comment_id: "cc", created_at: Date.now() - 500 }),
+  ];
+  let sends = 0;
+  globalThis.fetch = async () => {
+    sends += 1;
+    queue[1].status = "skipped"; // applyOptOutCommand skipped the pending row
+    queue[2].opted_out = true; // queued around the opt-out
+    return { ok: true, text: async () => "" } as Response;
+  };
+  await withSendDueDmsEnv(
+    [{ id: accountId, external_id: "ig-1", status: "active", dm_cooldown_until: null, access_token_enc: "", created_at: 1 }],
+    queue,
+    [{ id: "rule-active", user_id: "user-1", social_account_id: accountId, status: "active" }],
+    async () => {
+      const { sendDueDms } = await import("./sender.ts");
+      const result = await sendDueDms(50);
+      assert.equal(sends, 1);
+      assert.equal(result.sent, 1);
+      assert.deepEqual(queue.map((q) => q.status), ["sent", "skipped", "skipped"]);
     }
   );
 });

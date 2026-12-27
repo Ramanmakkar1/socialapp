@@ -344,7 +344,7 @@ async function sendForAccount(pool: pg.Pool, account: AccountRow, token: string,
         if (used === undefined) {
           const usedRes = await client.query<{ n: number }>(
             `select count(*)::int as n from socialapp.dm_queue
-             where user_id=$1 and status='sent' and kind <> 'manual_reply'
+             where user_id=$1 and status='sent' and kind not in ('manual_reply', '${OPT_OUT_CONFIRM_KIND}')
                and sent_at >= (date_trunc('month', now() at time zone 'UTC') at time zone 'UTC')`,
             [row.user_id]
           );
@@ -426,6 +426,24 @@ async function sendForAccount(pool: pg.Pool, account: AccountRow, token: string,
           );
           sendRow = { ...row, kind: "follow_nudge", message: FOLLOW_NUDGE_MESSAGE };
         }
+      }
+
+      // Last look before sending: STOP, a disconnect or a deletion since the claim cancels this DM.
+      const nowRes = await client.query<{ status: string; opted_out: boolean }>(
+        `select q.status, exists (
+           select 1 from socialapp.dm_opt_outs o
+           where o.social_account_id = q.social_account_id and o.recipient_external_id = q.recipient_external_id
+         ) as opted_out
+         from socialapp.dm_queue q where q.id=$1`,
+        [row.id]
+      );
+      const current = nowRes.rows[0];
+      if (current?.status !== "pending" || (current.opted_out && isAutomatedKind(row.kind))) {
+        if (current?.status === "pending") {
+          await client.query("update socialapp.dm_queue set status='skipped', last_error=$2 where id=$1", [row.id, OPTED_OUT_SKIP_ERROR]);
+        }
+        run.result.skipped += 1;
+        continue;
       }
 
       // Outside any transaction. If recording the result below fails, the row keeps its lease

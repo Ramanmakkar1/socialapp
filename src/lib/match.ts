@@ -10,8 +10,9 @@ export type MatchableRule = {
 
 const DIACRITICS = /[̀-ͯ]/g;
 const LEADING_MENTIONS = /^(?:\s*@[\w.]+)+/;
-// Built with the constructor so the ES2017 TS target accepts the `u` flag.
-const NON_WORD = new RegExp('[^\\p{L}\\p{N}\\p{Extended_Pictographic}\\s]', 'gu');
+// Built with the constructor so the ES2017 TS target accepts the `u` flag. \p{M} keeps the vowel signs
+// of Hindi, Tamil, Thai...: without them different words look the same. U+20E3 is the keycap of "1️⃣".
+const NON_WORD = new RegExp('[^\\p{L}\\p{M}\\p{N}\\p{Extended_Pictographic}\\s]|\\u20E3', 'gu');
 // Emoji become their own words, without variation selectors / skin tones / joiners,
 // so "🔥🔥" matches the keyword "🔥" and "link🔥" still matches "link".
 const EMOJI = new RegExp('\\p{Extended_Pictographic}', 'gu');

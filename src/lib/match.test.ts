@@ -117,3 +117,11 @@ test('emoji next to words still lets the word keyword match; punctuation and cas
   assert.equal(matchComment('@brand link please', rules)?.rule.id, 'link');
   assert.equal(matchComment('linked', rules), null);
 });
+
+test('Hindi vowel signs are part of the word: different words do not match', () => {
+  const r = (keyword: string): MatchableRule[] => [{ id: 'r', keywords: [keyword], match_type: 'contains', status: 'active' }];
+  assert.equal(matchComment('लोक', r('लिंक')), null);
+  assert.equal(matchComment('आप को', r('की')), null);
+  assert.ok(matchComment('मुझे लिंक भेजो!', r('लिंक')));
+  assert.ok(matchComment('1️⃣', r('1')));
+});

@@ -122,7 +122,8 @@ export function extractEmail(text: string): string | null {
 }
 
 export function extractPhone(text: string): string | null {
-  const match = text.match(/\+?\d[\d\s().-]{7,}\d/);
+  // Digits inside an email address (ravi1234567890@gmail.com) are not a phone number.
+  const match = text.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, " ").match(/\+?\d[\d\s().-]{7,}\d/);
   if (!match) {
     return null;
   }
