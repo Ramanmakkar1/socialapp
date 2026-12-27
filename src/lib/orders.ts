@@ -96,23 +96,50 @@ export async function recordCheckoutSession(db: Db, session: SessionLike, outcom
   return true;
 }
 
-/** charge.refunded: full or partial refund of an order (matched by PaymentIntent, scoped to the seller). */
-async function recordRefund(db: Db, charge: Pick<Stripe.Charge, "payment_intent" | "amount" | "amount_refunded">, seller: SellerRef): Promise<void> {
+/**
+ * charge.refunded: full or partial refund of an order (matched by PaymentIntent, scoped to the seller).
+ * A refund of a Poskoo sale that arrives before its checkout event throws, so Stripe sends it again
+ * once the order exists; other charges on the creator's account are not ours and are left alone.
+ */
+async function recordRefund(db: Db, charge: Pick<Stripe.Charge, "payment_intent" | "amount" | "amount_refunded"> & { metadata?: Stripe.Metadata | null }, seller: SellerRef): Promise<void> {
   const pi = piId(charge.payment_intent);
   if (!pi) return;
   const status: OrderStatus = charge.amount_refunded >= charge.amount ? "refunded" : "partially_refunded";
-  await db.query(
+  const updated = await db.query(
     `update socialapp.orders set amount_refunded_cents=$2, status=case when status in ('disputed','dispute_lost') then status else $3 end, updated_at=now()
-     where stripe_payment_intent_id=$1 and user_id=$4`,
+     where stripe_payment_intent_id=$1 and user_id=$4 returning id`,
     [pi, charge.amount_refunded, status, seller.sellerUserId],
   );
+  if (updated.rows.length === 0 && charge.metadata?.poskoo_product_id && charge.metadata.poskoo_seller_user_id === seller.sellerUserId) {
+    throw new Error("refund arrived before its order");
+  }
 }
 
-async function recordDispute(db: Db, dispute: Pick<Stripe.Dispute, "payment_intent" | "status">, closed: boolean, seller: SellerRef): Promise<void> {
+/**
+ * Dispute opened or closed. Stripe may deliver "closed" first: closing leaves a marker in
+ * stripe_events, so a late "created" does not reopen it. A dispute that was not lost puts the order
+ * back to paid / partly refunded / refunded, whatever was refunded so far.
+ */
+async function recordDispute(db: Db, dispute: Pick<Stripe.Dispute, "id" | "payment_intent" | "status">, closed: boolean, seller: SellerRef): Promise<void> {
   const pi = piId(dispute.payment_intent);
   if (!pi) return;
-  let status: OrderStatus = "disputed";
-  if (closed) status = dispute.status === "lost" ? "dispute_lost" : "paid";
+  const marker = `dispute-closed:${dispute.id}`;
+  await db.query("select pg_advisory_xact_lock(hashtext($1))", [marker]);
+  if (closed) {
+    await db.query("insert into socialapp.stripe_events (id, type) values ($1, $2) on conflict (id) do nothing returning id", [marker, "poskoo.dispute_closed"]);
+  } else {
+    const done = await db.query("select 1 as closed from socialapp.stripe_events where id=$1", [marker]);
+    if (done.rows.length > 0) return;
+  }
+  if (closed && dispute.status !== "lost") {
+    await db.query(
+      `update socialapp.orders set status = case when amount_refunded_cents <= 0 then 'paid' when amount_refunded_cents >= amount_cents then 'refunded' else 'partially_refunded' end, updated_at=now()
+       where stripe_payment_intent_id=$1 and user_id=$2`,
+      [pi, seller.sellerUserId],
+    );
+    return;
+  }
+  const status: OrderStatus = closed ? "dispute_lost" : "disputed";
   await db.query("update socialapp.orders set status=$2, updated_at=now() where stripe_payment_intent_id=$1 and user_id=$3", [pi, status, seller.sellerUserId]);
 }
 

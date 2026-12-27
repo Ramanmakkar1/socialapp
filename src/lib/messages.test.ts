@@ -93,7 +93,7 @@ test("extractPhone finds normalized phone", () => {
 
 type World = ReturnType<typeof createDmWorld>;
 
-async function inWorld(world: World, following: boolean | null | "throw", run: (fetches: string[]) => Promise<void>) {
+async function inWorld(world: World, following: boolean | null | "throw", run: (fetches: string[]) => Promise<unknown>) {
   const { pool } = createFakePool(world.handlers);
   const restore = installFakePool(pool);
   const { encryptToken } = await import("./crypto.ts");
@@ -448,4 +448,128 @@ test("extractEchoEvents returns only the business's own messages (is_echo), with
   // Echoes never become inbound messages.
   assert.equal(extractMessageEvents(body).length, 1);
   assert.deepEqual(extractEchoEvents(null), []);
+});
+
+test("the email a prompt asked for is saved and unlocks the link even when the text matches a DM automation", async () => {
+  const { processMessageEvents } = await import("./messages.ts");
+  for (const [keyword, text] of [["*", "me@example.com"], ["price", "for the price list: me@example.com"]]) {
+    const world = createDmWorld({
+      accounts: [{ ...ACCOUNT }],
+      rules: [rule({ id: "rule-dm", keywords: [keyword], triggers: ["dm"], email_gate: true })],
+      contacts: [lead()],
+      queue: [sentPrompt("p1", "contact-lead", "rule-dm", Date.now() - 1000, { kind: "dm_keyword", comment_id: null })],
+    });
+    await inWorld(world, true, async () => {
+      await processMessageEvents([reply(text)]);
+      world.queue.at(-1)!.status = "sent";
+      await processMessageEvents([reply("thanks", "m2")]);
+    });
+    assert.equal(world.contacts[0].email, "me@example.com", keyword);
+    assert.deepEqual(kinds(world), [["rule-dm", "dm_keyword"], ["rule-dm", "gated_link"]], keyword);
+  }
+});
+
+test("a catch-all DM automation does not swallow the answer to another automation's prompt; a real keyword still wins over 'done'", async () => {
+  const { processMessageEvents } = await import("./messages.ts");
+  const make = () => createDmWorld({
+    accounts: [{ ...ACCOUNT }],
+    rules: [
+      rule({ id: "gate", follow_gate: true }),
+      rule({ id: "price", keywords: ["price"], triggers: ["dm"], created_at: 2 }),
+      rule({ id: "any", keywords: ["*"], triggers: ["dm"], link_url: null, created_at: 3 }),
+    ],
+    contacts: [lead()],
+    queue: [sentPrompt("p1", "contact-lead", "gate", Date.now() - 1000)],
+  });
+  const done = make();
+  await inWorld(done, true, () => processMessageEvents([reply("done")]));
+  assert.deepEqual(kinds(done), [["gate", "gated_link"]]);
+  const price = make();
+  await inWorld(price, true, () => processMessageEvents([reply("price?")]));
+  assert.deepEqual(kinds(price), [["price", "dm_keyword"]]);
+});
+
+test("a new prompt unlocks the link again, once; the old prompt never sends a second link", async () => {
+  const { processMessageEvents } = await import("./messages.ts");
+  const old = Date.now() - 40 * 86_400_000;
+  const world = createDmWorld({
+    accounts: [{ ...ACCOUNT }],
+    rules: [rule({ id: "rule-a", follow_gate: true })],
+    contacts: [lead()],
+    queue: [
+      sentPrompt("p1", "contact-lead", "rule-a", old),
+      { ...sentPrompt("l1", "contact-lead", "rule-a", old + 1000), kind: "gated_link", comment_id: null },
+    ],
+  });
+  const links = () => world.queue.filter((q) => q.kind.startsWith("gated_link")).length;
+  await inWorld(world, true, async () => {
+    await processMessageEvents([reply("done")]);
+    assert.equal(links(), 1);
+    world.queue.push(sentPrompt("p2", "contact-lead", "rule-a", Date.now() - 1000));
+    await Promise.all([processMessageEvents([reply("done", "m2")]), processMessageEvents([reply("done", "m2")])]);
+    assert.equal(links(), 2);
+    world.queue.at(-1)!.status = "sent";
+    await processMessageEvents([reply("done", "m3")]);
+    assert.equal(links(), 2);
+  });
+});
+
+test("a link that never left can be asked for again; one that may have been delivered cannot", async () => {
+  const { processMessageEvents } = await import("./messages.ts");
+  for (const [status, attempts, again] of [["skipped", 0, true], ["failed", 1, true], ["failed", 5, false], ["skipped", 2, false], ["pending", 0, false]] as const) {
+    const world = createDmWorld({
+      accounts: [{ ...ACCOUNT }],
+      rules: [rule({ id: "rule-a", follow_gate: true })],
+      contacts: [lead()],
+      queue: [
+        sentPrompt("p1", "contact-lead", "rule-a", 1000),
+        { ...sentPrompt("l1", "contact-lead", "rule-a", 2000), kind: "gated_link", comment_id: null, status, attempts },
+      ],
+    });
+    await inWorld(world, true, () => processMessageEvents([reply("done")]));
+    assert.equal(world.queue.length, again ? 3 : 2, `${status} after ${attempts} attempts`);
+  }
+});
+
+test("a DM that already carried the link (email known) is not a prompt: 'thanks' sends nothing", async () => {
+  const { processMessageEvents } = await import("./messages.ts");
+  const world = createDmWorld({
+    accounts: [{ ...ACCOUNT }],
+    rules: [rule({ id: "rule-dm", keywords: ["price"], triggers: ["dm"], email_gate: true })],
+  });
+  await inWorld(world, true, async () => {
+    await processMessageEvents([reply("price me@example.com")]);
+    world.queue[0].status = "sent";
+    await processMessageEvents([reply("thanks", "m2")]);
+  });
+  assert.equal(world.queue.length, 1);
+  assert.match(world.queue[0].message, /\/l\/code/);
+});
+
+test("START works as an automation keyword for someone who never opted out", async () => {
+  const { processMessageEvents } = await import("./messages.ts");
+  const world = createDmWorld({ accounts: [{ ...ACCOUNT }], rules: [rule({ id: "rule-dm", keywords: ["start"], triggers: ["dm"] })] });
+  await inWorld(world, true, () => processMessageEvents([reply("START")]));
+  assert.deepEqual(kinds(world), [["rule-dm", "dm_keyword"]]);
+});
+
+test("extractPhone ignores digits inside an email address", () => {
+  assert.equal(extractPhone("ravi1234567890@gmail.com"), null);
+  assert.equal(extractPhone("ravi@gmail.com or 98765 43210"), "9876543210");
+});
+
+test("phone_shared webhook: fires when a known contact shares a phone for the first time only", async () => {
+  const { processMessageEvents } = await import("./messages.ts");
+  const world = createDmWorld({ accounts: [{ ...ACCOUNT }], contacts: [lead()] });
+  const triggers: string[] = [];
+  world.handlers.unshift(
+    { match: /^select c\.id as contact_id/, reply: () => [{ contact_id: "contact-lead", user_id: "owner", platform: "instagram" }] },
+    { match: /^insert into socialapp\.webhook_deliveries/, reply: (p) => (triggers.push(JSON.parse(String(p[3])).data.trigger), [{ id: "d" }]) },
+  );
+  await inWorld(world, true, async () => {
+    await processMessageEvents([reply("call me 98765 43210")]);
+    await processMessageEvents([reply("again 98765 43210", "m2")]);
+    await new Promise((r) => setTimeout(r, 20));
+  });
+  assert.deepEqual(triggers, ["phone_shared"]);
 });

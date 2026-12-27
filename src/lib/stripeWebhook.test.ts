@@ -27,6 +27,8 @@ function ordersWorld(opts: { failOrderInsert?: number } = {}) {
       apply(() => events.add(String(p[0])));
       return { rows: [{ id: p[0] }] };
     }
+    if (/pg_advisory_xact_lock/.test(s)) return { rows: [] };
+    if (/^select 1 as closed from socialapp\.stripe_events/.test(s)) return { rows: events.has(String(p[0])) ? [{ closed: 1 }] : [] };
     if (/^select user_id from socialapp\.stripe_accounts where stripe_account_id=\$1/.test(s)) {
       const owner = p[0] === ACCT ? SELLER : p[0] === OTHER_ACCT ? OTHER_SELLER : null;
       return { rows: owner ? [{ user_id: owner }] : [] };
@@ -52,9 +54,16 @@ function ordersWorld(opts: { failOrderInsert?: number } = {}) {
       return { rows: [] };
     }
     if (/^update socialapp\.orders set amount_refunded_cents/.test(s)) {
-      apply(() => orders.filter((o) => o.pi === p[0] && o.user_id === p[3]).forEach((o) => {
+      const hit = orders.filter((o) => o.pi === p[0] && o.user_id === p[3]);
+      apply(() => hit.forEach((o) => {
         o.refunded = Number(p[1]);
         if (!["disputed", "dispute_lost"].includes(o.status)) o.status = String(p[2]);
+      }));
+      return { rows: hit.map((_, i) => ({ id: i })) };
+    }
+    if (/^update socialapp\.orders set status = case when amount_refunded_cents/.test(s)) {
+      apply(() => orders.filter((o) => o.pi === p[0] && o.user_id === p[1]).forEach((o) => {
+        o.status = o.refunded <= 0 ? "paid" : o.refunded >= o.amount ? "refunded" : "partially_refunded";
       }));
       return { rows: [] };
     }
@@ -180,9 +189,9 @@ test("async payments: pending, then paid; failed; refunds and disputes update th
     await send(evt("evt_c", "charge.refunded", { object: "charge", payment_intent: "pi_123", amount: 1999, amount_refunded: 500 }));
     assert.equal(world.orders[0].status, "partially_refunded");
     assert.equal(world.orders[0].refunded, 500);
-    await send(evt("evt_d", "charge.dispute.created", { object: "dispute", payment_intent: "pi_123", status: "needs_response" }));
+    await send(evt("evt_d", "charge.dispute.created", { id: "dp_1", object: "dispute", payment_intent: "pi_123", status: "needs_response" }));
     assert.equal(world.orders[0].status, "disputed");
-    await send(evt("evt_e", "charge.dispute.closed", { object: "dispute", payment_intent: "pi_123", status: "lost" }));
+    await send(evt("evt_e", "charge.dispute.closed", { id: "dp_1", object: "dispute", payment_intent: "pi_123", status: "lost" }));
     assert.equal(world.orders[0].status, "dispute_lost");
     // Paid state never moves a later state back.
     await send(evt("evt_f", "checkout.session.completed", session()));
@@ -230,7 +239,7 @@ test("refunds and disputes from another creator's account never touch this selle
     };
     await send(evt("evt_p", "checkout.session.completed", session()));
     await send(evt("evt_r", "charge.refunded", { object: "charge", payment_intent: "pi_123", amount: 1999, amount_refunded: 1999 }, OTHER_ACCT));
-    await send(evt("evt_d", "charge.dispute.created", { object: "dispute", payment_intent: "pi_123", status: "needs_response" }, OTHER_ACCT));
+    await send(evt("evt_d", "charge.dispute.created", { id: "dp_1", object: "dispute", payment_intent: "pi_123", status: "needs_response" }, OTHER_ACCT));
     assert.equal(world.orders[0].status, "paid");
     assert.equal(world.orders[0].refunded, 0);
     await send(evt("evt_r2", "charge.refunded", { object: "charge", payment_intent: "pi_123", amount: 1999, amount_refunded: 1999 }));
@@ -244,4 +253,39 @@ test("orders CSV is formula-safe with amounts, fee and status", () => {
   const lines = csv.replace(/^﻿/, "").trim().split("\r\n");
   assert.equal(lines[0], '"date_utc","date_local (Asia/Kolkata)","buyer_email","product","amount","platform_fee","refunded","currency","status","payment_method","upi_utr"');
   assert.equal(lines[1], '"2026-11-11T10:00:00.000Z","2026-11-11 15:30:00","\'=evil@x.com","Ebook","19.99","0.60","0.00","USD","Paid","Stripe",""');
+});
+
+test("a refund that arrives before its order is retried; other charges on the creator's account are left alone", async () => {
+  const world = ordersWorld();
+  await withWorld(world, async () => {
+    const send = async (e: object) => {
+      const { payload, header } = signed(e);
+      return (await processStripeWebhook(payload, header, SECRET)).status;
+    };
+    const refund = evt("evt_r", "charge.refunded", { object: "charge", payment_intent: "pi_123", amount: 1999, amount_refunded: 1999, metadata: session().metadata });
+    assert.equal(await send(refund), 500);
+    assert.equal(world.events.size, 0);
+    assert.equal(await send(evt("evt_other", "charge.refunded", { object: "charge", payment_intent: "pi_else", amount: 5, amount_refunded: 5, metadata: {} })), 200);
+    await send(evt("evt_c", "checkout.session.completed", session()));
+    assert.equal(await send(refund), 200);
+    assert.equal(world.orders[0].status, "refunded");
+  });
+});
+
+test("disputes: a won one keeps the refund status, and a late 'created' does not reopen a closed one", async () => {
+  const world = ordersWorld();
+  await withWorld(world, async () => {
+    const send = async (id: string, type: string, object: object) => {
+      const { payload, header } = signed(evt(id, type, object));
+      await processStripeWebhook(payload, header, SECRET);
+    };
+    const dispute = (status: string, id = "dp_9") => ({ id, object: "dispute", payment_intent: "pi_123", status });
+    await send("e1", "checkout.session.completed", session());
+    await send("e2", "charge.refunded", { object: "charge", payment_intent: "pi_123", amount: 1999, amount_refunded: 400 });
+    await send("e3", "charge.dispute.closed", dispute("won"));
+    await send("e4", "charge.dispute.created", dispute("needs_response"));
+    assert.equal(world.orders[0].status, "partially_refunded");
+    await send("e5", "charge.dispute.created", dispute("needs_response", "dp_10"));
+    assert.equal(world.orders[0].status, "disputed", "another dispute still counts");
+  });
 });

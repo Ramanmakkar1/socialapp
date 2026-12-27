@@ -86,3 +86,22 @@ test("saveBioPage updates the destination without resetting clicks", async () =>
   const targetUpdate = calls.find((c) => /^update socialapp\.short_links set target_url/.test(c.sql));
   assert.deepEqual(targetUpdate?.params, ["abc123", "https://shop.example/new"]);
 });
+
+test("getLatestPosts shows the kept picture of a post whose files were released", async () => {
+  const { getLatestPosts } = await import("./bioPage.ts");
+  const { pool } = createFakePool([
+    {
+      match: /from socialapp\.scheduled_posts/,
+      reply: () => [
+        { id: "p1", caption: "", media: [{ type: "image", url: "https://x/deleted.jpg", thumb: "https://x/thumb.webp", purged: true }] },
+        { id: "p2", caption: "", media: [{ type: "image", url: "https://x/full.jpg", thumb: "https://x/thumb.webp" }] },
+      ],
+    },
+  ]);
+  const restore = installFakePool(pool);
+  try {
+    assert.deepEqual((await getLatestPosts("u1")).map((p) => p.imageUrl), ["https://x/thumb.webp", "https://x/full.jpg"]);
+  } finally {
+    restore();
+  }
+});

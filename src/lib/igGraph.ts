@@ -15,10 +15,13 @@ export type GraphAccount = { id: string; external_id: string; access_token_enc: 
 export class GraphError extends Error {
   readonly kind: "token" | "rate_limited" | "other";
   readonly code: number | null;
-  constructor(message: string, kind: "token" | "rate_limited" | "other", code: number | null) {
+  /** Instagram did not clearly refuse (timeout, 5xx, odd answer): a sent message may have been delivered. */
+  readonly uncertain: boolean;
+  constructor(message: string, kind: "token" | "rate_limited" | "other", code: number | null, uncertain = false) {
     super(message);
     this.kind = kind;
     this.code = code;
+    this.uncertain = uncertain;
   }
 }
 
@@ -80,7 +83,7 @@ export async function graphCall<T>(
       body = await res.json().catch(() => null);
       if (res.ok && !metaError(body).message) return body as T;
     } catch (err) {
-      if (!canRetry) throw new GraphError(POST_UNCERTAIN_MSG, "other", null);
+      if (!canRetry) throw new GraphError(POST_UNCERTAIN_MSG, "other", null, true);
       if (!mayRetry(attempt)) throw new GraphError(err instanceof Error ? err.message : "network error", "other", null);
       await sleep(delays[attempt]);
       continue;
@@ -91,7 +94,7 @@ export async function graphCall<T>(
       await markAccountExpired(account.id);
       throw new GraphError("Instagram access expired or was removed. Reconnect Instagram in Settings.", "token", code);
     }
-    if (!canRetry && status >= 500) throw new GraphError(POST_UNCERTAIN_MSG, "other", code);
+    if (!canRetry && status >= 500) throw new GraphError(POST_UNCERTAIN_MSG, "other", code, true);
     if ((kind === "rate_limited" || status >= 500) && canRetry && mayRetry(attempt)) {
       await sleep(delays[attempt]);
       continue;
@@ -99,7 +102,8 @@ export async function graphCall<T>(
     throw new GraphError(
       kind === "rate_limited" ? "Instagram rate limit reached. Please try again in a few minutes." : (message || `Instagram error (${status})`).slice(0, 300).split(token).join("[redacted]"),
       kind,
-      code
+      code,
+      status < 400
     );
   }
 }

@@ -26,6 +26,8 @@ export type InboxComment = {
   mediaId: string | null;
   receivedAt: Date;
   dmStatus: string | null;
+  /** The auto-DM for this comment was never sent, so the one private reply is still available. */
+  dmNeverSent?: boolean;
   hidden: boolean;
   done: boolean;
   liked: boolean;
@@ -105,15 +107,15 @@ export async function loadInbox(userId: string): Promise<{ accounts: InboxAccoun
 
   const accountIds = accounts.map((a) => a.id);
   if (accountIds.length > 0) {
-    const sent = await query<{ social_account_id: string; recipient_external_id: string; comment_id: string | null; message: string; status: string; sent_at: Date | null; created_at: Date; kind: string }>(
-      `select social_account_id, recipient_external_id, comment_id, message, status, sent_at, created_at, kind from socialapp.dm_queue
+    const sent = await query<{ social_account_id: string; recipient_external_id: string; comment_id: string | null; message: string; status: string; sent_at: Date | null; created_at: Date; kind: string; never_sent: boolean }>(
+      `select social_account_id, recipient_external_id, comment_id, message, status, sent_at, created_at, kind, ${NEVER_SENT_SQL("dm_queue")} as never_sent from socialapp.dm_queue
        where user_id=$1 and social_account_id = any($2::uuid[]) and created_at > now() - interval '30 days'
        order by created_at desc limit 500`,
       [userId, accountIds]
     );
-    const dmByComment = new Map<string, string>();
+    const dmByComment = new Map<string, { status: string; neverSent: boolean }>();
     for (const s of sent) {
-      if (s.comment_id) dmByComment.set(s.comment_id, s.status);
+      if (s.comment_id) dmByComment.set(s.comment_id, { status: s.status, neverSent: s.never_sent === true });
       if (s.status !== "sent") continue;
       const key = threadKey(s.social_account_id, s.recipient_external_id);
       const at = s.sent_at ?? s.created_at;
@@ -124,7 +126,11 @@ export async function loadInbox(userId: string): Promise<{ accounts: InboxAccoun
       }
       t.messages.push({ direction: "out", text: s.message, at, ai: s.kind === "ai_reply" });
     }
-    for (const c of comments) c.dmStatus = dmByComment.get(c.commentId) ?? null;
+    for (const c of comments) {
+      const dm = dmByComment.get(c.commentId);
+      c.dmStatus = dm?.status ?? null;
+      c.dmNeverSent = dm?.neverSent ?? false;
+    }
 
     try {
       const statusRows = await query<{ comment_id: string; hidden: boolean; done: boolean; liked: boolean }>(
@@ -162,6 +168,46 @@ export async function loadInbox(userId: string): Promise<{ accounts: InboxAccoun
   });
   threadList.sort((a, b) => new Date(b.lastAt).getTime() - new Date(a.lastAt).getTime());
   return { accounts, comments: comments.slice(0, 100), threads: threadList };
+}
+
+export type CommentTotals = {
+  total: number;
+  commenters: number;
+  unanswered: number;
+  /** Most active commenters, most comments first. */
+  top: { name: string; count: number }[];
+};
+
+/** Every comment of the last 30 days (loadInbox stops at the newest 100), counted with the inbox's rules. */
+export async function commentTotals(userId: string, topCount = 10): Promise<CommentTotals> {
+  const rows = await query<{ name: string; n: number; total: number; commenters: number; unanswered: number }>(
+    `with c as (
+       select distinct on (ch->'value'->>'id') ch->'value'->>'id' as comment_id,
+         coalesce(nullif(ch->'value'->'from'->>'username', ''), ch->'value'->'from'->>'id') as name
+       from socialapp.events ev
+       cross join lateral jsonb_array_elements(case when jsonb_typeof(ev.payload->'entry')='array' then ev.payload->'entry' else '[]'::jsonb end) e
+       cross join lateral jsonb_array_elements(case when jsonb_typeof(e->'changes')='array' then e->'changes' else '[]'::jsonb end) ch
+       join socialapp.social_accounts a on a.external_id = e->>'id' and a.user_id = $1 and a.platform = 'instagram' and a.status in ('active','expired')
+       where ev.source='meta' and ev.received_at > now() - interval '30 days'
+         and ch->>'field' = 'comments' and jsonb_typeof(ch->'value'->'text') = 'string'
+         and ch->'value'->>'id' is not null and ch->'value'->'from'->>'id' <> a.external_id
+       order by ch->'value'->>'id', ev.received_at desc
+     )
+     select c.name, count(*)::int as n,
+       (sum(count(*)) over ())::int as total,
+       (count(*) over ())::int as commenters,
+       (sum(count(*) filter (where not coalesce(s.hidden, false) and not coalesce(s.done, false))) over ())::int as unanswered
+     from c left join socialapp.comment_status s on s.user_id = $1 and s.comment_id = c.comment_id
+     group by c.name order by n desc, c.name limit $2`,
+    [userId, topCount]
+  );
+  const first = rows[0];
+  return {
+    total: first?.total ?? 0,
+    commenters: first?.commenters ?? 0,
+    unanswered: first?.unanswered ?? 0,
+    top: rows.map((r) => ({ name: r.name, count: r.n })),
+  };
 }
 
 // Inbox filters: "all" hides hidden comments, "unanswered" keeps only open ones, "hidden" shows only hidden.
@@ -222,36 +268,64 @@ export function groupCommentsByPost(comments: InboxComment[], accounts: InboxAcc
   return list;
 }
 
-// Inbox status writes (migration 028).
+/**
+ * SQL: automated row `q` certainly never reached Instagram's side as a message (skipped before any
+ * attempt, or refused on the first one). A manual row is a claim in progress or an unconfirmed send.
+ */
+const NEVER_SENT_SQL = (q: string) =>
+  `(${q}.kind <> 'manual_reply' and ((${q}.status = 'skipped' and ${q}.attempts = 0) or (${q}.status = 'failed' and ${q}.attempts <= 1)))`;
+
+/**
+ * Claims a comment's one private reply for a person's own message, so an auto-DM and a manual reply
+ * can never both go out. An auto-DM that was never sent gives its claim up. Null: already taken.
+ */
+export async function claimPrivateReply(userId: string, accountId: string, commentId: string, recipientId: string, message: string): Promise<string | null> {
+  const rows = await query<{ id: string }>(
+    `insert into socialapp.dm_queue as q (user_id, social_account_id, rule_id, contact_id, comment_id, recipient_external_id, message, status, kind)
+     values ($1,$2,null,null,$3,$4,$5,'skipped','manual_reply')
+     on conflict (comment_id) do update set rule_id=null, message=excluded.message, status='skipped', kind='manual_reply', attempts=0, last_error=null
+       where q.user_id = excluded.user_id and ${NEVER_SENT_SQL("q")}
+     returning id`,
+    [userId, accountId, commentId, recipientId, message]
+  );
+  return rows[0]?.id ?? null;
+}
+
+/** Gives a claim back when the message certainly did not go out, so the private reply can be tried again. */
+export async function releasePrivateReply(id: string): Promise<void> {
+  await query("delete from socialapp.dm_queue where id=$1 and status='skipped' and kind='manual_reply'", [id]);
+}
+
+// Inbox status writes (migration 028). The first write creates the row, so it inserts the new value itself.
 async function upsertCommentStatus(
   userId: string,
   accountId: string,
   commentId: string,
-  setClause: string,
-  params: unknown[]
+  column: "hidden" | "done" | "liked",
+  toggle: boolean
 ): Promise<void> {
   await query(
-    `insert into socialapp.comment_status (user_id, social_account_id, comment_id)
-     values ($1,$2,$3)
-     on conflict (user_id, comment_id) do update set ${setClause}, updated_at=now()`,
-    [userId, accountId, commentId, ...params]
+    `insert into socialapp.comment_status (user_id, social_account_id, comment_id, ${column})
+     values ($1,$2,$3,true)
+     on conflict (user_id, comment_id) do update set ${column} = ${toggle ? `not socialapp.comment_status.${column}` : "true"}, updated_at=now()`,
+    [userId, accountId, commentId]
   );
 }
 
 export async function toggleCommentHidden(userId: string, accountId: string, commentId: string): Promise<void> {
-  await upsertCommentStatus(userId, accountId, commentId, "hidden = not socialapp.comment_status.hidden", []);
+  await upsertCommentStatus(userId, accountId, commentId, "hidden", true);
 }
 
 export async function toggleCommentDone(userId: string, accountId: string, commentId: string): Promise<void> {
-  await upsertCommentStatus(userId, accountId, commentId, "done = not socialapp.comment_status.done", []);
+  await upsertCommentStatus(userId, accountId, commentId, "done", true);
 }
 
 export async function markCommentDone(userId: string, accountId: string, commentId: string): Promise<void> {
-  await upsertCommentStatus(userId, accountId, commentId, "done = true", []);
+  await upsertCommentStatus(userId, accountId, commentId, "done", false);
 }
 
 export async function markCommentLiked(userId: string, accountId: string, commentId: string): Promise<void> {
-  await upsertCommentStatus(userId, accountId, commentId, "liked = true", []);
+  await upsertCommentStatus(userId, accountId, commentId, "liked", false);
 }
 
 // Time of the latest message this person sent to the account (for the 24-hour rule).

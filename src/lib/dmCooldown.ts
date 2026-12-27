@@ -32,7 +32,7 @@ export function cooldownMessage(until: Date, now = Date.now()): string {
   return `Instagram asked us to slow down for this account. DMs pause for about ${minutes} more minute${minutes === 1 ? "" : "s"}; your message was not sent.`;
 }
 
-export type GuardedSendResult = { ok: true } | { ok: false; error: string; rateLimited?: boolean };
+export type GuardedSendResult = { ok: true } | { ok: false; error: string; rateLimited?: boolean; /** Instagram clearly refused: nothing was delivered. */ refused?: boolean };
 
 /**
  * Runs one manual DM send for an account: refuses while the account is cooling down, and
@@ -53,7 +53,7 @@ export async function guardedDmSend(account: GraphAccount, send: () => Promise<v
       }
       return { ok: false, error: cooldownMessage(new Date(Date.now() + DM_RATE_LIMIT_PAUSE_MS)), rateLimited: true };
     }
-    if (err instanceof GraphError) return { ok: false, error: err.message };
+    if (err instanceof GraphError) return { ok: false, error: err.message, ...(err.uncertain ? {} : { refused: true }) };
     console.error("manual DM send failed for account", account.id, err instanceof Error ? err.message : err);
     return { ok: false, error: "Instagram didn't accept the reply. Please try again." };
   }

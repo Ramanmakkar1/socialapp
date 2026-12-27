@@ -157,7 +157,7 @@ export async function getAdminUserUsage(id: string, now = new Date()): Promise<A
     ),
     query<{ dms: number; posts: number; live: number; last_sign_in: Date | null }>(
       `select
-         (select count(*)::int from socialapp.dm_queue where user_id = $1 and status = 'sent' and sent_at >= $2 and sent_at < $3) as dms,
+         (select count(*)::int from socialapp.dm_queue where user_id = $1 and status = 'sent' and kind not in ('manual_reply', 'opt_out_confirm') and sent_at >= $2 and sent_at < $3) as dms,
          (select count(*)::int from socialapp.scheduled_posts where user_id = $1 and status in ('scheduled','publishing','published') and scheduled_at >= $2 and scheduled_at < $3) as posts,
          (select count(*)::int from socialapp.sessions where user_id = $1 and expires_at > now()) as live,
          (select max(created_at) from socialapp.sessions where user_id = $1) as last_sign_in`,

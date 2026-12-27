@@ -163,7 +163,7 @@ async function AppShell({ children }: { children: ReactNode }) {
                 (select count(*)::int from socialapp.scheduled_posts where user_id=$1 and status='failed') as failed,
                 (select count(*)::int from socialapp.scheduled_posts where user_id=$1 and status='scheduled') as scheduled,
                 (select count(*)::int from socialapp.orders where user_id=$1 and status='awaiting_confirmation') as pending_orders,
-                (select count(*)::int from socialapp.dm_queue where user_id=$1 and status='sent' and kind <> 'manual_reply'
+                (select count(*)::int from socialapp.dm_queue where user_id=$1 and status='sent' and kind not in ('manual_reply', 'opt_out_confirm')
                    and sent_at >= (date_trunc('month', now() at time zone 'UTC') at time zone 'UTC')) as dms,
                 (select count(*)::int from socialapp.scheduled_posts where user_id=$1 and status in ('scheduled','publishing','published')
                    and scheduled_at >= (date_trunc('month', now() at time zone 'UTC') at time zone 'UTC')

@@ -179,10 +179,39 @@ export async function saveProduct(userId: string, id: string | null, input: Prod
   }
 }
 
+/**
+ * Deletes a product. Auto-DMs that send its buy link are paused and lose that link, so nobody is
+ * sent to a page that no longer exists. Orders keep their row (product_title snapshot stays).
+ */
 export async function deleteProduct(userId: string, id: string): Promise<boolean> {
   if (!isUuid(id)) return false;
-  // Orders keep their row (product_id set null, product_title snapshot stays).
-  const rows = await query<{ id: string }>("delete from socialapp.products where id=$1 and user_id=$2 returning id", [id, userId]);
+  const rows = await query<{ id: string }>(
+    `with gone as (
+       delete from socialapp.products where id=$1 and user_id=$2 returning id, slug
+     ), paused as (
+       update socialapp.dm_rules r set status='paused', link_url=null, updated_at=now()
+       from gone where r.user_id=$2 and r.link_url like '%/p/' || gone.slug
+       returning r.id
+     )
+     select id from gone`,
+    [id, userId],
+  );
+  return rows.length > 0;
+}
+
+/**
+ * After a rule is edited in the auto-DM editor: when its link is no longer the attached product's buy
+ * link, detach the product, or the next product save would put the old link back.
+ */
+export async function detachProductIfLinkChanged(userId: string, ruleId: string): Promise<boolean> {
+  const rows = await query<{ id: string }>(
+    `update socialapp.dm_rules r set product_id = null, updated_at = now()
+     from socialapp.products p
+     where r.id = $1 and r.user_id = $2 and p.id = r.product_id
+       and coalesce(r.link_url, '') not like '%/p/' || p.slug
+     returning r.id`,
+    [ruleId, userId],
+  );
   return rows.length > 0;
 }
 

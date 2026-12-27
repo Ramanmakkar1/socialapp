@@ -3,11 +3,12 @@ import { postThumbUrl } from "@/lib/mediaUpload";
 import { Suspense } from "react";
 import { BarChart3, Download, Info, Instagram, MessageCircle, TrendingDown, TrendingUp, Trophy } from "lucide-react";
 
-import { buildGrowthSeries, formatChange, getGrowthSnapshots, getInsightsFilters, getPostPerformance, growthSpan, parsePeriod, PERIOD_OPTIONS, summarizeGrowth, sumMetric } from "@/lib/analytics";
+import { buildGrowthSeries, formatChange, getGrowthSnapshots, getInsightsFilters, getPostPerformance, growthSpan, parsePeriod, PERIOD_OPTIONS, summarizeGrowth, sumMetric, totalLinkClicks } from "@/lib/analytics";
 import { isDbConfigured, query } from "@/lib/db";
 import { platformName } from "@/lib/analyticsCsv";
 import { getDailyActivity, getDashboardStats, getRecentPosts, getRuleStats } from "@/lib/stats";
-import { filterComments, loadInbox } from "@/lib/inbox";
+import { commentTotals } from "@/lib/inbox";
+import { lacksInsightsScope } from "@/lib/insights";
 import { DmActivity, DmAudience, DmPerformance } from "./DmAnalytics";
 import { BtnLink } from "@/components/ui/kit";
 import LocalTime from "@/components/LocalTime";
@@ -33,8 +34,6 @@ function formatInsightMetric(value: number | null | undefined): string {
   if (value == null) return "—";
   return value.toLocaleString("en-US");
 }
-
-const INSIGHTS_SCOPE = "instagram_business_manage_insights";
 
 const TABS = [
   { id: "posts", label: "Posts" },
@@ -98,8 +97,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
     }
     if (tab === "posts") {
       try {
-        const inbox = await loadInbox(user.id);
-        unanswered = filterComments(inbox.comments, "unanswered").length;
+        unanswered = (await commentTotals(user.id)).unanswered;
       } catch {
         unanswered = null;
       }
@@ -125,13 +123,11 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   let missingInsightsScope = false;
   if (isDbConfigured()) {
     try {
-      const igAccounts = await query<{ scopes: string[] | null }>(
-        `select scopes from socialapp.social_accounts where user_id=$1 and platform='instagram' and status='active'`,
+      const igAccounts = await query<{ scopes: string[] | null; auth_type: string | null }>(
+        `select scopes, auth_type from socialapp.social_accounts where user_id=$1 and platform='instagram' and status='active'`,
         [user.id]
       );
-      missingInsightsScope = igAccounts.some(
-        (a) => !Array.isArray(a.scopes) || !a.scopes.includes(INSIGHTS_SCOPE)
-      );
+      missingInsightsScope = igAccounts.some(lacksInsightsScope);
     } catch {
       missingInsightsScope = false;
     }
@@ -143,7 +139,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const totalViews = sumMetric(postPerformance, "impressions");
   const totalLikes = sumMetric(postPerformance, "likes");
   const totalComments = sumMetric(postPerformance, "comments");
-  const totalClicks = postPerformance.reduce((acc, p) => acc + p.linkClicks, 0);
+  const totalClicks = totalLinkClicks(postPerformance);
   // Engagement rate only over networks that report reach (Instagram), so other networks' likes don't inflate it.
   const engagedOnReach = (rows: typeof postPerformance) => rows.reduce((acc, p) => acc + (p.reachEngagements ?? 0), 0);
   const curEng = totalReach ? (engagedOnReach(postPerformance) / totalReach) * 100 : null;
@@ -164,7 +160,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
     const d = ((cur - prev) / prev) * 100;
     return `${d >= 0 ? "+" : ""}${d.toLocaleString("en-US", { maximumFractionDigits: 2 })}%`;
   };
-  const prevClicks = prevPerformance.reduce((acc, p) => acc + p.linkClicks, 0);
+  const prevClicks = totalLinkClicks(prevPerformance);
   const shortDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   const compareLine = `${shortDate(period.range.from)} – ${shortDate(period.range.to)} · Compared to ${shortDate(prevRange.from)} – ${shortDate(prevRange.to)}`;
   const summary: { label: string; value: string; tip: string; change?: string }[] = [
@@ -341,7 +337,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           <section className={styles.block} aria-labelledby="perpost-heading">
             <h2 id="perpost-heading" className={styles.blockTitle}>Performance per post</h2>
             {missingInsightsScope && (
-              <p className={styles.subtle}>Reconnect Instagram in <Link href="/app/settings" className={ui.link}>Settings</Link> to see reach and likes.</p>
+              <p className={styles.subtle}>Reconnect Instagram in <Link href="/app/settings" className={ui.link}>Settings</Link> with “Continue with Instagram” to see reach and likes.</p>
             )}
             {postPerformance.length > 0 ? (
               <PostPerformanceTable rows={postPerformance} thumbs={thumbs} />
@@ -388,7 +384,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
               <Link href="/app/settings" className={ui.link}>
                 Settings
               </Link>{" "}
-              to see reach and likes.
+              with “Continue with Instagram” to see reach and likes.
             </p>
           ) : null}
           <div className={styles.tableWrap}>

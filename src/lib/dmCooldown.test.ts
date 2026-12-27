@@ -64,3 +64,29 @@ test("manual DM: sends normally when there is no cooldown and reports other erro
     restore();
   }
 });
+
+test("manual DM: only a clear refusal counts as not delivered; a timeout or 5xx does not", async () => {
+  const { pool } = createFakePool([{ match: /^select dm_cooldown_until/, reply: () => [] }, { match: /^update socialapp\.social_accounts set status='expired'/, reply: () => [] }]);
+  const restore = installFakePool(pool);
+  const previousFetch = globalThis.fetch;
+  try {
+    const { encryptToken } = await import("./crypto.ts");
+    const { guardedDmSend } = await import("./dmCooldown.ts");
+    const { sendDirectMessage } = await import("./igGraph.ts");
+    const account = { id: "acc-3", external_id: "ig-3", access_token_enc: encryptToken("tok") };
+    const answer = async (fn: () => Promise<Response>) => {
+      globalThis.fetch = fn as typeof fetch;
+      const r = await guardedDmSend(account, () => sendDirectMessage(account, "u", "hi"));
+      return r.ok ? "ok" : r.refused === true;
+    };
+    const err = (status: number, code: number) => async () => new Response(JSON.stringify({ error: { message: "no", code } }), { status });
+    assert.equal(await answer(err(400, 100)), true);
+    assert.equal(await answer(err(401, 190)), true);
+    assert.equal(await answer(err(500, 2)), false);
+    assert.equal(await answer(err(200, 1)), false);
+    assert.equal(await answer(async () => { throw new Error("timed out"); }), false);
+  } finally {
+    globalThis.fetch = previousFetch;
+    restore();
+  }
+});

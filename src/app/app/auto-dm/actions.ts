@@ -8,6 +8,7 @@ import { createDmRuleForUser, emailCapturePlanError, resolveSocialAccountId, UUI
 import { RewindError, rewindRule } from "@/lib/rewind";
 import { cleanPublicReply } from "@/lib/publicReply";
 import { detachMagnetIfLinkChanged } from "@/lib/leadMagnets";
+import { detachProductIfLinkChanged } from "@/lib/products";
 import { fetchRecentMedia, type IgMediaItem } from "@/lib/igMedia";
 import type { GraphAccount } from "@/lib/igGraph";
 import { isMissingColumnError } from "@/lib/ruleMedia";
@@ -134,8 +135,9 @@ export async function updateRule(id: string, input: RuleFormInput): Promise<Rule
     try {
       // Link edited away from the attached lead magnet: stop tagging leads with that magnet.
       await detachMagnetIfLinkChanged(user.id, id);
+      await detachProductIfLinkChanged(user.id, id);
     } catch (err) {
-      console.error("Could not check lead magnet link for rule", id, err instanceof Error ? err.message : err);
+      console.error("Could not check lead magnet / product link for rule", id, err instanceof Error ? err.message : err);
     }
     try {
       await query(

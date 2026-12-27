@@ -1,7 +1,7 @@
 import { decryptToken } from "@/lib/crypto";
 import { query } from "@/lib/db";
-import { graphBaseFor } from "@/lib/graphHost";
-import { describeGraphError, fetchFollowersCount, GraphError } from "@/lib/igGraph";
+import { graphBaseFor, isFacebookLogin } from "@/lib/graphHost";
+import { classifyGraphError, describeGraphError, fetchFollowersCount, GraphError } from "@/lib/igGraph";
 
 export type MediaInsights = {
   reach: number | null;
@@ -147,6 +147,12 @@ function isInsightsPermissionError(status: number, body: unknown): boolean {
   return false;
 }
 
+/** True when post stats can't be read because the connection lacks the insights permission of its login type. */
+export function lacksInsightsScope(account: { auth_type?: string | null; scopes: string[] | null }): boolean {
+  const scope = isFacebookLogin(account.auth_type) ? "instagram_manage_insights" : "instagram_business_manage_insights";
+  return !Array.isArray(account.scopes) || !account.scopes.includes(scope);
+}
+
 type TargetRow = {
   id: string;
   external_post_id: string;
@@ -194,7 +200,10 @@ export async function refreshRecentInsights(limit = 50, fetchImpl: typeof fetch 
     } catch (e) {
       const status = (e as { status?: number }).status ?? 0;
       const body = (e as { body?: unknown }).body;
-      if (isInsightsPermissionError(status, body)) {
+      // Refused for good (deleted post, bad id, no permission): wait like a normal read, or dead posts
+      // would come first in every run and keep the others from being read.
+      const refused = status >= 400 && status < 500 && classifyGraphError(status, body) !== "rate_limited";
+      if (refused || isInsightsPermissionError(status, body)) {
         await query(`update socialapp.post_targets set insights_at=now() where id=$1`, [row.id]);
         continue;
       }
@@ -214,13 +223,18 @@ type SnapshotAccountRow = {
 };
 
 // Record today's follower count for each active Instagram account (growth chart data).
-// At most one snapshot per account per ~24 h. Tolerates the snapshots table being absent.
-export async function snapshotAccountFollowers(limit = 20): Promise<{ snapshotted: number }> {
+// At most one snapshot per account per ~24 h: accounts that have one are not asked again, and the
+// random order gives every account its turn when more than `limit` are due.
+export async function snapshotAccountFollowers(limit = 100): Promise<{ snapshotted: number }> {
   const rows = await query<SnapshotAccountRow>(
-    `select id, user_id, external_id, access_token_enc, auth_type
-     from socialapp.social_accounts
-     where platform = 'instagram' and status = 'active' and access_token_enc is not null
-     order by updated_at desc
+    `select a.id, a.user_id, a.external_id, a.access_token_enc, a.auth_type
+     from socialapp.social_accounts a
+     where a.platform = 'instagram' and a.status = 'active' and a.access_token_enc is not null
+       and not exists (
+         select 1 from socialapp.account_snapshots s
+         where s.account_id = a.id and s.taken_at > now() - interval '20 hours'
+       )
+     order by random()
      limit $1`,
     [limit]
   );
