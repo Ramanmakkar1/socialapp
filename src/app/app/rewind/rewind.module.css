@@ -59,7 +59,7 @@
 
 .runRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 14px; }
 .hint { margin: 0; color: var(--poskoo-muted); font-size: .82rem; }
-.primary { display: inline-flex; min-height: 40px; align-items: center; border: 0; border-radius: 10px; background: var(--fill-strong, var(--poskoo-violet)); padding: 0 1rem; color: #fff; font: 700 .9rem var(--font-instrument-sans), "Segoe UI", system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+.primary { display: inline-flex; min-height: 40px; align-items: center; border: 0; border-radius: 999px; background: var(--fill-strong, var(--poskoo-violet)); padding: 0 1rem; color: #fff; font: 700 .9rem var(--font-instrument-sans), "Segoe UI", system-ui, sans-serif; text-decoration: none; cursor: pointer; }
 .primary:disabled { opacity: .5; cursor: default; }
 .ghost { display: inline-flex; min-height: 34px; align-items: center; gap: 6px; border: 1px solid var(--poskoo-line); border-radius: 10px; padding: 0 .75rem; color: var(--poskoo-ink); font-size: .84rem; font-weight: 600; text-decoration: none; }
 .ghost:hover { border-color: var(--poskoo-muted); }

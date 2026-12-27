@@ -452,7 +452,9 @@
   .landing :global(.menuSheet[open]){ animation:sheetIn .22s ease-out; }
 }
 @keyframes sheetIn { from { transform:translateX(24px); opacity:0; } to { transform:none; opacity:1; } }
-@media (max-width: 960px){
+/* Seven links need the room: the menu button takes over below 1100px. */
+@media (max-width: 1100px){
+  .landing :global(.links){ display:none; }
   .landing :global(.menuBtn){ display:inline-flex; }
   .landing :global(.navr .login){ display:none; }
   .landing :global(.navr){ gap:8px; }

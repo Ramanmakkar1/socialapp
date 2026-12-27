@@ -280,10 +280,10 @@ return <main className={`${styles.landing} ipSite ipHome ${outfit.variable} ${le
       <h2>Write once. <em className="s">Post everywhere</em></h2>
       <p>Schedule posts to {platforms.liveText} from one calendar, each with its own caption.</p>
       <ul className="channels">
-        {isLive("instagram") && <li><span className="chIcon" style={{ background: "#E1306C" }}><Instagram size={20} aria-hidden="true" /></span><span className="chText"><b>Instagram</b><span>Feed posts, carousels, Reels and Stories</span></span><span className="chLive">Live</span></li>}
-        {isLive("facebook") && <li><span className="chIcon" style={{ background: "#1877F2" }}><Facebook size={20} aria-hidden="true" /></span><span className="chText"><b>Facebook</b><span>Posts to your Facebook Pages</span></span><span className="chLive">Live</span></li>}
-        {isLive("threads") && <li><span className="chIcon" style={{ background: "var(--ink)" }}><AtSign size={20} aria-hidden="true" /></span><span className="chText"><b>Threads</b><span>Posts to your Threads profile</span></span><span className="chLive">Live</span></li>}
-        {isLive("youtube") && <li><span className="chIcon" style={{ background: "#FF0000" }}><Youtube size={20} aria-hidden="true" /></span><span className="chText"><b>YouTube</b><span>Videos and Shorts to your channel</span></span><span className="chLive">Live</span></li>}
+        {isLive("instagram") && <li><span className="chIcon" style={{ background: "#fff", border: "1px solid var(--line)" }}><BrandLogo id="instagram" size={22} /></span><span className="chText"><b>Instagram</b><span>Feed posts, carousels, Reels and Stories</span></span><span className="chLive">Live</span></li>}
+        {isLive("facebook") && <li><span className="chIcon" style={{ background: "#fff", border: "1px solid var(--line)" }}><BrandLogo id="facebook" size={22} /></span><span className="chText"><b>Facebook</b><span>Posts to your Facebook Pages</span></span><span className="chLive">Live</span></li>}
+        {isLive("threads") && <li><span className="chIcon" style={{ background: "#fff", border: "1px solid var(--line)" }}><BrandLogo id="threads" size={22} /></span><span className="chText"><b>Threads</b><span>Posts to your Threads profile</span></span><span className="chLive">Live</span></li>}
+        {isLive("youtube") && <li><span className="chIcon" style={{ background: "#fff", border: "1px solid var(--line)" }}><BrandLogo id="youtube" size={22} /></span><span className="chText"><b>YouTube</b><span>Videos and Shorts to your channel</span></span><span className="chLive">Live</span></li>}
       </ul>
       <div className="ipNet">
         <p className="ipNetTitle">Live now</p>
@@ -384,7 +384,7 @@ return <main className={`${styles.landing} ipSite ipHome ${outfit.variable} ${le
         <span><i aria-hidden="true"><BarChart3 width={18} height={18} /></i>Analytics tool</span>
       </div>
       <span className="to" aria-hidden="true">→</span>
-      <div className="new"><PoskooMark size={44} /><b>Poskoo</b><small>Everything included, from $0</small><Link className="btn" href="/pricing">View pricing <span aria-hidden="true">→</span></Link></div>
+      <div className="new"><PoskooMark size={44} /><b>Poskoo</b><small>Start free from $0</small><Link className="btn" href="/pricing">View pricing <span aria-hidden="true">→</span></Link></div>
     </div>
   </div>
 </div></section>

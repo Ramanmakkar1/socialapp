@@ -61,7 +61,7 @@
 .searchField:focus-within { border-color: var(--poskoo-violet); }
 .searchField input { min-width: 0; flex: 1; border: 0; background: transparent; color: var(--poskoo-ink); font: inherit; font-size: .9rem; outline: none; }
 .select { min-height: 40px; border: 1px solid var(--poskoo-line); border-radius: 10px; background: var(--poskoo-card); padding: 0 10px; color: var(--poskoo-ink); font: inherit; font-size: .88rem; }
-.searchBtn { min-height: 40px; border: 0; border-radius: 10px; background: var(--fill-strong, var(--poskoo-violet)); padding: 0 16px; color: #fff; font: inherit; font-size: .88rem; font-weight: 700; cursor: pointer; }
+.searchBtn { min-height: 40px; border: 0; border-radius: 999px; background: var(--fill-strong, var(--poskoo-violet)); padding: 0 16px; color: #fff; font: inherit; font-size: .88rem; font-weight: 700; cursor: pointer; }
 .ruleBanner { margin: 12px 14px 0; border-radius: 10px; background: var(--poskoo-paper); padding: 12px 14px; }
 .ruleEmpty { margin: 14px; border-radius: 10px; background: var(--poskoo-paper); padding: 16px; font-size: .95rem; }
 .emptyText { margin: 0; padding: 24px 16px; color: var(--poskoo-muted); text-align: center; }

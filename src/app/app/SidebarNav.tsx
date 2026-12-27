@@ -19,17 +19,18 @@ const primary: NavItem[] = [
   { href: "/app/auto-dm", icon: MessageCircleHeart, label: "Auto-DM" },
 ];
 
+// By job: content, then audience, then selling, then referrals.
 const more: NavItem[] = [
-  { href: "/app/contacts", icon: Users, label: "Contacts" },
-  { href: "/app/rewind", icon: History, label: "Rewind" },
-  { href: "/app/media", icon: Images, label: "Media library", badge: "New" },
   { href: "/app/content", icon: Clapperboard, label: "Posts & Reels" },
+  { href: "/app/media", icon: Images, label: "Media library", badge: "New" },
   { href: "/app/templates", icon: LayoutTemplate, label: "Templates" },
-  { href: "/app/bio", icon: Link2, label: "Link in bio" },
   { href: "/app/trends", icon: Flame, label: "Trends", badge: "New" },
+  { href: "/app/contacts", icon: Users, label: "Contacts" },
+  { href: "/app/lead-magnets", icon: Magnet, label: "Lead magnets", badge: "New" },
+  { href: "/app/rewind", icon: History, label: "Rewind" },
+  { href: "/app/bio", icon: Link2, label: "Link in bio" },
   { href: "/app/products", icon: Package, label: "Products" },
   { href: "/app/orders", icon: Receipt, label: "Orders" },
-  { href: "/app/lead-magnets", icon: Magnet, label: "Lead magnets", badge: "New" },
   { href: "/app/referrals", icon: Gift, label: "Refer and earn" },
 ];
 
@@ -41,8 +42,8 @@ const groups: { title: string | null; items: NavItem[] }[] = [
 
 const baseFooter: NavItem[] = [
   { href: "/app/settings", icon: Settings, label: "Settings" },
-  { href: "/app/review-guide", icon: BookOpenCheck, label: "App review guide" },
   { href: "/help/getting-started", icon: LifeBuoy, label: "Help" },
+  { href: "/app/review-guide", icon: BookOpenCheck, label: "App review guide" },
 ];
 
 const TITLES: [string, string][] = [

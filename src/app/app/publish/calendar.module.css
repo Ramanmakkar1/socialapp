@@ -267,7 +267,7 @@
   align-items: center;
   gap: .4rem;
   min-height: 42px;
-  border-radius: 12px;
+  border-radius: 999px;
   background: var(--fill-strong, var(--poskoo-violet));
   padding: 0 1.1rem;
   color: #fff;

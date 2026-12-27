@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { hasLoginHint } from "./AuthNav";
 
-// Mobile/tablet menu for SiteHeader (shown below 960px). A native modal
+// Mobile/tablet menu for SiteHeader (shown below 1100px). A native modal
 // <dialog>: showModal() makes the rest of the page inert (focus stays inside)
 // and Escape closes it for free.
 export function MobileMenu({ links }: { links: { href: string; label: string }[] }) {

@@ -17,7 +17,7 @@
 .kind:hover { color: var(--poskoo-ink); }
 .kindActive, .kindActive:hover { background: var(--poskoo-card); color: var(--poskoo-ink); box-shadow: 0 0 0 1px var(--poskoo-line); }
 
-.uploadBtn, .useBtn { display: inline-flex; min-height: 40px; align-items: center; gap: 7px; border: 0; border-radius: 10px; background: var(--fill-strong, var(--poskoo-violet)); padding: 0 14px; color: #fff; font: 600 .88rem var(--font-instrument-sans), system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+.uploadBtn, .useBtn { display: inline-flex; min-height: 40px; align-items: center; gap: 7px; border: 0; border-radius: 999px; background: var(--fill-strong, var(--poskoo-violet)); padding: 0 14px; color: #fff; font: 600 .88rem var(--font-instrument-sans), system-ui, sans-serif; text-decoration: none; cursor: pointer; }
 .uploadBtn:disabled { opacity: .6; cursor: default; }
 .secondaryBtn { display: inline-flex; min-height: 36px; align-items: center; gap: 6px; border: 1px solid var(--poskoo-line); border-radius: 10px; background: var(--poskoo-card); padding: 0 12px; color: var(--poskoo-ink); font: 600 .84rem var(--font-instrument-sans), system-ui, sans-serif; cursor: pointer; }
 .secondaryBtn:disabled { opacity: .55; cursor: default; }

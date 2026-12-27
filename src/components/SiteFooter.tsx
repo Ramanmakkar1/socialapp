@@ -92,7 +92,7 @@ export function SiteFooter() {
         title="Product"
         links={[
           { href: "/features", label: "Features" },
-          { href: "/instagram-scheduler", label: "Instagram scheduler" },
+          { href: "/about", label: "About" },
           { href: "/instagram-auto-dm", label: "Instagram auto DM" },
           { href: "/instagram-auto-dm/templates", label: "Auto-DM templates" },
           { href: "/instagram-link-in-bio", label: "Link in bio" },

@@ -49,6 +49,7 @@ import { EXTRA_NETWORK_LABEL } from "@/lib/networks/tokenNetworks";
 const SECTIONS = [
   { id: "account", label: "Account" },
   { id: "team", label: "Team" },
+  { id: "plan", label: "Plan & billing" },
   { id: "channels", label: "Channels" },
   { id: "schedule", label: "Posting schedule" },
   { id: "preferences", label: "Preferences" },
@@ -56,9 +57,8 @@ const SECTIONS = [
   { id: "sets", label: "Sets" },
   { id: "links", label: "Link shortening" },
   { id: "payments", label: "Payments" },
-  { id: "plan", label: "Plan & billing" },
-  { id: "api-keys", label: "API keys" },
   { id: "autopost", label: "Auto post" },
+  { id: "api-keys", label: "API keys" },
   { id: "webhooks", label: "Webhooks" },
   { id: "danger", label: "Danger zone" },
 ];
@@ -324,13 +324,6 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             <p className={ui.hint}>You are managing <b>{ctx.owner.workspaceName || ctx.owner.name || ctx.owner.email}</b> as {ctx.role === "owner" ? "its owner" : "an admin"}. Your own sign-in, API keys and billing are in your own workspace.</p>
           </section>
         )}
-        <section id="team" className={styles.section} aria-labelledby="team-heading">
-          <div className={styles.sectionHeader}>
-            <h2 id="team-heading" className={styles.sectionTitle}>Team</h2>
-            <BtnA href="/app/settings/team" size="sm" variant="line">Manage team</BtnA>
-          </div>
-          <p className={ui.hint}>Invite teammates or clients, choose who publishes directly and who needs approval.</p>
-        </section>
         <section className={styles.section} aria-labelledby="voice-heading">
           <h2 id="voice-heading" className={styles.sectionTitle}>Brand voice</h2>
           <p className={ui.hint}>
@@ -358,7 +351,35 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           {voiceSaved && <p role="status" className={ui.notice}>Brand voice saved.</p>}
           {voiceFailed && <p role="alert" className={`${ui.notice} ${ui.noticeWarn}`}>We couldn&apos;t save your brand voice. Please try again.</p>}
         </section>
+        <section id="team" className={styles.section} aria-labelledby="team-heading">
+          <div className={styles.sectionHeader}>
+            <h2 id="team-heading" className={styles.sectionTitle}>Team</h2>
+            <BtnA href="/app/settings/team" size="sm" variant="line">Manage team</BtnA>
+          </div>
+          <p className={ui.hint}>Invite teammates or clients, choose who publishes directly and who needs approval.</p>
+        </section>
       </div>
+
+      {own && <div id="plan" className={local.group}>
+        <section className={styles.section} aria-labelledby="plan-heading">
+          <div className={styles.sectionHeader}>
+            <h2 id="plan-heading" className={styles.sectionTitle}>Plan &amp; billing</h2>
+            <BtnA href="/app/settings/billing" size="sm" variant="line">{plan === "Free" ? "Upgrade" : "Manage plan"}</BtnA>
+          </div>
+          <p className={ui.hint}>You are on the {plan} plan.</p>
+        </section>
+        <section className={styles.section} aria-labelledby="media-heading">
+          <h2 id="media-heading" className={styles.sectionTitle}>Media storage</h2>
+          <p className={ui.hint}>
+            {libraryStorageLabel(mediaPending, plan)}. <Link href="/app/media" className={ui.link}>Open Media library</Link>
+          </p>
+          <p className={ui.hint}>
+            Every upload is saved to your media library and stays there after its post is published, so you can reuse it.
+            Delete files you no longer need in Media library to free up space. Per file: images up to {formatBytes(PLAN_MEDIA_LIMITS[plan].imageBytes)},
+            videos up to {formatBytes(PLAN_MEDIA_LIMITS[plan].videoBytes)} on the {plan} plan (each network may allow less).
+          </p>
+        </section>
+      </div>}
 
       <div id="channels" className={local.group}>
         <section className={styles.section} aria-labelledby="accounts-heading">
@@ -662,26 +683,10 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <PaymentsSettings userId={user.id} status={typeof paymentsParam === "string" ? paymentsParam : undefined} />
       </div>}
 
-      {own && <div id="plan" className={local.group}>
-        <section className={styles.section} aria-labelledby="plan-heading">
-          <div className={styles.sectionHeader}>
-            <h2 id="plan-heading" className={styles.sectionTitle}>Plan &amp; billing</h2>
-            <BtnA href="/app/settings/billing" size="sm" variant="line">{plan === "Free" ? "Upgrade" : "Manage plan"}</BtnA>
-          </div>
-          <p className={ui.hint}>You are on the {plan} plan.</p>
-        </section>
-        <section className={styles.section} aria-labelledby="media-heading">
-          <h2 id="media-heading" className={styles.sectionTitle}>Media storage</h2>
-          <p className={ui.hint}>
-            {libraryStorageLabel(mediaPending, plan)}. <Link href="/app/media" className={ui.link}>Open Media library</Link>
-          </p>
-          <p className={ui.hint}>
-            Every upload is saved to your media library and stays there after its post is published, so you can reuse it.
-            Delete files you no longer need in Media library to free up space. Per file: images up to {formatBytes(PLAN_MEDIA_LIMITS[plan].imageBytes)},
-            videos up to {formatBytes(PLAN_MEDIA_LIMITS[plan].videoBytes)} on the {plan} plan (each network may allow less).
-          </p>
-        </section>
-      </div>}
+      {/* Workspace data (owner's RSS / Atom feeds), managed by owners and admins. */}
+      <div id="autopost" className={local.group}>
+        <AutoPostSection ownerId={user.id} plan={plan} viewerIsAdmin={viewerIsAdmin} searchParams={searchParams} />
+      </div>
 
       {own && <div id="api-keys" className={local.group}>
         <section className={styles.section} aria-labelledby="api-keys-heading">
@@ -741,11 +746,6 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           )}
         </section>
       </div>}
-
-      {/* Workspace data (owner's RSS / Atom feeds), managed by owners and admins. */}
-      <div id="autopost" className={local.group}>
-        <AutoPostSection ownerId={user.id} plan={plan} viewerIsAdmin={viewerIsAdmin} searchParams={searchParams} />
-      </div>
 
       {/* Workspace data (owner's endpoints), managed by owners and admins like the rest of this page. */}
       <div id="webhooks" className={local.group}>
