@@ -5,6 +5,7 @@ import { BRAND } from "@/lib/brand";
 import { publisherRef } from "@/lib/tool-schema";
 import { PLANS, cancelAnswer, plansFor, plansNote, softwareOffers, type PlanReadiness } from "@/lib/plans";
 import { planReadinessNow } from "@/lib/featureReadinessNow";
+import { PLAN_LIMITS } from "@/lib/planLimits";
 import { LIVE_PLATFORMS_TEXT, PLATFORMS_ANSWER } from "@/lib/platform-support";
 import { PlanCards, PlanCompareTable } from "@/components/PlanCta";
 import PublicShell from "@/components/PublicShell";
@@ -59,8 +60,8 @@ const includes = [
   "Built on the official Meta API, so you never share your password",
   "Instagram scheduling calendar",
   "Comment keyword auto-DMs",
-  "Lead capture from your DMs",
-  `Scheduling to ${LIVE_PLATFORMS_TEXT}`,
+  `Link in bio page (${PLAN_LIMITS.Free.bioLinks} links on Free, ${PLAN_LIMITS.Pro.bioLinks} on paid plans)`,
+  `Scheduling to ${LIVE_PLATFORMS_TEXT} (X needs the Agency plan)`,
 ];
 
 const faqJsonLd = (faqs: { q: string; a: string }[]) => ({
@@ -96,7 +97,7 @@ export default async function PricingPage() {
           <h1>
                 Simple pricing for <em className="s mark">Instagram scheduling</em> and auto-DMs
               </h1>
-          <p className="lede">The Free plan is $0 forever and includes 2 social accounts, 10 scheduled posts a month, 500 auto-DMs a month and a 5-link bio page. Schedule to {LIVE_PLATFORMS_TEXT}, with no credit card required. {r.paidPlans ? "Upgrade to Pro or Agency for more accounts, posts and DMs whenever you are ready." : "Pro and Agency, with more accounts, posts and DMs, are launching soon."}</p>
+          <p className="lede">The Free plan is $0 forever and includes 2 social accounts, 10 scheduled posts a month, 500 auto-DMs a month and a 5-link bio page. Schedule to {LIVE_PLATFORMS_TEXT}, with no credit card required. Posting to X needs the Agency plan. {r.paidPlans ? "Upgrade to Pro or Agency for more accounts, posts and DMs whenever you are ready." : "Pro and Agency, with more accounts, posts and DMs, are launching soon."}</p>
           <div className="ctas">
                 <Link className="btn btn-dark" href="/signup">Start free <span aria-hidden="true">→</span></Link>
                 <Link className="btn btn-line" href="/instagram-scheduler">See the scheduler</Link>

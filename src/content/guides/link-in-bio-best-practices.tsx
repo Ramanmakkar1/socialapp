@@ -323,7 +323,7 @@ export const body: GuideBody = {
           </ul>
           <p>
             The Free plan includes 5 links, which is enough for the structure in this guide. The Pro plan raises that to
-            20 links; Pro is launching soon, and you are never charged without choosing a plan. Step-by-step setup is in
+            20 links, and you are never charged without choosing a plan. Step-by-step setup is in
             the <Link href="/help/instagram-link-in-bio-setup">link-in-bio help article</Link>, and if you are moving
             from another tool, see how it compares on the <Link href="/linktree-alternative">Linktree alternative</Link>{" "}
             page.

@@ -213,7 +213,7 @@ export const body: GuideBody = {
           <p>
             With <strong>Ask for email first</strong>, the first DM asks for an email address, and the link arrives once
             they reply with it. Poskoo saves the address in Leads with the post and keyword that brought it in, and you
-            can export the list as a CSV. Email capture in DMs is listed with the Pro plan, which is launching soon, so
+            can export the list as a CSV. Email capture in DMs is part of the Pro and Agency plans, so
             check <Link href="/pricing">pricing</Link> for what your plan includes.
           </p>
           <p>

@@ -46,7 +46,7 @@ const compare: [string, string, string][] = [
   ["Facebook & Threads publishing", "Yes", "Yes"],
   ["Comment→DM keyword automation", "Yes", "Check their site"],
   ["Email capture in the DM", "Yes", "Check their site"],
-  ["AI DM message ideas", "Yes", "Check their site"],
+  ["AI DM message ideas", "Built, launching soon", "Check their site"],
   ["Lead CSV export", "Yes", "Check their site"],
   ["Price", priceSummary(planReadiness()), "See Metricool's site for current plans"],
 ];
@@ -87,6 +87,7 @@ const appJsonLd = {
 export default async function MetricoolAlternative() {
   const ai = await isFeatureReadyNow("ai");
   const faqItems = ai ? faqs : faqs.map((f) => ({ ...f, a: withoutAiClaims(f.a) }));
+  const compareRows = compare.map((row): [string, string, string] => (row[0].startsWith("AI ") && ai ? [row[0], "Yes", row[2]] : row));
   return (
     <ComparePage
       slug="metricool"
@@ -104,7 +105,7 @@ export default async function MetricoolAlternative() {
         title: <>{BRAND.name} vs Metricool</>,
         intro: <>Metricool is a social media management tool for scheduling and analytics across many networks. {BRAND.name} keeps <Link href="/instagram-scheduler">Instagram scheduling</Link> and adds <Link href="/instagram-auto-dm">comment-to-DM automation</Link> in one place. Here is an honest side-by-side.</>,
         head: ["Feature", BRAND.name, "Metricool"],
-        rows: compare,
+        rows: compareRows,
         before: (
           <>
             <h3>How scheduling and automation differ</h3>

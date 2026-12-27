@@ -83,7 +83,7 @@ export default async function LaterAlternative() {
       hero={{
         pill: "Official Meta API · no password needed",
         title: <>Later alternative with Instagram <em className="s">auto-DM</em> built in</>,
-        lede: <>{BRAND.name} is a Later alternative with a visual calendar for {LIVE_PLATFORMS_TEXT} that also auto-DMs everyone who comments a keyword on your posts. Capture emails, track link clicks and export leads, starting on a $0 Free plan.</>,
+        lede: <>{BRAND.name} is a Later alternative with a visual calendar for {LIVE_PLATFORMS_TEXT} that also auto-DMs everyone who comments a keyword on your posts. Capture emails, track link clicks and export leads. Start on a $0 Free plan; email capture and lead tracking are on Pro and Agency.</>,
       }}
       why={{ title: "Why people look for a Later alternative", cards: whyLook }}
       compare={{

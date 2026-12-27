@@ -165,7 +165,7 @@ export default function Page() {
         </p>
         <p>
         We do not use third-party advertising cookies. Poskoo does not load third-party web analytics scripts today. If we enable
-        privacy-friendly, env-driven site analytics before launch, we will describe the provider and what it collects in this section — still without
+        privacy-friendly site analytics, we will first describe the provider and what it collects in this section — still without
         selling your data or using your information for ads.
         </p>
         <p>

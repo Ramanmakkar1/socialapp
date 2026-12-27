@@ -193,7 +193,7 @@ export const body: GuideBody = {
             <Link href="/instagram-auto-dm">Poskoo&apos;s comment-to-DM automation</Link> sends the DM when someone
             comments your keyword and can ask for an email before the link goes out, using Meta&apos;s official API.
             Captured contacts land in your leads list, which you can export as a CSV for your email tool. Email capture
-            in DMs is listed on the Pro plan, which is launching soon; check{" "}
+            in DMs is part of the Pro and Agency plans; check{" "}
             <Link href="/pricing">pricing</Link> for what each plan includes. The{" "}
             <Link href="/instagram-dm-lead-generation">Instagram DM lead generation</Link> page walks through the setup.
           </p>
