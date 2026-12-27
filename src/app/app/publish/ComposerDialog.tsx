@@ -14,6 +14,24 @@ export function useComposerDialog() {
   return useContext(ComposerDialogContext);
 }
 
+/** Tab and Shift+Tab stay in the window: past the last control they go on at the first one, and the other way round. */
+function keepTabInside(e: KeyboardEvent, panel: HTMLElement | null) {
+  const active = document.activeElement;
+  // A native dialog opened on top (connect a channel, ...) keeps the focus itself.
+  if (!panel || (active?.closest("dialog[open]") && !panel.contains(active))) return;
+  const stops = [...panel.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, summary, [tabindex="0"]')].filter(
+    (el) => el.tabIndex >= 0 && !el.matches(":disabled, [type=hidden]") && el.checkVisibility({ visibilityProperty: true }),
+  );
+  if (stops.length === 0) return;
+  const first = stops[0];
+  const last = stops[stops.length - 1];
+  const outside = !panel.contains(active);
+  if (e.shiftKey ? outside || active === first || active === panel : outside || active === last) {
+    e.preventDefault();
+    (e.shiftKey ? last : first).focus();
+  }
+}
+
 // The post composer as a centered window over the calendar (stays mounted while closed,
 // so a half-written post is still there when it is opened again).
 export default function ComposerDialog({ title, children }: { title: string; children: ReactNode }) {
@@ -65,6 +83,7 @@ export default function ComposerDialog({ title, children }: { title: string; chi
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Tab") return keepTabInside(e, panelRef.current);
       if (e.key !== "Escape") return;
       if (sheet) setSheet(false);
       else close();

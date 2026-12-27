@@ -173,7 +173,7 @@ export default function MediaLibrary({
   }
 
   async function remove(ids: string[]) {
-    if (ids.length === 0) return;
+    if (ids.length === 0 || !window.confirm(`Delete ${ids.length === 1 ? "this file" : `these ${ids.length} files`} from your library? This can\u2019t be undone.`)) return;
     setBusy(true);
     setError("");
     try {
