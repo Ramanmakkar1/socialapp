@@ -57,21 +57,21 @@ const guides = [
     href: "/help/schedule-instagram-stories",
     no: "04 / Scheduling",
     title: "Schedule Instagram Stories",
-    text: "Pick the Story format, paste one image or video link, choose a time and see what Stories can and cannot include.",
+    text: "Pick the Story format, add one image or video, choose a time and see what Stories can and cannot include.",
     go: "Read guide",
   },
   {
     href: "/help/schedule-instagram-reels",
     no: "05 / Scheduling",
     title: "Schedule Instagram Reels",
-    text: "Paste one public .mp4 link, write a caption, pick a time and see what a scheduled Reel needs, step by step.",
+    text: "Upload one video or paste a link, write a caption, pick a time and see what a scheduled Reel needs, step by step.",
     go: "Read guide",
   },
   {
     href: "/help/schedule-instagram-carousel",
     no: "06 / Scheduling",
     title: "Schedule Instagram carousels",
-    text: "Paste 2 to 10 public image links in slide order, write one caption and schedule the carousel from the Calendar.",
+    text: "Add 2 to 10 images in slide order, write one caption and schedule the carousel from the Calendar.",
     go: "Read guide",
   },
   {
@@ -92,7 +92,7 @@ const guides = [
     href: "/help/schedule-facebook-posts",
     no: "09 / Scheduling",
     title: "Schedule Facebook Page posts",
-    text: "Connect your Page with Meta's official login, write the post, add photos or a video link and pick a time.",
+    text: "Connect your Page with Meta's official login, write the post, add photos or a video and pick a time.",
     go: "Read guide",
   },
   {

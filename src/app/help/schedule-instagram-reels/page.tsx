@@ -53,11 +53,11 @@ const steps = [
     ),
   },
   {
-    name: "Paste your .mp4 video link",
+    name: "Add your video",
     body: (
       <>
-        Paste one public <code>https</code> link to a .mp4 file. A .mp4 link is posted as a Reel — if you paste 2–10
-        image links instead, the composer makes a carousel post.
+        Upload one MP4 or MOV video from your device, or paste a public <code>https</code> link to a .mp4 file. One
+        video is posted as a Reel — if you add 2–10 images instead, the composer makes a carousel post.
       </>
     ),
   },
@@ -147,7 +147,7 @@ export default function ScheduleInstagramReelsHelpPage() {
       title={<>How to schedule Instagram <em className="s">Reels</em></>}
       lede={
         <>
-          Paste one public .mp4 link, write a caption, choose a time and {BRAND.name} publishes your Reel for you. Here
+          Upload one video or paste a link, write a caption, choose a time and {BRAND.name} publishes your Reel for you. Here
           is exactly what a scheduled Reel needs, step by step.
         </>
       }
@@ -172,8 +172,8 @@ export default function ScheduleInstagramReelsHelpPage() {
             official login.
           </li>
           <li>
-            A public <code>https</code> link to a .mp4 video file — from your website, cloud storage or any public
-            host.
+            One video: an MP4 or MOV file to upload from your device, or a public <code>https</code> link to a .mp4
+            file.
           </li>
         </HelpChecklist>
       </HelpSection>
@@ -210,7 +210,7 @@ export default function ScheduleInstagramReelsHelpPage() {
         </p>
         <ul>
           <li>
-            The video link must be a public <code>https</code> link that opens the .mp4 file directly, without a
+            If you pasted a link, it must be a public <code>https</code> link that opens the .mp4 file directly, without a
             login or a download page.
           </li>
           <li>

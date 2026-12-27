@@ -27,7 +27,7 @@ const features = [
   {
     no: "01 / Formats",
     title: "Text, one image or one video",
-    text: "Write a Threads post up to 500 characters and add one public image or video link. A post uses an image or a video, not both.",
+    text: "Write a Threads post up to 500 characters and add one image or video. A post uses an image or a video, not both.",
   },
   {
     no: "02 / Calendar",
@@ -55,7 +55,7 @@ const steps = [
   {
     n: "2",
     title: "Compose and choose a time",
-    text: "Write your text, add an image or video link if you want one, select Threads, and pick the date and time for the post.",
+    text: "Write your text, add an image or video if you want one, select Threads, and pick the date and time for the post.",
   },
   {
     n: "3",
