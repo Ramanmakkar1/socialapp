@@ -322,7 +322,8 @@ export function parseFacebookPostInsights(fields: unknown, insights?: unknown): 
 
 /**
  * Stats for one Page post with the Page token. Shares need pages_read_engagement; reactions and
- * comments also need pages_read_user_content (without it only shares are read); impressions and clicks need read_insights (skipped quietly when missing).
+ * comments also need pages_read_user_content (without it only shares are read); views and clicks need read_insights (skipped quietly when missing).
+ * Ask only for live metric names: Graph refuses the whole request over one retired name (post_impressions).
  * Null when the post is gone.
  */
 export async function fetchFacebookPostInsights(postId: string, pageToken: string, fetchImpl: typeof fetch = fetch): Promise<Record<string, number> | null> {
@@ -352,7 +353,7 @@ export async function fetchFacebookPostInsights(postId: string, pageToken: strin
   // The post was read, so a missing "shares" is a real zero; likes and comments stay unknown.
   if (sharesOnly && fields) fields = { shares: fields.shares ?? { count: 0 } };
   let insights: unknown = null;
-  const ins = await get(`${id}/insights?metric=post_impressions,post_media_view,post_clicks`).catch(() => null);
+  const ins = await get(`${id}/insights?metric=post_media_view,post_clicks&period=lifetime`).catch(() => null);
   if (ins?.ok) insights = await ins.json().catch(() => null);
   return parseFacebookPostInsights(fields, insights);
 }

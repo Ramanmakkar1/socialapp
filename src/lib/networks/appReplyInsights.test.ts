@@ -246,6 +246,16 @@ test("Facebook insights: reactions / comments / shares, plus impressions and cli
     { match: /\/1_2\/insights/, reply: () => json({ error: { message: "(#10) read_insights missing", code: 10 } }, 403) },
   ]);
   assert.deepEqual(await fetchFacebookPostInsights("1_2", TOKEN, basic.fetchImpl), { shares: 0 });
+  // Graph refuses the whole request when one metric name is retired (post_impressions), so only live names may be asked for.
+  const strict = mockFetch([
+    { match: /\/1_2\?fields=shares/, reply: () => json({ shares: { count: 1 }, reactions: { summary: { total_count: 2 } }, comments: { summary: { total_count: 1 } } }) },
+    {
+      match: /\/1_2\/insights\?metric=post_media_view,post_clicks&period=lifetime$/,
+      reply: () => json({ data: [{ name: "post_media_view", period: "lifetime", values: [{ value: 90 }] }, { name: "post_clicks", period: "lifetime", values: [{ value: 7 }] }] }),
+    },
+    { match: /\/1_2\/insights/, reply: () => json({ error: { message: "(#100) The value must be a valid insights metric", code: 100 } }, 400) },
+  ]);
+  assert.deepEqual(await fetchFacebookPostInsights("1_2", TOKEN, strict.fetchImpl), { likes: 2, comments: 1, shares: 1, impressions: 90, clicks: 7 });
   const gone = mockFetch([{ match: () => true, reply: () => json({}, 404) }]);
   assert.equal(await fetchFacebookPostInsights("1_2", TOKEN, gone.fetchImpl), null);
   const limited = mockFetch([{ match: () => true, reply: () => json({ error: { message: "limit", code: 4 } }, 429) }]);
