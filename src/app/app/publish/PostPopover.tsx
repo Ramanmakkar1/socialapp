@@ -10,6 +10,7 @@ import RescheduleControl from "./RescheduleControl";
 import FailureDetails, { hasFailureDetails } from "./FailureDetails";
 import SharePreviewControl from "./SharePreviewControl";
 import { PLATFORM_ICON, PLATFORM_LABEL, STATUS_LABEL, engagementRateOf, formatDateTime, isMovable, type AccountNames, type CalendarPost } from "./calendarUtils";
+import { retryWithConfirm } from "@/lib/retryConfirm";
 import styles from "./calendar.module.css";
 
 type Props = {
@@ -215,7 +216,7 @@ export default function PostPopover({ post, anchor, tz, accounts, onClose }: Pro
             {post.status === "draft" ? "Edit draft" : "Edit post"}
           </Link>
         ) : post.status === "failed" && !post.error ? (
-          <button type="button" className={styles.popPrimary} disabled={pending} onClick={() => run("retry", () => retryPost(post.id), true)}>
+          <button type="button" className={styles.popPrimary} disabled={pending} onClick={() => run("retry", () => retryWithConfirm((confirm) => retryPost(post.id, confirm)), true)}>
             {pending && busy === "retry" ? "Retrying…" : "Retry now"}
           </button>
         ) : (
@@ -249,7 +250,7 @@ export default function PostPopover({ post, anchor, tz, accounts, onClose }: Pro
                 Copy link
               </button>
               {post.status === "failed" && (
-                <button role="menuitem" type="button" className={styles.menuItem} disabled={pending} onClick={() => run("retry", () => retryPost(post.id), true)}>Retry</button>
+                <button role="menuitem" type="button" className={styles.menuItem} disabled={pending} onClick={() => run("retry", () => retryWithConfirm((confirm) => retryPost(post.id, confirm)), true)}>Retry</button>
               )}
               {["draft", "scheduled", "failed"].includes(post.status) && (
                 <button

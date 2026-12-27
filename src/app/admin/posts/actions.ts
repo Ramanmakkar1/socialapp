@@ -24,8 +24,10 @@ export async function retryPostAdminAction(_prev: AdminActionState, formData: Fo
   if (post.status !== "failed") return { ok: false, message: `Only failed posts can be retried (this one is ${post.status}).` };
 
   const result = await retryFailedPost(postId, post.user_id);
-  await adminAudit(admin, "post.retry", { userId: post.user_id, email: post.email, details: { postId, ok: result.ok, error: result.ok ? undefined : result.error } });
-  if (!result.ok) return { ok: false, message: result.error };
+  await adminAudit(admin, "post.retry", { userId: post.user_id, email: post.email, details: { postId, ok: result.ok, confirmedUnconfirmed: false, error: result.ok ? undefined : result.error } });
+  if (!result.ok) {
+    return { ok: false, message: result.unconfirmed ? `${result.error} Ask the owner to verify and retry.` : result.error };
+  }
   revalidatePath("/admin/posts");
   revalidatePath(`/admin/users/${post.user_id}`);
   return { ok: true, message: "Queued again: the publish job picks it up on its next run." };
