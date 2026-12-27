@@ -135,7 +135,7 @@ async function api(
   try {
     res = await fetchImpl(`https://${instance}${path}`, {
       method: init.method ?? "GET",
-      headers: { Authorization: `Bearer ${token}`, ...(init.headers ?? {}) },
+      headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(init.headers ?? {}) },
       body: init.body,
       cache: "no-store",
       signal: AbortSignal.timeout(60_000),
@@ -277,12 +277,18 @@ export function replyToMastodon(input: PublishInput): Promise<PublishOutcome> {
 
 /**
  * NetworkAdapter.insights (Mastodon and Pixelfed): favourites, replies and boosts of one status.
+ * Connections without read:statuses get 403 here, so a public status is then read without the token.
  * null = the status is gone (404); throws (redacted) on other errors so the caller backs off.
  */
 export async function mastodonInsights(account: NetAccount, externalId: string, fetchImpl: Fetch = safeFetch): Promise<Record<string, number> | null> {
   const instance = str(account.meta.instance);
   if (!instance || !externalId) return null;
-  const r = await api(instance, account.accessToken, `/api/v1/statuses/${encodeURIComponent(externalId)}`, {}, fetchImpl);
+  const path = `/api/v1/statuses/${encodeURIComponent(externalId)}`;
+  let r = await api(instance, account.accessToken, path, {}, fetchImpl);
+  if (!r.ok && r.status === 403) {
+    const open = await api(instance, "", path, {}, fetchImpl);
+    if (open.ok) r = open; // a private status stays the original 403
+  }
   if (!r.ok) {
     if (r.status === 404) return null;
     throw Object.assign(new Error(redact(`Mastodon insights failed (${r.status}): ${r.error}`, account.accessToken)), { status: r.status });

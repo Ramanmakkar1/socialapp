@@ -135,6 +135,9 @@ export async function refreshNetworkInsights(limit = 100, deps: RefreshNetworkIn
        and t.published_at > now() - interval '30 days'
        and t.external_post_id is not null
        and a.status = 'active'
+       -- Personal LinkedIn posts and Threads need a read permission most connections do not have: asking is always refused.
+       and (t.platform <> 'threads' or 'threads_manage_insights' = any(a.scopes))
+       and (t.platform <> 'linkedin' or a.scopes && array['r_member_social', 'r_organization_social']::text[])
        and (t.insights_at is null or t.insights_at < now() - interval '6 hours')
      order by t.insights_at nulls first, t.published_at desc
      limit $2`,
@@ -178,7 +181,8 @@ export async function refreshNetworkInsights(limit = 100, deps: RefreshNetworkIn
         // Permission / auth / bad id: wait the normal 6 h before asking about this post again.
         await touch(row.id).catch(() => undefined);
       }
-      console.error(`refreshNetworkInsights: ${row.platform} target ${row.id} failed (status ${errStatus(err) ?? "n/a"})`);
+      // Adapters strip tokens from their messages.
+      console.error(`refreshNetworkInsights: ${row.platform} target ${row.id} failed (status ${errStatus(err) ?? "n/a"}): ${err instanceof Error ? err.message.slice(0, 300) : "unknown error"}`);
     }
   }
   return result;

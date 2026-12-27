@@ -239,6 +239,13 @@ test("Facebook insights: reactions / comments / shares, plus impressions and cli
     { match: /\/1_2\/insights/, reply: () => json({ error: { message: "(#10) read_insights missing", code: 10 } }, 403) },
   ]);
   assert.deepEqual(await fetchFacebookPostInsights("1_2", TOKEN, m.fetchImpl), { likes: 2, comments: 1, shares: 0 });
+  // Without pages_read_user_content only shares are readable; likes and comments stay unknown, not zero.
+  const basic = mockFetch([
+    { match: /\/1_2\?fields=shares,reactions/, reply: () => json({ error: { message: "(#10) pages_read_user_content missing", code: 10 } }, 403) },
+    { match: /\/1_2\?fields=shares$/, reply: () => json({ id: "1_2" }) },
+    { match: /\/1_2\/insights/, reply: () => json({ error: { message: "(#10) read_insights missing", code: 10 } }, 403) },
+  ]);
+  assert.deepEqual(await fetchFacebookPostInsights("1_2", TOKEN, basic.fetchImpl), { shares: 0 });
   const gone = mockFetch([{ match: () => true, reply: () => json({}, 404) }]);
   assert.equal(await fetchFacebookPostInsights("1_2", TOKEN, gone.fetchImpl), null);
   const limited = mockFetch([{ match: () => true, reply: () => json({ error: { message: "limit", code: 4 } }, 429) }]);

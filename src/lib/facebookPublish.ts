@@ -319,8 +319,8 @@ export function parseFacebookPostInsights(fields: unknown, insights?: unknown): 
 }
 
 /**
- * Stats for one Page post with the Page token. Reactions / comments / shares need
- * pages_read_engagement; impressions and clicks need read_insights (skipped quietly when missing).
+ * Stats for one Page post with the Page token. Shares need pages_read_engagement; reactions and
+ * comments also need pages_read_user_content (without it only shares are read); impressions and clicks need read_insights (skipped quietly when missing).
  * Null when the post is gone.
  */
 export async function fetchFacebookPostInsights(postId: string, pageToken: string, fetchImpl: typeof fetch = fetch): Promise<Record<string, number> | null> {
@@ -332,13 +332,23 @@ export async function fetchFacebookPostInsights(postId: string, pageToken: strin
     }
   };
   const id = encodeURIComponent(postId);
-  const res = await get(`${id}?fields=shares,reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0)`);
+  let res = await get(`${id}?fields=shares,reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0)`);
+  let sharesOnly = false;
+  if (res.status === 400 || res.status === 403) {
+    const basic = await get(`${id}?fields=shares`);
+    if (basic.ok) {
+      res = basic;
+      sharesOnly = true;
+    }
+  }
   if (res.status === 404) return null;
   if (!res.ok) {
     const failure = await graphFailure(res, pageToken);
     throw new FacebookInsightsError(res.status, failure.error);
   }
-  const fields = await res.json().catch(() => null);
+  let fields = await res.json().catch(() => null);
+  // The post was read, so a missing "shares" is a real zero; likes and comments stay unknown.
+  if (sharesOnly && fields) fields = { shares: fields.shares ?? { count: 0 } };
   let insights: unknown = null;
   const ins = await get(`${id}/insights?metric=post_impressions,post_media_view,post_clicks`).catch(() => null);
   if (ins?.ok) insights = await ins.json().catch(() => null);

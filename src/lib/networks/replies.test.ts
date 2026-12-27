@@ -126,6 +126,18 @@ test("Mastodon insights: favourites, replies, boosts; 404 = null; other errors t
   const bad = mockFetch([{ match: /statuses/, reply: () => json({ error: "token secret-token-1 revoked" }, 401) }]);
   await assert.rejects(mastodonInsights(masto, "101", bad.fetchImpl), (err: Error) => /401/.test(err.message) && !err.message.includes("secret-token-1"));
   assert.equal(await mastodonInsights(acct("mastodon"), "101", fetchImpl), null);
+  // No read:statuses: 403 with the token, so the public status is read without it.
+  const auths: (string | null)[] = [];
+  const scoped = async (_url: unknown, init?: RequestInit) => {
+    const auth = new Headers(init?.headers).get("authorization");
+    auths.push(auth);
+    return auth
+      ? Response.json({ error: "This action is outside the authorized scopes" }, { status: 403 })
+      : Response.json({ favourites_count: 3, replies_count: 0, reblogs_count: 1 });
+  };
+  assert.deepEqual(await mastodonInsights(masto, "101", scoped as typeof fetch), { likes: 3, comments: 0, shares: 1 });
+  assert.deepEqual(auths, ["Bearer secret-token-1", null]);
+  await assert.rejects(mastodonInsights(masto, "101", (async () => Response.json({}, { status: 403 })) as typeof fetch), /403/);
 });
 
 // ---- Misskey ------------------------------------------------------------------------------------
