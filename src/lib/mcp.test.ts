@@ -7,6 +7,7 @@ import { hashToken } from "./password.ts";
 const U1 = "11111111-1111-4111-8111-111111111111";
 const U2 = "22222222-2222-4222-8222-222222222222";
 const POST_ID = "33333333-3333-4333-8333-333333333333";
+const ACC = "44444444-4444-4444-8444-444444444444";
 const PUBLISH = { canPublish: true };
 
 async function withPool<T>(handlers: FakeHandler[], run: () => Promise<T>): Promise<T> {
@@ -94,8 +95,8 @@ test("list_posts: scopes to the owner, filters by status, rejects bad status", a
 
 const createHandlers = (connected: boolean): FakeHandler[] => [
   {
-    match: /select 1 from socialapp\.social_accounts where user_id=\$1 and platform='instagram'/,
-    reply: () => (connected ? [{ 1: 1 }] : []),
+    match: /select id from socialapp\.social_accounts where user_id=\$1 and platform='instagram'/,
+    reply: () => (connected ? [{ id: ACC }] : []),
   },
   { match: /select count\(\*\)::int as n from socialapp\.scheduled_posts/, reply: () => [{ n: 0 }] },
   { match: /select exists \(select 1 from information_schema\.columns/, reply: () => [{ exists: false }] },
@@ -257,6 +258,25 @@ test("update_post: edits a draft, keeps its channels and media, and drops an ove
   assert.equal(update?.[1], "New");
   assert.equal(update?.[3], "draft");
   assert.deepEqual(targets.map((t) => [t[1], t[2]]).sort(), [["instagram", null], ["x", null]]);
+});
+
+test("update_post: keeps the accounts picked for the post and its image descriptions", async () => {
+  const targets: unknown[][] = [];
+  let update: unknown[] = [];
+  const handlers: FakeHandler[] = [
+    { match: /^select to_jsonb\(p\) as row/, reply: () => [{ row: { id: POST_ID, caption: "Old", status: "draft", scheduled_at: null, media: [{ type: "image", url: "https://ex.com/a.jpg", alt: "A cat" }], first_comment: null, ig_format: "feed", dm_rule_id: null } }] },
+    { match: /^select to_jsonb\(t\) as row/, reply: () => [{ row: { platform: "x", caption_override: null, social_account_id: ACC, account_locked: true } }, { row: { platform: "bluesky", caption_override: null, social_account_id: null, account_locked: false } }] },
+    { match: /^select id from socialapp\.social_accounts .*id = any/, reply: (p) => (p[2] as string[]).map((id) => ({ id })) },
+    { match: /information_schema\.columns/, reply: () => [{ exists: false }] },
+    { match: /^select status, scheduled_at from scheduled_posts/, reply: () => [{ status: "draft", scheduled_at: null }] },
+    { match: /^select 1 from post_targets/, reply: () => [] },
+    { match: /^update scheduled_posts set caption=/, reply: (p) => { update = p; return [{ id: POST_ID }]; } },
+    { match: /^delete from post_targets/, reply: () => [] },
+    { match: /^insert into post_targets/, reply: (p) => { targets.push(p); return []; } },
+  ];
+  assert.deepEqual(json(await withPool(handlers, () => callMcpTool("update_post", { postId: POST_ID, caption: "New" }, U1))), { ok: true, postId: POST_ID, status: "draft" });
+  assert.deepEqual(targets.map((t) => [t[1], ...t.slice(-3)]), [["x", ACC, null, true], ["bluesky", null, null, false]]);
+  assert.equal(JSON.parse(String(update[4]))[0].alt, "A cat");
 });
 
 test("update_post / delete_post: a draft-only key can't touch scheduled posts or schedule a draft", async () => {
@@ -532,7 +552,7 @@ test("create_post: scheduling YouTube without ytMadeForKids is refused; with it,
 
   const targets: unknown[][] = [];
   const handlers: FakeHandler[] = [
-    { match: /select 1 from socialapp\.youtube_channels/, reply: () => [{ 1: 1 }] },
+    { match: /select id from socialapp\.youtube_channels/, reply: () => [{ id: ACC }] },
     { match: /select count\(\*\)::int as n from socialapp\.scheduled_posts/, reply: () => [{ n: 0 }] },
     { match: /select exists \(select 1 from information_schema\.columns/, reply: () => [{ exists: false }] },
     { match: /^insert into scheduled_posts \(user_id/, reply: () => [{ id: POST_ID }] },

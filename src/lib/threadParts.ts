@@ -9,6 +9,9 @@ const obj = (v: unknown): Record<string, unknown> => (typeof v === "object" && v
 export type ThreadPart = { text: string; media: string[]; delayMinutes: number };
 
 export const MAX_THREAD_PARTS = 25;
+/** Follow-ups that go out as comments can have a shorter limit than the post itself (LinkedIn comments: 1,250). */
+const FOLLOWUP_MAX: Partial<Record<PlatformId, number>> = { linkedin: 1250 };
+
 export const MAX_PART_DELAY_MINUTES = 7 * 24 * 60;
 
 /** Composer / API input -> clean parts (empty parts dropped, delay clamped to 0..7 days). */
@@ -42,7 +45,7 @@ export function threadPartsError(platforms: PlatformId[], parts: ThreadPart[], m
     }
     for (let i = 0; i < parts.length; i += 1) {
       if (!parts[i].text) return `Part ${i + 2} of the thread needs text for ${label}.`;
-      const check = checkCaption(platform, parts[i].text, maxOverride[platform] ?? null);
+      const check = checkCaption(platform, parts[i].text, FOLLOWUP_MAX[platform] ?? maxOverride[platform] ?? null);
       if (check.errors.length > 0) return `Part ${i + 2} of the thread: ${check.errors[0]}`;
     }
   }
@@ -53,7 +56,7 @@ export function threadPartsError(platforms: PlatformId[], parts: ThreadPart[], m
 export function threadPartLimit(platforms: PlatformId[], maxOverride: Partial<Record<string, number | null>> = {}): { max: number; platform: PlatformId } | null {
   let best: { max: number; platform: PlatformId } | null = null;
   for (const platform of platforms) {
-    const over = maxOverride[platform];
+    const over = FOLLOWUP_MAX[platform] ?? maxOverride[platform];
     const max = typeof over === "number" && over > 0 ? over : PLATFORMS[platform].captionMax;
     if (!best || max < best.max) best = { max, platform };
   }

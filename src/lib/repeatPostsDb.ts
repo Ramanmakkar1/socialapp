@@ -12,9 +12,9 @@ export type NextOccurrenceResult = { created: string | null; reason?: "no_rule" 
  */
 export async function scheduleNextOccurrence(postId: string): Promise<NextOccurrenceResult> {
   const pool = getPool();
-  const rows = await pool.query<{ user_id: string; scheduled_at: Date | null; repeat_rule: unknown; root_id: string; timezone: string | null }>(
+  const rows = await pool.query<{ user_id: string; scheduled_at: Date | null; series_at?: string | null; repeat_rule: unknown; root_id: string; timezone: string | null }>(
     // to_jsonb: users.timezone comes from another package's migration (081); absent = UTC.
-    `select p.user_id, p.scheduled_at, p.repeat_rule, coalesce(p.repeat_parent_id, p.id) as root_id, to_jsonb(u)->>'timezone' as timezone
+    `select p.user_id, p.scheduled_at, p.repeat_rule, p.repeat_rule->>'seriesAt' as series_at, coalesce(p.repeat_parent_id, p.id) as root_id, to_jsonb(u)->>'timezone' as timezone
      from socialapp.scheduled_posts p join socialapp.users u on u.id = p.user_id where p.id=$1`,
     [postId],
   );
@@ -22,13 +22,15 @@ export async function scheduleNextOccurrence(postId: string): Promise<NextOccurr
   const rule = parseRepeatRule(post?.repeat_rule);
   if (!post || !rule || !post.scheduled_at) return { created: null, reason: "no_rule" };
   const root = await pool.query<{ done: number; first_at: Date | null }>(
-    `select count(*)::int as done, min(scheduled_at) as first_at from socialapp.scheduled_posts where id=$1 or repeat_parent_id=$1`,
+    `select count(*)::int as done, min(coalesce((repeat_rule->>'seriesAt')::timestamptz, scheduled_at)) as first_at from socialapp.scheduled_posts where id=$1 or repeat_parent_id=$1`,
     [post.root_id],
   );
   const done = root.rows[0]?.done ?? 1;
   const firstAt = root.rows[0]?.first_at ? new Date(root.rows[0].first_at) : new Date(post.scheduled_at);
   const tz = safeZone(post.timezone);
-  const nextAt = nextOccurrenceAt(rule, new Date(post.scheduled_at), {
+  // "Share now" published it early: the series keeps its planned day and time.
+  const plannedAt = new Date(post.series_at ?? post.scheduled_at);
+  const nextAt = nextOccurrenceAt(rule, plannedAt, {
     timeZone: tz,
     done,
     notBefore: new Date(Date.now() + 60_000),
@@ -54,7 +56,7 @@ export async function scheduleNextOccurrence(postId: string): Promise<NextOccurr
       `insert into socialapp.scheduled_posts (user_id, caption, scheduled_at, status, media, dm_rule_id, ig_format, first_comment, tags,
          shorten_links, thread, repeat_rule, repeat_parent_id, created_via)
        select user_id, caption, $2, 'scheduled', media, dm_rule_id, ig_format, first_comment, tags,
-         shorten_links, thread, repeat_rule, $3, created_via
+         shorten_links, thread, repeat_rule - 'seriesAt', $3, created_via
        from socialapp.scheduled_posts where id=$1
        on conflict do nothing returning id`,
       [postId, nextAt, post.root_id],

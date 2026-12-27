@@ -518,7 +518,7 @@ type StoredPost = {
   caption: string;
   status: string;
   scheduled_at: string | null;
-  media: { type?: string; url?: string }[] | null;
+  media: { type?: string; url?: string; alt?: string }[] | null;
   first_comment: string | null;
   ig_format: string | null;
   dm_rule_id: string | null;
@@ -529,6 +529,9 @@ type StoredTarget = {
   caption_override: string | null;
   yt_metadata?: { title?: string; tags?: string[]; privacy?: string; shorts?: boolean; madeForKids?: boolean | null } | null;
   net_options?: Record<string, unknown> | null;
+  social_account_id?: string | null;
+  youtube_channel_id?: string | null;
+  account_locked?: boolean | null;
 };
 
 async function loadPost(userId: string, postId: string): Promise<{ post: StoredPost; targets: StoredTarget[] } | null> {
@@ -576,8 +579,12 @@ async function updatePost(userId: string, args: Record<string, unknown>, access:
   const platforms = channels ?? (targets.map((t) => t.platform).filter((p) => CHANNELS.includes(p)) as PlatformId[]);
   const overrides: Partial<Record<string, string>> = {};
   const netOptions: Record<string, unknown> = {};
+  // The accounts picked for this post: left out, the post would go to the default account instead.
+  const accounts: Record<string, string[]> = {};
   let yt: StoredTarget["yt_metadata"] = null;
   for (const t of targets) {
+    const picked = t.account_locked ? t.social_account_id ?? t.youtube_channel_id : null;
+    if (picked && platforms.includes(t.platform as PlatformId)) (accounts[t.platform] ??= []).push(picked);
     if (t.caption_override !== null && t.caption_override !== undefined) overrides[t.platform] = t.caption_override;
     if (t.net_options) netOptions[t.platform] = t.net_options;
     if (t.platform === "youtube" && t.yt_metadata) yt = t.yt_metadata;
@@ -604,6 +611,8 @@ async function updatePost(userId: string, args: Record<string, unknown>, access:
     scheduledAt,
     mode: nextMode === "schedule" && scheduledAt === null ? "queue" : nextMode,
     mediaUrls: media ?? (post.media ?? []).map((m) => m.url ?? "").filter(Boolean),
+    mediaAlts: Object.fromEntries((post.media ?? []).flatMap((m) => (m.url && m.alt ? [[m.url, m.alt]] : []))),
+    ...(Object.keys(accounts).length ? { accounts } : {}),
     firstComment: post.first_comment ?? "",
     tags: post.tags ?? [],
     dmRuleId: post.dm_rule_id,

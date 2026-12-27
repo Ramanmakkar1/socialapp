@@ -47,6 +47,16 @@ function blockedReason(state: PostState | null, verb: "deleted" | "moved"): stri
   return "Could not delete post.";
 }
 
+/**
+ * "Duplicate": a draft copy of a post ($1) of this owner ($2), without its time and repeat rule.
+ * Files of a published post are deleted after publishing (src/lib/mediaLifecycle.ts): the copy leaves
+ * those out, so the composer asks for a fresh upload instead of showing a dead link. The thread's
+ * follow-up rows are written when the copy is saved from the composer.
+ */
+export const DUPLICATE_POST_SQL = `insert into socialapp.scheduled_posts (caption, media, user_id, scheduled_at, status, ig_format, first_comment, dm_rule_id, tags, thread, shorten_links)
+  select caption, (select coalesce(jsonb_agg(m), '[]'::jsonb) from jsonb_array_elements(media) m where coalesce(m->>'purged', '') <> 'true'), user_id, null, 'draft', ig_format, first_comment, dm_rule_id, tags, thread, shorten_links
+  from socialapp.scheduled_posts where id=$1 and user_id=$2 returning id`;
+
 /** Deletes a draft / scheduled / failed post, never one the publisher has claimed or published (bug b). */
 export async function deletePostForUser(id: string, userId: string): Promise<MutationResult> {
   if (!UUID_RE.test(id)) return { ok: false, error: "Invalid post." };
@@ -156,6 +166,7 @@ export const SHARE_DRAFT_ERROR = "Drafts can't be shared right away. Open the dr
  * 'publishing' in the same transaction). Only scheduled posts qualify: a draft has not passed the
  * scheduling checks (connected account, media) yet. `beforeShare` runs the monthly plan-limit check
  * for "now" (the post moves into the current month), exactly like saving or rescheduling.
+ * A repeating post keeps its planned time in repeat_rule.seriesAt: the series goes on from there.
  */
 export async function sharePostNow(
   id: string,
@@ -171,7 +182,8 @@ export async function sharePostNow(
   }
   const rows = await query<{ id: string }>(
     `update socialapp.scheduled_posts p
-     set scheduled_at = now(), status = 'scheduled', updated_at = now()
+     set scheduled_at = now(), status = 'scheduled', updated_at = now(),
+       repeat_rule = case when jsonb_typeof(p.repeat_rule) = 'object' then jsonb_build_object('seriesAt', p.scheduled_at) || p.repeat_rule else p.repeat_rule end
      where p.id=$1 and p.user_id=$2 and p.status = 'scheduled'
        and not exists (select 1 from socialapp.post_targets t where t.post_id=p.id and t.status in ('publishing','published'))
      returning p.id`,

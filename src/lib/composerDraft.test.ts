@@ -6,6 +6,7 @@ import {
   scheduleInstantForSave,
   scheduleOrigin,
   toLocalInputValue,
+  youtubeFieldsFromDraft,
   type ComposerDraftInitial,
 } from "./composerDraft.ts";
 import { EXTRA_NETWORK_IDS } from "./networks/tokenNetworks.ts";
@@ -51,6 +52,25 @@ test("draft opened by URL: the first render already holds every saved field", ()
   assert.deepEqual(state.mediaUrls, ["https://cdn.example.com/a.jpg", "https://cdn.example.com/b.jpg"]);
   assert.equal(state.igFormat, "feed");
   assert.equal(state.selectedRuleId, "rule-1");
+});
+
+test("a saved post reopens with every network and caption it has, Facebook and Threads included", () => {
+  const ids = Object.keys(blankComposerState().enabled) as (keyof ReturnType<typeof blankComposerState>["enabled"])[];
+  const state = composerStateFromDraft(draft({ platforms: ids, overrides: { facebook: "FB text", threads: "Threads text" } }));
+  assert.deepEqual(ids.filter((p) => !state.enabled[p]), []);
+  assert.equal(state.customize.facebook, true);
+  assert.equal(state.customCaption.facebook, "FB text");
+  assert.equal(state.customCaption.threads, "Threads text");
+  const fbOnly = composerStateFromDraft(draft({ platforms: ["facebook"], overrides: {} }));
+  assert.deepEqual(ids.filter((p) => fbOnly.enabled[p]), ["facebook"]);
+});
+
+test("a saved YouTube post reopens with its title, tags, privacy, Shorts and made-for-kids answer", () => {
+  assert.deepEqual(
+    youtubeFieldsFromDraft({ title: "My video", tags: ["a", "b"], privacy: "private", shorts: true, madeForKids: false }),
+    { title: "My video", tags: "a, b", privacy: "private", shorts: true, madeForKids: false },
+  );
+  assert.deepEqual(youtubeFieldsFromDraft(undefined), { title: "", tags: "", privacy: "public", shorts: false, madeForKids: null });
 });
 
 test("switching drafts never carries the previous draft; no draft gives a blank composer", () => {

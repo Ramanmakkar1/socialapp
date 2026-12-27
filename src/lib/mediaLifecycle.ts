@@ -171,6 +171,10 @@ const OTHER_REFERENCE_SQL = [
   "select to_jsonb(x)::text as t from socialapp.bio_pages x where user_id=$1",
   "select to_jsonb(x)::text as t from socialapp.lead_magnets x where user_id=$1",
   "select to_jsonb(x)::text as t from socialapp.products x where user_id=$1",
+  // Thread parts: files of parts still to be sent (also after the main post went out), and of the parts
+  // kept on an unpublished post.
+  "select f.media::text as t from socialapp.post_target_followups f join socialapp.post_targets pt on pt.id = f.target_id join socialapp.scheduled_posts sp on sp.id = pt.post_id where sp.user_id=$1 and f.status in ('pending','publishing')",
+  "select sp.thread::text as t from socialapp.scheduled_posts sp where sp.user_id=$1 and sp.status <> 'published' and sp.thread is not null",
   // Live media-library files (and their posters) stay until they are deleted from the library.
   "select '/api/media/' || storage_key || coalesce(' /api/media/' || thumb_key, '') as t from socialapp.media_assets x where user_id=$1 and deleted_at is null",
 ];
@@ -268,7 +272,9 @@ export async function releasePostMedia(postId: string, nowMs = Date.now()): Prom
       posters.set(key, (await statMediaUpload(thumbKey)) && origin ? signedMediaUrl(thumbKey, origin) : null);
     }
     const yt = targets.find((t) => t.platform === "youtube" && t.status === "published" && t.external_post_id);
-    const ytThumb = yt?.external_post_id && /^[\w-]{6,20}$/.test(yt.external_post_id) ? `https://i.ytimg.com/vi/${yt.external_post_id}/hqdefault.jpg` : null;
+    // external_post_id holds the watch URL (src/lib/publisher.ts).
+    const ytId = /^(?:https:\/\/www\.youtube\.com\/watch\?v=)?([\w-]{6,20})$/.exec(yt?.external_post_id ?? "")?.[1];
+    const ytThumb = ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : null;
     const library = await liveLibraryKeys(userId).catch(() => new Set<string>());
     const nextMedia = releasedMediaJson(userId, post.media, (k) => posters.get(k) ?? null, ytThumb, library);
 

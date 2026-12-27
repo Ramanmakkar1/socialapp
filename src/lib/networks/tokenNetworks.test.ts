@@ -25,6 +25,8 @@ import { connectHashnode, connectListmonk, ghostJwt, parseListIds, publishToDevt
 import { readTokenFields } from "./tokenConnect.ts";
 import { networkTargetError } from "./validate.ts";
 import { checkCaption } from "../platforms.ts";
+import { classifyPublishError } from "../publishErrors.ts";
+import { nextRetryDelayMs } from "../publishRetry.ts";
 
 const BOT = "123456789:AAH-abcdefghijklmnopqrstuvwxyz012345";
 const acct = (platform: NetworkId, over: Partial<NetAccount> = {}): NetAccount => ({
@@ -136,6 +138,19 @@ test("Telegram publish: files download first, a long caption goes out as text, t
   const ok = mockFetch([{ match: /sendMessage/, reply: () => json({ ok: true, result: { message_id: 9 } }) }]);
   const text = await publishToTelegram({ account: acct("telegram", { accessToken: BOT, meta: { chatId: "-100123", chatUsername: "news" } }), text: "Hi", media: [], options: {}, fetchImpl: ok.fetchImpl });
   assert.deepEqual(text, { ok: true, id: "-100123/9", url: "https://t.me/news/9" });
+});
+
+test("Telegram: once a long text is posted, a failed photo is never retried automatically (the text would go out twice)", async () => {
+  for (const [text, retried] of [["x".repeat(2000), false], ["short", true]] as const) {
+    const { fetchImpl } = mockFetch([
+      { match: /cdn/, reply: () => bytes(10, "image/jpeg") },
+      { match: /sendMessage/, reply: () => json({ ok: true, result: { message_id: 7 } }) },
+      { match: /sendPhoto/, reply: () => json({ ok: false, description: "Too Many Requests: retry after 30" }, 429) },
+    ]);
+    const out = await publishToTelegram({ account: acct("telegram", { accessToken: BOT, meta: { chatId: "-100123" } }), text, media: [{ type: "image", url: "https://cdn.example.com/a.jpg" }], options: {}, fetchImpl });
+    assert.ok(!out.ok);
+    assert.equal(nextRetryDelayMs(classifyPublishError("telegram", out.error, out).kind, 0) !== null, retried);
+  }
 });
 
 test("Discord: connect reads the webhook, publish uploads files as multipart", async () => {

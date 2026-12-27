@@ -105,11 +105,13 @@ async function graphFailure(
 ): Promise<{ ok: false; error: string; tokenDead: boolean; status: number; unconfirmed?: boolean }> {
   let message = "";
   let code: number | undefined;
+  let subcode: number | undefined;
   try {
-    const data = (await res.json()) as { error?: { message?: unknown; code?: unknown } };
+    const data = (await res.json()) as { error?: { message?: unknown; code?: unknown; error_subcode?: unknown } };
     if (data && typeof data === "object" && data.error) {
       if (typeof data.error.message === "string") message = data.error.message;
       if (typeof data.error.code === "number") code = data.error.code;
+      if (typeof data.error.error_subcode === "number") subcode = data.error.error_subcode;
     }
   } catch {
     // non-JSON body
@@ -119,7 +121,7 @@ async function graphFailure(
   const withCode = code !== undefined && !text.includes(`(#${code})`) ? `(#${code}) ${text}` : text;
   return {
     ok: false,
-    error: stripToken(withCode, token),
+    error: stripToken(subcode === undefined ? withCode : `${withCode} (subcode ${subcode})`, token),
     tokenDead: code === 190 || res.status === 401,
     status: res.status,
     ...(creatingPost && isUnconfirmedStatus(res.status) ? { unconfirmed: true } : {}),

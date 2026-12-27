@@ -7,7 +7,7 @@ import { canPublishToFacebook, publishToFacebookPage } from "@/lib/facebookPubli
 import { RECONNECT_MESSAGE, publishToThreads } from "@/lib/threadsPublish";
 import { YouTubeAuthError, refreshYouTubeToken } from "@/lib/youtubeAuth";
 import { downloadMedia, isNetworkId } from "@/lib/networks/common";
-import { publishNetworkTargets, type ClaimedNetworkRow, type NetworkPublishDeps } from "@/lib/networks/publish";
+import { forceRefreshAccount, publishNetworkTargets, type ClaimedNetworkRow, type NetworkPublishDeps } from "@/lib/networks/publish";
 import { NETWORKS } from "@/lib/networks/registry";
 import { publishDueFollowups } from "@/lib/postChain";
 import { captionForTarget } from "@/lib/captionLinks";
@@ -60,8 +60,10 @@ export type PublishResult = {
 
 /** A claim older than this is treated as an interrupted run (worst real publish is ~10 min: video polling / 10-slide carousel). */
 export const STUCK_PUBLISHING_MS = 20 * 60 * 1000;
+/** PeerTube uploads may take 30 minutes (src/lib/networks/fediverse.ts), so its claims get longer. */
+const STUCK_PEERTUBE_MS = 45 * 60 * 1000;
 export const STUCK_PUBLISHING_ERROR =
-  "Publishing was interrupted before Instagram confirmed this post. Check your Instagram profile first: if the post is not there, press Retry.";
+  "Publishing was interrupted before the network confirmed this post. Check your profile there first: if the post is not there, press Retry.";
 
 function cleanError(message: string, token: string): string {
   const safe = token ? message.split(token).join("[redacted]") : message;
@@ -72,8 +74,9 @@ function metaMessage(body: unknown, fallback: string): string {
   if (typeof body === "object" && body !== null) {
     const err = (body as { error?: unknown }).error;
     if (typeof err === "object" && err !== null) {
-      const msg = (err as { message?: unknown }).message;
-      if (typeof msg === "string") return msg;
+      const { message, error_subcode: subcode } = err as { message?: unknown; error_subcode?: unknown };
+      // The subcode (2207042, ...) is what src/lib/publishErrors.ts classifies Instagram errors by.
+      if (typeof message === "string") return typeof subcode === "number" ? `${message} (subcode ${subcode})` : message;
     }
   }
   return fallback;
@@ -526,7 +529,11 @@ export type YtUploadResult =
 function ytMessage(body: string, fallback: string): string {
   try {
     const json = JSON.parse(body) as { error?: { message?: unknown } };
-    if (typeof json?.error?.message === "string") return json.error.message;
+    if (typeof json?.error?.message === "string") {
+      // The reason code ("quotaExceeded") is what src/lib/publishErrors.ts classifies by.
+      const reason = ytReason(body);
+      return reason && !json.error.message.includes(reason) ? `${json.error.message} (${reason})` : json.error.message;
+    }
   } catch {
     // keep the raw text
   }
@@ -538,7 +545,7 @@ function ytMessage(body: string, fallback: string): string {
 // rateLimitExceeded, …) keep the channel connected: the post stays queued and retries later.
 const YT_AUTH_REASONS = new Set(["insufficientPermissions", "forbidden-auth", "authError"]);
 
-function ytAuthReason(body: string): string {
+function ytReason(body: string): string {
   try {
     const json = JSON.parse(body) as { error?: { errors?: { reason?: unknown }[] } };
     const list = json?.error?.errors;
@@ -555,7 +562,7 @@ function ytAuthReason(body: string): string {
 
 function ytTokenDead(status: number, body: string): boolean {
   if (status === 401) return true;
-  if (status === 403) return YT_AUTH_REASONS.has(ytAuthReason(body));
+  if (status === 403) return YT_AUTH_REASONS.has(ytReason(body));
   return false;
 }
 
@@ -793,10 +800,10 @@ export async function recoverStuckPublishing(staleMs = STUCK_PUBLISHING_MS): Pro
     `update socialapp.post_targets t set status='failed', error=$1, published_at=null
      from socialapp.scheduled_posts p
      where t.post_id=p.id and t.status='publishing'
-       and ((p.status='publishing' and p.updated_at < now() - ($2::int * interval '1 millisecond'))
-         or (p.status='scheduled' and p.scheduled_at < now() - ($2::int * interval '1 millisecond')))
+       and (case when p.status='publishing' then p.updated_at when p.status='scheduled' then p.scheduled_at end)
+         < now() - (case when t.platform='peertube' then greatest($2::int, $3::int) else $2::int end * interval '1 millisecond')
      returning t.id, t.post_id`,
-    [STUCK_PUBLISHING_ERROR, staleMs],
+    [STUCK_PUBLISHING_ERROR, staleMs, STUCK_PEERTUBE_MS],
   );
   const postIds = [...new Set(res.rows.map((r) => r.post_id))];
   for (const postId of postIds) {
@@ -1293,6 +1300,8 @@ export async function publishDuePosts(limit = 20, opts: PublishSeam = {}): Promi
     claim: (n, platform) => claimDueTargets(n, platform) as Promise<ClaimedNetworkRow[]>,
     markFailed: markTargetFailed,
     refreshPostStatus,
+    // An injected (test) fetch must cover the token refresh too, or a "mocked" run calls the real networks.
+    ...(opts.fetchImpl ? { forceRefresh: (account) => forceRefreshAccount(account, opts.fetchImpl) } : {}),
     publish:
       opts.publish ??
       (opts.fetchImpl || opts.sleep

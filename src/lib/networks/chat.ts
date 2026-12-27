@@ -130,7 +130,10 @@ export async function publishToTelegram(input: PublishInput): Promise<PublishOut
     dl.files.forEach((file, i) => form.set(`f${i}`, blobOf(file), file.filename));
     r = await post("sendMediaGroup", form);
   }
-  if (!r.ok) return fail(r, "media post");
+  if (!r.ok) {
+    // The long text is already in the chat: a retry would post it again, so this is never retried automatically.
+    return firstId ? { ...failed("Telegram", "media (the text is already posted)", r, token), unconfirmed: true } : fail(r, "media post");
+  }
   const result = Array.isArray(r.json.result) ? obj(r.json.result[0]) : obj(r.json.result);
   const id = firstId || str(result.message_id);
   return { ok: true, id: `${chatId}/${id}`, url: link(id) };

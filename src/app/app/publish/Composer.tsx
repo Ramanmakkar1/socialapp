@@ -26,12 +26,15 @@ import type { PostTemplate } from "@/lib/templates";
 import { PLATFORMS, checkCaption, type PlatformId } from "@/lib/platforms";
 import {
   blankComposerState,
+  canToggleNetwork,
   composerStateFromDraft,
   scheduleInstantForSave,
   scheduleOrigin,
   toLocalInputValue,
   type ComposerDraftInitial,
   type ScheduleOrigin,
+  threadsImageWarning,
+  youtubeFieldsFromDraft,
 } from "@/lib/composerDraft";
 import { dayPrefill, hrefWithoutComposer, slotPrefill } from "@/lib/composerUrl";
 import { instagramAspectWarning, mediaKindFromUrl, validateMediaFile } from "@/lib/mediaUpload";
@@ -43,7 +46,7 @@ import { NEW_NETWORK_COLOR, NEW_NETWORK_ICON } from "@/components/brandIcons";
 import NetworkOptionsPanel, { type NetworkPanelData } from "./NetworkOptionsPanel";
 import { parseTikTokOptions, tiktokVideoTooLong } from "@/lib/networks/options";
 import { EXTRA_NETWORK_IDS } from "@/lib/networks/tokenNetworks";
-import { groupChoicesByCustomer, initialPicks, type AccountChoices } from "@/lib/accountChoices";
+import { groupChoicesByCustomer, heldPicks, initialPicks, pickedCaptionMax, type AccountChoices } from "@/lib/accountChoices";
 import ThreadEditor from "./ThreadEditor";
 import RepeatControl from "./RepeatControl";
 import ShortenLinksToggle from "@/app/app/insights/ShortenLinksToggle";
@@ -116,7 +119,7 @@ const POST_NOW_DELAY_MS = 90_000;
 /** What the date box shows (whole minutes), always safely over that minute. */
 const POST_NOW_SHOWN_MS = 180_000;
 
-export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, initialIdea, facebookReady = false, threadsReady = false, schedulePlatforms = [], youtubeReady = false, scheduledUsage = null, accountNames = {}, networkReady = {}, captionMaxOverrides = {}, networkData = {}, mediaPlan = "Free", accountChoices = {}, needsApproval = false, threadNetworks, shortenLinksDefault = false }: { /** Networks whose thread parts are really sent (server list); default = every network that can take them. */ threadNetworks?: string[]; shortenLinksDefault?: boolean; needsApproval?: boolean; accountChoices?: AccountChoices; mediaPlan?: PlanName; networkReady?: Partial<Record<string, boolean>>; captionMaxOverrides?: Partial<Record<string, number>>; networkData?: NetworkPanelData; rules?: RuleOption[]; bestHoursUtc?: number[]; initialDraft?: ComposerDraftInitial; initialIdea?: { id: string; caption: string; mediaUrls: string[] }; facebookReady?: boolean; threadsReady?: boolean; schedulePlatforms?: string[]; youtubeReady?: boolean; scheduledUsage?: { used: number; limit: number | null } | null; accountNames?: Record<string, string> }) {
+export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, initialIdea, facebookReady = false, threadsReady = false, schedulePlatforms = [], youtubeReady = false, scheduledUsage = null, accountNames = {}, networkReady = {}, captionMaxOverrides: defaultCaptionMax = {}, mastodonMaxByAccount = {}, networkData = {}, mediaPlan = "Free", accountChoices = {}, needsApproval = false, threadNetworks, shortenLinksDefault = false }: { /** Networks whose thread parts are really sent (server list); default = every network that can take them. */ threadNetworks?: string[]; shortenLinksDefault?: boolean; needsApproval?: boolean; accountChoices?: AccountChoices; mediaPlan?: PlanName; networkReady?: Partial<Record<string, boolean>>; captionMaxOverrides?: Partial<Record<string, number>>; /** Character limit of each connected Mastodon account (its server's). */ mastodonMaxByAccount?: Record<string, number>; networkData?: NetworkPanelData; rules?: RuleOption[]; bestHoursUtc?: number[]; initialDraft?: ComposerDraftInitial; initialIdea?: { id: string; caption: string; mediaUrls: string[] }; facebookReady?: boolean; threadsReady?: boolean; schedulePlatforms?: string[]; youtubeReady?: boolean; scheduledUsage?: { used: number; limit: number | null } | null; accountNames?: Record<string, string> }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const livePlatforms: PlatformId[] = ["instagram"];
@@ -169,6 +172,10 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
   const [activeTab, setActiveTab] = useState<PlatformId>(preselect ?? "instagram");
   // Multi-account: which connected accounts of each network get the post (networks with 2+ accounts).
   const [picked, setPicked] = useState<Record<string, string[]>>(() => initialPicks(accountChoices, initialDraft?.accounts));
+  // The post's saved accounts the picker can't show; dropped per network once the user picks again.
+  const [held, setHeld] = useState<Record<string, string[]>>(() => heldPicks(accountChoices, initialDraft?.accounts));
+  const releaseHeld = (platform: PlatformId) => setHeld((prev) => Object.fromEntries(Object.entries(prev).filter(([p]) => p !== platform)));
+  const captionMaxOverrides: Partial<Record<string, number>> = { ...defaultCaptionMax, mastodon: pickedCaptionMax(held.mastodon ?? picked.mastodon, mastodonMaxByAccount) ?? defaultCaptionMax.mastodon };
   const [netOptions, setNetOptions] = useState<Record<string, Record<string, unknown>>>(() => {
     const saved: Record<string, Record<string, unknown>> = {};
     for (const [k, v] of Object.entries(initialDraft?.netOptions ?? {})) {
@@ -246,12 +253,13 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
   const [postNow, setPostNow] = useState(false);
   const [timeZone, setTimeZone] = useState("");
   const [nextSlotLabel, setNextSlotLabel] = useState("");
-  const [ytTitle, setYtTitle] = useState("");
-  const [ytTags, setYtTags] = useState("");
-  const [ytPrivacy, setYtPrivacy] = useState<"public" | "unlisted" | "private">("public");
-  const [ytShorts, setYtShorts] = useState(false);
+  const [initYouTube] = useState(() => youtubeFieldsFromDraft(initialDraft?.youtube));
+  const [ytTitle, setYtTitle] = useState(initYouTube.title);
+  const [ytTags, setYtTags] = useState(initYouTube.tags);
+  const [ytPrivacy, setYtPrivacy] = useState<"public" | "unlisted" | "private">(initYouTube.privacy);
+  const [ytShorts, setYtShorts] = useState(initYouTube.shorts);
   // YouTube "Made for kids": required before scheduling, no default (YouTube Developer Policies III.J.2.b).
-  const [ytMadeForKids, setYtMadeForKids] = useState<boolean | null>(null);
+  const [ytMadeForKids, setYtMadeForKids] = useState<boolean | null>(initYouTube.madeForKids);
   const [feedback, setFeedback] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
   const [isPending, startTransition] = useTransition();
   const [extrasPending, startExtrasTransition] = useTransition();
@@ -333,6 +341,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
     setCustomize(blank.customize);
     setEnabled(blank.enabled);
     setPicked(initialPicks(accountChoices, undefined));
+    setHeld({});
     setActiveTab("instagram");
     setScheduledAt("");
     setPostNow(false);
@@ -425,6 +434,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
     setCustomCaption(applied.state.customCaption);
     setIgFormat(applied.state.igFormat);
     setPicked(applied.picked);
+    setHeld({});
     setNetOptions(applied.netOptions);
     setActiveTab(applied.activeTab);
     setYtTitle(applied.youtube?.title ?? "");
@@ -551,7 +561,8 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
   }
 
   function togglePlatform(platform: PlatformId) {
-    if (!livePlatforms.includes(platform)) return;
+    if (!canToggleNetwork(livePlatforms.includes(platform), enabled[platform])) return;
+    releaseHeld(platform);
     const next = { ...enabled, [platform]: !enabled[platform] };
     setEnabled(next);
     if (platform === "instagram" && !next.instagram) {
@@ -633,8 +644,8 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
       ytShorts: enabled.youtube ? ytShorts : undefined,
       ytMadeForKids: enabled.youtube ? ytMadeForKids : undefined,
       netOptions: Object.fromEntries(NEW_NETWORKS.filter((n) => enabled[n]).map((n) => [n, netOptions[n] ?? {}])),
-      accounts: Object.fromEntries(platforms.filter((p) => p === "facebook" || ((accountChoices[p]?.length ?? 0) > 1 && picked[p]?.length))
-        .map((p) => [p, p === "facebook" ? facebookPages.map((page) => page.id) : picked[p]])),
+      accounts: Object.fromEntries(platforms.filter((p) => held[p] || p === "facebook" || ((accountChoices[p]?.length ?? 0) > 1 && picked[p]?.length))
+        .map((p) => [p, held[p] ? held[p] : p === "facebook" ? facebookPages.map((page) => page.id) : picked[p]])),
       // Always sent (also when empty / off), so removing them from a saved post really clears them.
       thread: thread.filter((part) => part.text.trim() !== ""),
       repeat: repeatRule,
@@ -643,6 +654,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
   }
 
   function togglePickedAccount(platform: PlatformId, id: string) {
+    releaseHeld(platform);
     setPicked((prev) => {
       const current = prev[platform] ?? [];
       const next = current.includes(id) ? current.filter((x) => x !== id) : [...current, id];
@@ -669,6 +681,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
       }),
     ),
   ];
+  const threadsWarning = threadsImageWarning(enabled.threads, filledMediaCount);
   const storyMediaError =
     enabled.instagram && igFormat === "story" && filledMediaCount > 1;
   // TikTok: a video longer than the creator may post can't be queued or scheduled (drafts are fine).
@@ -1088,11 +1101,14 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
     });
   }
 
+  const inChannelRow = (p: PlatformId) => canToggleNetwork(livePlatforms.includes(p), enabled[p]);
+
   // One channel button (connected ones toggle; the rest are disabled with a "connect it" hint).
   const renderChannel = (platform: (typeof PLATFORM_ORDER)[number]) => {
     const Icon = PLATFORM_ICON[platform];
-    const live = livePlatforms.includes(platform);
     const on = enabled[platform];
+    // A saved post can still have a network that is not connected any more: it can be switched off here.
+    const live = inChannelRow(platform);
     const disabledLabel = !live
       ? platform === "facebook"
         ? "Facebook: reconnect in Settings and allow Page posting to enable"
@@ -1157,7 +1173,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
                 tabIndex={-1}
                 className="mt-2 flex w-full min-w-0 max-w-full flex-wrap gap-2.5 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-[var(--poskoo-violet)] sm:gap-3"
               >
-                {PLATFORM_ORDER.filter((p) => livePlatforms.includes(p)).map(renderChannel)}
+                {PLATFORM_ORDER.filter(inChannelRow).map(renderChannel)}
                 {PLATFORM_ORDER.some((p) => !livePlatforms.includes(p)) && (
                   <a href="#connect" className="inline-flex items-center gap-1 self-center rounded-full px-2 py-1 text-xs font-medium text-[var(--poskoo-muted)] hover:bg-[var(--poskoo-band)] hover:text-[var(--poskoo-violet)]">
                     <Plus className="h-3.5 w-3.5" aria-hidden /> Connect
@@ -1167,11 +1183,11 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
               {PLATFORM_ORDER.some((p) => !livePlatforms.includes(p)) && (
                 <details className="composerMoreNets group mt-2">
                   <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-full py-1 text-xs font-medium text-[var(--poskoo-muted)] outline-none hover:text-[var(--poskoo-ink)] focus-visible:ring-2 focus-visible:ring-[var(--poskoo-violet)] [&::-webkit-details-marker]:hidden">
-                    {PLATFORM_ORDER.filter((p) => !livePlatforms.includes(p)).length} more networks you can connect
+                    {PLATFORM_ORDER.filter((p) => !inChannelRow(p)).length} more networks you can connect
                     <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" aria-hidden />
                   </summary>
                   <div className="mt-2 flex w-full min-w-0 max-w-full flex-wrap gap-2">
-                    {PLATFORM_ORDER.filter((p) => !livePlatforms.includes(p)).map(renderChannel)}
+                    {PLATFORM_ORDER.filter((p) => !inChannelRow(p)).map(renderChannel)}
                   </div>
                 </details>
               )}
@@ -1184,6 +1200,11 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
                   </span>
                 </p>
               )}
+              {PLATFORM_ORDER.filter((p) => enabled[p] && held[p] && (accountChoices[p]?.length ?? 0) > 0).map((p) => (
+                <p key={p} className="mt-2 text-sm text-[var(--poskoo-coral)]" role="status">
+                  An account this post was set to on {PLATFORMS[p].label} is not connected any more. Reconnect it in Settings, or untick and tick {PLATFORMS[p].label} to choose again.
+                </p>
+              ))}
               {enabled.facebook && (
                 <p className="mt-2 text-sm text-[var(--poskoo-muted)]">
                   Facebook {facebookPages.length > 1 ? "Pages" : "Page"}: <strong>{facebookDestination || "Select a connected Page"}</strong>
@@ -1918,6 +1939,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
                   ))}
                 </ul>
               )}
+              {threadsWarning && <p className="mt-2 text-xs text-[var(--poskoo-coral)]" role="status">{threadsWarning}</p>}
               {mediaWarnings.length > 0 && (
                 <ul className="mt-2 space-y-1 text-xs text-[var(--poskoo-coral)]">
                   {mediaWarnings.map((warning) => (
