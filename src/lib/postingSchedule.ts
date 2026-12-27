@@ -199,6 +199,23 @@ export function upcomingSlots(
   return out;
 }
 
+/**
+ * The next slot no post in `taken` uses (compared to the minute), or null when no schedule has usable
+ * times. `taken` is finite, so this always ends, however far ahead the queue reaches.
+ */
+export function nextFreeSlot(schedules: ChannelSchedule[], nowMs: number, taken: Iterable<number> = []): UpcomingSlot | null {
+  const takenMinutes = new Set([...taken].map((t) => Math.floor(t / 60_000)));
+  let cursor = nowMs;
+  for (;;) {
+    const ms = nextSlot(schedules, cursor);
+    if (ms === null) return null;
+    if (!takenMinutes.has(Math.floor(ms / 60_000))) {
+      return { ms, timezone: schedules.find((s) => nextSlotForChannel(s, cursor) === ms)?.timezone || "UTC" };
+    }
+    cursor = ms;
+  }
+}
+
 /** Human label for a slot in the viewer's local time, e.g. "Tue, Nov 10, 9:00 AM". */
 export function slotLabel(slotMs: number): string {
   return new Date(slotMs).toLocaleString(undefined, {
@@ -214,10 +231,10 @@ export type QueuePostTime = { id: string; scheduledAt: number | null };
 
 /**
  * New publish times for a queue after a drag reorder (given in the new order).
- * The first post keeps its time when it is still at least one minute away,
- * otherwise the queue starts one minute from now. Following posts are spaced by
- * the median gap of the original times (minimum one minute), so the new order
- * is also the publish order.
+ * The queue keeps its existing times, handed out in the new order: the post dragged
+ * to the top gets the earliest one. A time that has passed becomes one minute from
+ * now, and times stay at least a minute apart so the new order is also the publish
+ * order. Posts without a time (drafts) lengthen the queue at its end by the median gap.
  */
 export function reassignQueueTimes(posts: QueuePostTime[], nowMs: number): Map<string, number> {
   const result = new Map<string, number>();
@@ -231,12 +248,12 @@ export function reassignQueueTimes(posts: QueuePostTime[], nowMs: number): Map<s
     const gaps = original.slice(1).map((t, i) => t - original[i]).filter((g) => g > 0).sort((a, b) => a - b);
     if (gaps.length > 0) gap = Math.max(MIN_LEAD_MS, gaps[Math.floor(gaps.length / 2)]);
   }
-  const first = posts[0];
-  let cursor = first && first.scheduledAt !== null && first.scheduledAt > nowMs + MIN_LEAD_MS ? first.scheduledAt : nowMs + MIN_LEAD_MS;
-  for (const post of posts) {
-    result.set(post.id, cursor);
-    cursor += gap;
-  }
+  let previous = nowMs;
+  posts.forEach((post, i) => {
+    const time = Math.max(original[i] ?? previous + gap, previous + MIN_LEAD_MS);
+    result.set(post.id, time);
+    previous = time;
+  });
   return result;
 }
 
@@ -309,14 +326,18 @@ export function schedulesForAccounts(
   return [...out];
 }
 
-/** Earliest next slot for a post going to `targets` (per-account slots, falling back to the platform schedule). */
+/**
+ * Earliest free slot for a post going to `targets` (per-account slots, falling back to the platform
+ * schedule), skipping the times in `taken`.
+ */
 export function nextSlotForAccounts(
   targets: AccountTargets,
   platformSchedules: ChannelSchedule[],
   accountSchedules: AccountSchedule[],
   nowMs: number,
+  taken: Iterable<number> = [],
 ): number | null {
-  return nextSlot(schedulesForAccounts(targets, platformSchedules, accountSchedules), nowMs);
+  return nextFreeSlot(schedulesForAccounts(targets, platformSchedules, accountSchedules), nowMs, taken)?.ms ?? null;
 }
 
 /** Rows of posting_schedules (with social_account_id) split into platform and per-account schedules. */

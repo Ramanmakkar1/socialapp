@@ -176,14 +176,31 @@ export async function loadWorkspaceSchedules(userId: string): Promise<{ platform
 }
 
 /**
+ * The times upcoming posts of the workspace already use: scheduled, or waiting for approval (without
+ * `exceptPostId`, the post being queued again). Empty when they can't be read.
+ */
+export async function takenPostTimes(userId: string, exceptPostId: string | null = null): Promise<number[]> {
+  try {
+    const rows = await query<{ scheduled_at: Date }>(
+      `select scheduled_at from socialapp.scheduled_posts
+       where user_id=$1 and status in ('scheduled','pending_approval') and scheduled_at > now() and ($2::uuid is null or id <> $2::uuid)`,
+      [userId, exceptPostId],
+    );
+    return rows.map((r) => new Date(r.scheduled_at).getTime());
+  } catch {
+    return [];
+  }
+}
+
+/**
  * "Add to queue" for a post going to `targets` (network → picked account ids; [] = the default
- * account): the earliest next slot, each picked account using its own time slots and falling back to
+ * account): the earliest slot no other post uses, each picked account using its own time slots and falling back to
  * its platform's schedule. Null when no schedule applies (or the table is missing).
  */
-export async function nextQueueSlotForAccounts(userId: string, targets: AccountTargets, nowMs: number = Date.now()): Promise<Date | null> {
+export async function nextQueueSlotForAccounts(userId: string, targets: AccountTargets, nowMs: number = Date.now(), exceptPostId: string | null = null): Promise<Date | null> {
   try {
     const { platform, accounts } = await loadWorkspaceSchedules(userId);
-    const slot = nextSlotForAccounts(targets, platform, accounts, nowMs);
+    const slot = nextSlotForAccounts(targets, platform, accounts, nowMs, await takenPostTimes(userId, exceptPostId));
     return slot === null ? null : new Date(slot);
   } catch {
     return null;

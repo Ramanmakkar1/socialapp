@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 
 import { isDbConfigured, query } from "@/lib/db";
-import { nextSlot, nextSlotForChannel, schedulesForAccounts, upcomingSlots, type AccountTargets, type ChannelSchedule } from "@/lib/postingSchedule";
-import { loadWorkspaceSchedules } from "@/lib/channelPrefs";
+import { nextFreeSlot, schedulesForAccounts, upcomingSlots, type AccountTargets, type ChannelSchedule } from "@/lib/postingSchedule";
+import { loadWorkspaceSchedules, takenPostTimes } from "@/lib/channelPrefs";
 import { scheduledPostLimitError } from "@/lib/planLimits";
 import { deletePostForUser, reorderQueueForUser, sharePostNow, UUID_RE } from "@/lib/postMutations";
 import { ALLOWED_PLATFORMS, savePostForUser, type SavePostInput } from "@/lib/savePost";
@@ -108,13 +108,11 @@ export async function nextAvailableSlot(
     return { ok: false, error: "Select at least one platform." };
   }
   const schedules = await loadSchedules(user.id, valid, accounts);
-  const nowMs = Date.now();
-  const slotMs = nextSlot(schedules, nowMs);
-  const schedule = schedules.find((candidate) => nextSlotForChannel(candidate, nowMs) === slotMs);
-  if (slotMs === null || !schedule) {
+  const slot = nextFreeSlot(schedules, Date.now(), await takenPostTimes(user.id));
+  if (!slot) {
     return { ok: false, error: NO_SCHEDULE_ERROR };
   }
-  return { ok: true, iso: new Date(slotMs).toISOString(), timeZone: schedule.timezone || "UTC" };
+  return { ok: true, iso: new Date(slot.ms).toISOString(), timeZone: slot.timezone };
 }
 
 // "Next available ▾" menu: the next few schedule slots that no scheduled post already uses.
@@ -132,17 +130,8 @@ export async function nextAvailableSlots(
     return { ok: false, error: "Select at least one platform." };
   }
   const schedules = await loadSchedules(user.id, valid, accounts);
-  let taken: number[] = [];
-  try {
-    const rows = await query<{ scheduled_at: Date }>(
-      `select scheduled_at from socialapp.scheduled_posts
-       where user_id=$1 and status='scheduled' and scheduled_at > now() and scheduled_at < now() + interval '22 days'`,
-      [user.id],
-    );
-    taken = rows.map((r) => new Date(r.scheduled_at).getTime());
-  } catch {
-    // Without the taken list the menu still offers the schedule's next slots.
-  }
+  // Without the taken list the menu still offers the schedule's next slots.
+  const taken = await takenPostTimes(user.id);
   const slots = upcomingSlots(schedules, Date.now(), Math.min(Math.max(1, Math.floor(count)), 5), taken);
   if (slots.length === 0) return { ok: false, error: NO_SCHEDULE_ERROR };
   return { ok: true, slots: slots.map((slot) => ({ iso: new Date(slot.ms).toISOString(), timeZone: slot.timezone })) };

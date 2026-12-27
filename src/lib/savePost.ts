@@ -3,7 +3,7 @@
 // savePostForUser, so both paths enforce the same rules.
 import { getPool, query } from "@/lib/db";
 import { countChars, PLATFORM_LIMITS } from "@/lib/captionLimits";
-import { checkCaption, type PlatformId } from "@/lib/platforms";
+import { checkCaption, PLATFORMS, type PlatformId } from "@/lib/platforms";
 import { scheduledPostLimitError } from "@/lib/planLimits";
 import { canPublishToFacebook } from "@/lib/facebookPublish";
 import { shouldPostFirstComment } from "@/lib/firstComment";
@@ -184,11 +184,11 @@ function effectiveCaption(
 // Next free slot for the selected platforms: an account's own time slots win, the platform schedule
 // is the fallback (src/lib/channelPrefs.ts, migration 080). `accounts` = the accounts picked per
 // network. Returns null when there is no usable schedule (or the table is not present yet).
-export async function nextQueueSlot(userId: string, platforms: PlatformId[], accounts: unknown = {}): Promise<Date | null> {
+export async function nextQueueSlot(userId: string, platforms: PlatformId[], accounts: unknown = {}, exceptPostId: string | null = null): Promise<Date | null> {
   const allowed = platforms.filter((p) => (ALLOWED_PLATFORMS as string[]).includes(p));
   const picked = typeof accounts === "object" && accounts !== null && !Array.isArray(accounts) ? (accounts as Record<string, unknown>) : {};
   const ids = (p: string) => (Array.isArray(picked[p]) ? (picked[p] as unknown[]).filter((id): id is string => typeof id === "string" && UUID_RE.test(id)) : []);
-  return nextQueueSlotForAccounts(userId, Object.fromEntries(allowed.map((p) => [p, ids(p)])));
+  return nextQueueSlotForAccounts(userId, Object.fromEntries(allowed.map((p) => [p, ids(p)])), Date.now(), exceptPostId);
 }
 
 /**
@@ -227,11 +227,13 @@ export async function savePostForUser(
   let mastodonMax: number | null = null;
   if (platforms.includes("mastodon")) {
     try {
-      const [row] = await query<{ max: number | null }>(
-        "select (meta->>'maxChars')::int as max from socialapp.social_accounts where user_id=$1 and platform='mastodon' and status='active' and (to_jsonb(social_accounts)->>'disabled_at') is null order by created_at limit 1",
-        [userId],
+      const picked = Array.isArray(input.accounts?.mastodon) ? input.accounts.mastodon : null;
+      const rows = await query<{ max: number | null }>(
+        "select (meta->>'maxChars')::int as max from socialapp.social_accounts where user_id=$1 and platform='mastodon' and status='active' and (to_jsonb(social_accounts)->>'disabled_at') is null and ($2::uuid[] is null or id = any($2::uuid[])) order by created_at",
+        [userId, picked],
       );
-      mastodonMax = row?.max ?? null;
+      // Several picked accounts: the caption must fit the strictest server. None picked: the default account.
+      mastodonMax = picked && rows.length > 0 ? Math.min(...rows.map((r) => r.max ?? PLATFORMS.mastodon.captionMax)) : rows[0]?.max ?? null;
     } catch {
       mastodonMax = null;
     }
@@ -307,10 +309,12 @@ export async function savePostForUser(
     return { ok: false, error: "A Story takes one image or video." };
   }
 
+  // "Add to queue" schedules the post too, so it must pass the same checks.
+  const scheduling = input.mode === "schedule" || input.mode === "queue";
   if (
     igFormat === "story" &&
     instagramSelected &&
-    input.mode === "schedule" &&
+    scheduling &&
     mediaItems.length !== 1
   ) {
     return {
@@ -322,7 +326,7 @@ export async function savePostForUser(
     };
   }
 
-  if (platforms.includes("instagram") && input.mode === "schedule" && mediaItems.length === 0) {
+  if (platforms.includes("instagram") && scheduling && mediaItems.length === 0) {
     return {
       ok: false,
       error: "Instagram posts need an image or video link. Add one or untick Instagram.",
@@ -338,15 +342,14 @@ export async function savePostForUser(
     if (ytTitle.length > 100) {
       return { ok: false, error: "The YouTube title must be 100 characters or fewer." };
     }
-    if (input.mode === "schedule" && mediaItems.filter((m) => m.type === "video").length === 0) {
+    if (scheduling && mediaItems.filter((m) => m.type === "video").length === 0) {
       return { ok: false, error: "YouTube posts need a video link (.mp4). Add one or untick YouTube." };
     }
-    if ((input.mode === "schedule" || input.mode === "queue") && typeof input.ytMadeForKids !== "boolean") {
+    if (scheduling && typeof input.ytMadeForKids !== "boolean") {
       return { ok: false, error: YT_MADE_FOR_KIDS_ERROR };
     }
   }
 
-  const scheduling = input.mode === "schedule" || input.mode === "queue";
   for (const platform of platforms) {
     if (!isNetworkId(platform)) continue;
     const netError = networkTargetError(platform, mediaItems, input.netOptions?.[platform], scheduling);
@@ -369,7 +372,7 @@ export async function savePostForUser(
 
   if (input.mode === "queue") {
     // "Add to queue": the server picks the next free slot from the channel schedules.
-    const slot = await nextQueueSlot(userId, platforms, input.accounts);
+    const slot = await nextQueueSlot(userId, platforms, input.accounts, input.draftId ?? null);
     if (!slot) {
       return { ok: false, error: "Set a posting schedule in Settings → Channels first, then add posts to the queue." };
     }
@@ -385,13 +388,20 @@ export async function savePostForUser(
     }
   }
 
+  // No account picked: the default (oldest connected) one is stored with the scheduled post, so an
+  // account connected later can never receive it instead.
+  const defaultTargets: Partial<Record<string, TargetAccount>> = {};
+  const setDefault = (platform: PlatformId, id: string | undefined) => {
+    if (id) defaultTargets[platform] = platform === "youtube" ? { socialAccountId: null, youtubeChannelId: id } : { socialAccountId: id, youtubeChannelId: null };
+  };
   if ((input.mode === "schedule" || input.mode === "queue") && scheduledAt) {
     try {
       if (platforms.includes("instagram")) {
-        const connected = await query(
-          "select 1 from socialapp.social_accounts where user_id=$1 and platform='instagram' and status='active' and (to_jsonb(social_accounts)->>'disabled_at') is null and access_token_enc is not null limit 1",
+        const connected = await query<{ id: string }>(
+          "select id from socialapp.social_accounts where user_id=$1 and platform='instagram' and status='active' and (to_jsonb(social_accounts)->>'disabled_at') is null and access_token_enc is not null order by created_at limit 1",
           [userId],
         );
+        setDefault("instagram", connected[0]?.id);
         if (connected.length === 0) {
           return {
             ok: false,
@@ -404,6 +414,7 @@ export async function savePostForUser(
           "select id, scopes, auth_type, access_token_enc is not null as has_token from socialapp.social_accounts where user_id=$1 and platform='instagram' and auth_type='facebook_login' and status='active' and (to_jsonb(social_accounts)->>'disabled_at') is null and page_id is not null order by created_at",
           [userId],
         );
+        setDefault("facebook", fbRows[0]?.id);
         const ids = input.accounts?.facebook ?? [fbRows[0]?.id];
         if (!Array.isArray(ids) || !ids.length || !ids.every((id) => fbRows.some((row) =>
           row.id === id && row.has_token && canPublishToFacebook(row.scopes, row.auth_type)))) {
@@ -415,10 +426,11 @@ export async function savePostForUser(
         }
       }
       if (platforms.includes("threads")) {
-        const threadsRows = await query(
-          "select 1 from socialapp.social_accounts where user_id=$1 and platform='threads' and status='active' and (to_jsonb(social_accounts)->>'disabled_at') is null and access_token_enc is not null limit 1",
+        const threadsRows = await query<{ id: string }>(
+          "select id from socialapp.social_accounts where user_id=$1 and platform='threads' and status='active' and (to_jsonb(social_accounts)->>'disabled_at') is null and access_token_enc is not null order by created_at limit 1",
           [userId],
         );
+        setDefault("threads", threadsRows[0]?.id);
         if (threadsRows.length === 0) {
           return {
             ok: false,
@@ -427,10 +439,11 @@ export async function savePostForUser(
         }
       }
       if (platforms.includes("youtube")) {
-        const ytRows = await query(
-          "select 1 from socialapp.youtube_channels where user_id=$1 and status='active' and (to_jsonb(youtube_channels)->>'disabled_at') is null limit 1",
+        const ytRows = await query<{ id: string }>(
+          "select id from socialapp.youtube_channels where user_id=$1 and status='active' and (to_jsonb(youtube_channels)->>'disabled_at') is null order by updated_at desc limit 1",
           [userId],
         );
+        setDefault("youtube", ytRows[0]?.id);
         if (ytRows.length === 0) {
           return {
             ok: false,
@@ -440,10 +453,11 @@ export async function savePostForUser(
       }
       for (const platform of platforms) {
         if (!isNetworkId(platform)) continue;
-        const rows = await query(
-          "select 1 from socialapp.social_accounts where user_id=$1 and platform=$2 and status='active' and (to_jsonb(social_accounts)->>'disabled_at') is null and access_token_enc is not null limit 1",
+        const rows = await query<{ id: string }>(
+          "select id from socialapp.social_accounts where user_id=$1 and platform=$2 and status='active' and (to_jsonb(social_accounts)->>'disabled_at') is null and access_token_enc is not null order by created_at limit 1",
           [userId, platform],
         );
+        setDefault(platform, rows[0]?.id);
         if (rows.length === 0) {
           const label = NETWORK_LABEL[platform];
           return { ok: false, error: `Connect ${label} first (Connect a channel), or untick ${label}. You can save this post as a draft for now.` };
@@ -644,9 +658,9 @@ export async function savePostForUser(
       const customized = Object.prototype.hasOwnProperty.call(input.overrides, platform);
       const raw = customized ? input.overrides[platform] : undefined;
       const captionOverride = customized ? raw ?? "" : null;
-      // One target per picked account; none picked = one target for the oldest active account.
+      // One target per picked account; none picked = the default account (a draft leaves it open).
       const picked = pickedTargets[platform];
-      const accounts: (TargetAccount | null)[] = picked && picked.length > 0 ? picked : [null];
+      const accounts: (TargetAccount | null)[] = picked && picked.length > 0 ? picked : [defaultTargets[platform] ?? null];
 
       for (const account of accounts) {
         const accountCols = account

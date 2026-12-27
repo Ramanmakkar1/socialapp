@@ -70,7 +70,7 @@ test("nextSlot returns null when no channel has a usable schedule", () => {
   assert.equal(nextSlot([{ platform: "facebook", timezone: "UTC", days: [], times: [] }], Date.now()), null);
 });
 
-test("reassignQueueTimes keeps the first future time and spaces the rest by the median gap", () => {
+test("reassignQueueTimes keeps every time when the order did not change", () => {
   const t0 = Date.UTC(2026, 10, 9, 9, 0);
   const times = reassignQueueTimes(
     [
@@ -95,12 +95,23 @@ test("reassignQueueTimes reorders publish times to match the new drag order", ()
     ],
     t0,
   );
-  assert.equal(times.get("b"), t0 + 7200_000);
-  assert.equal(times.get("a"), t0 + 10800_000);
-  assert.equal(times.get("c"), t0 + 14400_000);
+  assert.equal(times.get("b"), t0 + 3600_000);
+  assert.equal(times.get("a"), t0 + 7200_000);
+  assert.equal(times.get("c"), t0 + 10800_000);
 });
 
-test("reassignQueueTimes starts one minute from now when the first time already passed", () => {
+test("reassignQueueTimes: the last post dragged to the top goes out first and nothing leaves the schedule's times", () => {
+  const now = Date.UTC(2027, 0, 4);
+  const day = 86_400_000;
+  const [a, b, c] = [now + day, now + 2 * day, now + 5 * day];
+  const times = reassignQueueTimes([{ id: "C", scheduledAt: c }, { id: "A", scheduledAt: a }, { id: "B", scheduledAt: b }], now);
+  assert.deepEqual([...times], [["C", a], ["A", b], ["B", c]]);
+  // Two posts at the same time get a minute between them, so the new order holds; an undated draft extends the queue.
+  const tied = reassignQueueTimes([{ id: "D", scheduledAt: null }, { id: "A", scheduledAt: a }, { id: "B", scheduledAt: a }], now);
+  assert.deepEqual([...tied], [["D", a], ["A", a + 60_000], ["B", a + 120_000]]);
+});
+
+test("reassignQueueTimes moves a passed time to one minute from now and keeps the others", () => {
   const now = Date.UTC(2026, 10, 9, 9, 30);
   const times = reassignQueueTimes(
     [
@@ -110,7 +121,7 @@ test("reassignQueueTimes starts one minute from now when the first time already 
     now,
   );
   assert.equal(times.get("a"), now + 60_000);
-  assert.equal(times.get("b"), now + 60_000 + 3 * 3600_000); // original 3 h gap
+  assert.equal(times.get("b"), Date.UTC(2026, 10, 9, 11, 0));
 });
 
 test("reassignQueueTimes gives unscheduled drafts a one-minute cadence", () => {

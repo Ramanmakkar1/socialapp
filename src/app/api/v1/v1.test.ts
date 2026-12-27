@@ -95,7 +95,7 @@ function world() {
     // posts: write (savePostForUser / deletePostForUser)
     { match: /select exists \(select 1 from information_schema\.columns/, reply: () => [{ exists: true }] },
     { match: /select count\(\*\)::int as n from socialapp\.scheduled_posts/, reply: () => [{ n: 0 }] },
-    { match: /select 1 from socialapp\.social_accounts where user_id=\$1 and platform=(\$2|'threads') and status='active'/, reply: (p) => (p[0] === U1 ? [{ ok: 1 }] : []) },
+    { match: /select id from socialapp\.social_accounts where user_id=\$1 and platform=(\$2|'threads') and status='active'/, reply: (p) => (p[0] === U1 ? [{ id: "44444444-4444-4444-8444-444444444444" }] : []) },
     {
       match: /select id from socialapp\.social_accounts where user_id=\$1 and platform=\$2 and id = any\(\$3::uuid\[\]\)/,
       reply: (p) => ACCOUNTS.filter((a) => a.user_id === p[0] && a.platform === p[1] && (p[2] as string[]).includes(a.id)).map((a) => ({ id: a.id })),
