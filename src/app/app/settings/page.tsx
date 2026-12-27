@@ -71,6 +71,8 @@ type Account = {
   username: string | null;
   status: string;
   token_expires_at: Date | null;
+  /** Has a live refresh token: Poskoo renews the short access token itself (TikTok, X, Bluesky, Tumblr...). */
+  renews: boolean;
   auth_type: string | null;
   page_name: string | null;
   page_id: string | null;
@@ -80,7 +82,7 @@ type Account = {
 
 function tokenState(a: Account): "ok" | "expiring" | "expired" {
   if (a.status === "expired" || a.status === "disconnected") return "expired";
-  if (a.token_expires_at) {
+  if (a.token_expires_at && !a.renews) {
     const exp = new Date(a.token_expires_at).getTime();
     const now = Date.now();
     if (exp < now) return "expired";
@@ -171,7 +173,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const youtubeBanner = typeof ytParam === "string" && Object.hasOwn(YOUTUBE_BANNERS, ytParam) ? YOUTUBE_BANNERS[ytParam] : null;
   const accounts = isDbConfigured()
     ? await query<Account>(
-        "select id, external_id, access_token_enc, platform, username, status, token_expires_at, auth_type, page_name, page_id, scopes, meta from socialapp.social_accounts where user_id=$1 order by created_at",
+        "select id, external_id, access_token_enc, platform, username, status, token_expires_at, (refresh_token_enc is not null and (refresh_expires_at is null or refresh_expires_at > now())) as renews, auth_type, page_name, page_id, scopes, meta from socialapp.social_accounts where user_id=$1 order by created_at",
         [user.id]
       )
     : [];
@@ -433,9 +435,9 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                         <ConfirmAction action={disconnectAccountAction} accountId={a.id} label="Disconnect" pendingLabel="Disconnecting…" title={`Disconnect ${a.username ? `@${a.username}` : (a.page_name ?? `your ${platformLabel(a.platform)} account`)}?`} text="Scheduled posts for this channel won't publish until you connect it again. Your post history stays." />
                       )}
                     </div>
-                    {state === "ok" && (a.page_name || a.token_expires_at) ? (
+                    {state === "ok" && (a.page_name || (a.token_expires_at && !a.renews)) ? (
                       <p className={`${ui.hint} ${styles.accountNote}`}>
-                        {[a.page_name ? `Via Facebook Page ${a.page_name}` : null, a.token_expires_at ? `Token valid until ${new Date(a.token_expires_at).toLocaleDateString()}` : null].filter(Boolean).join(" · ")}
+                        {[a.page_name ? `Via Facebook Page ${a.page_name}` : null, a.token_expires_at && !a.renews ? `Token valid until ${new Date(a.token_expires_at).toLocaleDateString()}` : null].filter(Boolean).join(" · ")}
                       </p>
                     ) : null}
                     {state === "ok" && a.platform === "instagram" && webhookErrorText(a.meta) ? (
@@ -447,11 +449,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                     {(state === "expiring" || state === "expired") && (
                       <p className={`${ui.hint} ${styles.accountNote}`}>
                         {a.status === "disconnected"
-                          ? "Disconnected. Connect again to schedule posts and send auto-DMs."
+                          ? `Disconnected. Connect again to schedule posts${a.platform === "instagram" ? " and send auto-DMs" : " here"}.`
                           : !can
                             ? `${platformLabel(a.platform)} access expired. It can be reconnected once connecting is switched on.`
                             : a.platform !== "instagram"
-                              ? `${platformLabel(a.platform)} access expired or was removed. Reconnect so scheduled posts keep publishing.`
+                              ? `${platformLabel(a.platform)} access ${state === "expired" ? "expired or was removed" : "ends soon"}. Reconnect so scheduled posts keep publishing.`
                               : state === "expired"
                                 ? "Instagram access expired or was removed. Reconnect so posts publish and auto-DMs keep sending."
                                 : "Instagram needs you to reconnect so auto-DMs keep sending."}

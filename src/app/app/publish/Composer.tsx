@@ -4,7 +4,7 @@ import { Fragment, useCallback, useEffect, useId, useRef, useState, useTransitio
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, AtSign, Bell, CalendarClock, ChevronDown, Clock, Facebook, Hash, Images, Instagram, Layers, Link2, Loader2, Plus, Signature as SignatureIcon, Smile, Sparkles, UploadCloud, X, Youtube as YouTube } from "lucide-react";
-import { deleteHashtagGroup, deleteTemplate, listHashtagGroups, listTemplates, nextAvailableSlot, nextAvailableSlots, saveHashtagGroup, savePost, saveTemplate } from "./actions";
+import { deleteHashtagGroup, deleteTemplate, listHashtagGroups, listTemplates, nextAvailableSlot, nextAvailableSlots, saveHashtagGroup, savePost, saveTemplate, shareNow } from "./actions";
 import { loadComposerExtras, saveComposerSet } from "./setActions";
 import PublishingChecklist, { type ChecklistFixTarget } from "./PublishingChecklist";
 import PostPreview from "./PostPreview";
@@ -914,6 +914,9 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
         setFeedback({ kind: "ok", text: "Sent for approval. An owner or admin will schedule it (see Publish → Approvals)." });
       } else if (mode === "queue") {
         setFeedback({ kind: "ok", text: "Added to the queue — it will publish at the next free slot." });
+      } else if (postNow && result.id && (await shareNow(result.id).catch(() => null))?.ok) {
+        // Due right away. If this fails, the post still goes out at the saved time (90 seconds ahead).
+        setFeedback({ kind: "ok", text: "Publishing now. It starts within about a minute; follow it on the calendar." });
       } else {
         const when = input.scheduledAt
           ? new Date(input.scheduledAt).toLocaleString(undefined, {
@@ -2363,7 +2366,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
                   </button>
                   {postNow && (
                     <span className="text-xs text-[var(--poskoo-muted)]" aria-live="polite">
-                      Publishes within a few minutes
+                      Starts publishing within about a minute
                     </span>
                   )}
                 </div>
