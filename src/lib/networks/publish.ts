@@ -164,12 +164,22 @@ export async function publishNetworkTargets(limit: number, deps: NetworkPublishD
           let outcome = await publish(platform, { account, ...input });
           // The network rejected the token: refresh it once and try again (a 401 means nothing was posted).
           if (!outcome.ok && NETWORKS[platform].refresh && classifyPublishError(platform, outcome.error, outcome).kind === "refresh_token") {
+            let refreshed: NetAccount | null = null;
             try {
-              account = await forceRefresh(account);
+              refreshed = await forceRefresh(account);
+            } catch (err) {
+              if (err instanceof NetworkAuthError && !err.tokenDead) {
+                // The network could not refresh right now: the account is fine, try the post again later.
+                await deps.markFailed(row.id, row.post_id, `${label}: could not refresh access. Poskoo will try again.`, token, { kind: "retry", raw: err.message, attempts: row.attempt_count ?? 0 });
+                result.failed += 1;
+                continue;
+              }
+              // Refresh refused: fall through with the original rejection (marks the account expired).
+            }
+            if (refreshed) {
+              account = refreshed;
               token = account.accessToken;
               outcome = await publish(platform, { account, ...input });
-            } catch {
-              // Refresh failed: fall through with the original rejection (marks the account expired).
             }
           }
           if (outcome.ok && outcome.reminded) {

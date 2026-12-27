@@ -192,7 +192,7 @@ function liError(status: number, json: Record<string, unknown>, text: string): s
 }
 
 /** Images API: initializeUpload, then PUT the bytes to the upload URL. Returns the image URN. */
-async function uploadImage(token: string, owner: string, url: string, fetchImpl: Fetch): Promise<{ ok: true; urn: string } | { ok: false; error: string; tokenDead?: boolean }> {
+async function uploadImage(token: string, owner: string, url: string, fetchImpl: Fetch): Promise<{ ok: true; urn: string } | { ok: false; error: string; tokenDead?: boolean; status?: number }> {
   const file = await downloadMedia(url, fetchImpl, 36 * 1024 * 1024);
   if (!file.ok) return file;
   const init = await fetchImpl(`${API}/rest/images?action=initializeUpload`, {
@@ -203,7 +203,7 @@ async function uploadImage(token: string, owner: string, url: string, fetchImpl:
     signal: AbortSignal.timeout(30_000),
   });
   const json = obj(await readBody(init));
-  if (!init.ok) return { ok: false, error: redact(`LinkedIn image upload failed (${liError(init.status, json, "")})`, token), tokenDead: init.status === 401 };
+  if (!init.ok) return { ok: false, error: redact(`LinkedIn image upload failed (${liError(init.status, json, "")})`, token), tokenDead: init.status === 401, status: init.status };
   const value = obj(json.value);
   const uploadUrl = str(value.uploadUrl);
   const urn = str(value.image);

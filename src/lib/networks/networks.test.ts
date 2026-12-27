@@ -132,6 +132,21 @@ test("publish loop: a rejected token is refreshed once and the post retried with
   assert.deepEqual(h.expired, []);
 });
 
+test("publish loop: a refresh the network can't do right now is retried later and keeps the account", async () => {
+  const h = harness([row({ id: "t1" })]);
+  await publishNetworkTargets(10, {
+    ...h.deps,
+    loadAccount: async () => ({ ...acct(), platform: "bluesky" as const }),
+    ensureFresh: async (a) => a,
+    forceRefresh: async () => { throw new NetworkAuthError("refresh_failed", "Bluesky session refresh failed: HTTP 503"); },
+    publish: async () => ({ ok: false, error: "Bluesky post failed: expired", tokenDead: true, status: 401 }),
+  }, ["bluesky"]);
+  assert.deepEqual(h.expired, []);
+  assert.equal(h.failed.length, 1);
+  assert.equal(h.failed[0].info?.kind, "retry");
+  assert.equal(h.failed[0].info?.attempts, 0);
+});
+
 test("publish loop: a picked account is loaded by id; a removed picked account fails without posting elsewhere", async () => {
   const h = harness([row({ id: "t1", social_account_id: "acc-2", account_locked: true }), row({ id: "t2", social_account_id: null, account_locked: true })]);
   const asked: (string | null | undefined)[] = [];

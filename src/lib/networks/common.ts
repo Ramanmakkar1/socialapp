@@ -68,7 +68,7 @@ export type PublishOutcome =
       /** Extra ids a later reply needs (Bluesky cid, Nostr event id), stored in post_target_followups / net_options. */
       meta?: Record<string, unknown>;
     }
-  | { ok: false; error: string; tokenDead?: boolean; /** HTTP status when known; 0 = no response. */ status?: number };
+  | { ok: false; error: string; tokenDead?: boolean; /** HTTP status when known; 0 = no response. */ status?: number; /** Part of the post is already live: never sent again automatically. */ unconfirmed?: boolean };
 
 export type PublishInput = {
   account: NetAccount;

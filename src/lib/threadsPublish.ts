@@ -73,11 +73,13 @@ function stripToken(message: string, token: string): string {
 async function graphFailure(res: Response, token: string): Promise<ThreadsPublishOutcome> {
   let message = "";
   let code: number | undefined;
+  let subcode: number | undefined;
   try {
-    const data = (await res.json()) as { error?: { message?: unknown; code?: unknown } };
+    const data = (await res.json()) as { error?: { message?: unknown; code?: unknown; error_subcode?: unknown } };
     if (data && typeof data === "object" && data.error) {
       if (typeof data.error.message === "string") message = data.error.message;
       if (typeof data.error.code === "number") code = data.error.code;
+      if (typeof data.error.error_subcode === "number") subcode = data.error.error_subcode;
     }
   } catch {
     // non-JSON body
@@ -89,7 +91,7 @@ async function graphFailure(res: Response, token: string): Promise<ThreadsPublis
   const withCode = code !== undefined && !text.includes(`(#${code})`) ? `(#${code}) ${text}` : text;
   return {
     ok: false,
-    error: stripToken(withCode, token),
+    error: stripToken(subcode === undefined ? withCode : `${withCode} (subcode ${subcode})`, token),
     retryable: res.status === 429 || res.status >= 500,
     status: res.status,
   };
