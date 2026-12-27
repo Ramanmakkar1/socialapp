@@ -9,10 +9,12 @@ import { guardedDmSend } from "@/lib/dmCooldown";
 import {
   DM_WINDOW_MS,
   PRIVATE_REPLY_WINDOW_MS,
+  claimPrivateReply,
   commentReceivedAt,
   lastInboundMessageAt,
   markCommentDone,
   markCommentLiked,
+  releasePrivateReply,
   toggleCommentDone,
   toggleCommentHidden,
   withinWindow,
@@ -85,13 +87,8 @@ export async function privateReplyAction(formData: FormData): Promise<void> {
     back({ error: "Instagram only allows a private reply within 7 days of the comment." }, formData);
   }
   // Claim the comment first so an auto-DM and a manual reply can never both go out.
-  const claimed = await query<{ id: string }>(
-    `insert into socialapp.dm_queue (user_id, social_account_id, rule_id, contact_id, comment_id, recipient_external_id, message, status, kind)
-     values ($1,$2,null,null,$3,$4,$5,'skipped','manual_reply') on conflict (comment_id) do nothing returning id`,
-    [user.id, account.id, commentId, comment.fromId, message]
-  );
-  const rowId = claimed[0]?.id;
-  if (!rowId) back({ error: "This comment already got a private reply." }, formData);
+  const rowId = await claimPrivateReply(user.id, account.id, commentId, comment.fromId, message);
+  if (!rowId) back({ error: "This comment already got a private reply, or one is on its way. Check Instagram." }, formData);
   const sent = await guardedDmSend(account, async () => {
     await graphCall(account, `${encodeURIComponent(account.external_id)}/messages`, {
       method: "POST",
@@ -102,10 +99,11 @@ export async function privateReplyAction(formData: FormData): Promise<void> {
     if (sent.ok) {
       await query("update socialapp.dm_queue set status='sent', sent_at=now(), attempts=1 where id=$1", [rowId]);
       await markCommentDone(user.id, account.id, commentId);
-    } else if (sent.rateLimited) {
-      // Not sent: release the claim so the private reply can be tried again after the cooldown.
-      await query("delete from socialapp.dm_queue where id=$1 and status='skipped' and kind='manual_reply'", [rowId]);
+    } else if (sent.rateLimited || sent.refused) {
+      // Certainly not sent: release the claim so the private reply can be tried again.
+      await releasePrivateReply(rowId);
     } else {
+      // Timeout or 5xx: Instagram may have delivered it, so the claim stays and it is never sent twice.
       await query("update socialapp.dm_queue set status='failed', attempts=1, last_error=$2 where id=$1", [rowId, sent.error]);
     }
   } catch (err) {

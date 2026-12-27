@@ -9,7 +9,7 @@ import { instrumentSans } from "@/lib/fonts";
 import { EMPTY_STATS, getDashboardStats, getRecentPosts, getUpcomingPosts, type RecentPost } from "@/lib/stats";
 import { isDbConfigured, query } from "@/lib/db";
 import { automationSummary, getAutomationRows, getSnapshot, EMPTY_SNAPSHOT, pctChange } from "@/lib/homeStats";
-import { filterComments, loadInbox } from "@/lib/inbox";
+import { commentTotals } from "@/lib/inbox";
 import { homeStatusParts } from "@/lib/homeGreeting";
 import { InitialAvatar, LiveFollowers, ProfileAvatar, TodaysActionsFeed, type HomeIgAccount } from "./HomeInstagram";
 import Greeting from "./Greeting";
@@ -59,8 +59,7 @@ async function anyHandle(userId: string): Promise<string | null> {
 async function unansweredComments(userId: string): Promise<number> {
   if (!isDbConfigured()) return 0;
   try {
-    const data = await loadInbox(userId);
-    return filterComments(data.comments, "unanswered").length;
+    return (await commentTotals(userId)).unanswered;
   } catch {
     return 0;
   }

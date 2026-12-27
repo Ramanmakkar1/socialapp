@@ -376,7 +376,7 @@ export default async function InboxPage({
 
 function CommentCard({ c, filter }: { c: InboxComment; filter: InboxFilter }) {
   const ret = { filter: filter === "all" ? "" : filter, view: "list" };
-  const canPrivate = !c.dmStatus && withinWindow(c.receivedAt, PRIVATE_REPLY_WINDOW_MS);
+  const canPrivate = (!c.dmStatus || c.dmNeverSent) && withinWindow(c.receivedAt, PRIVATE_REPLY_WINDOW_MS);
   const who = `@${c.fromUsername ?? "instagram user"}`;
   return (
     <li className={styles.commentCard}>
@@ -490,7 +490,7 @@ function ThreadComment({ c, filter }: { c: InboxComment; filter: InboxFilter }) 
   const name = c.fromUsername ?? "instagram user";
   const who = `@${name}`;
   const ret = { filter: filter === "all" ? "" : filter, post: postKeyFor(c.accountId, c.mediaId) };
-  const canPrivate = !c.dmStatus && withinWindow(c.receivedAt, PRIVATE_REPLY_WINDOW_MS);
+  const canPrivate = (!c.dmStatus || c.dmNeverSent) && withinWindow(c.receivedAt, PRIVATE_REPLY_WINDOW_MS);
   return (
     <li className={`${styles.tComment} ${c.done ? styles.tCommentDone : ""}`}>
       <span className={styles.tAvatar} style={{ background: tintFor(name) }} aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>
