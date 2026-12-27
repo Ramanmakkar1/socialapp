@@ -6,7 +6,7 @@ import { BtnLink } from "@/components/ui/kit";
 import EmptyState from "../EmptyState";
 import LocalTime from "@/components/LocalTime";
 import { isDbConfigured, query } from "@/lib/db";
-import { loadInbox } from "@/lib/inbox";
+import { commentTotals, loadInbox } from "@/lib/inbox";
 import { HOURLY_LIMIT_PER_ACCOUNT } from "@/lib/sendPolicy";
 import type { Period } from "@/lib/analytics";
 import type { RuleStats } from "@/lib/stats";
@@ -69,7 +69,7 @@ export async function DmPerformance({ userId, period, rules, sort }: { userId: s
     safe(() => query<DayCount>(
       `select to_char((c.clicked_at at time zone 'UTC')::date, 'YYYY-MM-DD') as day, count(*)::int as n,
         count(distinct coalesce(c.visitor_hash, c.id::text))::int as u from socialapp.link_clicks c
-        join socialapp.short_links s on s.code = c.code where s.user_id=$1 and c.clicked_at >= $2 and c.clicked_at < $3 group by 1`, [userId, from, to]), []),
+        join socialapp.short_links s on s.code = c.code where s.user_id=$1 and s.rule_id is not null and c.clicked_at >= $2 and c.clicked_at < $3 group by 1`, [userId, from, to]), []),
     safe(() => query<{ total: number; with_email: number }>(
       `select count(*)::int as total, count(email)::int as with_email from socialapp.contacts where user_id=$1 and created_at >= $2 and created_at < $3`, [userId, from, to]), []),
   ]);
@@ -278,15 +278,7 @@ export async function DmActivity({ userId }: { userId: string }) {
 }
 
 export async function DmAudience({ userId }: { userId: string }) {
-  const inbox = await safe(() => loadInbox(userId), { accounts: [], comments: [], threads: [] });
-  const byUser = new Map<string, number>();
-  for (const c of inbox.comments) {
-    const key = c.fromUsername ?? c.fromId;
-    byUser.set(key, (byUser.get(key) ?? 0) + 1);
-  }
-  const total = inbox.comments.length;
-  const unique = byUser.size;
-  const top = [...byUser.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const { total, commenters: unique, top } = await safe(() => commentTotals(userId), { total: 0, commenters: 0, unanswered: 0, top: [] });
   if (total === 0) {
     return (
       <EmptyState
@@ -318,7 +310,7 @@ export async function DmAudience({ userId }: { userId: string }) {
           <p className={styles.emptyCopy}>No comments in the last 30 days yet.</p>
         ) : (
           <ol className={styles.rankList}>
-            {top.map(([name, n], i) => (
+            {top.map(({ name, count: n }, i) => (
               <li key={name} className={styles.rankRow}>
                 <span className={styles.rankNum}>{i + 1}</span>
                 <span className={styles.rankAvatar} aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>

@@ -18,7 +18,7 @@ test("refresh-insights: Instagram, follower snapshots and the other networks all
   const seen: string[] = [];
   const { pool } = createFakePool([
     { match: /where t\.platform = 'instagram'/, reply: () => { seen.push("ig"); throw new Error("ig query broke"); } },
-    { match: /from socialapp\.social_accounts\s+where platform = 'instagram'/, reply: () => { seen.push("snap"); return []; } },
+    { match: /from socialapp\.social_accounts a\s+where a\.platform = 'instagram'/, reply: () => { seen.push("snap"); return []; } },
     { match: /where t\.platform = any\(\$1::text\[\]\)/, reply: () => { seen.push("networks"); return []; } },
     { match: /where t\.platform = 'youtube'/, reply: () => { seen.push("youtube"); return []; } },
   ]);

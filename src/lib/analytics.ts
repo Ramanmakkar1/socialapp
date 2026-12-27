@@ -138,6 +138,11 @@ export async function getPostPerformance(
           rp.saved::int as saved,
           rp.shares::int as shares,
           rp.reach_engaged::int as "reachEngagements",
+          rp.dm_rule_id as "ruleId",
+          coalesce((select count(*)::int from socialapp.link_clicks c
+            join socialapp.short_links s on s.code = c.code
+            where s.user_id = $1 and s.rule_id = rp.dm_rule_id
+              and c.clicked_at >= rp.published_ts), 0) as "ruleClicks",
           coalesce((select count(*)::int from socialapp.link_clicks c
             join socialapp.short_links s on s.code = c.code
             where s.user_id = $1 and s.rule_id = rp.dm_rule_id
@@ -165,6 +170,7 @@ export type GrowthSnapshotRow = { day: string; account: string; followers: numbe
 // Latest follower snapshot per account per day (UTC) in the last `days` days (today included)
 // or the UTC days of a {from,to} range, optionally for one account. Each account also gets its
 // latest snapshot from before the period, if any (all earlier days share one bucket), as the baseline.
+// Disconnected accounts are left out: their last count would be added to the total forever.
 export async function getGrowthSnapshots(userId: string, period: RangeInput, accountId: string | null = null): Promise<GrowthSnapshotRow[]> {
   if (!isDbConfigured()) return [];
   const { firstDay, lastDay } = growthDays(period);
@@ -176,6 +182,7 @@ export async function getGrowthSnapshots(userId: string, period: RangeInput, acc
         followers::int as followers
        from socialapp.account_snapshots
        where user_id = $1
+         and exists (select 1 from socialapp.social_accounts a where a.id = account_id and a.status <> 'disconnected')
          and (taken_at at time zone 'UTC')::date <= $3::date
          and ($4::uuid is null or account_id = $4::uuid)
        order by account_id, greatest((taken_at at time zone 'UTC')::date, $2::date - 1), taken_at desc`,
@@ -307,4 +314,18 @@ export async function getInsightsFilters(userId: string): Promise<{ channels: In
 /** Sum of one metric over rows; null when no row reports it (unknown, not zero). */
 export function sumMetric(rows: PostPerformanceRow[], key: "reach" | "impressions" | "likes" | "comments" | "saved" | "shares"): number | null {
   return rows.some((r) => r[key] != null) ? rows.reduce((acc, r) => acc + (r[key] ?? 0), 0) : null;
+}
+
+/**
+ * Link clicks over all rows. Posts that share an Auto-DM each list its clicks since they went live, so
+ * a shared Auto-DM counts once, with its largest number (the oldest post's covers the others).
+ */
+export function totalLinkClicks(rows: PostPerformanceRow[]): number {
+  const byRule = new Map<string, number>();
+  let own = 0;
+  for (const r of rows) {
+    own += r.linkClicks - (r.ruleClicks ?? 0);
+    if (r.ruleId) byRule.set(r.ruleId, Math.max(byRule.get(r.ruleId) ?? 0, r.ruleClicks ?? 0));
+  }
+  return [...byRule.values()].reduce((sum, n) => sum + n, own);
 }

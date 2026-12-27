@@ -11,7 +11,7 @@ export async function getCommentTimeCells(userId: string): Promise<CommentTimeCe
          extract(hour from created_at at time zone 'UTC')::int as hour,
          count(*)::int as count
        from socialapp.dm_queue
-       where user_id = $1 and created_at > now() - interval '30 days'
+       where user_id = $1 and comment_id is not null and kind <> 'manual_reply' and created_at > now() - interval '30 days'
        group by 1, 2`,
       [userId],
     );

@@ -170,7 +170,7 @@ export async function getCommentActivity(userId: string): Promise<ActivityCell[]
         (extract(hour from created_at at time zone 'UTC')::int / 3) as block,
         count(*)::int as count
       from socialapp.dm_queue
-      where user_id = $1 and created_at > now() - interval '30 days'
+      where user_id = $1 and comment_id is not null and kind <> 'manual_reply' and created_at > now() - interval '30 days'
       group by 1, 2`,
       [userId]
     );
@@ -221,7 +221,7 @@ export async function getDashboardStats(userId: string): Promise<DashboardStats>
     `select
       (select count(*)::int from socialapp.scheduled_posts where user_id = $1 and status = 'scheduled') as "scheduled",
       (select count(*)::int from socialapp.scheduled_posts where user_id = $1 and status = 'failed') as "failed",
-      (select count(*)::int from socialapp.dm_queue where user_id = $1 and status = 'sent' and sent_at > now() - interval '7 days') as "dmsSent",
+      (select count(*)::int from socialapp.dm_queue where user_id = $1 and status = 'sent' and kind not in ('manual_reply', 'opt_out_confirm') and sent_at > now() - interval '7 days') as "dmsSent",
       (select count(*)::int from socialapp.contacts where user_id = $1) as "leads",
       (select count(*)::int from socialapp.link_clicks c join socialapp.short_links s on s.code = c.code where s.user_id = $1) as "linkClicks",
       exists(select 1 from socialapp.social_accounts where user_id = $1 and platform = 'instagram' and status = 'active') as "hasAccount",

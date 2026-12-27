@@ -106,3 +106,50 @@ test("fetchMediaInsights sends the token in the Authorization header, never in t
     assert.equal(s.auth, "Bearer secret-token");
   }
 });
+
+test("refreshRecentInsights: a deleted post is not asked again right away; a rate limit or 5xx is", async () => {
+  const { refreshRecentInsights } = await import("./insights.ts");
+  const { createFakePool, installFakePool } = await import("../test-utils/fakePool.ts");
+  const { encryptToken } = await import("./crypto.ts");
+  const prev = console.error;
+  console.error = () => {};
+  try {
+    for (const [status, code, touched] of [[400, 100, 1], [400, 4, 0], [429, 0, 0], [500, 2, 0]]) {
+      const { pool, calls } = createFakePool([
+        { match: /from socialapp\.post_targets t/, reply: () => [{ id: "t1", external_post_id: "1", access_token_enc: encryptToken("t"), auth_type: null, ig_format: "feed" }] },
+        { match: /^update socialapp\.post_targets set insights_at=now\(\)/, reply: () => [] },
+      ]);
+      const restore = installFakePool(pool);
+      try {
+        const res = await refreshRecentInsights(50, (async () => jsonResponse(status, { error: { code, message: "nope" } })) as unknown as typeof fetch);
+        assert.equal(res.updated, 0);
+        assert.equal(calls.filter((c) => /^update/.test(c.sql)).length, touched, `${status}/${code}`);
+      } finally {
+        restore();
+      }
+    }
+  } finally {
+    console.error = prev;
+  }
+});
+
+test("snapshotAccountFollowers only takes accounts without a snapshot today, in random order", async () => {
+  const { snapshotAccountFollowers } = await import("./insights.ts");
+  const { createFakePool, installFakePool } = await import("../test-utils/fakePool.ts");
+  const { pool, calls } = createFakePool([{ match: /from socialapp\.social_accounts a/, reply: () => [] }]);
+  const restore = installFakePool(pool);
+  try {
+    await snapshotAccountFollowers();
+  } finally {
+    restore();
+  }
+  assert.match(calls[0].sql, /not exists \( select 1 from socialapp\.account_snapshots s where s\.account_id = a\.id and s\.taken_at > now\(\) - interval '20 hours' \) order by random\(\)/);
+});
+
+test("lacksInsightsScope knows both login types", async () => {
+  const { lacksInsightsScope } = await import("./insights.ts");
+  assert.equal(lacksInsightsScope({ auth_type: "facebook_login", scopes: ["instagram_manage_insights"] }), false);
+  assert.equal(lacksInsightsScope({ auth_type: "facebook_login", scopes: ["instagram_basic"] }), true);
+  assert.equal(lacksInsightsScope({ auth_type: "instagram_login", scopes: ["instagram_business_manage_insights"] }), false);
+  assert.equal(lacksInsightsScope({ auth_type: null, scopes: null }), true);
+});

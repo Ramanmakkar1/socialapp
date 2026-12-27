@@ -35,6 +35,9 @@ export type PostPerformanceRow = {
   /** Likes + comments + saves on the targets that report reach (Instagram): the engagement-rate numerator. */
   reachEngagements?: number | null;
   linkClicks: number;
+  /** The post's Auto-DM and the part of linkClicks that came from it (posts can share one Auto-DM). */
+  ruleId?: string | null;
+  ruleClicks?: number;
   /** Per-network numbers behind the totals (absent in rows from older callers). */
   networks?: PostNetworkRow[] | null;
 };

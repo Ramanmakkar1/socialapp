@@ -320,3 +320,23 @@ test("getInsightsFilters lists accounts plus YouTube channels and published plat
     restore();
   }
 });
+
+test("getGrowthSnapshots leaves out disconnected accounts", async () => {
+  const { createFakePool, installFakePool } = await import("../test-utils/fakePool.ts");
+  const { pool, calls } = createFakePool([{ match: /account_snapshots/, reply: () => [] }]);
+  const restore = installFakePool(pool);
+  try {
+    const { getGrowthSnapshots } = await import("./analytics.ts");
+    await getGrowthSnapshots("u1", 7);
+  } finally {
+    restore();
+  }
+  assert.match(calls[0]!.sql, /exists \(select 1 from socialapp\.social_accounts a where a\.id = account_id and a\.status <> 'disconnected'\)/);
+});
+
+test("totalLinkClicks counts an Auto-DM shared by several posts once", async () => {
+  const { totalLinkClicks } = await import("./analytics.ts");
+  const row = (linkClicks: number, ruleId?: string, ruleClicks?: number) =>
+    ({ id: "x", caption: "", publishedAt: null, platforms: [], reach: null, impressions: null, likes: null, comments: null, saved: null, linkClicks, ruleId, ruleClicks });
+  assert.equal(totalLinkClicks([row(12, "r1", 10), row(7, "r1", 7), row(3, "r2", 3), row(4)]), 10 + 2 + 3 + 4);
+});
