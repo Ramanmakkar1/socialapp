@@ -3,7 +3,7 @@
 import { Fragment, useCallback, useEffect, useId, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, ArrowRight, AtSign, Bell, CalendarClock, ChevronDown, Clock, Facebook, Hash, Images, Instagram, Layers, Link2, Loader2, Plus, Signature as SignatureIcon, Smile, Sparkles, UploadCloud, X, Youtube as YouTube } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bell, CalendarClock, ChevronDown, Clock, Facebook, Hash, Images, Instagram, Layers, Link2, Loader2, Plus, Signature as SignatureIcon, Smile, Sparkles, UploadCloud, X, Youtube as YouTube } from "lucide-react";
 import { deleteHashtagGroup, deleteTemplate, listHashtagGroups, listTemplates, nextAvailableSlot, nextAvailableSlots, saveHashtagGroup, savePost, saveTemplate, shareNow } from "./actions";
 import { loadComposerExtras, saveComposerSet } from "./setActions";
 import PublishingChecklist, { type ChecklistFixTarget } from "./PublishingChecklist";
@@ -39,7 +39,7 @@ import { checkMediaForTargets, formatBytes, maxBytesForTargets, type MediaFacts 
 import { probeMediaFile, UploadCancelled, uploadWithProgress } from "@/lib/mediaUploadClient";
 import type { PlanName } from "@/lib/planLimits";
 import ui from "@/components/ui/ui.module.css";
-import { NEW_NETWORK_COLOR, NEW_NETWORK_ICON } from "@/components/brandIcons";
+import { NEW_NETWORK_COLOR, NEW_NETWORK_ICON, ThreadsIcon } from "@/components/brandIcons";
 import NetworkOptionsPanel, { type NetworkPanelData } from "./NetworkOptionsPanel";
 import { parseTikTokOptions, tiktokVideoTooLong } from "@/lib/networks/options";
 import { EXTRA_NETWORK_IDS } from "@/lib/networks/tokenNetworks";
@@ -58,7 +58,7 @@ const NET_COLOR: Record<PlatformId, string> = { instagram: "#d62976", facebook: 
 const PLATFORM_ICON: Record<PlatformId, typeof Instagram> = {
   instagram: Instagram,
   facebook: Facebook,
-  threads: AtSign,
+  threads: ThreadsIcon,
   youtube: YouTube,
   ...NEW_NETWORK_ICON,
 };
@@ -1159,14 +1159,14 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
               >
                 {PLATFORM_ORDER.filter((p) => livePlatforms.includes(p)).map(renderChannel)}
                 {PLATFORM_ORDER.some((p) => !livePlatforms.includes(p)) && (
-                  <a href="#connect" className="inline-flex items-center gap-1 self-center rounded-full px-2 py-1 text-xs font-medium text-[var(--poskoo-muted)] hover:bg-[var(--poskoo-band)] hover:text-[var(--poskoo-violet)]">
+                  <a href="#connect" className="inline-flex items-center gap-1 self-center rounded-full px-2 py-1 pointer-coarse:py-3 text-xs font-medium text-[var(--poskoo-muted)] hover:bg-[var(--poskoo-band)] hover:text-[var(--poskoo-violet)]">
                     <Plus className="h-3.5 w-3.5" aria-hidden /> Connect
                   </a>
                 )}
               </div>
               {PLATFORM_ORDER.some((p) => !livePlatforms.includes(p)) && (
                 <details className="composerMoreNets group mt-2">
-                  <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-full py-1 text-xs font-medium text-[var(--poskoo-muted)] outline-none hover:text-[var(--poskoo-ink)] focus-visible:ring-2 focus-visible:ring-[var(--poskoo-violet)] [&::-webkit-details-marker]:hidden">
+                  <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-full py-1 pointer-coarse:py-3 text-xs font-medium text-[var(--poskoo-muted)] outline-none hover:text-[var(--poskoo-ink)] focus-visible:ring-2 focus-visible:ring-[var(--poskoo-violet)] [&::-webkit-details-marker]:hidden">
                     {PLATFORM_ORDER.filter((p) => !livePlatforms.includes(p)).length} more networks you can connect
                     <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" aria-hidden />
                   </summary>
@@ -2269,7 +2269,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
               {rules.length > 0 ? (
                 <>
                   <label htmlFor={dmRuleId} className="text-sm font-medium text-[var(--poskoo-ink)]">
-                    Auto-DM rule (optional)
+                    Auto-DM (optional)
                   </label>
                   <select
                     id={dmRuleId}
@@ -2291,10 +2291,10 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
                 </>
               ) : (
                 <>
-                  <span className="text-sm font-medium text-[var(--poskoo-ink)]">Auto-DM rule (optional)</span>
+                  <span className="text-sm font-medium text-[var(--poskoo-ink)]">Auto-DM (optional)</span>
                   <p className="mt-1 text-xs text-[var(--poskoo-muted)]">
                     <Link href="/app/auto-dm" className="text-[var(--poskoo-violet)] hover:underline">
-                      Create an auto-DM rule
+                      Create an Auto-DM
                     </Link>
                   </p>
                 </>

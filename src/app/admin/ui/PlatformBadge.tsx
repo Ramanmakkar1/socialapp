@@ -1,4 +1,5 @@
-import { AtSign, Facebook, Instagram, Youtube } from "lucide-react";
+import { Facebook, Instagram, Youtube } from "lucide-react";
+import { NEW_NETWORK_ICON, ThreadsIcon } from "@/components/brandIcons";
 import styles from "../admin.module.css";
 
 export type PlatformId = "instagram" | "facebook" | "threads" | "youtube" | "tiktok";
@@ -6,9 +7,9 @@ export type PlatformId = "instagram" | "facebook" | "threads" | "youtube" | "tik
 const ICON: Record<PlatformId, typeof Instagram> = {
   instagram: Instagram,
   facebook: Facebook,
-  threads: AtSign,
+  threads: ThreadsIcon,
   youtube: Youtube,
-  tiktok: AtSign,
+  tiktok: NEW_NETWORK_ICON.tiktok,
 };
 
 const COLOR: Record<PlatformId, string> = {

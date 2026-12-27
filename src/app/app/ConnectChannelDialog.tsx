@@ -2,8 +2,8 @@
 
 import { useActionState, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowLeft, AtSign, Bell, Check, Facebook, Instagram, Loader2, PartyPopper, Plus, RotateCcw, Youtube, X, ChevronDown } from "lucide-react";
-import { BlueskyIcon, GbpIcon, LinkedInIcon, MastodonIcon, NEW_NETWORK_ICON, PinterestIcon, TikTokIcon, XIcon } from "@/components/brandIcons";
+import { AlertTriangle, ArrowLeft, Bell, Check, Facebook, Instagram, Loader2, PartyPopper, Plus, RotateCcw, Youtube, X, ChevronDown } from "lucide-react";
+import { GbpIcon, LinkedInIcon, NEW_NETWORK_ICON, ThreadsIcon } from "@/components/brandIcons";
 import { unavailableStatus, type ChannelStatus, type ComingChannel } from "@/lib/channelStatus";
 import type { ReminderNetworkId } from "@/lib/networks/reminder";
 import { isExtraNetwork, isTokenNetwork, TOKEN_NETWORK_IDS, type AppNetworkId, EXTRA_NETWORK_LABEL, TOKEN_NETWORKS, type TokenNetworkId } from "@/lib/networks/tokenNetworks";
@@ -100,17 +100,17 @@ export function networks(a: ConnectAvailability): Network[] {
   const off = (on: boolean | undefined, name: string) => (on === false ? unavailableStatus(name) : undefined);
   return [
     { id: "instagram", name: "Instagram", sub: "Business, Creator, or Personal", icon: icon(Instagram), step: "instagram", status: a.instagram ? undefined : unavailableStatus("Instagram") },
-    { id: "threads", name: "Threads", sub: "Profile", icon: icon(AtSign), href: "/api/threads/connect", status: off(a.threads, "Threads") },
+    { id: "threads", name: "Threads", sub: "Profile", icon: icon(ThreadsIcon), href: "/api/threads/connect", status: off(a.threads, "Threads") },
     // Until Pages are approved the profile is the only choice, so the card goes straight to LinkedIn.
     { id: "linkedin", name: "LinkedIn", sub: a.linkedinPages ? "Page or Profile" : "Profile (Pages soon)", icon: icon(LinkedInIcon), ...(a.linkedinPages ? { step: "linkedin" as const } : { href: "/api/linkedin/connect" }), status: a.linkedin ? undefined : unavailableStatus("LinkedIn") },
     { id: "facebook", name: "Facebook", sub: "Page or Group", icon: icon(Facebook), step: "facebook", status: a.facebook ? undefined : unavailableStatus("Facebook") },
-    { id: "bluesky", name: "Bluesky", sub: "Profile", icon: icon(BlueskyIcon), step: "bluesky", status: off(a.bluesky, "Bluesky") },
+    { id: "bluesky", name: "Bluesky", sub: "Profile", icon: icon(NEW_NETWORK_ICON.bluesky), step: "bluesky", status: off(a.bluesky, "Bluesky") },
     { id: "youtube", name: "YouTube", sub: "Channel", icon: icon(Youtube), href: "/api/youtube/connect", status: off(a.youtube, "YouTube") },
-    { id: "tiktok", name: "TikTok", sub: "Business or Personal", icon: icon(TikTokIcon), href: "/api/tiktok/connect", status: coming(a, "tiktok", "TikTok") },
-    { id: "mastodon", name: "Mastodon", sub: "Profile", icon: icon(MastodonIcon), step: "mastodon", status: off(a.mastodon, "Mastodon") },
-    { id: "pinterest", name: "Pinterest", sub: "Business or Profile", icon: icon(PinterestIcon), href: "/api/pinterest/connect", status: coming(a, "pinterest", "Pinterest") },
+    { id: "tiktok", name: "TikTok", sub: "Business or Personal", icon: icon(NEW_NETWORK_ICON.tiktok), href: "/api/tiktok/connect", status: coming(a, "tiktok", "TikTok") },
+    { id: "mastodon", name: "Mastodon", sub: "Profile", icon: icon(NEW_NETWORK_ICON.mastodon), step: "mastodon", status: off(a.mastodon, "Mastodon") },
+    { id: "pinterest", name: "Pinterest", sub: "Business or Profile", icon: icon(NEW_NETWORK_ICON.pinterest), href: "/api/pinterest/connect", status: coming(a, "pinterest", "Pinterest") },
     { id: "gbp", name: "Google Business", sub: "Profile", icon: icon(GbpIcon), href: "/api/gbp/connect", status: coming(a, "gbp", "Google Business Profile") },
-    { id: "x", name: "Twitter / X", sub: "Profile", icon: icon(XIcon), href: "/api/x/connect", status: coming(a, "x", "X") },
+    { id: "x", name: "Twitter / X", sub: "Profile", icon: icon(NEW_NETWORK_ICON.x), href: "/api/x/connect", status: coming(a, "x", "X") },
     { id: "tumblr", name: "Tumblr", sub: "Blog", icon: icon(NEW_NETWORK_ICON.tumblr), href: "/api/tumblr/connect", status: coming(a, "tumblr", "Tumblr") },
     { id: "wpcom", name: "WordPress.com", sub: "Site", icon: icon(NEW_NETWORK_ICON.wpcom), href: "/api/wpcom/connect", status: coming(a, "wpcom", "WordPress.com") },
     { id: "farcaster", name: "Farcaster", sub: "Profile", icon: icon(NEW_NETWORK_ICON.farcaster), step: "farcaster", status: coming(a, "farcaster", "Farcaster") },
@@ -604,7 +604,7 @@ export default function ConnectChannelDialog({
               </details>
               {bsState?.error && <p role="alert" className={styles.connectError}>{bsState.error}</p>}
               <button type="submit" className={styles.connectPrimary} disabled={bsPending}>
-                {bsPending ? <Loader2 width={16} height={16} className="animate-spin" aria-hidden="true" /> : <BlueskyIcon width={16} height={16} aria-hidden="true" />} Connect Bluesky
+                {bsPending ? <Loader2 width={16} height={16} className="animate-spin" aria-hidden="true" /> : <NEW_NETWORK_ICON.bluesky width={16} height={16} aria-hidden="true" />} Connect Bluesky
               </button>
             </form>
           )}
@@ -619,7 +619,7 @@ export default function ConnectChannelDialog({
               </label>
               <p className={styles.connectFoot}>Most accounts are on mastodon.social. On another server? Type the part after the second @ in your handle.</p>
               <button type="submit" className={styles.connectPrimary}>
-                <MastodonIcon width={16} height={16} aria-hidden="true" /> Continue
+                <NEW_NETWORK_ICON.mastodon width={16} height={16} aria-hidden="true" /> Continue
               </button>
             </form>
           )}

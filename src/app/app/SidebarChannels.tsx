@@ -4,12 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { AtSign, BarChart3, CalendarDays, ChevronRight, Facebook, Instagram, Settings2, Youtube } from "lucide-react";
-import { NEW_NETWORK_ICON } from "@/components/brandIcons";
+import { NEW_NETWORK_ICON, ThreadsIcon } from "@/components/brandIcons";
 import { channelHref, groupChannelsByCustomer, type SidebarChannel } from "@/lib/sidebarChannelsShared";
 import styles from "./shell.module.css";
 import prefStyles from "./channels/channelPrefs.module.css";
 
-const CHANNEL_ICON: Record<string, typeof Instagram> = { instagram: Instagram, facebook: Facebook, threads: AtSign, youtube: Youtube, ...NEW_NETWORK_ICON };
+const CHANNEL_ICON: Record<string, typeof Instagram> = { instagram: Instagram, facebook: Facebook, threads: ThreadsIcon, youtube: Youtube, ...NEW_NETWORK_ICON };
 
 function Avatar({ c }: { c: SidebarChannel }) {
   const Icon = CHANNEL_ICON[c.platform] ?? AtSign;
