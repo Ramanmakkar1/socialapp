@@ -167,7 +167,7 @@ export async function refreshRecentInsights(limit = 50, fetchImpl: typeof fetch 
        and t.external_post_id is not null
        and a.status = 'active'
        and a.access_token_enc is not null
-       and (t.insights_at is null or t.insights_at < now() - interval '6 hours')
+       and (t.insights_at is null or t.insights_at < now() - interval '330 minutes')
      order by t.insights_at nulls first, t.published_at desc
      limit $1`,
     [limit]

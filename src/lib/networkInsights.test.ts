@@ -47,6 +47,7 @@ test("refreshNetworkInsights stores normalized stats per target and skips Instag
   assert.deepEqual(res, { updated: 2, failed: 0, backedOff: [] });
   assert.deepEqual(h.calls[0]!.params[0], ["bluesky", "mastodon"]);
   assert.match(h.calls[0]!.sql, /published_at > now\(\) - interval '30 days'/);
+  assert.match(h.calls[0]!.sql, /insights_at < now\(\) - interval '330 minutes'/, "shorter than the 6-hourly schedule, so an early run skips nothing");
   assert.match(h.calls[0]!.sql, /'threads_manage_insights' = any\(a\.scopes\)/, "Threads without the insights permission is not asked");
   assert.match(h.calls[0]!.sql, /a\.scopes && array\['r_member_social', 'r_organization_social'\]/, "LinkedIn without a read permission is not asked");
   assert.match(h.calls[0]!.sql, /coalesce\(t\.reply_ref->>'id', t\.external_post_id\) as external_post_id/, "adapters get the network id, not the stored URL");
@@ -188,6 +189,7 @@ test("refreshYouTubeInsights: one token per channel, stats saved, a broken chann
     assert.match(calls[0]!.sql, /join socialapp\.youtube_channels y on y\.id = t\.youtube_channel_id/);
     const saved = calls.filter((c) => /set insights=\$2/.test(c.sql)).map((c) => [c.params[0], JSON.parse(c.params[1] as string)]);
     assert.deepEqual(saved, [["y1", { views: 100, likes: 9, comments: 2 }], ["y2", { views: 100, likes: 9, comments: 2 }]]);
+    assert.ok(calls.some((c) => /youtube_channels/.test(c.sql) && /insights_at < now\(\) - interval '330 minutes'/.test(c.sql)));
     const touched = calls.filter((c) => /set insights_at=now\(\) where/.test(c.sql)).map((c) => c.params[0]);
     assert.deepEqual(touched, ["y3", "y4"]);
   } finally {

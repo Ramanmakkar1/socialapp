@@ -91,7 +91,8 @@ function startBackoff(platform: string, now: number): void {
 }
 
 /**
- * Fetch stats for published targets from the last 30 days (at most every 6 hours per target).
+ * Fetch stats for published targets from the last 30 days (once per 6-hourly run: the limit is 5.5 h,
+ * so a run that starts a few seconds early does not skip a post until the next one).
  * One failing target or network never stops the others.
  */
 export async function refreshNetworkInsights(limit = 100, deps: RefreshNetworkInsightsDeps = {}): Promise<RefreshNetworkInsightsResult> {
@@ -138,7 +139,7 @@ export async function refreshNetworkInsights(limit = 100, deps: RefreshNetworkIn
        -- Personal LinkedIn posts and Threads need a read permission most connections do not have: asking is always refused.
        and (t.platform <> 'threads' or 'threads_manage_insights' = any(a.scopes))
        and (t.platform <> 'linkedin' or a.scopes && array['r_member_social', 'r_organization_social']::text[])
-       and (t.insights_at is null or t.insights_at < now() - interval '6 hours')
+       and (t.insights_at is null or t.insights_at < now() - interval '330 minutes')
      order by t.insights_at nulls first, t.published_at desc
      limit $2`,
     [active, limit],
@@ -201,7 +202,7 @@ export type RefreshYouTubeInsightsDeps = {
 /**
  * YouTube video stats (views, likes, comments) for published targets from the last 30 days. YouTube
  * channels live in youtube_channels with a refresh token, so they get their own pass. Same rules as
- * the dispatcher: 6 hours between reads per video, back-off on 429 / 5xx, one failure never stops the rest.
+ * the dispatcher: one read per 6-hourly run per video, back-off on 429 / 5xx, one failure never stops the rest.
  */
 export async function refreshYouTubeInsights(limit = 50, deps: RefreshYouTubeInsightsDeps = {}): Promise<RefreshNetworkInsightsResult> {
   const now = deps.now ?? Date.now;
@@ -222,7 +223,7 @@ export async function refreshYouTubeInsights(limit = 50, deps: RefreshYouTubeIns
        and t.published_at > now() - interval '30 days'
        and t.external_post_id is not null
        and y.status = 'active'
-       and (t.insights_at is null or t.insights_at < now() - interval '6 hours')
+       and (t.insights_at is null or t.insights_at < now() - interval '330 minutes')
      order by t.insights_at nulls first, t.published_at desc
      limit $1`,
     [limit],
