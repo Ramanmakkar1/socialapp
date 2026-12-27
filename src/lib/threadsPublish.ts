@@ -16,9 +16,14 @@ export type ThreadsPublishOutcome =
       retryable: boolean;
       /** HTTP status when Threads answered; 0 = no response. */
       status?: number;
-      /** threads_publish got 500 / 502 / 504 or no answer: the post may be live, never re-send automatically. */
+      /** threads_publish got 500 / 502 / 504, no answer or a 2xx without a post id: the post may be live, never re-send automatically. */
       unconfirmed?: boolean;
     };
+
+/** Time allowed for one container / publish request (same as Instagram, src/lib/publisher.ts). */
+const REQUEST_TIMEOUT_MS = 20_000;
+/** Time allowed for one container status check; keeps all polls well under STUCK_PUBLISHING_MS. */
+const STATUS_TIMEOUT_MS = 10_000;
 
 export const RECONNECT_MESSAGE = "Threads connection expired, reconnect Threads in Settings";
 const PERMISSION_MESSAGE =
@@ -86,12 +91,13 @@ async function graphFailure(res: Response, token: string): Promise<ThreadsPublis
   }
   if (code === 190) return { ok: false, error: RECONNECT_MESSAGE, retryable: false, status: res.status };
   if (code === 10 || code === 200) return { ok: false, error: PERMISSION_MESSAGE, retryable: false, status: res.status };
-  // Keep Meta's error code in the text ("(#4) ...") so src/lib/publishErrors.ts can classify it.
+  // Keep Meta's error code and subcode in the text ("(#24) ... (4279009)") so src/lib/publishErrors.ts
+  // can classify it: its Threads rules match on the subcode.
   const text = message || `HTTP ${res.status}`;
   const withCode = code !== undefined && !text.includes(`(#${code})`) ? `(#${code}) ${text}` : text;
   return {
     ok: false,
-    error: stripToken(subcode === undefined ? withCode : `${withCode} (subcode ${subcode})`, token),
+    error: stripToken(subcode !== undefined && !withCode.includes(String(subcode)) ? `${withCode} (${subcode})` : withCode, token),
     retryable: res.status === 429 || res.status >= 500,
     status: res.status,
   };
@@ -99,7 +105,7 @@ async function graphFailure(res: Response, token: string): Promise<ThreadsPublis
 
 /**
  * Publish a post to a Threads account with a Threads access token.
- * (a) POST {threads-user-id}/threads to create the container, (b) for videos poll the
+ * (a) POST {threads-user-id}/threads to create the container, (b) for images and videos poll the
  * container until FINISHED, (c) POST {threads-user-id}/threads_publish. Never throws.
  */
 export async function publishToThreads(opts: {
@@ -117,7 +123,7 @@ export async function publishToThreads(opts: {
   const { threadsUserId, accessToken, text, imageUrl, videoUrl, replyToId } = opts;
   const fetchImpl = opts.fetchImpl ?? fetch;
   const sleep = opts.sleep ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)));
-  const pollAttempts = opts.pollAttempts ?? 10;
+  const pollAttempts = opts.pollAttempts ?? 40; // about 2 minutes, like Instagram
 
   let params: URLSearchParams;
   try {
@@ -141,6 +147,7 @@ export async function publishToThreads(opts: {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: form([]),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     if (!createRes.ok) return await graphFailure(createRes, accessToken);
     const createData = (await createRes.json().catch(() => ({}))) as { id?: unknown };
@@ -153,14 +160,18 @@ export async function publishToThreads(opts: {
       };
     }
 
-    // (b) videos: poll the container until FINISHED
-    if (videoUrl) {
+    // (b) images and videos: poll the container until FINISHED. Publishing one that Threads is still
+    // downloading fails with "Media Not Found" (4279009).
+    if (videoUrl || imageUrl) {
+      const noun = videoUrl ? "video" : "image";
       for (let attempt = 0; attempt < pollAttempts; attempt += 1) {
         const statusRes = await fetchImpl(
-          `${THREADS_GRAPH}/${encodeURIComponent(creationId)}?fields=status,error_message&access_token=${encodeURIComponent(accessToken)}`
-        );
-        if (!statusRes.ok) return await graphFailure(statusRes, accessToken);
-        const statusData = (await statusRes.json().catch(() => ({}))) as {
+          `${THREADS_GRAPH}/${encodeURIComponent(creationId)}?fields=status,error_message&access_token=${encodeURIComponent(accessToken)}`,
+          { signal: AbortSignal.timeout(STATUS_TIMEOUT_MS) }
+        ).catch(() => null);
+        // No answer to a status check counts as "not ready yet": nothing is published here.
+        if (statusRes && !statusRes.ok) return await graphFailure(statusRes, accessToken);
+        const statusData = (await statusRes?.json().catch(() => ({})) ?? {}) as {
           status?: unknown;
           error_message?: unknown;
         };
@@ -171,14 +182,14 @@ export async function publishToThreads(opts: {
             typeof statusData.error_message === "string" ? `: ${statusData.error_message}` : "";
           return {
             ok: false,
-            error: stripToken(`Threads could not process the video (status ${status})${detail}`, accessToken),
+            error: stripToken(`Threads could not process the ${noun} (status ${status})${detail}`, accessToken),
             retryable: false,
           };
         }
         if (attempt === pollAttempts - 1) {
           return {
             ok: false,
-            error: stripToken("Threads is still processing the video, try Retry in a few minutes", accessToken),
+            error: stripToken(`Threads is still processing the ${noun}, try Retry in a few minutes`, accessToken),
             retryable: true,
           };
         }
@@ -186,7 +197,7 @@ export async function publishToThreads(opts: {
       }
     }
 
-    // (c) text/image: short wait (Meta recommends it), then publish
+    // (c) short wait (Meta recommends it), then publish
     await sleep(1000);
     publishing = true;
     const publishRes = await fetchImpl(
@@ -195,6 +206,7 @@ export async function publishToThreads(opts: {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: form([["creation_id", creationId]]),
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       }
     );
     if (!publishRes.ok) {
@@ -205,7 +217,8 @@ export async function publishToThreads(opts: {
     const id = typeof publishData.id === "string" ? publishData.id : null;
     return id
       ? { ok: true, id }
-      : { ok: false, error: stripToken("Threads publish returned no id", accessToken), retryable: false };
+      : // Accepted, but without an id we can read: the post is probably live.
+        { ok: false, error: stripToken("Threads publish returned no id", accessToken), retryable: false, status: publishRes.status, unconfirmed: true };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     return { ok: false, error: stripToken(`Could not reach Threads: ${message}`, accessToken), retryable: !publishing, status: 0, ...(publishing ? { unconfirmed: true } : {}) };

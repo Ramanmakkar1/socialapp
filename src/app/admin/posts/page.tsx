@@ -117,7 +117,7 @@ export default async function AdminPostsPage({ searchParams }: { searchParams: P
       </Panel>
       <p className={styles.note}>
         Retry uses the same code as the user’s own Retry: the post goes back to “scheduled” (now), failed networks go back to “pending”, and the owner’s monthly plan
-        limit still applies. Every retry is written to the audit log.
+        limit still applies. A network that may already have the post stays failed until the owner verifies and retries it. Every retry is written to the audit log.
       </p>
     </>
   );

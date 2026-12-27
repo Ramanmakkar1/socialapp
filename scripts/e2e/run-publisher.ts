@@ -262,7 +262,12 @@ async function safety(list: Target[]): Promise<string[]> {
     const userId = await seed(real, "e2e-retry");
     await publishDuePosts(100, seam("network").opts);
     const failed = (await targets(userId)).filter((r) => r.status === "failed");
-    for (const r of failed) await retryFailedPost(r.post_id, userId);
+    // A post that may already be live (kind ambiguous): Retry must first ask, and only then send it.
+    for (const r of failed) {
+      const asked = await retryFailedPost(r.post_id, userId);
+      if (r.error_kind === "ambiguous" && !asked.unconfirmed) fail.push(`retry: ${r.platform} was requeued without asking whether the post is live`);
+      if (asked.unconfirmed) await retryFailedPost(r.post_id, userId, asked.unconfirmed);
+    }
     const s = seam("ok");
     const res = await publishDuePosts(100, s.opts);
     const rows = await targets(userId);
