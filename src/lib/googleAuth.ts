@@ -2,6 +2,7 @@
 // No SDK: the code is exchanged at oauth2.googleapis.com/token and the id_token is checked with
 // Google's tokeninfo endpoint (the token came straight from Google over TLS; tokeninfo also checks
 // its signature and expiry). Secrets only from env vars; tokens are never logged.
+import { revokeStrangerAccessCtes } from "@/lib/accountClaim";
 import { createHash, randomBytes } from "node:crypto";
 import { BRAND } from "@/lib/brand";
 import { decryptToken, encryptToken } from "@/lib/crypto";
@@ -177,18 +178,19 @@ function isMissingColumn(err: unknown): boolean {
 /**
  * Google proved the person owns this email. If the account was never verified (e.g. a password
  * sign-up, which proves nothing), it is claimed: the old password is cleared (logging in with it is
- * impossible from now on), every existing session is revoked (an attacker who pre-registered the
- * address is signed out) and email_verified_at is set. Already verified accounts are left alone.
+ * impossible from now on), every existing session, API key, team member and webhook is revoked (an attacker
+ * who pre-registered the address loses every way in, see accountClaim.ts) and email_verified_at is set. Already verified accounts are left alone.
  * Returns true when the account was claimed now.
  */
 export async function claimVerifiedEmail(userId: string): Promise<boolean> {
   const rows = await query<{ id: string }>(
-    "update socialapp.users set password_hash=null, email_verified_at=now() where id=$1 and email_verified_at is null returning id",
+    `with claimed as (
+       update socialapp.users set password_hash=null, email_verified_at=now() where id=$1 and email_verified_at is null returning id
+     ),${revokeStrangerAccessCtes("claimed")}
+     select id from claimed`,
     [userId],
   );
-  if (!rows[0]) return false;
-  await query("delete from socialapp.sessions where user_id=$1", [userId]);
-  return true;
+  return rows.length > 0;
 }
 
 /**

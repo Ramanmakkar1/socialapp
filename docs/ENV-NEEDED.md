@@ -253,7 +253,7 @@ past_due = paid plan for 7 days after the first failure, anything else = Free. D
 
 | Variable | Needed for | Notes |
 |---|---|---|
-| `STRIPE_SECRET_KEY` | everything billing | same platform key as Connect; a restricted key needs write on Customers, Checkout Sessions, Customer Portal sessions + configurations, read on Prices/Products/Subscriptions/Invoices (the setup script also needs Products + Prices write) |
+| `STRIPE_SECRET_KEY` | everything billing | same platform key as Connect; a restricted key needs write on Customers, Subscriptions (account deletion cancels the plan), Checkout Sessions, Customer Portal sessions + configurations, read on Prices/Products/Subscriptions/Invoices (the setup script also needs Products + Prices write) |
 | `STRIPE_BILLING_WEBHOOK_SECRET` | `/api/stripe/billing-webhook` | `whsec_...` of the **Your account** endpoint (separate from `STRIPE_WEBHOOK_SECRET`); unset = 503 |
 | `STRIPE_TAX_ENABLED` | optional | `true` adds `automatic_tax` to subscription Checkout. Only after Stripe Tax has a head-office address AND an active registration, otherwise no tax is collected |
 | `STRIPE_PORTAL_CONFIGURATION_ID` | optional | default: the configuration tagged `metadata.poskoo=poskoo_billing_portal_v1` by the setup script |

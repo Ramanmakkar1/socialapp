@@ -19,6 +19,8 @@ export type PendingItem = {
   requestedBy: string | null;
   requestedByEmail: string | null;
   platforms: string[];
+  /** ISO time of the last change: approving a version edited since then is refused. */
+  updatedAt: string;
 };
 
 // Local time differs between the server render and the browser: the span suppresses that warning.
@@ -79,7 +81,7 @@ function Row({ item, canReview, userId, platformLabel }: { item: PendingItem; ca
       {error && <p role="alert" className={`${ui.notice} ${ui.noticeWarn}`}>{error}</p>}
       <div className={styles.actions}>
         {canReview && !rejecting && (
-          <Btn size="sm" disabled={pending} onClick={() => run(() => approvePostAction(item.id, needTime ? new Date(time).toISOString() : null))}>
+          <Btn size="sm" disabled={pending} onClick={() => run(() => approvePostAction(item.id, needTime ? new Date(time).toISOString() : null, item.updatedAt))}>
             <CheckCircle2 width={15} height={15} aria-hidden="true" /> {needTime ? "Approve at this time" : "Approve"}
           </Btn>
         )}

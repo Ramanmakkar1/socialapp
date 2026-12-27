@@ -13,6 +13,14 @@ test("allows up to the limit per window, then blocks until the window resets", (
   assert.deepEqual(rateLimit("login:ip:a@b.c", 5, 60_000, t0 + 60_001), { ok: true });
 });
 
+test("IPv6 addresses of one /64 share a key; different networks do not", () => {
+  const ip = (v: string) => clientIp({ get: (n: string) => (n === "cf-connecting-ip" ? v : null) });
+  assert.equal(ip("2001:db8:1:2:aaaa::1"), "2001:db8:1:2::/64");
+  assert.equal(ip("2001:0DB8:0001:0002:ffff:ffff:ffff:ffff"), ip("2001:db8:1:2:aaaa::1"));
+  assert.notEqual(ip("2001:db8:1:3::1"), ip("2001:db8:1:2::1"));
+  assert.equal(ip("2001:db8::1"), "2001:db8:0:0::/64");
+});
+
 test("client ip prefers Cloudflare, then the first forwarded address", () => {
   const h = (m: Record<string, string>) => ({ get: (n: string) => m[n] ?? null });
   assert.equal(clientIp(h({ "cf-connecting-ip": "1.1.1.1", "x-forwarded-for": "2.2.2.2" })), "1.1.1.1");

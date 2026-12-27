@@ -17,8 +17,8 @@ function done(): Result {
   return { ok: true };
 }
 
-/** `newTimeIso` is only needed when the requested time has passed. */
-export async function approvePostAction(id: string, newTimeIso?: string | null): Promise<Result> {
+/** `newTimeIso` is only needed when the requested time has passed; `seenIso` is the version the reviewer saw. */
+export async function approvePostAction(id: string, newTimeIso?: string | null, seenIso?: string | null): Promise<Result> {
   if (typeof id !== "string" || !UUID_RE.test(id)) return { ok: false, error: "Invalid post." };
   if (!isDbConfigured()) return { ok: false, error: "Database not configured" };
   const ctx = await requireWorkspace();
@@ -27,8 +27,10 @@ export async function approvePostAction(id: string, newTimeIso?: string | null):
     when = new Date(newTimeIso);
     if (Number.isNaN(when.getTime())) return { ok: false, error: "Pick a valid time." };
   }
+  const seen = typeof seenIso === "string" ? new Date(seenIso) : null;
+  if (!seen || Number.isNaN(seen.getTime())) return { ok: false, error: "Reload the page and try again." };
   try {
-    const r = await approvePost(ctx, id, when);
+    const r = await approvePost(ctx, id, when, seen);
     return r.ok ? done() : r;
   } catch (err) {
     console.error("approvePost failed", id, err instanceof Error ? err.message : err);

@@ -191,6 +191,39 @@ export async function portalUrl(userId: string): Promise<string> {
 
 // ---- Recording subscription state -------------------------------------------------------------
 
+/**
+ * One writer per subscription at a time (held until the transaction ends). Take it BEFORE reading Stripe:
+ * two overlapping events could otherwise store the older of the two answers last.
+ */
+export async function lockSubscription(db: Db, subscriptionId: string): Promise<void> {
+  await db.query("select pg_advisory_xact_lock(hashtextextended($1, 0))", [`billing:${subscriptionId}`]);
+}
+
+const ENDED = new Set<string>(["canceled", "incomplete_expired"]);
+
+/**
+ * Account deletion: ends every subscription of the user's Stripe customer right away, so a deleted account is
+ * never charged again. Throws when one that would renew could not be cancelled (the account must then stay).
+ */
+export async function cancelSubscriptionsForDeletion(userId: string, stripeFor: () => Pick<Stripe, "subscriptions"> = getStripe): Promise<number> {
+  const stored = await getBilling(userId);
+  // Never got past opening Checkout: nothing to cancel, and no reason to need Stripe.
+  if (!stored || (!stored.stripe_subscription_id && !isStripeConfigured())) return 0;
+  const stripe = stripeFor();
+  let cancelled = 0;
+  for await (const sub of stripe.subscriptions.list({ customer: stored.stripe_customer_id, status: "all", limit: 100 })) {
+    if (ENDED.has(sub.status)) continue;
+    try {
+      await stripe.subscriptions.cancel(sub.id);
+      cancelled += 1;
+    } catch (err) {
+      // Already set to end by itself: no further charge, so this does not hold the deletion up.
+      if (!sub.cancel_at_period_end) throw err;
+    }
+  }
+  return cancelled;
+}
+
 export type ApplyResult = { applied: boolean; userId: string | null; state: SubscriptionState };
 
 /** Fetches the subscription fresh from Stripe (state is never taken from a possibly stale payload). */
@@ -275,13 +308,15 @@ export function notifyBillingAfterApply(userId: string, s: SubscriptionState): v
  * page refresh. `expectedUserId` must match the resolved owner, or nothing is written.
  */
 export async function syncSubscription(subscriptionId: string, expectedUserId: string, deps: { fetch?: (id: string) => Promise<Stripe.Subscription> } = {}): Promise<ApplyResult> {
-  const sub = await (deps.fetch ?? ((id: string) => fetchSubscription(id)))(subscriptionId);
-  const state = subscriptionState(sub);
   const client = await getPool().connect();
   let applied = false;
   let userId: string | null = null;
+  let state: SubscriptionState;
   try {
     await client.query("begin");
+    await lockSubscription(client, subscriptionId);
+    const sub = await (deps.fetch ?? ((id: string) => fetchSubscription(id)))(subscriptionId);
+    state = subscriptionState(sub);
     userId = await resolveBillingUser(client, state.customerId, [sub.metadata?.poskoo_user_id]);
     if (userId === expectedUserId) applied = await applySubscriptionState(client, userId, state);
     await client.query("commit");

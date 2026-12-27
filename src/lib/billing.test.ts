@@ -13,7 +13,7 @@ import {
   subscriptionState,
   yearlySavingPercent,
 } from "./billingState.ts";
-import { checkoutSessionParams, clearPriceCache, resolvePriceId } from "./billing.ts";
+import { cancelSubscriptionsForDeletion, checkoutSessionParams, clearPriceCache, resolvePriceId } from "./billing.ts";
 import { handleBillingEvent, invoiceSubscriptionId, processBillingWebhook } from "./billingWebhook.ts";
 import { PLANS } from "./plans.ts";
 import { parseUpgradeIntent, serializeUpgradeIntent } from "./upgradeIntent.ts";
@@ -170,6 +170,7 @@ function billingWorld(opts: { failUpsert?: number } = {}) {
       apply(() => events.add(String(p[0])));
       return { rows: [{ id: p[0] }] };
     }
+    if (/^select pg_advisory_xact_lock/.test(s)) return { rows: [] };
     if (/^select user_id from socialapp\.billing_subscriptions where stripe_customer_id=\$1/.test(s)) {
       return { rows: [...rows.values()].filter((r) => r.stripe_customer_id === p[0]).map((r) => ({ user_id: r.user_id })) };
     }
@@ -348,6 +349,32 @@ test("a processing failure rolls back the event id so Stripe's retry applies it"
     assert.equal((await processBillingWebhook(payload, header, SECRET, api.deps)).body.result, "processed");
     assert.equal(world.rows.get(USER)?.status, "active");
   });
+});
+
+test("Stripe is read only after the subscription lock, so overlapping events cannot store an older state", async () => {
+  const order: string[] = [];
+  const client = { query: async (sql: string) => { order.push(sql.replace(/\s+/g, " ").trim().slice(0, 28)); if (/^insert into socialapp\.stripe_events/.test(sql)) return { rows: [{ id: "e" }] }; return { rows: [] }; }, release: () => {} };
+  const pool = { query: async () => ({ rows: [] }), connect: async () => client } as unknown as pg.Pool;
+  await withWorld({ pool } as ReturnType<typeof billingWorld>, () =>
+    handleBillingEvent(evt("evt_lock", "checkout.session.completed", checkoutDone()), { fetchSubscription: async () => { order.push("STRIPE"); throw new Error("stop here"); } }).catch(() => undefined),
+  );
+  assert.ok(order.indexOf("select pg_advisory_xact_lock") > order.indexOf("begin"));
+  assert.ok(order.indexOf("STRIPE") > order.indexOf("select pg_advisory_xact_lock"));
+});
+
+test("account deletion ends every renewing subscription, and fails when one cannot be ended", async () => {
+  const pool = { query: async () => ({ rows: [{ user_id: USER, stripe_customer_id: "cus_1", stripe_subscription_id: "sub_1" }] }) } as unknown as pg.Pool;
+  const run = (subs: { id: string; status: string; cancel_at_period_end?: boolean }[], failOn: string[] = []) => {
+    const cancelled: string[] = [];
+    const stripe = { subscriptions: {
+      list: async function* (p: { customer: string; status: string }) { assert.deepEqual([p.customer, p.status], ["cus_1", "all"]); yield* subs; },
+      cancel: async (id: string) => { if (failOn.includes(id)) throw new Error("no permission"); cancelled.push(id); },
+    } } as unknown as Stripe;
+    return withWorld({ pool } as ReturnType<typeof billingWorld>, () => cancelSubscriptionsForDeletion(USER, () => stripe)).then(() => cancelled);
+  };
+  assert.deepEqual(await run([{ id: "sub_1", status: "active" }, { id: "sub_old", status: "canceled" }, { id: "sub_2", status: "past_due" }]), ["sub_1", "sub_2"]);
+  await assert.rejects(run([{ id: "sub_1", status: "active" }], ["sub_1"]), /no permission/);
+  assert.deepEqual(await run([{ id: "sub_1", status: "active", cancel_at_period_end: true }], ["sub_1"]), []);
 });
 
 test("ignored: connected-account events, payment-mode sessions, unknown users and unhandled types", async () => {

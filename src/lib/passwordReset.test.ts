@@ -69,6 +69,16 @@ test("rate limited per email+IP (3 per 15 min), same message for any email", () 
   assert.ok("sent" in requestPasswordReset("jane@example.com", "4.4.4.4", h.deps));
 });
 
+test("one address is capped across IPs, and a blocked IP creates no more keys", () => {
+  resetRateLimits();
+  const h = harness();
+  for (let i = 0; i < 6; i++) assert.ok("sent" in requestPasswordReset("jane@example.com", `10.0.0.${i}`, h.deps));
+  assert.ok("error" in requestPasswordReset("jane@example.com", "10.0.0.99", h.deps));
+  const keys: string[] = [];
+  requestPasswordReset("other@example.com", "5.5.5.5", { ...h.deps, rateLimit: (key) => (keys.push(key), { ok: false, retryAfterMs: 1000 }) });
+  assert.deepEqual(keys, ["forgot-ip:5.5.5.5"]);
+});
+
 test("rejects invalid email before anything else", () => {
   resetRateLimits();
   const h = harness();

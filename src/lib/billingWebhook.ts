@@ -3,8 +3,8 @@
 // secret STRIPE_BILLING_WEBHOOK_SECRET. Kept apart from the route so it is unit tested.
 import Stripe from "stripe";
 import { getPool } from "@/lib/db";
-import { applySubscriptionState, fetchSubscription, notifyBillingAfterApply, resolveBillingUser } from "@/lib/billing";
-import { subscriptionState } from "@/lib/billingState";
+import { applySubscriptionState, fetchSubscription, lockSubscription, notifyBillingAfterApply, resolveBillingUser } from "@/lib/billing";
+import { subscriptionState, type SubscriptionState } from "@/lib/billingState";
 
 export const BILLING_EVENTS = [
   "checkout.session.completed",
@@ -86,18 +86,20 @@ export async function handleBillingEvent(event: EventLike, deps: BillingDeps = {
   const pool = getPool();
   const seen = await pool.query("select 1 from socialapp.stripe_events where id=$1", [event.id]);
   if (seen.rows.length > 0) return "duplicate";
-  const sub = await (deps.fetchSubscription ?? ((id: string) => fetchSubscription(id)))(ref.subscriptionId);
-  const state = subscriptionState(sub);
   const client = await pool.connect();
   let userId: string | null = null;
   let applied = false;
+  let state: SubscriptionState;
   try {
     await client.query("begin");
+    await lockSubscription(client, ref.subscriptionId);
     const fresh = await client.query("insert into socialapp.stripe_events (id, type) values ($1, $2) on conflict (id) do nothing returning id", [event.id, event.type]);
     if (fresh.rows.length === 0) {
       await client.query("commit");
       return "duplicate";
     }
+    const sub = await (deps.fetchSubscription ?? ((id: string) => fetchSubscription(id)))(ref.subscriptionId);
+    state = subscriptionState(sub);
     userId = await resolveBillingUser(client, state.customerId, [...ref.hints, sub.metadata?.poskoo_user_id ?? null]);
     if (userId) applied = await applySubscriptionState(client, userId, state);
     await client.query("commit");

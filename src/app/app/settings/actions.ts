@@ -6,6 +6,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { deleteAccountData, disconnectAccounts } from "@/lib/accountData";
 import { createApiKey, revokeApiKey } from "@/lib/apiKeys";
+import { cancelSubscriptionsForDeletion } from "@/lib/billing";
 import { NEW_API_KEY_COOKIE, newApiKeyCookieOptions } from "@/lib/newApiKeyFlash";
 import { endSession } from "@/lib/auth";
 import { requireOwnWorkspaceUser, requireWorkspaceUser } from "@/lib/workspace";
@@ -343,7 +344,20 @@ export async function deleteMyAccountAction(formData: FormData): Promise<void> {
   if (reviewer && reviewer.trim().toLowerCase() === user.email.trim().toLowerCase()) {
     redirect("/app/settings?account=reviewer_locked#danger-heading");
   }
+  // First of all: a deleted account must never be charged again. When this fails, nothing is deleted.
   try {
+    await cancelSubscriptionsForDeletion(user.id);
+  } catch (err) {
+    console.error("deleteMyAccountAction: subscription not cancelled", err instanceof Error ? err.message : err);
+    redirect("/app/settings?account=subscription_error#danger-heading");
+  }
+  try {
+    // Client workspaces go with the owner, so Poskoo's access is withdrawn at the networks for those too.
+    const linked = await query<{ id: string }>(
+      "select a.id from socialapp.social_accounts a join socialapp.users u on u.id=a.user_id where (u.id=$1 or u.created_by_user_id=$1) and a.platform in ('tiktok','x')",
+      [user.id],
+    ).catch(() => []);
+    await Promise.all(linked.map((a) => revokeNetworkAccess(a.id)));
     const accs = await query<{ id: string }>("select id from socialapp.social_accounts where user_id=$1", [user.id]);
     await deleteAccountData(accs.map((a) => a.id));
     await query("delete from socialapp.events where user_id=$1", [user.id]);

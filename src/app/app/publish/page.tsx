@@ -519,7 +519,7 @@ export default async function CalendarPage({
     view === "approvals" && wctx && isDbConfigured()
       ? (await listPendingApprovals(wctx.ownerId))
           .filter((p) => canReview || p.requestedBy === wctx.user.id)
-          .map((p) => ({ ...p, scheduledAt: p.scheduledAt ? new Date(p.scheduledAt).toISOString() : null }))
+          .map((p) => ({ ...p, scheduledAt: p.scheduledAt ? new Date(p.scheduledAt).toISOString() : null, updatedAt: new Date(p.updatedAt).toISOString() }))
       : [];
   // Channels the user can filter by: every connected channel (YouTube lives in its own table) plus any on loaded posts.
   const connectedChannels = [...new Set([...Object.keys(previewAccountNames), ...(youtubeReady ? ["youtube"] : [])])];

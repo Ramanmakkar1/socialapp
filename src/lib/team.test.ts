@@ -3,12 +3,14 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 import { createFakePool, installFakePool, type FakeHandler } from "../test-utils/fakePool.ts";
-import { approvalBlock, approvePost, inviteMember, rejectPost, removeMember, TEAM_LIMITS, updateMember, withdrawApproval } from "./team.ts";
+import { approvalBlock, approvePost, inviteMember, rejectPost, removeMember, resendInvite, TEAM_LIMITS, updateMember, withdrawApproval } from "./team.ts";
+import { resetRateLimits } from "./rateLimit.ts";
 import { membershipFor, roleAtLeast, type WorkspaceContext } from "./workspace.ts";
 
 const OWNER_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const OWNER_B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const MEMBER = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+const SEEN = new Date("2026-12-26T10:00:00.123Z");
 const POST = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
 
 let restore: (() => void) | null = null;
@@ -115,9 +117,10 @@ test("an admin's invite is stored in THEIR workspace (owner id), never the invit
 test("approve: scoped to the workspace owner, refuses another workspace's post, asks for a new time when late", async () => {
   const fake = useFake([
     {
-      match: /select scheduled_at from socialapp\.scheduled_posts where id=\$1 and user_id=\$2 and status='pending_approval' for update/,
-      reply: (p) => (p[0] === POST && p[1] === OWNER_A ? [{ scheduled_at: new Date(Date.now() - 3_600_000) }] : []),
+      match: /select scheduled_at, updated_at from socialapp\.scheduled_posts where id=\$1 and user_id=\$2 and status='pending_approval' for update/,
+      reply: (p) => (p[0] === POST && p[1] === OWNER_A ? [{ scheduled_at: new Date(Date.now() - 3_600_000), updated_at: SEEN }] : []),
     },
+    { match: /^select count\(\*\)::int as n from socialapp\.scheduled_posts/, reply: () => [{ n: 0 }] },
     { match: /^update socialapp\.scheduled_posts set status='scheduled'/, reply: () => [] },
     { match: /join socialapp\.users u on u\.id = p\.requested_by_user_id/, reply: () => [] },
   ]);
@@ -126,13 +129,43 @@ test("approve: scoped to the workspace owner, refuses another workspace's post, 
   assert.equal(late.ok, false);
   assert.equal(late.ok ? undefined : late.code, "time_passed");
   const later = new Date(Date.now() + 2 * 3_600_000);
-  assert.deepEqual(await approvePost(admin, POST, later), { ok: true });
+  const stale = await approvePost(admin, POST, later, new Date(SEEN.getTime() - 1000));
+  assert.match(stale.ok ? "" : stale.error, /changed after you opened it/, "a post edited since the reviewer looked is not approved");
+  assert.equal(fake.calls.some((c) => c.sql.startsWith("update socialapp.scheduled_posts")), false);
+  assert.deepEqual(await approvePost(admin, POST, later, SEEN), { ok: true });
   const upd = fake.calls.find((c) => c.sql.startsWith("update socialapp.scheduled_posts set status='scheduled'"));
   assert.ok(upd);
   assert.deepEqual(upd.params.slice(0, 2), [POST, OWNER_A]);
   assert.equal(upd.params[3], MEMBER, "reviewed_by = the real person");
   const other = await approvePost({ ...admin, ownerId: OWNER_B }, POST, later);
   assert.equal(other.ok, false, "a post in workspace A can't be approved from workspace B");
+});
+
+test("invite e-mails are capped per sender, and resending counts", async () => {
+  process.env.PLAN_FEATURE_GATING = "false";
+  resetRateLimits();
+  const INVITE = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
+  let n = 0;
+  useFake([
+    { match: /^select email from socialapp\.workspace_invites where id=\$1 and owner_user_id=\$2/, reply: () => [{ email: `p${Math.floor(n++ / 4)}@example.com` }] },
+    { match: /^update socialapp\.workspace_invites set token_hash/, reply: () => [{ email: "p@example.com", role: "member", publish_mode: "direct" }] },
+  ]);
+  const admin = ctx({ role: "admin" });
+  for (let i = 0; i < 20; i++) assert.equal((await resendInvite(admin, INVITE)).ok, true, `send ${i + 1}`);
+  const blocked = await resendInvite(admin, INVITE);
+  assert.match(blocked.ok ? "" : blocked.error, /Too many attempts/);
+  resetRateLimits();
+});
+
+test("removing a member also withdraws the invites they sent", async () => {
+  const fake = useFake([
+    { match: /^delete from socialapp\.workspace_members/, reply: () => [] },
+    { match: /^delete from socialapp\.workspace_invites/, reply: () => [] },
+    { match: /^update socialapp\.scheduled_posts set status='draft'/, reply: () => [] },
+  ]);
+  assert.deepEqual(await removeMember(ctx({ role: "admin", user: { id: OWNER_A, email: "o@example.com", name: null, emailVerified: true } }), MEMBER), { ok: true });
+  const del = fake.calls.find((c) => c.sql.startsWith("delete from socialapp.workspace_invites"));
+  assert.deepEqual(del?.params, [OWNER_A, MEMBER]);
 });
 
 test("reject and withdraw only touch pending posts of the current workspace", async () => {

@@ -774,6 +774,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           {account === "delete_error" && (
             <p role="alert" className={`${ui.notice} ${ui.noticeWarn}`}>We couldn&apos;t delete your account. Please try again or email support.</p>
           )}
+          {account === "subscription_error" && (
+            <p role="alert" className={`${ui.notice} ${ui.noticeWarn}`}>
+              We couldn&apos;t cancel your paid plan, so your account was not deleted. Cancel it in <Link href="/app/settings/billing">Plan &amp; billing</Link> first, then try again.
+            </p>
+          )}
           {account === "reviewer_locked" && (
             <p role="alert" className={`${ui.notice} ${ui.noticeWarn}`}>The demo review account can&apos;t be deleted.</p>
           )}

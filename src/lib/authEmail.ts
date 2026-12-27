@@ -1,4 +1,5 @@
 // Server only: one-time codes in the DB (migration 040) for password reset and e-mail verification.
+import { revokeStrangerAccessCtes } from "@/lib/accountClaim";
 import { query } from "@/lib/db";
 import {
   CODE_TTL_MS,
@@ -82,12 +83,19 @@ export async function findUserByEmail(email: string): Promise<ResetTarget | null
 
 /**
  * Sets a new password. A reset proves the person owns the address, so the e-mail counts as
- * verified, and every session is revoked (an attacker who knew the old password is signed out).
+ * verified, and every session is revoked (an attacker who knew the old password is signed out). If the
+ * address was never verified before, everything its creator set up is shut too (accountClaim.ts).
  */
 export async function setPasswordAndRevoke(userId: string, newPassword: string): Promise<{ email: string; name: string | null } | null> {
   const hash = await hashPassword(newPassword);
   const rows = await query<{ email: string; name: string | null }>(
-    "update socialapp.users set password_hash=$2, email_verified_at=coalesce(email_verified_at, now()) where id=$1 returning email, name",
+    // No "for update" on the first CTE: with the update in the same statement Postgres would then return no row.
+    `with unverified as (
+       select id from socialapp.users where id=$1 and email_verified_at is null
+     ), updated as (
+       update socialapp.users set password_hash=$2, email_verified_at=coalesce(email_verified_at, now()) where id=$1 returning email, name
+     ),${revokeStrangerAccessCtes("unverified")}
+     select email, name from updated`,
     [userId, hash],
   );
   if (!rows[0]) return null;

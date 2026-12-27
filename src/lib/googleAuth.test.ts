@@ -139,12 +139,13 @@ function usersDb(users: U[], opts: { missingColumn?: boolean } = {}) {
       },
     },
     {
-      match: /^update socialapp\.users set password_hash=null, email_verified_at=now\(\) where id=\$1 and email_verified_at is null returning id/,
+      match: /^with claimed as \( update socialapp\.users set password_hash=null, email_verified_at=now\(\) where id=\$1 and email_verified_at is null returning id \).*delete from socialapp\.sessions/,
       reply: (p) => {
         const u = users.find((x) => x.id === p[0] && !x.verified);
         if (!u) return [];
         u.password_hash = null;
         u.verified = true;
+        u.sessions = 0;
         return [{ id: u.id }];
       },
     },

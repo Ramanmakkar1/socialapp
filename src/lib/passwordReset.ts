@@ -18,7 +18,7 @@ export type ForgotDeps = {
 
 export type ForgotResult = { sent: true; email: string } | { error: string; email?: string };
 
-export const FORGOT_LIMITS = { perEmailIp: 3, perIp: 20, perEmailIpWindowMs: 15 * 60 * 1000, perIpWindowMs: 60 * 60 * 1000 };
+export const FORGOT_LIMITS = { perEmailIp: 3, perEmail: 6, perIp: 20, perEmailIpWindowMs: 15 * 60 * 1000, perIpWindowMs: 60 * 60 * 1000 };
 
 export function validEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254;
@@ -28,10 +28,15 @@ export function requestPasswordReset(rawEmail: string, ip: string, deps: ForgotD
   const email = normalizeEmail(rawEmail ?? "");
   if (!validEmail(email)) return { error: "Enter a valid email address." };
   const limit = deps.rateLimit ?? defaultRateLimit;
-  const perEmail = limit(`forgot:${ip}:${email}`, FORGOT_LIMITS.perEmailIp, FORGOT_LIMITS.perEmailIpWindowMs);
-  const perIp = limit(`forgot-ip:${ip}`, FORGOT_LIMITS.perIp, FORGOT_LIMITS.perIpWindowMs);
-  if (!perEmail.ok || !perIp.ok) {
-    return { error: tooManyMessage(Math.max(perEmail.ok ? 0 : perEmail.retryAfterMs, perIp.ok ? 0 : perIp.retryAfterMs)), email };
+  // The IP first: a blocked IP must not go on creating keys, which would push other limits out of memory.
+  const limits: [string, number, number][] = [
+    [`forgot-ip:${ip}`, FORGOT_LIMITS.perIp, FORGOT_LIMITS.perIpWindowMs],
+    [`forgot:${ip}:${email}`, FORGOT_LIMITS.perEmailIp, FORGOT_LIMITS.perEmailIpWindowMs],
+    [`forgot-acct:${email}`, FORGOT_LIMITS.perEmail, FORGOT_LIMITS.perIpWindowMs],
+  ];
+  for (const [key, max, windowMs] of limits) {
+    const r = limit(key, max, windowMs);
+    if (!r.ok) return { error: tooManyMessage(r.retryAfterMs), email };
   }
   deps.background(async () => {
     const user = await deps.findUser(email);

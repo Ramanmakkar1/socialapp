@@ -104,19 +104,19 @@ export async function loginAction(_prev: AuthState, formData: FormData): Promise
     return { error: "Wrong email or password." };
   }
   const ip = clientIp(await headers());
-  const perAccount = rateLimit(`login:${ip}:${normalizeEmail(email).slice(0, 254)}`, 10, 15 * 60 * 1000);
-  const perIp = rateLimit(`login-ip:${ip}`, 50, 15 * 60 * 1000);
-  if (!perAccount.ok || !perIp.ok) {
-    const wait = Math.max(perAccount.ok ? 0 : perAccount.retryAfterMs, perIp.ok ? 0 : perIp.retryAfterMs);
-    return { error: tooManyMessage(wait) };
+  const account = normalizeEmail(email).slice(0, 254);
+  // The IP first (a blocked IP creates no more keys). The last one counts an account from every IP together;
+  // it is loose so a stranger can hardly lock the owner out, who can also use Google or a password reset.
+  const limits: [string, number][] = [[`login-ip:${ip}`, 50], [`login:${ip}:${account}`, 10], [`login-acct:${account}`, 100]];
+  for (const [key, max] of limits) {
+    const r = rateLimit(key, max, 15 * 60 * 1000);
+    if (!r.ok) return { error: tooManyMessage(r.retryAfterMs) };
   }
   try {
     const user = (await reviewerLogin(email, password)) ?? (await verifyLogin(email, password));
-    if (user === "google_only") {
-      return { error: "This account uses Google sign-in. Press \"Continue with Google\" below." };
-    }
-    if (!user) {
-      return { error: "Wrong email or password." };
+    if (!user || user === "google_only") {
+      // One answer for both: never tell a stranger that the address has an account.
+      return { error: "Wrong email or password. If you signed up with Google, use \"Continue with Google\"." };
     }
     const userAgent = (await headers()).get("user-agent") ?? undefined;
     // Before startSession: the check looks for an existing session from this browser.

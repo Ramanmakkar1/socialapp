@@ -11,7 +11,8 @@ import { absoluteUrl, approvalDecidedEmail, approvalRequestedEmail, teamInviteEm
 import { addNotification } from "@/lib/notifications";
 import { hashToken, normalizeEmail } from "@/lib/password";
 import { planFeatureGatingEnabled } from "@/lib/planFeatures";
-import { planForUser, type PlanName } from "@/lib/planLimits";
+import { planForUser, scheduledPostLimitError, type PlanName } from "@/lib/planLimits";
+import { rateLimit, tooManyMessage } from "@/lib/rateLimit";
 import { roleAtLeast, workspaceLabel, type PublishMode, type WorkspaceContext } from "@/lib/workspace";
 
 export type TeamRole = "admin" | "member";
@@ -84,6 +85,15 @@ function sendInviteEmail(ctx: WorkspaceContext, email: string, role: TeamRole, m
   inBackground("team_invite", () => sendEmail({ to: email, subject: mail.subject, html: mail.html, text: mail.text, tag: "team_invite" }));
 }
 
+/** Invites are e-mails from Poskoo's own address: capped per sender and per recipient so nobody can spam with them. */
+function inviteEmailBlock(ctx: WorkspaceContext, email: string): string | null {
+  const hour = 60 * 60 * 1000;
+  const bySender = rateLimit(`invite:${ctx.user.id}`, 20, hour);
+  if (!bySender.ok) return tooManyMessage(bySender.retryAfterMs);
+  const byRecipient = rateLimit(`invite-to:${email}`, 5, 24 * hour);
+  return byRecipient.ok ? null : "This person has been invited several times today. Try again tomorrow.";
+}
+
 /** Owner/admin invites `email`. Returns the raw token (used only for the e-mail link). */
 export async function inviteMember(
   ctx: WorkspaceContext,
@@ -111,6 +121,8 @@ export async function inviteMember(
     [ctx.ownerId, email],
   );
   if (already.length) return { ok: false, error: "They're already on your team." };
+  const blocked = inviteEmailBlock(ctx, email);
+  if (blocked) return { ok: false, error: blocked };
   const token = randomBytes(24).toString("base64url");
   // One open invite per address: a new invite replaces the old one (and its link).
   await query("delete from socialapp.workspace_invites where owner_user_id=$1 and email=$2 and accepted_at is null", [ctx.ownerId, email]);
@@ -127,6 +139,10 @@ export async function inviteMember(
 export async function resendInvite(ctx: WorkspaceContext, inviteId: string): Promise<{ ok: true; token: string } | { ok: false; error: string }> {
   if (!roleAtLeast(ctx.role, "admin")) return { ok: false, error: "Only owners and admins can manage invites." };
   if (!UUID_RE.test(inviteId)) return { ok: false, error: "Invite not found." };
+  const [open] = await query<{ email: string }>("select email from socialapp.workspace_invites where id=$1 and owner_user_id=$2 and accepted_at is null", [inviteId, ctx.ownerId]);
+  if (!open) return { ok: false, error: "Invite not found." };
+  const blocked = inviteEmailBlock(ctx, open.email);
+  if (blocked) return { ok: false, error: blocked };
   const token = randomBytes(24).toString("base64url");
   const rows = await query<{ email: string; role: TeamRole; publish_mode: PublishMode }>(
     `update socialapp.workspace_invites set token_hash=$3, expires_at=now() + ($4 || ' days')::interval
@@ -214,6 +230,8 @@ export async function removeMember(ctx: WorkspaceContext, memberId: string): Pro
   const self = memberId === ctx.user.id;
   if (!self && !roleAtLeast(ctx.role, "admin")) return { ok: false, error: "Only owners and admins can remove people." };
   await query("delete from socialapp.workspace_members where owner_user_id=$1 and member_user_id=$2", [ctx.ownerId, memberId]);
+  // Invites they sent stop working too, or a removed admin could walk back in through one.
+  await query("delete from socialapp.workspace_invites where owner_user_id=$1 and invited_by_user_id=$2 and accepted_at is null", [ctx.ownerId, memberId]);
   // Their pending approval requests go back to drafts (the owner keeps the content).
   await query(
     "update socialapp.scheduled_posts set status='draft', approval_note='Requester left the team' where user_id=$1 and requested_by_user_id=$2 and status='pending_approval'",
@@ -328,25 +346,37 @@ export function notifyApprovalRequested(ctx: WorkspaceContext, postId: string): 
 /**
  * Owner/admin approves a pending post: it becomes 'scheduled' at its requested time (or `newTime`).
  * A requested time in the past (or under a minute away) needs a new time: error code "time_passed".
+ * `seen` is the updated_at of the version the reviewer looked at: a post edited since then is not approved.
  */
-export async function approvePost(ctx: WorkspaceContext, postId: string, newTime?: Date | null): Promise<TeamResult & { code?: "time_passed" }> {
+export async function approvePost(ctx: WorkspaceContext, postId: string, newTime?: Date | null, seen?: Date | null): Promise<TeamResult & { code?: "time_passed" }> {
   if (!roleAtLeast(ctx.role, "admin")) return { ok: false, error: "Only owners and admins can approve posts." };
   if (!UUID_RE.test(postId)) return { ok: false, error: "Post not found." };
   const client = await getPool().connect();
   try {
     await client.query("begin");
-    const locked = await client.query<{ scheduled_at: Date | null }>(
-      "select scheduled_at from socialapp.scheduled_posts where id=$1 and user_id=$2 and status='pending_approval' for update",
+    const locked = await client.query<{ scheduled_at: Date | null; updated_at: Date | null }>(
+      "select scheduled_at, updated_at from socialapp.scheduled_posts where id=$1 and user_id=$2 and status='pending_approval' for update",
       [postId, ctx.ownerId],
     );
     if (!locked.rows[0]) {
       await client.query("rollback");
       return { ok: false, error: "This post isn't waiting for approval any more." };
     }
+    const changed = locked.rows[0].updated_at;
+    if (seen && changed && new Date(changed).getTime() !== seen.getTime()) {
+      await client.query("rollback");
+      return { ok: false, error: "This post was changed after you opened it. Reload the page and check it again." };
+    }
     const when = newTime ?? (locked.rows[0].scheduled_at ? new Date(locked.rows[0].scheduled_at) : null);
     if (!when || Number.isNaN(when.getTime()) || when.getTime() < Date.now() + 60_000) {
       await client.query("rollback");
       return { ok: false, code: "time_passed", error: "The requested time has passed. Pick a new time to approve it." };
+    }
+    // Waiting posts do not count toward the monthly plan limit, so it is checked when one is scheduled.
+    const limitError = await scheduledPostLimitError(ctx.ownerId, when, postId);
+    if (limitError) {
+      await client.query("rollback");
+      return { ok: false, error: limitError };
     }
     await client.query(
       `update socialapp.scheduled_posts set status='scheduled', scheduled_at=$3, reviewed_by_user_id=$4, reviewed_at=now(), approval_note=null, updated_at=now()
