@@ -12,10 +12,11 @@ function formatBadge(igFormat: string | null, mediaCount: number): string {
 }
 
 // Flat rows inside the parent card: fixed time column, caption, badges (no nested grey boxes).
+// In a narrow card the time sits over the caption, so the caption keeps its room.
 const row =
-  "grid min-h-11 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-3 transition hover:bg-[var(--poskoo-paper)] sm:grid-cols-[11rem_minmax(0,1fr)_auto]";
+  "grid min-h-11 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-3 transition hover:bg-[var(--poskoo-paper)] @lg:grid-cols-[11rem_minmax(0,1fr)_auto]";
 const timePill =
-  "col-span-2 text-xs font-semibold tabular-nums text-[var(--poskoo-muted)] sm:col-span-1 sm:text-sm sm:text-[var(--poskoo-ink)]";
+  "col-span-2 text-xs font-semibold tabular-nums text-[var(--poskoo-muted)] @lg:col-span-1 @lg:text-sm @lg:text-[var(--poskoo-ink)]";
 const badge =
   "rounded-[var(--poskoo-radius-pill)] border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-2.5 py-0.5 text-xs font-semibold text-[var(--poskoo-ink)]";
 
@@ -42,7 +43,7 @@ export default function UpcomingPosts({ posts }: { posts: UpcomingPost[] }) {
   }, [posts]);
 
   return (
-    <div>
+    <div className="@container">
       <ul className="m-0 list-none divide-y divide-[var(--poskoo-line)] p-0">
         {posts.map((post) => (
           <li key={post.id}>

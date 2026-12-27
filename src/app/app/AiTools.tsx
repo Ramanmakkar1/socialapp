@@ -7,7 +7,7 @@ type Tool = { title: string; text: string; where: string; href: string; icon: ty
 
 /**
  * Dashboard "AI tools": one entry point for every AI feature (docs/FEATURE-MAP.md), shown whether or
- * not AI is switched on. Off: each card says so; admins get the link to paste the API key.
+ * not AI is switched on. Off: one card names what is coming; admins get the link to paste the API key.
  * `ready` = featureReadiness "ai" (env or stored key), `repliesReady` = "ai_replies" (also needs
  * the separate AI_REPLIES_ENABLED=1 switch).
  */
@@ -34,7 +34,16 @@ export default function AiTools({ ready, repliesReady, isAdmin }: { ready: boole
           <Link href={AI_SETTINGS_HREF} className={home.textLink}>AI settings <ArrowRight width={14} height={14} aria-hidden="true" /></Link>
         )}
       </div>
-      {!ready && <AiOffNote isAdmin={isAdmin}>The tools below start working as soon as it is.</AiOffNote>}
+      {!ready ? (
+        <div className={`${home.card} ${home.aiOff}`}>
+          <AiOffNote isAdmin={isAdmin}>These tools start working as soon as it is.</AiOffNote>
+          <ul className={home.aiChips}>
+            {tools.map((t) => (
+              <li key={t.title} className={home.aiChip}><t.icon width={14} height={14} aria-hidden="true" /> {t.title}</li>
+            ))}
+          </ul>
+        </div>
+      ) : (
       <ul className={home.aiGrid}>
         {tools.map((t) => (
           <li key={t.title} className={`${home.card} ${home.aiCard}`}>
@@ -53,6 +62,7 @@ export default function AiTools({ ready, repliesReady, isAdmin }: { ready: boole
           </li>
         ))}
       </ul>
+      )}
     </section>
   );
 }

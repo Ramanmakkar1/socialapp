@@ -8,7 +8,8 @@ import { TopThumb } from "./TopThumb";
 import { instrumentSans } from "@/lib/fonts";
 import { EMPTY_STATS, getDashboardStats, getRecentPosts, getUpcomingPosts, type RecentPost } from "@/lib/stats";
 import { isDbConfigured, query } from "@/lib/db";
-import { automationSummary, getAutomationRows, getSnapshot, EMPTY_SNAPSHOT, pctChange } from "@/lib/homeStats";
+import { automationSummary, getAutomationRows, getSnapshot, EMPTY_SNAPSHOT } from "@/lib/homeStats";
+import { tileChange } from "@/lib/homeChange";
 import { commentTotals } from "@/lib/inbox";
 import { homeStatusParts } from "@/lib/homeGreeting";
 import { InitialAvatar, LiveFollowers, ProfileAvatar, TodaysActionsFeed, type HomeIgAccount } from "./HomeInstagram";
@@ -137,7 +138,8 @@ async function postThumbs(ids: string[]): Promise<Map<string, string>> {
   if (!isDbConfigured() || ids.length === 0) return new Map();
   try {
     const rows = await query<{ id: string; thumb: string | null }>(
-      "select id, media->0->>'url' as thumb from socialapp.scheduled_posts where id = any($1::uuid[])",
+      // Uploads are removed after publishing (src/lib/mediaLifecycle.ts); `thumb` is what stays.
+      "select id, case when media->0->>'purged' = 'true' then media->0->>'thumb' else coalesce(media->0->>'thumb', media->0->>'url') end as thumb from socialapp.scheduled_posts where id = any($1::uuid[])",
       [ids],
     );
     return new Map(rows.filter((r) => r.thumb && /^https:\/\//.test(r.thumb)).map((r) => [r.id, r.thumb as string]));
@@ -146,24 +148,8 @@ async function postThumbs(ids: string[]): Promise<Map<string, string>> {
   }
 }
 
-function Change({ cur, prev }: { cur: number; prev: number | null }) {
-  if (prev === null) return null;
-  // Tiny bases give absurd swings (+3200%): below 5 in the previous period, show "new" instead.
-  if (prev < 5 && cur > prev) {
-    return <span className={`${home.delta} ${home.deltaUp}`} title={`Up from ${prev}`}>↑ new</span>;
-  }
-  const raw = pctChange(cur, prev);
-  if (raw === null) return null;
-  const p = Math.max(-100, Math.min(999, raw));
-  return (
-    <span className={`${home.delta} ${p > 0 ? home.deltaUp : p < 0 ? home.deltaDown : ""}`}>
-      {p > 0 ? "+" : ""}{p}{raw > 999 ? "+" : ""}%
-    </span>
-  );
-}
-
 function engagementOf(post: RecentPost): number {
-  return (post.insights?.likes ?? 0) + (post.insights?.comments ?? 0) + (post.insights?.saved ?? 0) + post.dmsSent + post.linkClicks + post.leads;
+  return post.likes + post.comments + post.shares + post.dmsSent + post.linkClicks + post.leads;
 }
 
 function shortCaption(caption: string, max = 70): string {
@@ -201,10 +187,10 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
   const status = homeStatusParts({ scheduledThisWeek: nextWeek, liveAutomations: activeCount, commentsWaiting: unanswered });
 
   const tiles: { label: string; icon: typeof Send; value: number | null; prev: number | null; note?: string; live?: boolean }[] = [
-    { label: "DMs sent", icon: Send, value: snapshot.dmsSent, prev: snapshot.dmsSentPrev, note: `Queue: ${snapshot.dmQueue.toLocaleString("en-US")}` },
+    { label: "DMs sent", icon: Send, value: snapshot.dmsSent, prev: snapshot.dmsSentPrev, note: snapshot.dmQueue > 0 ? `${snapshot.dmQueue.toLocaleString("en-US")} waiting to send` : undefined },
     { label: "Link clicks", icon: Link2, value: snapshot.linkClicks, prev: snapshot.linkClicksPrev },
-    { label: "Leads collected", icon: UserPlus, value: snapshot.leads, prev: snapshot.leadsPrev },
-    { label: "Total followers", icon: Users, value: followers.now, prev: followers.prev, live: true, note: followers.now == null && !account ? "Not tracked yet" : undefined },
+    { label: "Leads", icon: UserPlus, value: snapshot.leads, prev: snapshot.leadsPrev },
+    { label: "Followers", icon: Users, value: followers.now, prev: followers.prev, live: true, note: followers.now == null && !account ? "Not tracked yet" : undefined },
   ];
 
   const top = recentPosts
@@ -227,6 +213,7 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
       {denied && <p role="alert" className={`${ui.notice} ${ui.noticeWarn}`}>Only the owner and admins of this workspace can open that page. Ask one of them if you need a change there.</p>}
       <header className={home.band}>
         <div className={home.bandMain}>
+          <div className={home.bandTop}>
           <div className={home.bandWho}>
             <Suspense fallback={<InitialAvatar handle={handle} />}>
               <ProfileAvatar account={account} handle={handle} />
@@ -238,30 +225,6 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
               <p className={home.welcomeSub}>Here&apos;s where things stand today.</p>
             </div>
           </div>
-          {/* The same three facts as before, as cards you can click instead of one long sentence. */}
-          <ul className={home.bandStats} aria-label={status.join(". ")}>
-            <li>
-              <Link href="/app/publish" className={home.bandStat}>
-                <span className={home.bandStatIcon} aria-hidden="true"><CalendarDays width={16} height={16} /></span>
-                <span className={home.bandStatNum}>{nextWeek.toLocaleString("en-US")}</span>
-                <span className={home.bandStatLabel}>{nextWeek === 1 ? "post" : "posts"} scheduled <br />next 7 days</span>
-              </Link>
-            </li>
-            <li>
-              <Link href="/app/auto-dm" className={home.bandStat}>
-                <span className={`${home.bandStatIcon} ${home.bandStatLime}`} aria-hidden="true"><MessageCircleHeart width={16} height={16} /></span>
-                <span className={home.bandStatNum}>{activeCount.toLocaleString("en-US")}</span>
-                <span className={home.bandStatLabel}>{activeCount === 1 ? "Auto-DM" : "Auto-DMs"} live <br />right now</span>
-              </Link>
-            </li>
-            <li>
-              <Link href="/app/inbox?filter=unanswered" className={home.bandStat}>
-                <span className={`${home.bandStatIcon} ${home.bandStatCoral}`} aria-hidden="true"><Inbox width={16} height={16} /></span>
-                <span className={home.bandStatNum}>{unanswered.toLocaleString("en-US")}</span>
-                <span className={home.bandStatLabel}>{unanswered === 1 ? "comment" : "comments"} waiting <br />for a reply</span>
-              </Link>
-            </li>
-          </ul>
           <div className={home.actions}>
             <BtnLink href="/app/publish?compose=1" size="sm">
               <Plus width={16} height={16} aria-hidden="true" /> New post
@@ -276,6 +239,31 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
               )}
             </BtnLink>
           </div>
+          </div>
+          {/* The same three facts as before, as cards you can click instead of one long sentence. */}
+          <ul className={home.bandStats} aria-label={status.join(". ")}>
+            <li>
+              <Link href="/app/publish" className={home.bandStat}>
+                <span className={home.bandStatIcon} aria-hidden="true"><CalendarDays width={16} height={16} /></span>
+                <span className={home.bandStatNum}>{nextWeek.toLocaleString("en-US")}</span>
+                <span className={home.bandStatLabel}>{nextWeek === 1 ? "post" : "posts"} scheduled next 7 days</span>
+              </Link>
+            </li>
+            <li>
+              <Link href="/app/auto-dm" className={home.bandStat}>
+                <span className={`${home.bandStatIcon} ${home.bandStatLime}`} aria-hidden="true"><MessageCircleHeart width={16} height={16} /></span>
+                <span className={home.bandStatNum}>{activeCount.toLocaleString("en-US")}</span>
+                <span className={home.bandStatLabel}>{activeCount === 1 ? "Auto-DM" : "Auto-DMs"} live right now</span>
+              </Link>
+            </li>
+            <li>
+              <Link href="/app/inbox?filter=unanswered" className={home.bandStat}>
+                <span className={`${home.bandStatIcon} ${home.bandStatCoral}`} aria-hidden="true"><Inbox width={16} height={16} /></span>
+                <span className={home.bandStatNum}>{unanswered.toLocaleString("en-US")}</span>
+                <span className={home.bandStatLabel}>{unanswered === 1 ? "comment" : "comments"} waiting for a reply</span>
+              </Link>
+            </li>
+          </ul>
         </div>
         <Image src="/illustrations/app/home-hero.webp" alt="" width={1496} height={1024} priority className={home.bandArt} />
       </header>
@@ -302,7 +290,9 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
           <Link href="/app/insights?range=7" className={home.textLink}>Open analytics <ArrowRight width={14} height={14} aria-hidden="true" /></Link>
         </div>
         <div className={home.snap}>
-          {tiles.map((t) => (
+          {tiles.map((t) => {
+            const change = tileChange(t.value, t.prev);
+            return (
             <div key={t.label} className={home.stat}>
               <div className={home.statLabel}>
                 <span className={home.statIcon} aria-hidden="true"><t.icon width={15} height={15} /></span>
@@ -318,40 +308,27 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
                     n(t.value)
                   )}
                 </span>
-                {t.value != null && <Change cur={t.value} prev={t.prev} />}
+                {change.badge && (
+                  <span className={`${home.delta} ${change.tone === "up" ? home.deltaUp : change.tone === "down" ? home.deltaDown : ""}`}>{change.badge}</span>
+                )}
               </div>
               <div className={home.statFoot}>
-                {t.prev !== null && t.value != null && pctChange(t.value, t.prev) !== null && <span>vs previous 7 days</span>}
+                {change.foot && <span>{change.foot}</span>}
                 {t.note && <span>{t.note}</span>}
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
-      </section>
-
-      <section className={home.section} aria-labelledby="todays-actions">
-        <div className={home.sectionHead}>
-          <div>
-            <h2 id="todays-actions" className={home.sectionTitle}>Today&apos;s actions</h2>
-            <p className={home.sectionSub}>Your latest posts and reels, and whether an Auto-DM answers their comments.</p>
-          </div>
-          <div className={home.headLinks}>
-            <Link href="/app/inbox?filter=unanswered" className={home.pillLink}>
-              <Inbox width={14} height={14} aria-hidden="true" />
-              {unanswered.toLocaleString("en-US")} unanswered {unanswered === 1 ? "comment" : "comments"}
-            </Link>
-            {account && <RefreshInstagramButton className={home.textLink} />}
-          </div>
-        </div>
-        <Suspense fallback={<CardRowSkeleton count={4} h={360} />}>
-          <TodaysActionsFeed account={account} scopes={scopes} hasAnyAccount={stats.hasAccount || dbHandle !== null} fallbackHandle={handle} />
-        </Suspense>
       </section>
 
       <div className={home.split}>
         <section className={home.section} aria-labelledby="up-next">
           <div className={home.sectionHead}>
-            <h2 id="up-next" className={home.sectionTitle}>Up next</h2>
+            <div>
+              <h2 id="up-next" className={home.sectionTitle}>Up next</h2>
+              <p className={home.sectionSub}>Your next scheduled posts</p>
+            </div>
             <Link href="/app/publish" className={home.textLink}>View calendar <ArrowRight width={14} height={14} aria-hidden="true" /></Link>
           </div>
           <div className={home.card}>
@@ -373,12 +350,12 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
           <div className={home.sectionHead}>
             <div>
               <h2 id="top-performers" className={home.sectionTitle}>Top performers</h2>
-              <p className={home.sectionSub}>Last 30 days, by likes, comments, saves, DMs, clicks and leads</p>
+              <p className={home.sectionSub}>Last 30 days, all networks</p>
             </div>
           </div>
           <div className={home.card}>
             {top.length === 0 ? (
-              <p className={home.empty}>Published posts with engagement will be ranked here.</p>
+              <p className={home.empty}>Posts that get likes, comments, shares or clicks will be ranked here.</p>
             ) : (
               <ol className={home.topList}>
                 {top.map(({ post, engagement }, i) => {
@@ -390,8 +367,8 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
                       <div className={home.topText}>
                         <p className={home.topCaption}>{shortCaption(post.caption)}</p>
                         <p className={home.topMeta}>
-                          <span><Heart width={12} height={12} aria-hidden="true" /> {n(post.insights?.likes)}</span>
-                          <span><MessageCircle width={12} height={12} aria-hidden="true" /> {n(post.insights?.comments)}</span>
+                          <span><Heart width={12} height={12} aria-hidden="true" /> {n(post.likes)}</span>
+                          <span><MessageCircle width={12} height={12} aria-hidden="true" /> {n(post.comments)}</span>
                           <span><Send width={12} height={12} aria-hidden="true" /> {post.dmsSent}</span>
                           <span><Link2 width={12} height={12} aria-hidden="true" /> {post.linkClicks}</span>
                         </p>
@@ -409,14 +386,35 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
       <section className={home.section} aria-labelledby="active-automations">
         <div className={home.sectionHead}>
           <div>
-            <h2 id="active-automations" className={home.sectionTitle}>Active Auto-DMs <span className={home.countBadge} aria-label={`${activeCount} active`}>{activeCount}</span></h2>
-            <p className={home.sectionSub}>Running 24/7 to turn comments into DMs and contacts</p>
+            <h2 id="active-automations" className={home.sectionTitle}>Your Auto-DMs <span className={home.countBadge}>{activeCount} live</span></h2>
+            <p className={home.sectionSub}>{activeCount > 0 ? "Running 24/7 to turn comments into DMs and contacts" : "None are live right now. Resume one, or create a new one."}</p>
           </div>
           <Link href="/app/auto-dm" className={home.textLink}>View all <ArrowRight width={14} height={14} aria-hidden="true" /></Link>
         </div>
         <ActiveAutomations
           rows={automations.map((a) => ({ id: a.id, name: a.name, status: a.status, summary: automationSummary(a), dmsSent: a.dmsSent, clicks: a.clicks, uniqueClicks: a.uniqueClicks, triggers: a.triggers ?? [] }))}
         />
+      </section>
+
+      <section className={home.section} aria-labelledby="todays-actions">
+        <div className={home.sectionHead}>
+          <div>
+            <h2 id="todays-actions" className={home.sectionTitle}>Latest on Instagram</h2>
+            <p className={home.sectionSub}>Your latest posts and reels, and whether an Auto-DM answers their comments.</p>
+          </div>
+          <div className={home.headLinks}>
+            {unanswered > 0 && (
+              <Link href="/app/inbox?filter=unanswered" className={home.pillLink}>
+                <Inbox width={14} height={14} aria-hidden="true" />
+                {unanswered.toLocaleString("en-US")} unanswered {unanswered === 1 ? "comment" : "comments"}
+              </Link>
+            )}
+            {account && <RefreshInstagramButton className={home.textLink} />}
+          </div>
+        </div>
+        <Suspense fallback={<CardRowSkeleton count={4} h={360} />}>
+          <TodaysActionsFeed account={account} scopes={scopes} hasAnyAccount={stats.hasAccount || dbHandle !== null} fallbackHandle={handle} />
+        </Suspense>
       </section>
 
       <AiTools ready={aiReady} repliesReady={aiRepliesReady} isAdmin={isAdmin(ctx?.user ?? null)} />

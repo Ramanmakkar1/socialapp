@@ -1,10 +1,9 @@
-import { CardRowSkeleton, KpiSkeleton, SkeletonPage, TableSkeleton, Bone } from "./Skeleton";
+import { KpiSkeleton, SkeletonPage, TableSkeleton, Bone } from "./Skeleton";
 
 export default function Loading() {
   return (
     <SkeletonPage label="Loading home">
-      <Bone w={260} h={30} />
-      <CardRowSkeleton />
+      <Bone h={190} r={24} />
       <KpiSkeleton />
       <TableSkeleton rows={4} />
     </SkeletonPage>

@@ -64,6 +64,11 @@ export type RecentPost = {
   linkClicks: number;
   leads: number;
   insights: MediaInsights | null;
+  /** Added up over every network the post went to (`insights` above is Instagram only). */
+  likes: number;
+  comments: number;
+  /** Shares, reposts and saves. */
+  shares: number;
 };
 
 export async function getRecentPosts(userId: string): Promise<RecentPost[]> {
@@ -99,8 +104,17 @@ export async function getRecentPosts(userId: string): Promise<RecentPost[]> {
             and ct.created_at >= rp.published_ts), 0) as "leads",
         (select t2.insights from socialapp.post_targets t2
           where t2.post_id = rp.id and t2.platform = 'instagram' and t2.status = 'published'
-          limit 1) as insights
+          limit 1) as insights,
+        coalesce(tot.likes, 0) as likes, coalesce(tot.comments, 0) as comments, coalesce(tot.shares, 0) as shares
       from rp
+      left join lateral (
+        select sum(e.value::numeric) filter (where e.key = 'likes')::int as likes,
+          sum(e.value::numeric) filter (where e.key = 'comments')::int as comments,
+          sum(e.value::numeric) filter (where e.key in ('shares','saves','saved'))::int as shares
+        from socialapp.post_targets t3,
+          jsonb_each_text(case when jsonb_typeof(to_jsonb(t3.insights)) = 'object' then to_jsonb(t3.insights) else '{}'::jsonb end) e
+        where t3.post_id = rp.id and t3.status = 'published' and e.value ~ '^[0-9]{1,9}$'
+      ) tot on true
       order by rp.published_ts desc
       limit 20`,
       [userId]

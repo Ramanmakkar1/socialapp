@@ -14,6 +14,16 @@ export function TopThumb({ src, className }: { src: string | null | undefined; c
       </span>
     );
   }
-  // eslint-disable-next-line @next/next/no-img-element -- user media from arbitrary hosts
-  return <img src={src} alt="" className={className} loading="lazy" onError={() => setFailed(true)} />;
+  // The ref catches a picture that already failed before React took over the page (onError never fires then).
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- user media from arbitrary hosts
+    <img
+      ref={(el) => { if (el?.complete && el.naturalWidth === 0) setFailed(true); }}
+      src={src}
+      alt=""
+      className={className}
+      loading="lazy"
+      onError={() => setFailed(true)}
+    />
+  );
 }
