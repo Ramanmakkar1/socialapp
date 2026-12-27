@@ -5,6 +5,7 @@ import { safeFetch } from "@/lib/netGuard";
 import {
   NetworkAuthError,
   downloadMedia,
+  readCapped,
   obj,
   readBody,
   redact,
@@ -212,7 +213,7 @@ export async function linkCard(url: string, fetchImpl: Fetch): Promise<{ uri: st
   try {
     const res = await fetchImpl(url, { signal: AbortSignal.timeout(5_000), headers: { Accept: "text/html" }, cache: "no-store" });
     if (res.ok && (res.headers.get("content-type") ?? "").includes("html")) {
-      const html = (await res.text()).slice(0, 200_000);
+      const html = (await readCapped(res, 200_000, { truncate: true, idleMs: 5_000 }))?.toString("utf8") ?? "";
       title = metaContent(html, "og:title") || decodeEntities(html.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1] ?? "").trim();
       description = metaContent(html, "og:description") || metaContent(html, "description");
     }

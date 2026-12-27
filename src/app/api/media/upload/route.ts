@@ -16,6 +16,8 @@ import { asOwnerUser, getWorkspaceContext } from "@/lib/workspace";
 
 export const runtime = "nodejs";
 
+const MULTIPART_MAX_BYTES = 100 * 1024 * 1024;
+
 /**
  * Upload one image or video. Two request shapes:
  * - raw body (preferred, streamed straight to disk): Content-Type image/jpeg|png or video/mp4|quicktime,
@@ -66,6 +68,10 @@ export async function POST(request: Request) {
     }
     body = request.body;
   } else {
+    // formData() holds the whole body in memory; bigger files use the raw form, which streams to disk.
+    const declared = Number(request.headers.get("content-length") ?? NaN);
+    if (!Number.isFinite(declared)) return Response.json({ error: "Could not read the upload." }, { status: 411 });
+    if (declared > MULTIPART_MAX_BYTES) return Response.json({ error: "This file is too large to upload this way." }, { status: 413 });
     let form: FormData;
     try {
       form = await request.formData();

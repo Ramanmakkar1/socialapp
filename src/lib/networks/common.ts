@@ -103,9 +103,49 @@ export function redact(message: string, ...secrets: (string | undefined | null)[
   return safe.slice(0, 500);
 }
 
+/** Longest wait for the next piece of a body before the read is given up. */
+const BODY_IDLE_TIMEOUT_MS = 60_000;
+
+/**
+ * Read a response body, never holding more than maxBytes (a compressed or endless body has no usable
+ * Content-Length). Over the cap: null, or with `truncate` the first maxBytes. Throws when the body stalls.
+ */
+export async function readCapped(res: Response, maxBytes: number, opts: { truncate?: boolean; idleMs?: number } = {}): Promise<Buffer | null> {
+  if (!res.body) return Buffer.alloc(0);
+  const reader = res.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const stalled = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error("the server stopped sending data")), opts.idleMs ?? BODY_IDLE_TIMEOUT_MS);
+    });
+    let part: Awaited<ReturnType<typeof reader.read>>;
+    try {
+      part = await Promise.race([reader.read(), stalled]);
+    } catch (err) {
+      reader.cancel().catch(() => undefined);
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
+    if (part.done) break;
+    chunks.push(part.value);
+    total += part.value.byteLength;
+    if (total > maxBytes) {
+      reader.cancel().catch(() => undefined);
+      return opts.truncate ? Buffer.concat(chunks).subarray(0, maxBytes) : null;
+    }
+  }
+  return Buffer.concat(chunks);
+}
+
+/** API replies are small; the cap only stops a hostile self-hosted server from filling the memory. */
+const MAX_REPLY_BYTES = 10 * 1024 * 1024;
+
 /** Parse a response body as JSON; returns the raw text when it is not JSON. */
 export async function readBody(res: Response): Promise<unknown> {
-  const text = await res.text().catch(() => "");
+  const text = await readCapped(res, MAX_REPLY_BYTES).then((b) => b?.toString("utf8") ?? "", () => "");
   if (text === "") return {};
   try {
     return JSON.parse(text);
@@ -217,10 +257,18 @@ export async function downloadMedia(
   }
   if (!res.ok) return { ok: false, error: `Could not download the media file (HTTP ${res.status})` };
   const declared = Number(res.headers.get("content-length") ?? "0");
-  if (declared > maxBytes) return { ok: false, error: "The media file is too large for this network." };
-  const bytes = Buffer.from(await res.arrayBuffer());
+  if (declared > maxBytes) {
+    await res.body?.cancel().catch(() => undefined);
+    return { ok: false, error: "The media file is too large for this network." };
+  }
+  let bytes: Buffer | null;
+  try {
+    bytes = await readCapped(res, maxBytes);
+  } catch (err) {
+    return { ok: false, error: `Could not download the media file: ${err instanceof Error ? err.message : String(err)}` };
+  }
+  if (!bytes) return { ok: false, error: "The media file is too large for this network." };
   if (bytes.length === 0) return { ok: false, error: "The media file is empty." };
-  if (bytes.length > maxBytes) return { ok: false, error: "The media file is too large for this network." };
   const contentType = (res.headers.get("content-type") ?? "").split(";")[0].trim() || guessMime(url);
   return { ok: true, bytes, contentType };
 }

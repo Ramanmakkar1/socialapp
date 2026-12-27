@@ -5,6 +5,7 @@
 //   posts:     mybusiness.googleapis.com/v4/{account}/{location}/localPosts (v4: still the only localPosts API)
 // Uses GBP_CLIENT_ID / GBP_CLIENT_SECRET when set, otherwise the Sign-in-with-Google client
 // (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET) with the extra scope and redirect URI added to it.
+import { safeFetch } from "@/lib/netGuard";
 import { BRAND } from "@/lib/brand";
 import {
   NetworkAuthError,
@@ -225,7 +226,8 @@ async function photoProblem(url: string, fetchImpl: Fetch): Promise<string | nul
   const mime = guessMime(url);
   if (mime !== "image/jpeg" && mime !== "image/png") return "Google Business Profile photos must be JPG or PNG.";
   try {
-    const res = await fetchImpl(url, { method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(10_000) });
+    // The photo link can come from the user: never ask an internal address.
+    const res = await (fetchImpl === globalThis.fetch ? safeFetch : fetchImpl)(url, { method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(10_000) });
     if (!res.ok) return `Google could not fetch the photo (HTTP ${res.status}).`;
     const size = Number(res.headers.get("content-length") ?? "0");
     if (size > 0 && size < 10 * 1024) return "Google Business Profile photos must be at least 10 KB.";

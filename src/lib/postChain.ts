@@ -283,7 +283,8 @@ export async function publishDueFollowups(limit = 20, deps: FollowupDeps = {}): 
             media: mediaItems(row.media) as MediaItem[],
             options: obj(row.net_options),
             idempotencyKey: `${row.target_id}:${row.idx}`,
-            fetchImpl,
+            // Only an injected (test) fetch is passed on: adapters default to safeFetch for user-supplied hosts.
+            ...(deps.fetchImpl ? { fetchImpl: deps.fetchImpl } : {}),
             ...(deps.sleep ? { sleep: deps.sleep } : {}),
             reply: ref,
           };

@@ -189,15 +189,22 @@ export async function getPublicBioPage(handle: string): Promise<BioPage | null> 
   }
 }
 
+/** Networks whose posts anyone can see. Posts sent only elsewhere (Slack, groups, newsletters, ...) stay off the public page. */
+const PUBLIC_NETWORKS = ["instagram", "facebook", "threads", "youtube", "tiktok", "x", "bluesky", "mastodon", "linkedin", "pinterest", "tumblr", "dribbble", "pixelfed", "misskey"];
+
 export type BioPost = { id: string; caption: string; imageUrl: string | null };
 
 export async function getLatestPosts(userId: string, limit = 6): Promise<BioPost[]> {
   const rows = await query<{ id: string; caption: string; media: unknown }>(
     `select id, caption, media from socialapp.scheduled_posts
      where user_id=$1 and status='published'
+       and exists (select 1 from socialapp.post_targets t
+         where t.post_id = scheduled_posts.id and t.status='published' and t.platform = any($3::text[])
+           and (t.platform <> 'youtube' or coalesce(t.yt_metadata->>'privacy', 'public') = 'public')
+           and (t.platform <> 'tiktok' or t.net_options->>'privacyLevel' = 'PUBLIC_TO_EVERYONE'))
      order by coalesce(scheduled_at, updated_at) desc
      limit $2`,
-    [userId, Math.min(Math.max(limit, 1), 12)],
+    [userId, Math.min(Math.max(limit, 1), 12), PUBLIC_NETWORKS],
   );
   return rows.map((row) => {
     let imageUrl: string | null = null;

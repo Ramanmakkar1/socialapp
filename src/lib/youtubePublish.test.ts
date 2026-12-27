@@ -4,6 +4,9 @@ import { encryptToken } from "./crypto.ts";
 import { createFakePool, installFakePool, type FakeHandler } from "../test-utils/fakePool.ts";
 import { parseYtMetadata } from "./publisher.ts";
 
+// The video link never goes through the global fetch (it could be an internal address), so the fake is passed in.
+const SEAM = { fetchImpl: ((input: RequestInfo | URL, init?: RequestInit) => globalThis.fetch(input, init)) as typeof fetch };
+
 process.env.TOKEN_ENCRYPTION_KEY ||= Buffer.alloc(32, 3).toString("base64");
 
 type Post = { id: string; user_id: string; status: string; scheduled_at: number; updated_at: number; media: unknown };
@@ -207,7 +210,7 @@ test("youtube: a due target with a connected channel uploads and records the wat
   globalThis.fetch = yt.fetch;
   try {
     const { publishDuePosts } = await import("./publisher.ts");
-    const result = await publishDuePosts();
+    const result = await publishDuePosts(20, SEAM);
     assert.equal(result.published, 1);
     assert.equal(result.failed, 0);
     assert.equal(targets[0].status, "published");
@@ -238,7 +241,7 @@ test("youtube: an expired session is discarded and a fresh session is created (n
   globalThis.fetch = yt.fetch;
   try {
     const { publishDuePosts } = await import("./publisher.ts");
-    const result = await publishDuePosts();
+    const result = await publishDuePosts(20, SEAM);
     assert.equal(result.published, 1);
     assert.equal(targets[0].status, "published");
     assert.equal(targets[0].external_post_id, "https://www.youtube.com/watch?v=video456");
@@ -258,7 +261,7 @@ test("youtube: a due target with no connected channel fails cleanly with a clear
   const restore = installFakePool(pool);
   try {
     const { publishDuePosts } = await import("./publisher.ts");
-    const result = await publishDuePosts();
+    const result = await publishDuePosts(20, SEAM);
     assert.equal(result.failed, 1);
     assert.equal(result.published, 0);
     assert.equal(targets[0].status, "failed");
@@ -278,7 +281,7 @@ test("youtube: a dead refresh token marks the channel disconnected and fails the
   globalThis.fetch = yt.fetch;
   try {
     const { publishDuePosts } = await import("./publisher.ts");
-    const result = await publishDuePosts();
+    const result = await publishDuePosts(20, SEAM);
     assert.equal(result.failed, 1);
     assert.equal(channels[0].status, "disconnected");
     assert.equal(targets[0].status, "failed");
@@ -300,7 +303,7 @@ test("youtube: a temporary token-endpoint failure keeps the channel and its refr
   globalThis.fetch = yt.fetch;
   try {
     const { publishDuePosts } = await import("./publisher.ts");
-    const result = await publishDuePosts();
+    const result = await publishDuePosts(20, SEAM);
     assert.equal(result.failed, 1);
     assert.equal(channels[0].status, "active");
     assert.equal(channels[0].refresh_token_enc, savedToken);
@@ -332,7 +335,7 @@ test("youtube: a 403 quotaExceeded keeps the channel connected (post stays queue
   globalThis.fetch = yt.fetch;
   try {
     const { publishDuePosts } = await import("./publisher.ts");
-    const result = await publishDuePosts();
+    const result = await publishDuePosts(20, SEAM);
     assert.equal(result.failed, 1);
     assert.equal(channels[0].status, "active");
     // A quota error keeps the post queued: retried automatically after a backoff.
@@ -363,7 +366,7 @@ test("youtube: a 403 with an auth reason disconnects the channel", async () => {
   globalThis.fetch = yt.fetch;
   try {
     const { publishDuePosts } = await import("./publisher.ts");
-    const result = await publishDuePosts();
+    const result = await publishDuePosts(20, SEAM);
     assert.equal(result.failed, 1);
     assert.equal(channels[0].status, "disconnected");
     assert.equal(targets[0].status, "failed");
@@ -380,7 +383,7 @@ test("youtube: a due target without a video link fails with a clear message", as
   const restore = installFakePool(pool);
   try {
     const { publishDuePosts } = await import("./publisher.ts");
-    const result = await publishDuePosts();
+    const result = await publishDuePosts(20, SEAM);
     assert.equal(result.failed, 1);
     assert.equal(result.published, 0);
     assert.equal(targets[0].status, "failed");
@@ -402,7 +405,7 @@ test("youtube: the Shorts hint appends #Short to the description sent to YouTube
   globalThis.fetch = yt.fetch;
   try {
     const { publishDuePosts } = await import("./publisher.ts");
-    await publishDuePosts();
+    await publishDuePosts(20, SEAM);
     const body = yt.getStartBodies()[0];
     assert.ok(body, "a session-start body was sent");
     assert.match(body, /#Short/);
@@ -439,7 +442,7 @@ for (const [answer, expected] of [[true, true], [false, false], [undefined, unde
     globalThis.fetch = yt.fetch;
     try {
       const { publishDuePosts } = await import("./publisher.ts");
-      await publishDuePosts();
+      await publishDuePosts(20, SEAM);
       const body = JSON.parse(yt.getStartBodies()[0] ?? "{}") as { status?: { selfDeclaredMadeForKids?: boolean } };
       assert.equal(body.status?.selfDeclaredMadeForKids, expected);
     } finally {

@@ -6,7 +6,7 @@ import { graphBaseFor } from "@/lib/graphHost";
 import { canPublishToFacebook, publishToFacebookPage } from "@/lib/facebookPublish";
 import { RECONNECT_MESSAGE, publishToThreads } from "@/lib/threadsPublish";
 import { YouTubeAuthError, refreshYouTubeToken } from "@/lib/youtubeAuth";
-import { isNetworkId } from "@/lib/networks/common";
+import { downloadMedia, isNetworkId } from "@/lib/networks/common";
 import { publishNetworkTargets, type ClaimedNetworkRow, type NetworkPublishDeps } from "@/lib/networks/publish";
 import { NETWORKS } from "@/lib/networks/registry";
 import { publishDueFollowups } from "@/lib/postChain";
@@ -19,7 +19,6 @@ import { gaveUpNote, nextRetryDelayMs } from "@/lib/publishRetry";
 import { notifyPostTarget } from "@/lib/webhookDelivery";
 
 const PUBLISH_TIMEOUT_MS = 20_000;
-const YT_VIDEO_FETCH_TIMEOUT_MS = 5 * 60_000;
 const YT_UPLOAD_TIMEOUT_MS = 10 * 60_000;
 
 type ClaimedRow = {
@@ -722,29 +721,10 @@ export async function publishToYouTube(opts: {
     return { ok: false, error: "Could not reach YouTube to refresh access. Press Retry in a few minutes." };
   }
 
-  let bytes: Buffer;
-  try {
-    // The timeout covers the connection/headers only; reading the body is unbounded so large
-    // videos can download at any speed (a whole-fetch timeout would kill big uploads).
-    const connect = new AbortController();
-    const connectTimer = setTimeout(() => connect.abort(), YT_VIDEO_FETCH_TIMEOUT_MS);
-    let videoRes: Response;
-    try {
-      videoRes = await fetchImpl(opts.videoUrl, { signal: connect.signal });
-    } finally {
-      clearTimeout(connectTimer);
-    }
-    if (!videoRes.ok) {
-      return { ok: false, error: `Could not download the video (HTTP ${videoRes.status})` };
-    }
-    bytes = Buffer.from(await videoRes.arrayBuffer());
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    return { ok: false, error: `Could not download the video: ${message}` };
-  }
-  if (bytes.length === 0) {
-    return { ok: false, error: "The video file is empty" };
-  }
+  // The link can come from the user: downloadMedia refuses internal addresses and oversized files.
+  const video = await downloadMedia(opts.videoUrl, fetchImpl);
+  if (!video.ok) return { ok: false, error: video.error.replace("the media file", "the video").replace("The media file", "The video file") };
+  const bytes = video.bytes;
 
   const resource = ytResource(opts.meta);
   let lastError: string | undefined;
@@ -1326,7 +1306,7 @@ export async function publishDuePosts(limit = 20, opts: PublishSeam = {}): Promi
 
   // Thread parts / follow-up comments whose main post is live and whose delay has passed.
   try {
-    const chain = await publishDueFollowups(limit, { fetchImpl, ...(opts.sleep ? { sleep: opts.sleep } : {}), ...(opts.publish ? { publish: opts.publish } : {}) });
+    const chain = await publishDueFollowups(limit, { ...(opts.fetchImpl ? { fetchImpl: opts.fetchImpl } : {}), ...(opts.sleep ? { sleep: opts.sleep } : {}), ...(opts.publish ? { publish: opts.publish } : {}) });
     if (chain.published || chain.failed) result.followups = { published: chain.published, failed: chain.failed };
   } catch (err) {
     console.error("publisher: follow-ups failed", err instanceof Error ? err.message : err);
