@@ -3,7 +3,7 @@
 import type { KeyboardEvent, MouseEvent } from "react";
 import { AlertCircle, Bell, CheckCircle2, Clock3, Loader2, PencilLine, Play } from "lucide-react";
 import { isReminderNetwork } from "@/lib/networks/reminder";
-import { PLATFORM_ICON, STATUS_LABEL, formatDayTime, formatTime, isMovable, type CalendarPost } from "./calendarUtils";
+import { PLATFORM_ICON, PLATFORM_LABEL, STATUS_LABEL, formatDayTime, formatTime, isMovable, type CalendarPost } from "./calendarUtils";
 import styles from "./calendar.module.css";
 
 const STATUS_ICON: Record<string, typeof Clock3> = { scheduled: Clock3, draft: PencilLine, published: CheckCircle2, failed: AlertCircle, publishing: Loader2 };
@@ -29,7 +29,7 @@ export default function PostCard({ post, tz, compact = false, row = false, onOpe
   const StatusIcon = waiting ? Bell : (STATUS_ICON[post.status] ?? Clock3);
   const time = post.scheduled_at ? (row ? formatDayTime(post.scheduled_at, tz) : formatTime(post.scheduled_at, tz)) : "No time set";
   const statusLabel = waiting ? "Reminder sent: waiting for you to post" : (STATUS_LABEL[post.status] ?? post.status);
-  const label = `${waiting ? "Reminder sent, waiting for you to post" : `${statusLabel} post`}${post.scheduled_at ? ` at ${time}` : ""} on ${platforms.join(", ")}: ${post.caption.slice(0, 80) || "no caption"}`;
+  const label = `${waiting ? "Reminder sent, waiting for you to post" : `${statusLabel} post`}${post.scheduled_at ? ` at ${time}` : ""} on ${platforms.map((p) => PLATFORM_LABEL[p] ?? p).join(", ")}: ${post.caption.slice(0, 80) || "no caption"}`;
   const TileIcon = PLATFORM_ICON[platforms[0]] ?? PLATFORM_ICON.threads;
 
   const open = (e: MouseEvent<HTMLDivElement> | KeyboardEvent<HTMLDivElement>) => onOpen(post, e.currentTarget);

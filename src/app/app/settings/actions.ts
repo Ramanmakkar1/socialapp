@@ -2,9 +2,11 @@
 
 import { isFeatureReadyNow } from "@/lib/featureReadinessNow";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { deleteAccountData, disconnectAccounts } from "@/lib/accountData";
 import { createApiKey, revokeApiKey } from "@/lib/apiKeys";
+import { NEW_API_KEY_COOKIE, newApiKeyCookieOptions } from "@/lib/newApiKeyFlash";
 import { endSession } from "@/lib/auth";
 import { requireOwnWorkspaceUser, requireWorkspaceUser } from "@/lib/workspace";
 import { isDbConfigured, query } from "@/lib/db";
@@ -225,8 +227,9 @@ export async function createApiKeyAction(formData: FormData): Promise<void> {
   if (!isDbConfigured()) redirect("/app/settings?api_key=error");
   const result = await createApiKey(user.id, name, canPublish);
   if ("error" in result) redirect("/app/settings?api_key=error");
+  (await cookies()).set(NEW_API_KEY_COOKIE, result.key, newApiKeyCookieOptions());
   revalidatePath("/app/settings");
-  redirect(`/app/settings?api_key=created&key=${encodeURIComponent(result.key)}`);
+  redirect("/app/settings?api_key=created#api-keys");
 }
 
 // Revoke one of the user's API keys (Settings → API keys).

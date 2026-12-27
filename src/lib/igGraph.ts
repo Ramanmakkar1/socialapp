@@ -44,7 +44,9 @@ export async function markAccountExpired(accountId: string): Promise<void> {
 const POST_UNCERTAIN_MSG =
   "We couldn't confirm whether your message was delivered. Check Instagram before sending again.";
 
-// GET: up to 2 retries (1s, 3s) on rate limits / 5xx / network errors. POST: single attempt (no retry) so replies/DMs are not duplicated. Throws GraphError.
+// GET: up to 2 retries (1s, 3s) on rate limits / 5xx / network errors, but none once TIMEOUT_MS has passed: when
+// Instagram does not answer at all, three 6 s waits would hold a dashboard page for over 20 s.
+// POST: single attempt (no retry) so replies/DMs are not duplicated. Throws GraphError.
 export async function graphCall<T>(
   account: GraphAccount,
   path: string,
@@ -61,6 +63,8 @@ export async function graphCall<T>(
   const canRetry = method === "GET";
   const qs = init.params ? `?${new URLSearchParams(init.params).toString()}` : "";
   const delays = [1_000, 3_000];
+  const started = Date.now();
+  const mayRetry = (attempt: number) => attempt < delays.length && Date.now() - started < TIMEOUT_MS;
   for (let attempt = 0; ; attempt++) {
     let status = 0;
     let body: unknown = null;
@@ -77,7 +81,7 @@ export async function graphCall<T>(
       if (res.ok && !metaError(body).message) return body as T;
     } catch (err) {
       if (!canRetry) throw new GraphError(POST_UNCERTAIN_MSG, "other", null);
-      if (attempt >= delays.length) throw new GraphError(err instanceof Error ? err.message : "network error", "other", null);
+      if (!mayRetry(attempt)) throw new GraphError(err instanceof Error ? err.message : "network error", "other", null);
       await sleep(delays[attempt]);
       continue;
     }
@@ -88,7 +92,7 @@ export async function graphCall<T>(
       throw new GraphError("Instagram access expired or was removed. Reconnect Instagram in Settings.", "token", code);
     }
     if (!canRetry && status >= 500) throw new GraphError(POST_UNCERTAIN_MSG, "other", code);
-    if ((kind === "rate_limited" || status >= 500) && canRetry && attempt < delays.length) {
+    if ((kind === "rate_limited" || status >= 500) && canRetry && mayRetry(attempt)) {
       await sleep(delays[attempt]);
       continue;
     }

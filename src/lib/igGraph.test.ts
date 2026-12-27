@@ -102,6 +102,23 @@ test("GET transient failures still retry", async () => {
   }
 });
 
+test("GET is not retried once Instagram has used up the time limit", async () => {
+  const realNow = Date.now;
+  let clock = realNow();
+  const ctx = loadIgGraph(async () => {
+    clock += 6_000; // the request timed out
+    throw new Error("timeout");
+  });
+  Date.now = () => clock;
+  try {
+    await assert.rejects(() => ctx.mod.graphCall(account, "me"), /timeout/);
+    assert.equal(ctx.fetchCalls, 1);
+  } finally {
+    Date.now = realNow;
+    ctx.restore();
+  }
+});
+
 test("token errors still mark the account expired and never expose the token", async () => {
   const ctx = loadIgGraph(async () =>
     new Response(JSON.stringify({ error: { message: `bad ${TOKEN}`, code: 190 } }), {

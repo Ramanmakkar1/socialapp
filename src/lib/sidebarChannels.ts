@@ -10,6 +10,10 @@ type PrefCols = { display_name?: string | null; disabled_at?: Date | string | nu
 type AccountRow = { id?: string; platform: string; username: string | null; page_name: string | null; status: string } & PrefCols;
 type YoutubeRow = { id?: string; title: string; status: string } & PrefCols;
 
+// Well above the largest plan (25 channels). Rows of disconnected channels count too, and a channel cut off here
+// would vanish from the sidebar and its page would be "not found".
+const MAX_ROWS = 200;
+
 type CountRow = { platform: string; n: number };
 
 /** Custom name / disabled / customer of a row, as optional SidebarChannel fields. */
@@ -54,20 +58,20 @@ export async function getSidebarChannels(userId: string): Promise<SidebarChannel
     accounts = await query<AccountRow>(
       `select a.id::text, a.platform, a.username, a.page_name, a.status, a.display_name, a.disabled_at, a.customer_id::text, c.name as customer_name
          from socialapp.social_accounts a left join socialapp.customers c on c.id = a.customer_id
-        where a.user_id=$1 order by a.created_at limit 25`,
+        where a.user_id=$1 order by a.created_at limit ${MAX_ROWS}`,
       [userId],
     ).catch(() =>
       // Channel preferences (migration 080) not applied yet.
-      query<AccountRow>("select id::text, platform, username, page_name, status from socialapp.social_accounts where user_id=$1 order by created_at limit 25", [userId]),
+      query<AccountRow>(`select id::text, platform, username, page_name, status from socialapp.social_accounts where user_id=$1 order by created_at limit ${MAX_ROWS}`, [userId]),
     );
   } catch {
     accounts = [];
   }
   try {
     youtube = await query<YoutubeRow>(
-      "select id::text, title, status, display_name, disabled_at from socialapp.youtube_channels where user_id=$1 order by created_at limit 10",
+      `select id::text, title, status, display_name, disabled_at from socialapp.youtube_channels where user_id=$1 order by created_at limit ${MAX_ROWS}`,
       [userId],
-    ).catch(() => query<YoutubeRow>("select id::text, title, status from socialapp.youtube_channels where user_id=$1 order by created_at limit 10", [userId]));
+    ).catch(() => query<YoutubeRow>(`select id::text, title, status from socialapp.youtube_channels where user_id=$1 order by created_at limit ${MAX_ROWS}`, [userId]));
   } catch {
     youtube = []; // table missing until the YouTube migration runs
   }
