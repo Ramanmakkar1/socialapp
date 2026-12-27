@@ -211,9 +211,11 @@ export async function getLatestPosts(userId: string, limit = 6): Promise<BioPost
     if (Array.isArray(row.media)) {
       for (const item of row.media) {
         if (typeof item === "object" && item !== null) {
-          const media = item as { type?: unknown; url?: unknown };
-          if (media.type === "image" && typeof media.url === "string" && media.url) {
-            imageUrl = media.url;
+          const media = item as { type?: unknown; url?: unknown; thumb?: unknown; purged?: unknown };
+          // Released posts (mediaLifecycle.ts) keep the deleted file's url; their picture is `thumb`.
+          const src = media.purged === true ? media.thumb : media.url;
+          if (media.type === "image" && typeof src === "string" && src) {
+            imageUrl = src;
             break;
           }
         }

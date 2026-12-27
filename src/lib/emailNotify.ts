@@ -45,6 +45,13 @@ function send(to: string, mail: RenderedEmail, tag: string) {
   return sendEmail({ to, subject: mail.subject, html: mail.html, text: mail.text, tag });
 }
 
+/**
+ * SQL: where account e-mails for user row `u` go. A client workspace (migration 054) has a made-up
+ * address nobody reads, so its mail goes to the agency user who created it.
+ */
+const inboxOf = (column: "email" | "name") =>
+  `coalesce((select creator.${column} from socialapp.users creator where creator.id = u.created_by_user_id), u.${column})`;
+
 /** Welcome e-mail, once per user (password and Google sign-ups). */
 export async function sendWelcome(user: { id: string; email: string; name: string | null }): Promise<void> {
   if (!(await claimEmailKey(`welcome:${user.id}`))) return;
@@ -89,7 +96,7 @@ export async function notifyOrderPaid(checkoutSessionId: string): Promise<void> 
     delivery_type: "file" | "link" | null;
   }>(
     `select o.status, o.buyer_email, o.product_title, o.amount_cents, o.fee_cents, o.currency,
-            u.email as seller_email, u.name as seller_name, p.slug, p.delivery_type
+            ${inboxOf("email")} as seller_email, u.name as seller_name, p.slug, p.delivery_type
      from socialapp.orders o join socialapp.users u on u.id = o.user_id
      left join socialapp.products p on p.id = o.product_id
      where o.stripe_checkout_session_id=$1`,
@@ -136,7 +143,7 @@ type UpiOrderMail = {
 async function upiOrderMail(orderId: string): Promise<UpiOrderMail | null> {
   const rows = await query<UpiOrderMail>(
     `select o.status, o.buyer_email, o.buyer_name, o.product_title, o.amount_cents, o.currency, o.upi_utr, o.order_ref,
-            o.access_token, o.reject_reason, u.email as seller_email, u.name as seller_name,
+            o.access_token, o.reject_reason, ${inboxOf("email")} as seller_email, u.name as seller_name,
             sp.upi_payee_name as payee_name, sp.upi_support_contact as support_contact, p.slug, p.delivery_type
      from socialapp.orders o join socialapp.users u on u.id = o.user_id
      left join socialapp.products p on p.id = o.product_id
@@ -209,7 +216,7 @@ const PLATFORM_LABEL: Record<string, string> = {
 /** "Scheduled post failed" alert: at most one e-mail per post, ever. */
 export async function notifyPostFailed(postId: string): Promise<void> {
   const rows = await query<{ email: string; name: string | null; caption: string; scheduled_at: Date | null; platform: string; error: string | null }>(
-    `select u.email, u.name, p.caption, p.scheduled_at, t.platform, t.error
+    `select ${inboxOf("email")} as email, ${inboxOf("name")} as name, p.caption, p.scheduled_at, t.platform, t.error
      from socialapp.scheduled_posts p join socialapp.users u on u.id = p.user_id
      join socialapp.post_targets t on t.post_id = p.id and t.status = 'failed'
      where p.id=$1 order by t.platform limit 1`,
@@ -241,7 +248,7 @@ export async function notifyReferralsQualified(referralIds: string[]): Promise<v
 }
 
 async function billingRecipient(userId: string): Promise<{ email: string; name: string | null } | null> {
-  const rows = await query<{ email: string; name: string | null }>("select email, name from socialapp.users where id=$1", [userId]);
+  const rows = await query<{ email: string; name: string | null }>(`select ${inboxOf("email")} as email, ${inboxOf("name")} as name from socialapp.users u where u.id=$1`, [userId]);
   return rows[0] ?? null;
 }
 
@@ -309,7 +316,7 @@ export const RECONNECT_EMAIL_WINDOW_DAYS = 14;
  */
 export async function notifyExpiredAccounts(limit = 100): Promise<number> {
   const rows = await query<{ id: string; platform: string; username: string | null; updated_at: Date; email: string; name: string | null }>(
-    `select a.id, a.platform, a.username, a.updated_at, u.email, u.name
+    `select a.id, a.platform, a.username, a.updated_at, ${inboxOf("email")} as email, ${inboxOf("name")} as name
      from socialapp.social_accounts a join socialapp.users u on u.id = a.user_id
      where a.status = 'expired' and a.updated_at > now() - ($2::int * interval '1 day')
      order by a.updated_at limit $1`,

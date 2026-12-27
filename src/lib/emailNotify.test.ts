@@ -19,11 +19,11 @@ function world(expired: { id: string; platform: string; username: string | null;
   console.info = (msg?: unknown) => void mails.push(String(msg));
   const { pool, calls } = createFakePool([
     {
-      match: /^select a\.id, a\.platform, a\.username, a\.updated_at, u\.email, u\.name/,
+      match: /^select a\.id, a\.platform, a\.username, a\.updated_at, coalesce/,
       reply: () => expired.map((e) => ({ ...e, email: "owner@example.com", name: "Sam" })),
     },
     { match: /^insert into socialapp\.email_sends/, reply: (p) => (keys.has(String(p[0])) ? [] : (keys.add(String(p[0])), [{ key: p[0] }])) },
-    { match: /^select email, name from socialapp\.users where id=\$1/, reply: () => [{ email: "owner@example.com", name: "Sam" }] },
+    { match: /from socialapp\.users u where u\.id=\$1/, reply: () => [{ email: "owner@example.com", name: "Sam" }] },
   ]);
   restore = installFakePool(pool);
   return { keys, mails, calls };
@@ -65,4 +65,15 @@ test("dashboard flag for paused auto-DMs uses the sender's rule (sent this month
   assert.equal(autoDmLimitReached(499, 500), false);
   assert.equal(autoDmLimitReached(500, 500), true);
   assert.match(autoDmLimitBanner(1500, "Free"), /reached this month's 1,500 auto-DMs on the Free plan/);
+});
+
+test("client workspace mail goes to the agency user who created it, never to the made-up address", async () => {
+  const w = world([{ id: "a", platform: "instagram", username: "x", updated_at: new Date() }]);
+  await notifyExpiredAccounts();
+  await notifyDmLimitReached("client", { limit: 1, plan: "Agency", canUpgrade: false });
+  const { notifyOrderPaid, notifyPostFailed, notifyUpiSubmitted } = await import("./emailNotify.ts");
+  for (const send of [notifyOrderPaid, notifyPostFailed, notifyUpiSubmitted]) await send("x").catch(() => undefined);
+  const lookups = w.calls.filter((c) => /email/.test(c.sql) && /^select/.test(c.sql));
+  assert.equal(lookups.length, 5);
+  for (const c of lookups) assert.match(c.sql, /coalesce\(\(select creator\.email from socialapp\.users creator where creator\.id = u\.created_by_user_id\), u\.email\)/);
 });
