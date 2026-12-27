@@ -265,8 +265,9 @@ async function safety(list: Target[]): Promise<string[]> {
     // A post that may already be live (kind ambiguous): Retry must first ask, and only then send it.
     for (const r of failed) {
       const asked = await retryFailedPost(r.post_id, userId);
-      if (r.error_kind === "ambiguous" && !asked.unconfirmed) fail.push(`retry: ${r.platform} was requeued without asking whether the post is live`);
-      if (asked.unconfirmed) await retryFailedPost(r.post_id, userId, asked.unconfirmed);
+      const confirm = asked.ok ? undefined : asked.unconfirmed;
+      if (r.error_kind === "ambiguous" && !confirm) fail.push(`retry: ${r.platform} was requeued without asking whether the post is live`);
+      if (confirm) await retryFailedPost(r.post_id, userId, confirm);
     }
     const s = seam("ok");
     const res = await publishDuePosts(100, s.opts);
