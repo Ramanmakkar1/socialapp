@@ -61,7 +61,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         <EmptyState
           icon={Package}
           title="No products yet"
-          text="Get started by creating your first digital product to sell"
+          text="Create your first digital product to sell."
           art="/illustrations/empty-calendar.webp"
           artWidth={1536}
           artHeight={1024}

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { Film } from "lucide-react";
+import { Clapperboard } from "lucide-react";
 
 import { isDbConfigured, query } from "@/lib/db";
 import type { IgProfile } from "@/lib/igGraph";
@@ -47,7 +47,7 @@ export default async function ContentPage() {
   return (
     <div className={styles.page}>
       <header className={styles.head}>
-        <span className={styles.headIcon} aria-hidden="true"><Film width={20} height={20} /></span>
+        <span className={styles.headIcon} aria-hidden="true"><Clapperboard width={20} height={20} /></span>
         <div className={styles.headText}>
           <h1 className={styles.h1}>Posts &amp; Reels</h1>
           <p className={styles.sub}>Your latest Instagram posts and reels, and which ones an Auto-DM answers.</p>
@@ -88,7 +88,7 @@ async function ContentFeed({ account, scopes }: { account: Account | null; scope
 
       {!account ? (
         <EmptyState
-          icon={Film}
+          icon={Clapperboard}
           title="Connect Instagram to see your posts"
           text="Once a professional Instagram account is connected, its latest posts and reels show up here."
           art="/illustrations/connect-account.webp"
@@ -100,7 +100,7 @@ async function ContentFeed({ account, scopes }: { account: Account | null; scope
       ) : failed ? (
         <div role="alert">
           <EmptyState
-            icon={Film}
+            icon={Clapperboard}
             title="We couldn’t load your posts from Instagram"
             text="Instagram didn’t answer or the connection needs to be renewed. Try Refresh, or reconnect the account in Settings."
             art="/illustrations/connect-account.webp"
@@ -118,7 +118,7 @@ async function ContentFeed({ account, scopes }: { account: Account | null; scope
               <TodaysActions items={items.slice(0, 8)} username={username} avatarUrl={profile?.profilePictureUrl ?? null} />
             ) : (
               <EmptyState
-                icon={Film}
+                icon={Clapperboard}
                 title="No posts or reels yet"
                 text="Publish your first post or reel and it shows up here, with whether an Auto-DM answers its comments."
                 art="/illustrations/empty-calendar.webp"

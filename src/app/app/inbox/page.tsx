@@ -161,15 +161,15 @@ export default async function InboxPage({
       <header className={styles.pageHead}>
         <div className={styles.headWho}>
           <span className={styles.headAvatar} aria-hidden="true">
-            {(handle ?? "I").slice(0, 1).toUpperCase()}
-            <span className={styles.headBadge}><Instagram width={10} height={10} /></span>
+            {handle ? handle.slice(0, 1).toUpperCase() : <Inbox width={20} height={20} />}
+            {handle && <span className={styles.headBadge}><Instagram width={10} height={10} /></span>}
           </span>
           <div className="min-w-0">
             <h1 className={styles.pageTitle}>
               {handle ? `@${handle}` : "Inbox"}
               {counts.unanswered > 0 && <span className={styles.unansweredBadge}>{counts.unanswered} unanswered</span>}
             </h1>
-            <p className={styles.pageSub}>Comments on your posts and Instagram DMs. Auto-DM rules answer most of them for you.</p>
+            <p className={styles.pageSub}>Comments on your posts and Instagram DMs. Auto-DMs answer most of them for you.</p>
           </div>
         </div>
         {tab === "comments" && data.comments.length > 0 && (
@@ -391,7 +391,7 @@ function CommentCard({ c, filter }: { c: InboxComment; filter: InboxFilter }) {
         <span className={statusPillClass(c.dmStatus)}>
           {c.dmStatus
             ? STATUS_TEXT[c.dmStatus] ?? `Auto-DM ${c.dmStatus}`
-            : "No auto-DM rule matched"}
+            : "No Auto-DM matched"}
         </span>
         {c.done && <span className={`${styles.statusPill} ${styles.statusSent}`}>Done</span>}
         {c.liked && <span className={styles.statusPill}>Liked</span>}

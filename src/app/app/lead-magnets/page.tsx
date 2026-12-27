@@ -44,7 +44,7 @@ export default async function LeadMagnetsPage({ searchParams }: { searchParams: 
         <EmptyState
           icon={Magnet}
           title="No lead magnets yet"
-          text="Create a free resource, attach it to an auto-DM rule with an email gate, and every new lead gets it automatically."
+          text="Create a free resource, attach it to an Auto-DM with an email gate, and every new lead gets it automatically."
           art="/illustrations/empty-leads.webp"
           artWidth={1536}
           artHeight={1024}
