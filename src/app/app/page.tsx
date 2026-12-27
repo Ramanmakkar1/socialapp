@@ -20,6 +20,7 @@ import FirstSessionChecklist from "./FirstSessionChecklist";
 import SignupDraftBanner from "./SignupDraftBanner";
 import home from "./home.module.css";
 import { BtnLink } from "@/components/ui/kit";
+import ui from "@/components/ui/ui.module.css";
 import UpcomingPosts from "./UpcomingPosts";
 import AiTools from "./AiTools";
 import { isAdmin } from "@/lib/admin";
@@ -173,7 +174,7 @@ function shortCaption(caption: string, max = 70): string {
 
 const n = (v: number | null | undefined) => (v == null ? "–" : v.toLocaleString("en-US"));
 
-export default async function AppHome() {
+export default async function AppHome({ searchParams }: { searchParams: Promise<{ denied?: string }> }) {
   await connection();
   const ctx = await getWorkspaceContext();
   const user = ctx ? asOwnerUser(ctx) : null;
@@ -216,12 +217,14 @@ export default async function AppHome() {
     isFeatureReadyNow("ai"),
     isFeatureReadyNow("ai_replies"),
   ]);
+  const denied = (await searchParams).denied === "1";
   const channelConnected = stats.hasAccount || anyChannel;
   const automationCreated = automations.length > 0;
   const checklistDone = channelConnected && postCreated && stats.hasPost && automationCreated;
 
   return (
     <div className={`${instrumentSans.variable} ${home.page}`}>
+      {denied && <p role="alert" className={`${ui.notice} ${ui.noticeWarn}`}>Only the owner and admins of this workspace can open that page. Ask one of them if you need a change there.</p>}
       <header className={home.band}>
         <div className={home.bandMain}>
           <div className={home.bandWho}>

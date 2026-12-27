@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useActionState, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { BIO_MAX_BIO, BIO_MAX_LABEL, BIO_MAX_LINKS, BIO_MAX_NAME, BIO_THEMES, themeFor, type BioPage } from "@/lib/bioPageShared";
 import { Btn } from "@/components/ui/kit";
@@ -11,6 +11,7 @@ import styles from "./bio.module.css";
 type DraftLink = { id: string; label: string; url: string };
 
 export default function BioEditor({ page }: { page: BioPage | null }) {
+  const [state, action] = useActionState(saveBioPageAction, undefined);
   const [links, setLinks] = useState<DraftLink[]>(
     page?.links.map((link) => ({ id: link.id, label: link.label, url: link.url })) ?? [
       { id: "", label: "", url: "" },
@@ -47,7 +48,13 @@ export default function BioEditor({ page }: { page: BioPage | null }) {
 
   return (
     <div className={styles.editorLayout}>
-    <form action={saveBioPageAction} className={styles.form} onChange={(e) => readForm(e.currentTarget)}>
+    <form
+      action={action}
+      className={styles.form}
+      onChange={(e) => readForm(e.currentTarget)}
+      // React resets a form after its action, also when the server sent an error back: keep what was typed.
+      onReset={(e) => e.preventDefault()}
+    >
       <section className={styles.card}>
         <h2 className={styles.cardTitle}>Profile</h2>
         <div className={styles.grid2}>
@@ -130,6 +137,7 @@ export default function BioEditor({ page }: { page: BioPage | null }) {
         </Btn>
       </section>
 
+      {state?.error ? <p className={styles.bannerWarn} role="alert">{state.error}</p> : null}
       <div className={styles.actions}>
         <SubmitButton label="Save page" pendingLabel="Saving…" />
       </div>

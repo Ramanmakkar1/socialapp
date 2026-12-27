@@ -213,6 +213,18 @@ export async function getDailyActivity(userId: string): Promise<DailyActivityRow
   }
 }
 
+/** Automated DMs sent and contacts collected inside a period [from, to), for the Insights summary. */
+export async function getPeriodCounts(userId: string, range: { from: Date; to: Date }): Promise<{ dmsSent: number; leads: number }> {
+  if (!isDbConfigured()) return { dmsSent: 0, leads: 0 };
+  const rows = await query<{ dmsSent: number; leads: number }>(
+    `select
+      (select count(*)::int from socialapp.dm_queue where user_id = $1 and status = 'sent' and kind not in ('manual_reply', 'opt_out_confirm') and sent_at >= $2 and sent_at < $3) as "dmsSent",
+      (select count(*)::int from socialapp.contacts where user_id = $1 and created_at >= $2 and created_at < $3) as "leads"`,
+    [userId, range.from, range.to]
+  );
+  return rows[0] ?? { dmsSent: 0, leads: 0 };
+}
+
 export async function getDashboardStats(userId: string): Promise<DashboardStats> {
   if (!isDbConfigured()) {
     return EMPTY_STATS;

@@ -13,7 +13,7 @@ export const metadata = { title: "Link in bio" };
 export default async function BioPage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; error?: string }>;
+  searchParams: Promise<{ saved?: string }>;
 }) {
   const user = await requireWorkspaceUser();
   const params = await searchParams;
@@ -37,7 +37,6 @@ export default async function BioPage({
       />
 
       {params.saved ? <p className={styles.bannerOk} role="status">Your page is saved. Open the live page to check it on your phone.</p> : null}
-      {params.error ? <p className={styles.bannerWarn} role="alert">{params.error === "not_configured" ? "Saving is not set up on this server yet." : params.error}</p> : null}
 
       {page ? (
         <div className={styles.stats}>

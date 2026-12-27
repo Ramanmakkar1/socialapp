@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { isDbConfigured, query } from "@/lib/db";
 import { nextFreeSlot, schedulesForAccounts, upcomingSlots, type AccountTargets, type ChannelSchedule } from "@/lib/postingSchedule";
-import { loadWorkspaceSchedules, takenPostTimes } from "@/lib/channelPrefs";
+import { loadWorkspaceSchedules, withDefaultAccounts, takenPostTimes } from "@/lib/channelPrefs";
 import { scheduledPostLimitError } from "@/lib/planLimits";
 import { deletePostForUser, reorderQueueForUser, sharePostNow, UUID_RE } from "@/lib/postMutations";
 import { ALLOWED_PLATFORMS, savePostForUser, type SavePostInput } from "@/lib/savePost";
@@ -85,7 +85,7 @@ async function loadSchedules(userId: string, platforms: string[], accounts: Acco
     const targets: AccountTargets = Object.fromEntries(
       platforms.map((p) => [p, Array.isArray(accounts?.[p]) ? (accounts[p] as unknown[]).filter((id): id is string => typeof id === "string").slice(0, 20) : []]),
     );
-    return schedulesForAccounts(targets, all.platform, all.accounts);
+    return schedulesForAccounts(await withDefaultAccounts(userId, targets), all.platform, all.accounts);
   } catch {
     return [];
   }

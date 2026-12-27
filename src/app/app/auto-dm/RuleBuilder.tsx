@@ -339,6 +339,7 @@ export default function RuleBuilder({
       triggers,
       socialAccountId,
       mediaIds: triggerComment && postMode === "specific" ? mediaIds : [],
+      postScope: postMode,
     };
   }
 

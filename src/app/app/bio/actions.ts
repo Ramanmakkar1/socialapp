@@ -7,9 +7,12 @@ import { isDbConfigured } from "@/lib/db";
 import { saveBioPage, type BioLinkInput } from "@/lib/bioPage";
 import { requireWorkspaceUser } from "@/lib/workspace";
 
-export async function saveBioPageAction(formData: FormData): Promise<void> {
+export type BioFormState = { error?: string } | undefined;
+
+/** An error is returned, not redirected to: a redirect loads the page again and loses what was typed. */
+export async function saveBioPageAction(_prev: BioFormState, formData: FormData): Promise<BioFormState> {
   const user = await requireWorkspaceUser();
-  if (!isDbConfigured()) redirect("/app/bio?error=not_configured");
+  if (!isDbConfigured()) return { error: "Saving is not set up on this server yet." };
 
   const ids = formData.getAll("link_id").map(String);
   const labels = formData.getAll("link_label").map(String);
@@ -37,7 +40,7 @@ export async function saveBioPageAction(formData: FormData): Promise<void> {
     error = err instanceof Error ? err.message : "We couldn't save your page. Please try again.";
   }
 
-  if (error) redirect(`/app/bio?error=${encodeURIComponent(error)}`);
+  if (error) return { error };
   revalidatePath("/app/bio");
   redirect("/app/bio?saved=1");
 }

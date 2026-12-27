@@ -176,6 +176,29 @@ export async function loadWorkspaceSchedules(userId: string): Promise<{ platform
 }
 
 /**
+ * `targets` with the default account (the oldest connected one, where the post will go) filled in for each
+ * network without a pick, so that channel's own time slots count too: the composer has no picker, and sends
+ * no id, when a network has a single account.
+ */
+export async function withDefaultAccounts(userId: string, targets: AccountTargets): Promise<AccountTargets> {
+  if (Object.values(targets).every((ids) => ids && ids.length > 0)) return targets;
+  const rows = await query<{ platform: string; id: string }>(
+    `select distinct on (n.platform) n.platform, a.id::text as id
+       from socialapp.social_accounts a
+       cross join lateral (values (a.platform), (case when a.platform='instagram' and a.auth_type='facebook_login' and a.page_id is not null then 'facebook' end)) n(platform)
+      where a.user_id=$1 and a.status='active' and a.access_token_enc is not null and (to_jsonb(a)->>'disabled_at') is null and n.platform is not null
+      order by n.platform, a.created_at`,
+    [userId],
+  ).catch(() => []);
+  return Object.fromEntries(
+    Object.entries(targets).map(([platform, ids]) => {
+      const fallback = rows.find((r) => r.platform === platform)?.id;
+      return [platform, ids && ids.length > 0 ? ids : fallback ? [fallback] : []];
+    }),
+  );
+}
+
+/**
  * The times upcoming posts of the workspace already use: scheduled, or waiting for approval (without
  * `exceptPostId`, the post being queued again). Empty when they can't be read.
  */
@@ -200,7 +223,7 @@ export async function takenPostTimes(userId: string, exceptPostId: string | null
 export async function nextQueueSlotForAccounts(userId: string, targets: AccountTargets, nowMs: number = Date.now(), exceptPostId: string | null = null): Promise<Date | null> {
   try {
     const { platform, accounts } = await loadWorkspaceSchedules(userId);
-    const slot = nextSlotForAccounts(targets, platform, accounts, nowMs, await takenPostTimes(userId, exceptPostId));
+    const slot = nextSlotForAccounts(await withDefaultAccounts(userId, targets), platform, accounts, nowMs, await takenPostTimes(userId, exceptPostId));
     return slot === null ? null : new Date(slot);
   } catch {
     return null;

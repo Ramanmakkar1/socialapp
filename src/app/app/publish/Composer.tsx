@@ -169,7 +169,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
   const [enabled, setEnabled] = useState<Record<PlatformId, boolean>>(() =>
     preselect ? (Object.fromEntries(PLATFORM_ORDER.map((p) => [p, p === preselect])) as Record<PlatformId, boolean>) : init.enabled,
   );
-  const [activeTab, setActiveTab] = useState<PlatformId>(preselect ?? "instagram");
+  const [activeTab, setActiveTab] = useState<PlatformId>(preselect ?? (init.enabled.instagram ? undefined : PLATFORM_ORDER.find((p) => init.enabled[p])) ?? "instagram");
   // Multi-account: which connected accounts of each network get the post (networks with 2+ accounts).
   const [picked, setPicked] = useState<Record<string, string[]>>(() => initialPicks(accountChoices, initialDraft?.accounts));
   // The post's saved accounts the picker can't show; dropped per network once the user picks again.

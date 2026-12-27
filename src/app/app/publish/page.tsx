@@ -40,6 +40,8 @@ import { requireWorkspaceUser, getWorkspaceContext, roleAtLeast } from "@/lib/wo
 import { countPendingApprovals, listPendingApprovals } from "@/lib/team";
 import ApprovalsPanel from "./ApprovalsPanel";
 import StatusRefresh from "./StatusRefresh";
+import LocalToday from "./LocalToday";
+import { todayInZone } from "@/lib/todayInZone";
 import { followupPlatforms } from "@/lib/postChain";
 import { PLATFORM_IDS } from "@/lib/platforms";
 import approvalStyles from "./approvals.module.css";
@@ -128,29 +130,28 @@ function weekUtcStart(d: Date, weekStart: number): Date {
   return new Date(`${weekStartOnOrBefore(d.toISOString().slice(0, 10), weekStart)}T00:00:00.000Z`);
 }
 
-function parseWeekParam(week: string | undefined, weekStart: number): Date {
+function parseWeekParam(week: string | undefined, weekStart: number, today: string): Date {
   if (week && /^\d{4}-\d{2}-\d{2}$/.test(week)) {
     const parsed = new Date(`${week}T00:00:00.000Z`);
     if (!Number.isNaN(parsed.getTime())) {
       return weekUtcStart(parsed, weekStart);
     }
   }
-  return weekUtcStart(new Date(), weekStart);
+  return weekUtcStart(new Date(`${today}T00:00:00.000Z`), weekStart);
 }
 
 function weekQueryParam(d: Date): string {
   return d.toISOString().slice(0, 10);
 }
 
-function parseMonthParam(month: string | undefined): Date {
+function parseMonthParam(month: string | undefined, today: string): Date {
   if (month && /^\d{4}-\d{2}$/.test(month)) {
     const [y, m] = month.split("-").map(Number);
     if (m >= 1 && m <= 12) {
       return new Date(Date.UTC(y, m - 1, 1));
     }
   }
-  const now = new Date();
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+  return new Date(`${today.slice(0, 7)}-01T00:00:00.000Z`);
 }
 
 function monthQueryParam(d: Date): string {
@@ -166,18 +167,20 @@ export default async function CalendarPage({
   const initialFilter: PostFilter = status === "scheduled" || status === "draft" || status === "failed" ? status : "all";
   const view: "day" | "week" | "month" | "list" | "grid" | "ideas" | "approvals" =
     viewParam === "approvals" ? "approvals" : viewParam === "month" ? "month" : viewParam === "day" ? "day" : viewParam === "list" ? "list" : viewParam === "grid" ? "grid" : viewParam === "ideas" ? "ideas" : "week";
-  // Day view: ?date=YYYY-MM-DD (not "day", which the composer uses for "new post on this day").
-  const dayStart = date && /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(new Date(`${date}T00:00:00.000Z`).getTime())
-    ? new Date(`${date}T00:00:00.000Z`)
-    : new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00.000Z`);
-  const dayKey = dayStart.toISOString().slice(0, 10);
-  const prevDayKey = new Date(dayStart.getTime() - 86_400_000).toISOString().slice(0, 10);
-  const nextDayKey = new Date(dayStart.getTime() + 86_400_000).toISOString().slice(0, 10);
   // Calendar preferences of the workspace (migration 081): time zone and first day of the week.
   const calendarUser = isDbConfigured() ? await requireWorkspaceUser() : null;
   const prefs = calendarUser ? await loadUserPrefs(calendarUser.id) : DEFAULT_PREFS;
-  const weekStart = parseWeekParam(week, prefs.weekStart);
-  const monthStart = parseMonthParam(month);
+  // "Today" in the zone picked in the toolbar, else the saved one. Neither known: UTC, and LocalToday adds the browser's.
+  const todayKey = todayInZone(tz || prefs.timezone);
+  // Day view: ?date=YYYY-MM-DD (not "day", which the composer uses for "new post on this day").
+  const dayStart = date && /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(new Date(`${date}T00:00:00.000Z`).getTime())
+    ? new Date(`${date}T00:00:00.000Z`)
+    : new Date(`${todayKey}T00:00:00.000Z`);
+  const dayKey = dayStart.toISOString().slice(0, 10);
+  const prevDayKey = new Date(dayStart.getTime() - 86_400_000).toISOString().slice(0, 10);
+  const nextDayKey = new Date(dayStart.getTime() + 86_400_000).toISOString().slice(0, 10);
+  const weekStart = parseWeekParam(week, prefs.weekStart, todayKey);
+  const monthStart = parseMonthParam(month, todayKey);
   const prevMonth = new Date(Date.UTC(monthStart.getUTCFullYear(), monthStart.getUTCMonth() - 1, 1));
   const nextMonth = new Date(Date.UTC(monthStart.getUTCFullYear(), monthStart.getUTCMonth() + 1, 1));
 
@@ -338,7 +341,7 @@ export default async function CalendarPage({
     }
     try {
       const rows = await query<{ 1: unknown }>(
-        "select 1 from socialapp.social_accounts where user_id=$1 and platform='threads' and status='active' and access_token_enc is not null limit 1",
+        "select 1 from socialapp.social_accounts where user_id=$1 and platform='threads' and status='active' and access_token_enc is not null and (to_jsonb(social_accounts)->>'disabled_at') is null limit 1",
         [user.id],
       );
       threadsReady = rows.length > 0;
@@ -371,7 +374,7 @@ export default async function CalendarPage({
     }
     try {
       const ytRows = await query<{ 1: unknown }>(
-        "select 1 from socialapp.youtube_channels where user_id=$1 and status='active' limit 1",
+        "select 1 from socialapp.youtube_channels where user_id=$1 and status='active' and (to_jsonb(youtube_channels)->>'disabled_at') is null limit 1",
         [user.id],
       );
       youtubeReady = ytRows.length > 0;
@@ -380,7 +383,7 @@ export default async function CalendarPage({
     }
     try {
       const netRows = await query<{ id: string; platform: string; meta: Record<string, unknown> | null }>(
-        "select id, platform, meta from socialapp.social_accounts where user_id=$1 and status='active' and access_token_enc is not null and platform = any($2::text[]) order by created_at",
+        "select id, platform, meta from socialapp.social_accounts where user_id=$1 and status='active' and access_token_enc is not null and (to_jsonb(social_accounts)->>'disabled_at') is null and platform = any($2::text[]) order by created_at",
         [user.id, NETWORK_IDS],
       );
       for (const r of netRows) {
@@ -545,9 +548,8 @@ export default async function CalendarPage({
   ].filter(Boolean).map((q) => `&${q}`).join("");
   const weekEndDay = new Date(weekStart.getTime() + 6 * 86_400_000);
   const shortDay = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-  const now = new Date();
-  const thisWeek = weekQueryParam(weekUtcStart(now, prefs.weekStart));
-  const thisMonth = now.toISOString().slice(0, 7);
+  const thisWeek = weekQueryParam(weekUtcStart(new Date(`${todayKey}T00:00:00.000Z`), prefs.weekStart));
+  const thisMonth = todayKey.slice(0, 7);
   const isCreate = view === "ideas";
   const calendarActive = view === "week" || view === "month" || view === "day";
   const emptyRange = !rowsFailed && !weekRowsFailed && rows.length === 0 && weekRows.length === 0;
@@ -563,6 +565,7 @@ export default async function CalendarPage({
 
   return (
     <div className={styles.calendarPage}>
+      {!tz && !prefs.timezone && !week && !month && !date && (view === "day" || view === "week" || view === "month") && <LocalToday serverToday={todayKey} />}
       <StatusRefresh dueAt={rows.filter((r) => r.scheduled_at && ["scheduled", "publishing"].includes(r.status)).map((r) => new Date(r.scheduled_at!).getTime())} />
       <ScheduleSeeder needed={seedSchedule} />
       <header className={styles.pubHeader}>
@@ -670,7 +673,7 @@ export default async function CalendarPage({
             prevHref={`/app/publish?view=day&date=${prevDayKey}${filterQuery}`}
             nextHref={`/app/publish?view=day&date=${nextDayKey}${filterQuery}`}
             todayHref={`/app/publish?view=day${filterQuery}`}
-            isCurrent={dayKey === now.toISOString().slice(0, 10)}
+            isCurrent={dayKey === todayKey}
             channels={channelOptions}
             tags={allTags}
             scheduleTz={scheduleTz}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Send } from "lucide-react";
 import { useFormStatus } from "react-dom";
 import styles from "./inbox.module.css";
@@ -36,9 +36,31 @@ export default function CommentReplyBox({
   const id = useId();
   const mention = handle ? `@${handle} ` : "";
   const [text, setText] = useState(mention);
+  const key = `poskoo:comment-reply:${commentId}`;
+  // Sending reloads the page. After an error the text comes back; after a success the copy is dropped.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      try {
+        const saved = sessionStorage.getItem(key);
+        if (saved === null) return;
+        sessionStorage.removeItem(key);
+        if (new URLSearchParams(window.location.search).has("error")) setText(saved);
+      } catch {
+        // no session storage: nothing to bring back
+      }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [key]);
+  function keepCopy() {
+    try {
+      sessionStorage.setItem(key, text);
+    } catch {
+      // no session storage
+    }
+  }
   const empty = text.trim() === "" || text.trim() === mention.trim();
   return (
-    <form action={action} className={styles.replyBox}>
+    <form action={action} onSubmit={keepCopy} className={styles.replyBox}>
       <input type="hidden" name="account_id" value={accountId} />
       <input type="hidden" name="comment_id" value={commentId} />
       {Object.entries(returnTo).map(([k, v]) => (v ? <input key={k} type="hidden" name={`return_${k}`} value={v} /> : null))}

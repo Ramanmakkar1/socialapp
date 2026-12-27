@@ -23,6 +23,8 @@ export type RuleFormInput = {
   socialAccountId: string | null;
   publicReply: string;
   mediaIds?: string[];
+  /** "specific" = only the posts in mediaIds. An empty list is stored as "every post", so it is refused here. */
+  postScope?: "any" | "specific";
   linkLabel?: string;
 };
 
@@ -71,6 +73,9 @@ export function validateFormInput(input: RuleFormInput): string[] {
   }
   if (input.keywords.length > MAX_KEYWORD_CHIPS) {
     errors.push(`Use at most ${MAX_KEYWORD_CHIPS} keywords.`);
+  }
+  if (input.postScope === "specific" && input.triggers.includes("comment") && !input.mediaIds?.length) {
+    errors.push("Pick at least one post or reel, or choose “Any post or reel”.");
   }
   if ((input.mediaIds?.length ?? 0) > 25) {
     errors.push("Choose at most 25 posts or reels.");

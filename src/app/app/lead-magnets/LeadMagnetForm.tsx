@@ -10,7 +10,12 @@ import { saveLeadMagnetAction } from "./actions";
 export default function LeadMagnetForm({ id, defaults, rules, selectedRules }: { id: string | null; defaults: FieldDefaults; rules: RulePick[]; selectedRules: string[] }) {
   const [state, action] = useActionState(saveLeadMagnetAction, undefined);
   return (
-    <form action={action} className={styles.form}>
+    <form
+      action={action}
+      className={styles.form}
+      // React resets a form after its action, also when the server sent an error back: keep what was typed.
+      onReset={(e) => e.preventDefault()}
+    >
       {id ? <input type="hidden" name="id" value={id} /> : null}
       <FormErrors errors={state?.errors} />
       <DeliveryFields

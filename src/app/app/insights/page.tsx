@@ -6,7 +6,7 @@ import { BarChart3, Download, Info, Instagram, MessageCircle, TrendingDown, Tren
 import { buildGrowthSeries, formatChange, getGrowthSnapshots, getInsightsFilters, getPostPerformance, growthSpan, parsePeriod, PERIOD_OPTIONS, summarizeGrowth, sumMetric, totalLinkClicks } from "@/lib/analytics";
 import { isDbConfigured, query } from "@/lib/db";
 import { platformName } from "@/lib/analyticsCsv";
-import { getDailyActivity, getDashboardStats, getRecentPosts, getRuleStats } from "@/lib/stats";
+import { getDailyActivity, getPeriodCounts, getRecentPosts, getRuleStats } from "@/lib/stats";
 import { commentTotals } from "@/lib/inbox";
 import { lacksInsightsScope } from "@/lib/insights";
 import { DmActivity, DmAudience, DmPerformance } from "./DmAnalytics";
@@ -72,8 +72,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   // The same-length window right before the period, for "vs previous period" changes on the KPI cards.
   const spanMs = period.range.to.getTime() - period.range.from.getTime();
   const prevRange = { from: new Date(period.range.from.getTime() - spanMs), to: period.range.from };
-  const [stats, rules, recentPosts, commentCells, dailyActivity, postPerformance, growthSnapshots, prevPerformance] = await Promise.all([
-    getDashboardStats(user.id),
+  const [rules, recentPosts, commentCells, dailyActivity, postPerformance, growthSnapshots, prevPerformance, counts, prevCounts] = await Promise.all([
     getRuleStats(user.id),
     getRecentPosts(user.id),
     getCommentTimeCells(user.id),
@@ -81,6 +80,8 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
     getPostPerformance(user.id, period.range, accountId, platform),
     getGrowthSnapshots(user.id, period.range, accountId),
     tab === "posts" ? getPostPerformance(user.id, prevRange, accountId, platform).catch(() => []) : Promise.resolve([]),
+    getPeriodCounts(user.id, period.range).catch(() => null),
+    getPeriodCounts(user.id, prevRange).catch(() => null),
   ]);
   let igHandle: string | null = null;
   let unanswered: number | null = null;
@@ -171,8 +172,8 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
     { label: "Eng. rate", value: engRate ?? "—", change: pct(curEng, prevEng), tip: "(Likes + comments + saves) divided by reach, on the networks that report reach (Instagram)." },
     { label: "Reach", value: fmt(totalReach), change: pct(totalReach, prevReach), tip: "Accounts that saw those posts (Instagram reports reach; other networks report views)." },
     { label: "Views", value: fmt(totalViews), change: pct(totalViews, prevViews), tip: "Views and impressions of those posts, from every network that reports them." },
-    { label: "DMs sent", value: fmt(stats.dmsSent), tip: "Automated DMs sent in the last 7 days." },
-    { label: "Leads", value: fmt(stats.leads), tip: "Contacts collected by your Auto-DMs (all time)." },
+    { label: "DMs sent", value: fmt(counts?.dmsSent), change: pct(counts?.dmsSent ?? null, prevCounts?.dmsSent ?? null), tip: "Automated DMs sent in the selected period." },
+    { label: "Leads", value: fmt(counts?.leads), change: pct(counts?.leads ?? null, prevCounts?.leads ?? null), tip: "Contacts collected by your Auto-DMs in the selected period." },
     { label: "Link clicks", value: fmt(totalClicks), change: pct(totalClicks, prevClicks), tip: "Clicks on Poskoo short links: caption links (when link shortening is on) and DM links from rules attached to those posts." },
   ];
 

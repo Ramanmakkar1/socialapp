@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useState } from "react";
 import { describeRepeatRule, MAX_REPEAT_COUNT, MAX_REPEAT_INTERVAL, nextOccurrenceAt, type RepeatEvery, type RepeatRule } from "@/lib/repeatPosts";
 
 const FIELD = "rounded-lg border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-2.5 py-2 text-sm text-[var(--poskoo-ink)] focus:border-[var(--poskoo-violet)] focus:outline-none";
@@ -36,6 +36,8 @@ export default function RepeatControl({ value, onChange, firstAt, timeZone, disa
     }
     onChange({ ...value, until: null, count: null });
   }
+
+  const [countText, setCountText] = useState<string | null>(null);
 
   return (
     <div data-repeat-control>
@@ -88,9 +90,14 @@ export default function RepeatControl({ value, onChange, firstAt, timeZone, disa
                 type="number"
                 min={2}
                 max={MAX_REPEAT_COUNT}
-                value={value.count ?? 2}
+                value={countText ?? String(value.count ?? 2)}
                 disabled={disabled}
-                onChange={(e) => onChange({ ...value, count: Math.min(Math.max(Math.round(Number(e.target.value) || 2), 2), MAX_REPEAT_COUNT) })}
+                onChange={(e) => {
+                  // Shown as typed ("1" on the way to "12"); the rule itself always holds an allowed number.
+                  setCountText(e.target.value);
+                  onChange({ ...value, count: Math.min(Math.max(Math.round(Number(e.target.value) || 2), 2), MAX_REPEAT_COUNT) });
+                }}
+                onBlur={() => setCountText(null)}
                 aria-label="Number of posts in the repeat, the first one included"
                 className={`w-20 ${FIELD}`}
               />

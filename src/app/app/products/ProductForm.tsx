@@ -15,7 +15,12 @@ export type ProductDefaults = FieldDefaults & { price: string; currency: string;
 export default function ProductForm({ id, defaults, rules, selectedRules, upi = false }: { id: string | null; defaults: ProductDefaults; rules: RulePick[]; selectedRules: string[]; upi?: boolean }) {
   const [state, action] = useActionState(saveProductAction, undefined);
   return (
-    <form action={action} className={styles.form}>
+    <form
+      action={action}
+      className={styles.form}
+      // React resets a form after its action, also when the server sent an error back: keep what was typed.
+      onReset={(e) => e.preventDefault()}
+    >
       {id ? <input type="hidden" name="id" value={id} /> : null}
       <FormErrors errors={state?.errors} />
       <DeliveryFields

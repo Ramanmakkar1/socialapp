@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { savePostingSchedule } from "./actions";
 import SubmitButton from "@/components/ui/SubmitButton";
 import { ALL_DAYS, DAY_LABELS, DEFAULT_SCHEDULE_DAYS, DEFAULT_SCHEDULE_TIMES, TIMEZONES } from "@/lib/postingSchedule";
+import { PLATFORMS, type PlatformId } from "@/lib/platforms";
 import { Plus, X } from "lucide-react";
 import ui from "@/components/ui/ui.module.css";
 import styles from "./settings.module.css";
@@ -18,9 +19,7 @@ export type ChannelScheduleInput = {
 };
 
 function labelFor(platform: string): string {
-  if (platform === "threads") return "Threads";
-  if (platform === "facebook") return "Facebook";
-  return "Instagram";
+  return PLATFORMS[platform as PlatformId]?.label ?? platform;
 }
 
 function ChannelForm({ channel }: { channel: ChannelScheduleInput }) {
