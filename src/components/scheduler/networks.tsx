@@ -58,7 +58,7 @@ export const NETWORK_VISUALS: Record<NetworkKey, NetworkVisual> = {
   threads: visual(threads, {
     big: [SITE.threadsPhoneAndCoffee, MEDIA.handsReplying],
     featureMocks: [
-      <NetFormats key="f" net={threads} formats={[["Text", "Up to 500 characters"], ["One image", "Public image link"], ["One video", "Public video link"]]} />,
+      <NetFormats key="f" net={threads} formats={[["Text", "Up to 500 characters"], ["One image", "Upload or link"], ["One video", "Upload or link"]]} />,
       <MockWeek key="w" lead="threads" />,
       <NetChannels key="c" net={threads} others={[IG, FB]} />,
       <NetStatus key="s" net={threads} variant="retry" />,

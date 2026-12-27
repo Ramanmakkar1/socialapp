@@ -31,7 +31,7 @@ export function FaqSection({ id = "faq", eyebrow = "Questions", title, lede, faq
             <div className="faqHelp">
               <span className="faqHelpIcon" aria-hidden="true"><MessageCircle width={20} height={20} /></span>
               <b>Still have a question?</b>
-              <span>A real person replies, usually within a day.</span>
+              <span>A real person replies within one business day.</span>
               <div className="faqHelpLinks">
                 <a href={`mailto:${BRAND.supportEmail}`}>Email us</a>
                 <Link href="/guides">Read the guides <ArrowRight width={14} height={14} /></Link>

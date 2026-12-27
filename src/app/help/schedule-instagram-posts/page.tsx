@@ -51,15 +51,15 @@ const steps = [
     ),
   },
   {
-    name: "Paste one public https image link",
+    name: "Add one image",
     body: (
       <>
-        Paste one public <code>https</code> link to a JPEG image — that makes a single-image feed post. If you paste 2–10
-        image links instead, the composer makes a carousel post (see{" "}
+        Upload one JPEG image from your device, or paste a public <code>https</code> link to it — that makes a
+        single-image feed post. If you add 2–10 images instead, the composer makes a carousel post (see{" "}
         <Link className={s.vlink} href="/help/schedule-instagram-carousel">
           Schedule Instagram carousels
         </Link>
-        ). A .mp4 link makes a Reel (see{" "}
+        ). A video makes a Reel (see{" "}
         <Link className={s.vlink} href="/help/schedule-instagram-reels">
           Schedule Instagram Reels
         </Link>
@@ -157,7 +157,7 @@ export default function ScheduleInstagramPostsHelpPage() {
         <>
           <p>
             Connect an Instagram professional (Business or Creator) account through Meta&apos;s official login, open the
-            Calendar, paste one public https JPEG image link, write a caption, pick a date and time, press Schedule, and
+            Calendar, add one JPEG image, write a caption, pick a date and time, press Schedule, and
             Poskoo publishes it automatically.
           </p>
           <p>
@@ -194,8 +194,7 @@ export default function ScheduleInstagramPostsHelpPage() {
             official login.
           </li>
           <li>
-            A public <code>https</code> link to a JPEG image file — from your website, cloud storage or any public
-            host.
+            A JPEG image to upload from your device, or a public <code>https</code> link to one.
           </li>
         </HelpChecklist>
       </HelpSection>
@@ -263,7 +262,7 @@ export default function ScheduleInstagramPostsHelpPage() {
         </p>
         <ul>
           <li>
-            The image link must be a public <code>https</code> link that opens the JPEG file directly, without a
+            If you pasted a link, it must be a public <code>https</code> link that opens the JPEG file directly, without a
             login or a download page.
           </li>
           <li>

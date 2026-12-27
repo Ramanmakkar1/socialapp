@@ -35,8 +35,8 @@ const steps = [
     text: "Write the post text, then optionally add one public image link, up to 10 public image links for an album, or one public video link. Photos and video cannot be mixed in one post.",
     body: (
       <>
-        Write the{" "}<Link className={s.vlink} href="/tools/facebook-caption-generator">post text</Link>, then optionally add one public image link, up to 10 public image links for an album, or one
-        public video link. Photos and video cannot be mixed in one post.
+        Write the{" "}<Link className={s.vlink} href="/tools/facebook-caption-generator">post text</Link>, then optionally add one image, up to 10 images for an album, or one video. Upload
+        files from your device, or paste public <code>https</code> links. Photos and video cannot be mixed in one post.
       </>
     ),
   },
@@ -135,8 +135,8 @@ export default function ScheduleFacebookPostsHelpPage() {
       title={<>How to schedule Facebook Page <em className="s">posts</em></>}
       lede={
         <>
-          Connect your Facebook Page through Meta&apos;s official login in {BRAND.name}, write the post, add an image or
-          video link, pick a date and time, and {BRAND.name} publishes it to the Page at that time. Here is exactly how
+          Connect your Facebook Page through Meta&apos;s official login in {BRAND.name}, write the post, add images or
+          a video, pick a date and time, and {BRAND.name} publishes it to the Page at that time. Here is exactly how
           it works, step by step.
         </>
       }
@@ -161,8 +161,8 @@ export default function ScheduleFacebookPostsHelpPage() {
             the &quot;Manage Page posts&quot; permission.
           </li>
           <li>
-            Your post text, and optionally <Link className={s.vlink} href="/tools/facebook-post-size-checker">one public image link</Link>, up to 10 public image links, or one public video
-            link.
+            Your post text, and optionally <Link className={s.vlink} href="/tools/facebook-post-size-checker">one image</Link>, up to 10 images, or one video (upload
+            files or paste public links).
           </li>
         </HelpChecklist>
       </HelpSection>
@@ -187,15 +187,15 @@ export default function ScheduleFacebookPostsHelpPage() {
               </tr>
               <tr>
                 <td>Photo</td>
-                <td>one public image link</td>
+                <td>one image, uploaded or linked</td>
               </tr>
               <tr>
                 <td>Album</td>
-                <td>2 to 10 public image links</td>
+                <td>2 to 10 images, uploaded or linked</td>
               </tr>
               <tr>
                 <td>Video</td>
-                <td>one public video link</td>
+                <td>one video, uploaded or linked</td>
               </tr>
               <tr>
                 <td>Photos + video together</td>

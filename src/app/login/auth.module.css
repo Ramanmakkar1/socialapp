@@ -146,7 +146,7 @@
 }
 
 /* "or" divider + Continue with Google (landing line pill, full width like the form button). */
-.divider {
+.card p.divider {
   display: flex;
   align-items: center;
   gap: 12px;

@@ -57,11 +57,11 @@ const steps = [
     ),
   },
   {
-    name: "Paste 2 to 10 public image links in slide order",
+    name: "Add 2 to 10 images in slide order",
     body: (
       <>
-        Paste a public <code>https</code> link to a .jpg or .png image in each media field — one link per slide, in the
-        order you want them to appear. Two or more image links make a carousel post.
+        Upload the images from your device, or paste a public <code>https</code> link for each slide, in the order you
+        want them to appear. Two or more images make a carousel post.
       </>
     ),
   },
@@ -143,7 +143,7 @@ export default function ScheduleInstagramCarouselHelpPage() {
       title={<>How to schedule an Instagram <em className="s">carousel post</em></>}
       lede={
         <>
-          Paste 2 to 10 public image links, write one caption, choose a time and {BRAND.name} publishes your carousel
+          Add 2 to 10 images, write one caption, choose a time and {BRAND.name} publishes your carousel
           for you. Here is exactly what a scheduled carousel needs, step by step.
         </>
       }
@@ -168,8 +168,7 @@ export default function ScheduleInstagramCarouselHelpPage() {
             official login.
           </li>
           <li>
-            Public <code>https</code> links to 2–10 image files (.jpg or .png) — from your website, cloud storage
-            or any public host.
+            2–10 images: files to upload from your device, or public <code>https</code> links to them.
           </li>
         </HelpChecklist>
       </HelpSection>
@@ -180,7 +179,7 @@ export default function ScheduleInstagramCarouselHelpPage() {
 
       <HelpSection title="Carousel image specs">
         <p>
-          Carousels take image links only — video slides in a carousel are not supported yet. Use the same aspect
+          Carousels take images only — video slides in a carousel are not supported yet. Use the same aspect
           ratio on every slide so the carousel does not jump as people swipe, for example <Link className={s.vlink} href="/tools/instagram-carousel-size-checker">1080 × 1350 px (4:5)</Link> or
           1080 × 1080 px (1:1).
         </p>
@@ -208,12 +207,12 @@ export default function ScheduleInstagramCarouselHelpPage() {
             with no login or download page, over <code>https</code>.
           </li>
           <li>
-            <strong>Fewer than 2 images.</strong> A carousel needs at least two image links; one image is a single
+            <strong>Fewer than 2 images.</strong> A carousel needs at least two images; one image is a single
             feed post.
           </li>
           <li>
             <strong>One slide fails.</strong> If you see a <strong>Carousel slide failed</strong> error, one of the
-            image links is broken or blocked — replace that slide&apos;s link and retry.
+            images could not be loaded — replace that slide and retry.
           </li>
           <li>
             <strong>Expired Instagram connection.</strong> If the error says your access expired, reconnect

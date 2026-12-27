@@ -53,7 +53,7 @@ const steps = [
     text: "Paste exactly one public https link to a .jpg, .png or .mp4 file. A Story takes one image or video; if you add more, the composer shows: A Story takes one image or video.",
     body: (
       <>
-        Paste exactly one public <code>https</code> link to a .jpg, .png or .mp4 file. A Story takes one image or
+        Upload one image or video from your device, or paste one public <code>https</code> link to it. A Story takes one image or
         video — if you add more, the composer shows &quot;A Story takes one image or video.&quot;
       </>
     ),
@@ -150,7 +150,7 @@ export default function ScheduleInstagramStoriesHelpPage() {
       title={<>How to schedule Instagram <em className="s">Stories</em></>}
       lede={
         <>
-          Paste one public image or video link, pick the Story format, choose a time and {BRAND.name} publishes it for
+          Add one image or video, pick the Story format, choose a time and {BRAND.name} publishes it for
           you. Here is exactly what a scheduled Story can and can&apos;t include.
         </>
       }
@@ -183,8 +183,8 @@ export default function ScheduleInstagramStoriesHelpPage() {
             if you haven&apos;t done this yet.
           </li>
           <li>
-            One public <code>https</code> link to a .jpg or .png image, or to a .mp4 video. The link must open the
-            file directly, with no login or download page in the way.
+            One image or video: a file to upload from your device, or a public <code>https</code> link. A link must open
+            the file directly, with no login or download page in the way.
           </li>
         </HelpChecklist>
       </HelpSection>
@@ -213,7 +213,7 @@ export default function ScheduleInstagramStoriesHelpPage() {
           Instagram Stories show the image or video only — the caption is not shown. The composer says this when
           you choose Story, so you don&apos;t need to write one for the Story itself. There is also no first comment
           field for Stories; that option only applies to feed posts. If the Story needs words, put the text in the
-          image or video itself before you paste the link.
+          image or video itself before you add it.
         </p>
       </HelpSection>
 
@@ -224,11 +224,11 @@ export default function ScheduleInstagramStoriesHelpPage() {
         </p>
         <ul>
           <li>
-            <strong>The link is not public or not https.</strong> The link must open the image or .mp4 file
+            <strong>A pasted link is not public or not https.</strong> The link must open the image or .mp4 file
             directly, over <code>https</code>, with no login or download page.
           </li>
           <li>
-            <strong>More than one media link.</strong> A Story takes one image or video. Remove the extra links
+            <strong>More than one image or video.</strong> A Story takes one image or video. Remove the extra media
             and retry.
           </li>
           <li>

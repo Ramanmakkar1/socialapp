@@ -115,7 +115,8 @@ export default function ContactPage() {
                 <span className={a.icon} aria-hidden="true"><KeyRound width={20} height={20} /></span>
                 <h3>Forgot your password?</h3>
                 <p>
-                  Email us from the address you signed up with and we will help you get back into your account.{" "}
+                  <Link className={s.vlink} href="/forgot-password">Reset your password</Link> with a code we e-mail you. No
+                  code?{" "}
                   <a
                     className={s.vlink}
                     href={`mailto:${BRAND.supportEmail}?subject=${encodeURIComponent("Password reset")}`}

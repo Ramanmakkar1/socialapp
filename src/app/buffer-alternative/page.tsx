@@ -23,7 +23,7 @@ export const metadata: Metadata = withSocial({
 
 const whySwitch = [
   { no: "01 / One tool", title: "Scheduling + auto-DM in one tool", text: "Plan and publish your posts, then reply to every comment with a DM, without juggling a scheduler and a separate chatbot tool." },
-  { no: "02 / One plan", title: "One subscription", text: `Scheduling, comment-to-DM, AI captions and lead capture all live in one ${BRAND.name} account, starting on the Free plan.` },
+  { no: "02 / One plan", title: "One subscription", text: `Scheduling, comment-to-DM, AI captions and lead capture all live in one ${BRAND.name} account. Start on Free; email capture is on Pro and Agency.` },
   { no: "03 / Leads", title: "Leads from every post", text: "Ask for an email in the DM before the link is sent, so every comment on a scheduled post can become a lead." },
 ];
 
@@ -83,7 +83,7 @@ export default async function BufferAlternative() {
       hero={{
         pill: "Official Meta API · no password needed",
         title: <>The Buffer alternative that also <em className="s">turns comments into leads</em></>,
-        lede: <>{BRAND.name} is a Buffer alternative that schedules your Instagram, Facebook Page and Threads posts and also DMs everyone who comments a keyword, so you can capture their email and track every lead. It starts on a $0 Free plan with no credit card.</>,
+        lede: <>{BRAND.name} is a Buffer alternative that schedules your Instagram, Facebook Page and Threads posts and also DMs everyone who comments a keyword, so you can capture their email and track every lead. It starts on a $0 Free plan with no credit card; email capture is on Pro and Agency.</>,
       }}
       why={{ title: "Why people switch", cards: ai ? whySwitch : whySwitch.map((c) => ({ ...c, text: withoutAiClaims(c.text) })) }}
       compare={{

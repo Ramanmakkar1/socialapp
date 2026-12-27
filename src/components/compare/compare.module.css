@@ -73,7 +73,7 @@
 .page .no { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); }
 .page .noMark { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ip-fill); border: 1px solid var(--line); }
 .page .muted { color: var(--muted); font-size: .94rem; }
-.page .soon { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--ip-sand); color: var(--ink); font-size: .86rem; font-weight: 500; }
+.page .soon { display: inline-block; justify-self: start; padding: 3px 10px; border-radius: 999px; background: var(--ip-sand); color: var(--ink); font-size: .86rem; font-weight: 500; }
 .page .note { margin-top: 6px; text-align: center; }
 .page .note :global(.small) { margin-inline: auto; max-width: 70ch; }
 

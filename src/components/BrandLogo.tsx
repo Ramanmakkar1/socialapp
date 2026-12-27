@@ -3,6 +3,7 @@
 import {
   siBluesky, siDiscord, siDribbble, siFacebook, siFarcaster, siGoogle, siInstagram, siKick, siLemmy, siMastodon, siMedium,
   siMewe, siPinterest, siReddit, siTelegram, siThreads, siTiktok, siTumblr, siVk, siX, siYoutube,
+  siDevdotto, siDiscourse, siGhost, siHashnode, siListmonk, siMatrix, siMattermost, siMisskey, siPeertube, siPixelfed, siPlurk, siTwitch, siWordpress,
 } from "simple-icons";
 
 // LinkedIn's mark is not in Simple Icons (removed at LinkedIn's request); this is its standard "in" glyph.
@@ -39,6 +40,21 @@ const MARKS: Record<string, Mark> = {
   google: { path: siGoogle.path, color: `#${siGoogle.hex}` },
   "google-business": { path: siGoogle.path, color: `#${siGoogle.hex}` },
   gbp: { path: siGoogle.path, color: `#${siGoogle.hex}` },
+  // Chat, blog and self-hosted networks (Slack, Nostr and Moltbook have no Simple Icons mark).
+  mattermost: { path: siMattermost.path, color: `#${siMattermost.hex}` },
+  matrix: { path: siMatrix.path, color: "#111111" },
+  misskey: { path: siMisskey.path, color: `#${siMisskey.hex}` },
+  pixelfed: { path: siPixelfed.path, color: `#${siPixelfed.hex}` },
+  peertube: { path: siPeertube.path, color: `#${siPeertube.hex}` },
+  devto: { path: siDevdotto.path, color: `#${siDevdotto.hex}` },
+  hashnode: { path: siHashnode.path, color: `#${siHashnode.hex}` },
+  ghost: { path: siGhost.path, color: `#${siGhost.hex}` },
+  wordpress: { path: siWordpress.path, color: `#${siWordpress.hex}` },
+  wpcom: { path: siWordpress.path, color: `#${siWordpress.hex}` },
+  discourse: { path: siDiscourse.path, color: "#111111" },
+  listmonk: { path: siListmonk.path, color: `#${siListmonk.hex}` },
+  twitch: { path: siTwitch.path, color: `#${siTwitch.hex}` },
+  plurk: { path: siPlurk.path, color: `#${siPlurk.hex}` },
 };
 
 export function hasBrandLogo(id: string): boolean {

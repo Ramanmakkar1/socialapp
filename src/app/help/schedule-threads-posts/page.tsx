@@ -58,10 +58,10 @@ const steps = [
     body: <>Write the post you want to publish, up to{" "}<Link className={s.vlink} href="/tools/threads-character-counter">500 characters</Link>.</>,
   },
   {
-    name: "Add one image or one video link (optional)",
+    name: "Add one image or one video (optional)",
     body: (
       <>
-        Optionally add one public image link or one public video link. A single post cannot contain both an image and a
+        Optionally add one image or one video: upload a file from your device, or paste a public link. A single post cannot contain both an image and a
         video.
       </>
     ),
@@ -159,7 +159,7 @@ export default function ScheduleThreadsPostsHelpPage() {
             A Threads account connected to {BRAND.name} through Meta&apos;s official login.
           </li>
           <li>
-            Your post text, up to 500 characters, and optionally one public image or video link.
+            Your post text, up to 500 characters, and optionally one image or video (upload a file or paste a public link).
           </li>
         </HelpChecklist>
       </HelpSection>
@@ -184,11 +184,11 @@ export default function ScheduleThreadsPostsHelpPage() {
               </tr>
               <tr>
                 <td>Image</td>
-                <td>one public image link</td>
+                <td>one image, uploaded or linked</td>
               </tr>
               <tr>
                 <td>Video</td>
-                <td>one public video link</td>
+                <td>one video, uploaded or linked</td>
               </tr>
               <tr>
                 <td>Image + video together</td>

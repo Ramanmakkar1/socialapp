@@ -80,7 +80,7 @@ export default async function HootsuiteAlternative() {
       hero={{
         pill: "Official Meta API · no password needed",
         title: <>The Hootsuite alternative for Instagram that <em className="s">turns comments into leads</em></>,
-        lede: <>{BRAND.name} is a Hootsuite alternative that schedules your posts to {LIVE_PLATFORMS_TEXT} and also DMs everyone who comments a keyword, so you can capture their email and track every lead. It starts on a $0 Free plan with no credit card.</>,
+        lede: <>{BRAND.name} is a Hootsuite alternative that schedules your posts to {LIVE_PLATFORMS_TEXT} and also DMs everyone who comments a keyword, so you can capture their email and track every lead. It starts on a $0 Free plan with no credit card; email capture is on Pro and Agency.</>,
       }}
       why={{ title: "Why Instagram creators switch", cards: whySwitch }}
       compare={{

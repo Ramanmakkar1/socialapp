@@ -89,6 +89,7 @@ export function PlanCompareTable({ plans }: { plans: Plan[] }) {
     { label: "AI captions and DM ideas", cell: (p) => yes(p, /^AI /) },
     { label: "Email capture in DMs", cell: (p) => yes(p, /^Email capture/) },
     { label: "Click + lead analytics", cell: (p) => yes(p, /^Click \+ lead/) },
+    { label: "Post to X (Twitter)", cell: (p) => yes(p, /^Post to X/) },
     { label: "Priority support", cell: (p) => yes(p, /^Priority support/) },
   ];
   return (

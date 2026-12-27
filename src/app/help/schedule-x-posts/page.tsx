@@ -203,6 +203,7 @@ export default function ScheduleXPostsHelpPage() {
     >
       <HelpSection title="What you need">
         <HelpChecklist>
+          <li>The{" "}<Link className={s.vlink} href="/pricing">Agency plan</Link>. X charges per post, so posting to X is not part of Free or Pro.</li>
           <li>An X account connected to {BRAND.name} through X&apos;s official OAuth sign-in.</li>
           <li>Your post text, up to{" "}<Link className={s.vlink} href="/tools/x-character-counter">280 characters</Link>{" "}for standard X accounts.</li>
           <li>Optionally, up to 4 images of 5 MB each or one video of up to 512 MB.</li>
