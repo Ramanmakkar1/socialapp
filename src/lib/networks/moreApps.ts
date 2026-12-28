@@ -304,6 +304,7 @@ export function whopAuthorizeUrl(state: string, verifier: string): string {
     redirect_uri: c.redirectUri,
     scope: WHOP_SCOPES.join(" "),
     state,
+    nonce: state, // Whop refuses the "openid" scope without one; state is already random per sign-in.
     code_challenge: pkceS256(verifier),
     code_challenge_method: "S256",
   });
