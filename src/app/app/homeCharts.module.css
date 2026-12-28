@@ -1,0 +1,65 @@
+/* Dashboard charts. Slots 1-5 were checked for colour-blind separation on both card colours; every
+   part of the ring also has its logo, name and number beside it. */
+.bars, .ringWrap { --c1: #5b3ff0; --c2: #f47230; --c3: #00b894; --c4: #f2a600; --c5: #ee7fac; }
+@media (prefers-color-scheme: dark) {
+  .bars, .ringWrap { --c1: #9887ef; --c2: #e76624; --c3: #00a888; --c4: #d28e05; --c5: #e24d8b; }
+}
+/* Theme picked in the top bar wins over the system setting. */
+:global([data-theme="dark"]) :is(.bars, .ringWrap) { --c1: #9887ef; --c2: #e76624; --c3: #00a888; --c4: #d28e05; --c5: #e24d8b; }
+:global([data-theme="light"]) :is(.bars, .ringWrap) { --c1: #5b3ff0; --c2: #f47230; --c3: #00b894; --c4: #f2a600; --c5: #ee7fac; }
+
+.legend { display: flex; gap: 16px; margin-bottom: 10px; color: var(--poskoo-muted); font-size: .78rem; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 3px; }
+.published { background: var(--c1); }
+.failed { background: var(--poskoo-red); }
+
+.bars { margin: 0; padding: 16px 18px 14px; }
+.plot { position: relative; height: 172px; margin-left: 26px; }
+.grid { position: absolute; right: 0; left: 0; border-top: 1px solid var(--poskoo-line); pointer-events: none; }
+.grid b { position: absolute; top: 0; right: calc(100% + 8px); transform: translateY(-50%); color: var(--poskoo-muted); font-size: .72rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.cols { position: absolute; inset: 0; display: flex; }
+/* The whole column is the hover target, not only the bar. */
+.col { position: relative; display: flex; min-width: 0; flex: 1; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; border-radius: 6px 6px 0 0; outline: none; }
+.col:hover, .col:focus-visible { background: color-mix(in srgb, var(--c1) 9%, transparent); }
+.col:focus-visible { box-shadow: 0 0 0 2px var(--poskoo-violet); }
+.bar { width: min(16px, 68%); flex: none; }
+.col .bar:first-child { border-radius: 4px 4px 0 0; }
+.tip { position: absolute; z-index: 3; bottom: calc(100% - 34px); left: 50%; display: none; border-radius: 8px; background: var(--poskoo-ink); padding: 6px 9px; color: var(--poskoo-card); font-size: .78rem; line-height: 1.35; white-space: nowrap; pointer-events: none; }
+.tip span { color: color-mix(in srgb, var(--poskoo-card) 74%, transparent); font-size: .72rem; }
+.tipLeft { right: 50%; left: auto; }
+.col:hover .tip, .col:focus-visible .tip { display: grid; }
+.days { display: flex; justify-content: space-between; margin: 8px 0 0 26px; color: var(--poskoo-muted); font-size: .74rem; }
+
+.ringWrap { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; padding: 16px 18px; container-type: normal; }
+.ring { position: relative; width: 148px; height: 148px; flex: none; margin: 0 auto; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.arc { fill: none; stroke-width: 5.2; transition: opacity .15s ease; }
+.arc[data-dim] { opacity: .3; }
+.arc[data-slot="1"] { stroke: var(--c1); } .key[data-slot="1"] { background: var(--c1); }
+.arc[data-slot="2"] { stroke: var(--c2); } .key[data-slot="2"] { background: var(--c2); }
+.arc[data-slot="3"] { stroke: var(--c3); } .key[data-slot="3"] { background: var(--c3); }
+.arc[data-slot="4"] { stroke: var(--c4); } .key[data-slot="4"] { background: var(--c4); }
+.arc[data-slot="5"] { stroke: var(--c5); } .key[data-slot="5"] { background: var(--c5); }
+.arc[data-slot="other"] { stroke: color-mix(in srgb, var(--poskoo-muted) 45%, var(--poskoo-card)); }
+.key[data-slot="other"] { background: color-mix(in srgb, var(--poskoo-muted) 45%, var(--poskoo-card)); }
+.ringText { position: absolute; inset: 0; display: grid; margin: 0; align-content: center; justify-items: center; pointer-events: none; }
+.ringText strong { color: var(--poskoo-ink); font-size: 1.9rem; letter-spacing: -.03em; line-height: 1; }
+.ringText span { max-width: 92px; margin-top: 4px; overflow: hidden; color: var(--poskoo-muted); font-size: .78rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.shares { display: grid; min-width: 170px; flex: 1 1 170px; margin: 0; padding: 0; list-style: none; }
+.shares li { display: flex; align-items: center; gap: 8px; min-height: 31px; border-radius: 8px; padding: 0 6px; color: var(--poskoo-ink); font-size: .85rem; }
+.shares li[data-on] { background: var(--poskoo-band); }
+.key { width: 4px; height: 16px; flex: none; border-radius: 2px; }
+.shareName { min-width: 0; flex: 1; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.restLogos { display: inline-flex; gap: 3px; margin-left: 8px; vertical-align: middle; }
+.shares b { font-variant-numeric: tabular-nums; }
+.sharePct { width: 34px; color: var(--poskoo-muted); font-size: .78rem; font-variant-numeric: tabular-nums; text-align: right; }
+
+/* The small line in a number tile. */
+.line { position: relative; display: block; height: 34px; margin: 10px 4px 0 0; color: var(--tone, var(--poskoo-violet)); }
+.line svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.linePath { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
+.lineArea { fill: currentColor; opacity: .1; }
+.line i { position: absolute; right: -4px; width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 2px var(--poskoo-card); transform: translateY(-50%); }
+.line[data-quiet] { color: var(--poskoo-line); }
+@media (prefers-reduced-motion: reduce) { .arc { transition: none; } }

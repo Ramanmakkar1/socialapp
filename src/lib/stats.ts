@@ -131,6 +131,7 @@ export type UpcomingPost = {
   igFormat: string | null;
   hasRule: boolean;
   mediaCount: number;
+  platforms: string[];
 };
 
 function upcomingDisplayFormat(igFormat: string | null, mediaCount: number, media: unknown): string | null {
@@ -153,6 +154,7 @@ export async function getUpcomingPosts(userId: string, take = 5): Promise<Upcomi
         p.ig_format as "igFormat",
         (p.dm_rule_id is not null) as "hasRule",
         coalesce(jsonb_array_length(p.media), 0) as "mediaCount",
+        coalesce((select array_agg(distinct t.platform) from socialapp.post_targets t where t.post_id = p.id), '{}') as platforms,
         p.media
       from socialapp.scheduled_posts p
       where p.user_id = $1

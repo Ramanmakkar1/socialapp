@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import Image from "next/image";
-import { AlertTriangle, ArrowRight, CalendarDays, Heart, Inbox, Link2, MessageCircle, MessageCircleHeart, Plus, Send, Trophy, UserPlus, Users } from "lucide-react";
+import { AlertTriangle, ArrowRight, CalendarCheck, CalendarDays, Heart, Inbox, Link2, MessageCircle, MessageCircleHeart, Plus, Send, Trophy, UserPlus, Users } from "lucide-react";
 
 import { TopThumb } from "./TopThumb";
 import { instrumentSans } from "@/lib/fonts";
@@ -10,6 +10,11 @@ import { EMPTY_STATS, getDashboardStats, getRecentPosts, getUpcomingPosts, type 
 import { isDbConfigured, query } from "@/lib/db";
 import { automationSummary, getAutomationRows, getSnapshot, EMPTY_SNAPSHOT } from "@/lib/homeStats";
 import { tileChange } from "@/lib/homeChange";
+import { getHomeCharts } from "@/lib/homeCharts";
+import { buildHomeCharts } from "@/lib/homeChartsShared";
+import { loadUserPrefs } from "@/lib/userPrefs";
+import { NetworkLogo } from "@/components/NetworkLogo";
+import { NetworkRing, PostBars, TileLine } from "./HomeCharts";
 import { commentTotals } from "@/lib/inbox";
 import { homeStatusParts } from "@/lib/homeGreeting";
 import { InitialAvatar, LiveFollowers, ProfileAvatar, TodaysActionsFeed, type HomeIgAccount } from "./HomeInstagram";
@@ -165,7 +170,7 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
   const ctx = await getWorkspaceContext();
   const user = ctx ? asOwnerUser(ctx) : null;
   // Database only: nothing here calls Instagram, so the page shell renders at once. Graph reads stream in below.
-  const [stats, upcoming, snapshot, automations, account, postCreated, unanswered, recentPosts, followers, scopes, dbHandle, nextWeek, anyChannel] = user
+  const [stats, upcoming, snapshot, automations, account, postCreated, unanswered, recentPosts, followers, scopes, dbHandle, nextWeek, anyChannel, charts] = user
     ? await Promise.all([
         getDashboardStats(user.id),
         getUpcomingPosts(user.id),
@@ -180,19 +185,25 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
         anyHandle(user.id),
         scheduledNextWeek(user.id),
         hasAnyChannel(user.id),
+        loadUserPrefs(user.id).then((prefs) => getHomeCharts(user.id, prefs.timezone)),
       ])
-    : [EMPTY_STATS, [], EMPTY_SNAPSHOT, [], null, false, 0, [], { now: null, prev: null }, [], null, 0, false];
+    : [EMPTY_STATS, [], EMPTY_SNAPSHOT, [], null, false, 0, [], { now: null, prev: null }, [], null, 0, false, buildHomeCharts(new Date().toISOString().slice(0, 10), [], [])];
   const handle = account?.username ?? dbHandle;
   const activeCount = automations.filter((a) => a.status === "active").length;
   const status = homeStatusParts({ scheduledThisWeek: nextWeek, liveAutomations: activeCount, commentsWaiting: unanswered });
 
-  const tiles: { label: string; icon: typeof Send; value: number | null; prev: number | null; note?: string; live?: boolean }[] = [
-    { label: "DMs sent", icon: Send, value: snapshot.dmsSent, prev: snapshot.dmsSentPrev, note: snapshot.dmQueue > 0 ? `${snapshot.dmQueue.toLocaleString("en-US")} waiting to send` : undefined },
-    { label: "Link clicks", icon: Link2, value: snapshot.linkClicks, prev: snapshot.linkClicksPrev },
-    { label: "Leads", icon: UserPlus, value: snapshot.leads, prev: snapshot.leadsPrev },
-    { label: "Followers", icon: Users, value: followers.now, prev: followers.prev, live: true, note: followers.now == null && !account ? "Not tracked yet" : undefined },
+  // Followers when an account is tracked; otherwise the posts that went out, which every account has.
+  const sum = (v: number[]) => v.reduce((a, b) => a + b, 0);
+  const trackFollowers = followers.now != null || account != null;
+  const tiles: { label: string; href: string; icon: typeof Send; tone: string; value: number | null; prev: number | null; line?: number[]; note?: string; live?: boolean }[] = [
+    trackFollowers
+      ? { label: "Followers", href: "/app/insights", icon: Users, tone: home.toneViolet, value: followers.now, prev: followers.prev, live: true }
+      : { label: "Posts published", href: "/app/publish?view=list", icon: CalendarCheck, tone: home.toneViolet, value: sum(charts.lines.posts.slice(7)), prev: sum(charts.lines.posts.slice(0, 7)), line: charts.lines.posts },
+    { label: "DMs sent", href: "/app/auto-dm/activity", icon: Send, tone: home.toneCoral, value: snapshot.dmsSent, prev: snapshot.dmsSentPrev, line: charts.lines.dms, note: snapshot.dmQueue > 0 ? `${snapshot.dmQueue.toLocaleString("en-US")} waiting to send` : undefined },
+    { label: "Link clicks", href: "/app/insights?range=7", icon: Link2, tone: home.toneBlue, value: snapshot.linkClicks, prev: snapshot.linkClicksPrev, line: charts.lines.clicks },
+    { label: "Leads", href: "/app/contacts", icon: UserPlus, tone: home.toneGreen, value: snapshot.leads, prev: snapshot.leadsPrev, line: charts.lines.leads },
   ];
-
+  const wentOut = charts.bars.some((b) => b.published + b.failed > 0);
   const top = recentPosts
     .map((post) => ({ post, engagement: engagementOf(post) }))
     .filter((row) => row.engagement > 0)
@@ -293,7 +304,7 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
           {tiles.map((t) => {
             const change = tileChange(t.value, t.prev);
             return (
-            <div key={t.label} className={home.stat}>
+            <Link key={t.label} href={t.href} className={`${home.stat} ${t.tone}`}>
               <div className={home.statLabel}>
                 <span className={home.statIcon} aria-hidden="true"><t.icon width={15} height={15} /></span>
                 {t.label}
@@ -316,11 +327,37 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
                 {change.foot && <span>{change.foot}</span>}
                 {t.note && <span>{t.note}</span>}
               </div>
-            </div>
+              {t.line && <TileLine values={t.line} label={t.label} />}
+            </Link>
             );
           })}
         </div>
       </section>
+
+      {wentOut && (
+        <div className={home.split}>
+          <section className={home.section} aria-labelledby="posting">
+            <div className={home.sectionHead}>
+              <div>
+                <h2 id="posting" className={home.sectionTitle}>Posting activity</h2>
+                <p className={home.sectionSub}>Posts per day, last 30 days</p>
+              </div>
+            </div>
+            <div className={`${home.card} ${home.chartCard}`}><PostBars bars={charts.bars} /></div>
+          </section>
+          <section className={home.section} aria-labelledby="networks">
+            <div className={home.sectionHead}>
+              <div>
+                <h2 id="networks" className={home.sectionTitle}>Where you post</h2>
+                <p className={home.sectionSub}>Published posts by network, last 30 days</p>
+              </div>
+            </div>
+            <div className={`${home.card} ${home.chartCard}`}>
+              {charts.networks.length > 0 ? <NetworkRing networks={charts.networks} /> : <p className={home.empty}>Your networks show here after the first published post.</p>}
+            </div>
+          </section>
+        </div>
+      )}
 
       <div className={home.split}>
         <section className={home.section} aria-labelledby="up-next">
@@ -367,6 +404,7 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
                       <div className={home.topText}>
                         <p className={home.topCaption}>{shortCaption(post.caption)}</p>
                         <p className={home.topMeta}>
+                          <span className={home.logos}>{post.platforms.slice(0, 4).map((p) => <NetworkLogo key={p} id={p} size={18} />)}<span className="sr-only">{post.platforms.join(", ")}</span></span>
                           <span><Heart width={12} height={12} aria-hidden="true" /> {n(post.likes)}</span>
                           <span><MessageCircle width={12} height={12} aria-hidden="true" /> {n(post.comments)}</span>
                           <span><Send width={12} height={12} aria-hidden="true" /> {post.dmsSent}</span>

@@ -243,9 +243,14 @@ a.more:hover { background: rgba(255, 255, 255, .1); }
 
 /* Performance snapshot. */
 .snap { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.stat { min-width: 0; border: 1px solid var(--poskoo-line); border-radius: 14px; background: var(--poskoo-card); padding: 14px 16px; box-shadow: var(--poskoo-shadow-card); }
+.stat { display: flex; min-width: 0; flex-direction: column; color: inherit; text-decoration: none; transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; border: 1px solid var(--poskoo-line); border-radius: 14px; background: var(--poskoo-card); padding: 14px 16px; box-shadow: var(--poskoo-shadow-card); }
 .statLabel { display: flex; align-items: center; gap: 8px; color: var(--poskoo-muted); font-size: .84rem; font-weight: 600; }
-.statIcon { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 8px; background: color-mix(in srgb, var(--poskoo-violet) 11%, transparent); color: var(--poskoo-violet); }
+.statIcon { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 8px; background: color-mix(in srgb, var(--tone, var(--poskoo-violet)) 14%, transparent); color: var(--tone, var(--poskoo-violet)); }
+.stat:hover { border-color: color-mix(in srgb, var(--tone, var(--poskoo-violet)) 45%, var(--poskoo-line)); box-shadow: var(--poskoo-shadow-float); transform: translateY(-2px); }
+.toneViolet { --tone: var(--poskoo-violet); }
+.toneCoral { --tone: var(--poskoo-coral); }
+.toneBlue { --tone: #257de0; }
+.toneGreen { --tone: var(--poskoo-green); }
 .statRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 30px; margin-top: 10px; }
 .statValue { color: var(--poskoo-ink); font-size: 1.8rem; font-weight: 700; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
 .statFoot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; color: var(--poskoo-muted); font-size: .78rem; }
@@ -257,6 +262,9 @@ a.more:hover { background: rgba(255, 255, 255, .1); }
 /* Both column headers take the same height, so the two cards start on one line and end on one line. */
 @container home (min-width: 681px) { .split .sectionHead { min-height: 46px; align-items: flex-start; } }
 .split .section > .card { flex: 1; }
+/* Tooltips may leave the card. */
+.chartCard { display: grid; overflow: visible; align-items: center; }
+.logos { display: inline-flex; gap: 3px !important; }
 
 /* Active automations table. */
 .tableCard { position: relative; overflow-x: auto; container-type: inline-size; border: 1px solid var(--poskoo-line); border-radius: 14px; background: var(--poskoo-card); box-shadow: var(--poskoo-shadow-card); }
@@ -490,3 +498,5 @@ a.more:hover { background: rgba(255, 255, 255, .1); }
 @media (pointer: coarse) {
   .textLink, .fscLink { display: inline-flex; align-items: center; min-height: 40px; }
 }
+
+@media (prefers-reduced-motion: reduce) { .stat { transition: none; } .stat:hover { transform: none; } }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { UpcomingPost } from "@/lib/stats";
+import { NetworkLogo } from "@/components/NetworkLogo";
 
 function formatBadge(igFormat: string | null, mediaCount: number): string {
   if (igFormat === "story") return "Story";
@@ -49,9 +50,15 @@ export default function UpcomingPosts({ posts }: { posts: UpcomingPost[] }) {
           <li key={post.id}>
             <Link href="/app/publish" className={row}>
               <span className={timePill}>{whenById[post.id] ?? "…"}</span>
-              <p className="m-0 min-w-0 truncate text-sm text-[var(--poskoo-ink)]">
-                {post.caption.trim() || "Untitled post"}
-              </p>
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="flex shrink-0 gap-1">
+                  {post.platforms.slice(0, 3).map((p) => <NetworkLogo key={p} id={p} size={22} />)}
+                  <span className="sr-only">{post.platforms.join(", ")}</span>
+                </span>
+                <p className="m-0 min-w-0 truncate text-sm text-[var(--poskoo-ink)]">
+                  {post.caption.trim() || "Untitled post"}
+                </p>
+              </div>
               <div className="flex shrink-0 flex-wrap items-center gap-2">
                 <span className={badge}>{formatBadge(post.igFormat, post.mediaCount)}</span>
                 {post.hasRule && (
