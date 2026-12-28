@@ -1,5 +1,6 @@
 // Server only: stores Instagram accounts connected through Facebook Login for Business,
 // and the short-lived "choose an account" hand-off when the user has more than one.
+import { claimAccount, finishMove, isTakenByOther } from "@/lib/accountMove";
 import { decryptToken, encryptToken } from "@/lib/crypto";
 import { query } from "@/lib/db";
 import {
@@ -40,32 +41,29 @@ export function decodePick(raw: string | undefined, userId: string, now = Date.n
  * (ConnectChannelDialog shows "This Instagram account is already connected to another Poskoo account."). */
 export const INSTAGRAM_TAKEN_PATH = "/app/publish?net=instagram&connect_error=taken";
 
-/** The Poskoo user that owns this Instagram account, or null when nobody has connected it. */
-export async function instagramOwner(igUserId: string): Promise<string | null> {
-  const rows = await query<{ user_id: string }>(
-    "select user_id from socialapp.social_accounts where platform='instagram' and external_id=$1",
-    [igUserId],
-  );
-  return rows[0]?.user_id ?? null;
+/** The same with who has it (masked) and which Meta sign-in was used, so "Connect it here" repeats that one. */
+export function instagramTakenPath(hint: string | null, via: "instagram" | "facebook"): string {
+  return `${INSTAGRAM_TAKEN_PATH}&via=${via}${hint ? `&by=${encodeURIComponent(hint)}` : ""}`;
 }
 
-/** True when another Poskoo user already owns this Instagram account (never taken over on reconnect). */
-export async function isInstagramTakenByOther(userId: string, igUserId: string): Promise<boolean> {
-  const owner = await instagramOwner(igUserId);
-  return owner !== null && owner !== userId;
+/** True when another Poskoo account uses this Instagram account and the person has not chosen to move it here. */
+export async function isInstagramTakenByOther(userId: string, igUserId: string, move = false): Promise<boolean> {
+  return isTakenByOther(userId, "instagram", igUserId, move);
 }
 
 /**
  * Saves (or re-connects) an account connected through Instagram Login (instagram.com OAuth).
- * A row owned by another Poskoo user is never taken over: returns "taken" (the upsert's WHERE
+ * In use by another Poskoo account: "taken", unless `move` (src/lib/accountMove.ts; the upsert's WHERE
  * also guards the race between the ownership check and the write). Then switches on comment and DM
  * webhooks: "no_webhooks" = saved and fine for publishing, but that step failed.
  */
 export async function saveInstagramLoginAccount(
   userId: string,
   input: { igUserId: string; username: string | null; accessToken: string; expiresIn: number | string; scopes: string[]; appUserId: string | null },
+  move = false,
 ): Promise<"ok" | "no_webhooks" | "taken"> {
-  if (await isInstagramTakenByOther(userId, input.igUserId)) return "taken";
+  const claim = await claimAccount(userId, "instagram", input.igUserId, move);
+  if (claim === "taken") return "taken";
   const saved = await query<{ id: string }>(
     `insert into socialapp.social_accounts (user_id, platform, external_id, username, access_token_enc, token_expires_at, scopes, status)
      values ($1,'instagram',$2,$3,$4, now() + ($5 || ' seconds')::interval, $6, 'active')
@@ -75,6 +73,7 @@ export async function saveInstagramLoginAccount(
     [userId, input.igUserId, input.username, encryptToken(input.accessToken), String(input.expiresIn), input.scopes],
   );
   if (saved.length === 0) return "taken";
+  await finishMove(claim.moved, saved[0].id, "Instagram");
   // App-scoped id = the user_id Meta sends in deauthorize/data-deletion signed_requests (migration 012).
   if (input.appUserId) {
     await query("update socialapp.social_accounts set app_user_id=$3 where platform='instagram' and external_id=$1 and user_id=$2", [
@@ -114,15 +113,17 @@ export async function resubscribeInstagramAccount(accountId: string, igUserId: s
  * then installs the app on the Page so comment and DM webhooks arrive. subscribed is false when the
  * webhook subscription failed or the comment / message permissions were not granted (the account still
  * works for publishing; the caller can warn).
- * Returns { taken: true } (and writes nothing) when another Poskoo user owns the account.
+ * Returns { taken: true } (and writes nothing) when another Poskoo account uses it and `move` is off.
  */
 export async function saveFacebookLoginAccount(
   userId: string,
   page: MetaPageWithInstagram,
   scopes: string[],
   metaUserId: string | null,
+  move = false,
 ): Promise<{ taken: true } | { taken?: false; subscribed: boolean }> {
-  if (await isInstagramTakenByOther(userId, page.igUserId)) return { taken: true };
+  const claim = await claimAccount(userId, "instagram", page.igUserId, move);
+  if (claim === "taken") return { taken: true };
   const saved = await query<{ id: string }>(
     `insert into socialapp.social_accounts (user_id, platform, external_id, username, access_token_enc, token_expires_at, scopes, status, auth_type, page_id, page_name)
      values ($1,'instagram',$2,$3,$4, null, $5, 'active', 'facebook_login', $6, $7)
@@ -132,6 +133,7 @@ export async function saveFacebookLoginAccount(
     [userId, page.igUserId, page.igUsername || null, encryptToken(page.pageToken), scopes, page.pageId, page.pageName],
   );
   if (saved.length === 0) return { taken: true };
+  await finishMove(claim.moved, saved[0].id, "Instagram");
   if (metaUserId) {
     // App-scoped Facebook user id = the user_id in deauthorize / data-deletion signed_requests (migration 012).
     await query("update socialapp.social_accounts set app_user_id=$3 where platform='instagram' and external_id=$1 and user_id=$2", [

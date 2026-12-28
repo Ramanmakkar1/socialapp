@@ -4,6 +4,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
+import { takeMovePermission, takenByHint } from "@/lib/accountMove";
 import { BRAND } from "@/lib/brand";
 import { query } from "@/lib/db";
 import { accountLimitError } from "@/lib/planLimits";
@@ -91,8 +92,13 @@ export async function completeConnect(userId: string, network: NetworkId, input:
   if (await accountLimitError(userId, { kind: "social", platform: network, externalId: input.externalId })) {
     return settingsResultUrl(network, "limit");
   }
-  const saved = await saveNetworkAccount(userId, network, input);
-  if (saved === "taken") return settingsResultUrl(network, "taken");
+  const saved = await saveNetworkAccount(userId, network, input, await takeMovePermission(userId, network));
+  if (saved === "taken") {
+    const url = settingsResultUrl(network, "taken");
+    const hint = await takenByHint(network, input.externalId);
+    if (hint) url.searchParams.set("by", hint);
+    return url;
+  }
   await seedChannelSchedule(userId, network);
   return connectedUrl(network, input.username);
 }

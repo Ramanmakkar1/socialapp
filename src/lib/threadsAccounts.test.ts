@@ -8,11 +8,15 @@ import { saveThreadsAccount } from "./threadsAccounts.ts";
 const input = { externalId: "17841405793187219", username: "poskoo", accessToken: "synthetic-token", expiresIn: 5000000, scopes: ["threads_basic"] };
 
 async function save(rows: unknown[], over: Partial<typeof input> = {}) {
-  const { pool, calls } = createFakePool([{ match: /insert into socialapp\.social_accounts/, reply: () => rows }]);
+  const { pool, calls } = createFakePool([
+    { match: /^select user_id from|^with moved as|starts_with\(external_id/, reply: () => [] },
+    { match: /insert into socialapp\.social_accounts/, reply: () => rows },
+  ]);
   const restore = installFakePool(pool);
   try {
     const saved = await saveThreadsAccount("u1", { ...input, ...over });
-    return { saved, call: calls[0], token: decryptToken(String(calls[0].params[3])) };
+    const call = calls.find((c) => /insert into socialapp\.social_accounts/.test(c.sql))!;
+    return { saved, call, token: decryptToken(String(call.params[3])) };
   } finally {
     restore();
   }

@@ -1,7 +1,8 @@
 // Server only: social_accounts rows for the new networks (encrypted tokens + meta + secret_enc).
+import { claimAccount, finishMove } from "@/lib/accountMove";
 import { decryptToken, encryptToken } from "@/lib/crypto";
 import { getPool, query } from "@/lib/db";
-import { obj, type NetAccount, type NetworkId, type TokenSet } from "@/lib/networks/common";
+import { NETWORK_LABEL, obj, type NetAccount, type NetworkId, type TokenSet } from "@/lib/networks/common";
 
 export type SaveAccountInput = {
   externalId: string;
@@ -13,17 +14,14 @@ export type SaveAccountInput = {
 };
 
 /**
- * Insert or reconnect an account. A row owned by another Poskoo user is never taken over:
- * returns "taken" in that case so the callback can show an error.
+ * Insert or reconnect an account. In use by another Poskoo account: "taken", so the callback can offer
+ * "Connect it here"; with `move` it is brought over (src/lib/accountMove.ts).
  */
-export async function saveNetworkAccount(userId: string, platform: NetworkId, input: SaveAccountInput): Promise<"ok" | "taken"> {
-  const existing = await query<{ user_id: string }>(
-    "select user_id from socialapp.social_accounts where platform=$1 and external_id=$2",
-    [platform, input.externalId],
-  );
-  if (existing[0] && existing[0].user_id !== userId) return "taken";
+export async function saveNetworkAccount(userId: string, platform: NetworkId, input: SaveAccountInput, move = false): Promise<"ok" | "taken"> {
+  const claim = await claimAccount(userId, platform, input.externalId, move);
+  if (claim === "taken") return "taken";
   const t = input.tokens;
-  await query(
+  const saved = await query<{ id: string }>(
     `insert into socialapp.social_accounts
        (user_id, platform, external_id, username, access_token_enc, refresh_token_enc, token_expires_at, refresh_expires_at, scopes, status, meta, secret_enc)
      values ($1, $2, $3, $4, $5, $6,
@@ -34,7 +32,8 @@ export async function saveNetworkAccount(userId: string, platform: NetworkId, in
        username=excluded.username, access_token_enc=excluded.access_token_enc, refresh_token_enc=excluded.refresh_token_enc,
        token_expires_at=excluded.token_expires_at, refresh_expires_at=excluded.refresh_expires_at, scopes=excluded.scopes,
        status='active', meta=excluded.meta, secret_enc=excluded.secret_enc, updated_at=now()
-     where social_accounts.user_id = excluded.user_id`,
+     where social_accounts.user_id = excluded.user_id
+     returning id`,
     [
       userId,
       platform,
@@ -49,6 +48,8 @@ export async function saveNetworkAccount(userId: string, platform: NetworkId, in
       input.secret ? encryptToken(JSON.stringify(input.secret)) : null,
     ],
   );
+  if (!saved[0]) return "taken"; // someone else saved it in between
+  await finishMove(claim.moved, saved[0].id, NETWORK_LABEL[platform]);
   return "ok";
 }
 

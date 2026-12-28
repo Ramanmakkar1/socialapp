@@ -42,6 +42,7 @@ async function callback(query: string, opts: { cookie?: string | null; owner?: s
   globalThis.fetch = net.fetchImpl;
   const { pool, calls } = createFakePool([
     { match: /^select user_id from socialapp\.social_accounts/, reply: () => (opts.owner ? [{ user_id: opts.owner }] : []) },
+    { match: /^with moved as|starts_with\(external_id/, reply: () => [] }, // nothing to move
     { match: /^insert into socialapp\.social_accounts/, reply: () => (opts.lost ? [] : [{ id: "acc" }]) },
     { match: /^select/, reply: () => [] }, // plan limit look-ups: free plan, nothing connected yet
   ]);
@@ -63,15 +64,15 @@ test("Threads callback: a valid state saves the account for this user", async ()
   assert.deepEqual(r.deleted, ["threads_oauth_state /api/threads"]);
 });
 
-test("Threads callback: another user saving the account first is an error, not 'connected'", async () => {
+test("Threads callback: another user saving the account first offers to connect it here, not 'connected'", async () => {
   const r = await callback("code=c&state=st-1", { lost: true });
   assert.ok(r.insert, "the ownership check passed and the save lost the race");
-  assert.equal(r.to, "/app/settings?threads=error");
+  assert.equal(r.to, "/app/publish?net=threads&connect_error=taken");
 });
 
-test("Threads callback: an account owned by someone else is never written", async () => {
+test("Threads callback: an account in use elsewhere is not written without the person's choice", async () => {
   const r = await callback("code=c&state=st-1", { owner: "u2" });
-  assert.equal(r.to, "/app/settings?threads=error");
+  assert.equal(r.to, "/app/publish?net=threads&connect_error=taken");
   assert.equal(r.insert, undefined);
 });
 

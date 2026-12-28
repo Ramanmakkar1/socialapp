@@ -1,13 +1,14 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
+import { takeMovePermission, takenByHint } from "@/lib/accountMove";
 import { BRAND } from "@/lib/brand";
 import { IG_SCOPES, exchangeCode, fetchProfile, longLivedToken } from "@/lib/instagram";
 import {
-  INSTAGRAM_TAKEN_PATH,
   PICK_COOKIE,
   PICK_MAX_AGE_S,
   encodePick,
+  instagramTakenPath,
   isInstagramTakenByOther,
   saveFacebookLoginAccount,
   saveInstagramLoginAccount,
@@ -26,15 +27,17 @@ type BackResult =
   | "missing_permissions"
   | "no_pages"
   | "no_ig_business"
-  | "limit"
-  | "taken";
+  | "limit";
 
 function back(result: BackResult) {
   // Success opens the Connect dialog's "connected" step (ConnectChannelDialog); problems keep the Settings banners.
   if (result === "connected") return NextResponse.redirect(new URL("/app/publish?connected=instagram", BRAND.url));
-  // Owned by another Poskoo user: the Connect dialog's "already connected to another Poskoo account" message.
-  if (result === "taken") return NextResponse.redirect(new URL(INSTAGRAM_TAKEN_PATH, BRAND.url));
   return NextResponse.redirect(new URL(`/app/settings?ig=${result}`, BRAND.url));
+}
+
+/** In use by another Poskoo account: the Connect dialog says which one and offers "Connect it here". */
+async function taken(igUserId: string, via: "instagram" | "facebook") {
+  return NextResponse.redirect(new URL(instagramTakenPath(await takenByHint("instagram", igUserId), via), BRAND.url));
 }
 
 export async function GET(request: Request) {
@@ -61,12 +64,14 @@ export async function GET(request: Request) {
       const found = await discoverMetaAccounts(code);
       if (!found.ok) return back(found.reason);
       if (found.pages.length === 1) {
-        // Another Poskoo user's account is never taken over (its rules, contacts and posts stay theirs).
-        if (await isInstagramTakenByOther(user.id, found.pages[0].igUserId)) return back("taken");
+        // In use elsewhere: only moved after "Connect it here" (the other owner keeps their rules, contacts and posts).
+        const igUserId = found.pages[0].igUserId;
+        const move = await takeMovePermission(user.id, "instagram");
+        if (await isInstagramTakenByOther(user.id, igUserId, move)) return taken(igUserId, "facebook");
         // Plan limit: a NEW account over the limit is refused; reconnecting an existing one works.
-        if (await accountLimitError(user.id, { kind: "social", platform: "instagram", externalId: found.pages[0].igUserId })) return back("limit");
-        const saved = await saveFacebookLoginAccount(user.id, found.pages[0], found.scopes, found.metaUserId);
-        if (saved.taken) return back("taken");
+        if (await accountLimitError(user.id, { kind: "social", platform: "instagram", externalId: igUserId })) return back("limit");
+        const saved = await saveFacebookLoginAccount(user.id, found.pages[0], found.scopes, found.metaUserId, move);
+        if (saved.taken) return taken(igUserId, "facebook");
         return back(saved.subscribed ? "connected" : "connected_no_webhooks");
       }
       // More than one Instagram account: let the user choose. Only the encrypted user token is kept
@@ -104,8 +109,9 @@ export async function GET(request: Request) {
     const profile = await fetchProfile(long.access_token);
     const externalId = profile.user_id || short.user_id;
     if (!externalId) return back("error");
-    // Another Poskoo user's account is never taken over (its rules, contacts and posts stay theirs).
-    if (await isInstagramTakenByOther(user.id, externalId)) return back("taken");
+    // In use elsewhere: only moved after "Connect it here" (the other owner keeps their rules, contacts and posts).
+    const move = await takeMovePermission(user.id, "instagram");
+    if (await isInstagramTakenByOther(user.id, externalId, move)) return taken(externalId, "instagram");
     if (await accountLimitError(user.id, { kind: "social", platform: "instagram", externalId })) return back("limit");
     const saved = await saveInstagramLoginAccount(user.id, {
       igUserId: externalId,
@@ -114,8 +120,8 @@ export async function GET(request: Request) {
       expiresIn: long.expires_in,
       scopes: IG_SCOPES,
       appUserId: short.user_id || null,
-    });
-    if (saved === "taken") return back("taken");
+    }, move);
+    if (saved === "taken") return taken(externalId, "instagram");
     return back(saved === "ok" ? "connected" : "connected_no_webhooks");
   } catch {
     return back("error");

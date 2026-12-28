@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AlertTriangle, ArrowLeft, Bell, Check, Facebook, Instagram, Loader2, PartyPopper, Plus, RotateCcw, Youtube, X, ChevronDown } from "lucide-react";
 import { GbpIcon, LinkedInIcon, NEW_NETWORK_ICON, ThreadsIcon } from "@/components/brandIcons";
 import { unavailableStatus, type ChannelStatus, type ComingChannel } from "@/lib/channelStatus";
-import type { ReminderNetworkId } from "@/lib/networks/reminder";
+import { isReminderNetwork, type ReminderNetworkId } from "@/lib/networks/reminder";
 import { isExtraNetwork, isTokenNetwork, TOKEN_NETWORK_IDS, type AppNetworkId, EXTRA_NETWORK_LABEL, TOKEN_NETWORKS, type TokenNetworkId } from "@/lib/networks/tokenNetworks";
 import {
   channelInterestAction,
@@ -149,7 +149,7 @@ export function connectErrorText(code: string, net: string): string {
     case "limit":
       return "Your plan's connected channels are all in use. Disconnect one in Settings, then try again. Reconnecting a channel you already have always works.";
     case "taken":
-      return `This ${name} account is already connected to another Poskoo account.`;
+      return `This ${name} account is connected to another Poskoo account.`;
     case "not_configured":
       return `Connecting ${name} isn't switched on on this server yet.`;
     case "plan_required":
@@ -177,7 +177,7 @@ type View =
   | { kind: "pick" }
   | { kind: "pickLinkedin" }
   | { kind: "success"; net: string; handle: string }
-  | { kind: "error"; net: string; code: string };
+  | { kind: "error"; net: string; code: string; by?: string; via?: string };
 
 const IG_FLOW_KEY = "poskoo.igFlow";
 
@@ -246,7 +246,7 @@ export default function ConnectChannelDialog({
     if (p.get("connected")) next = { kind: "success", net: p.get("connected") ?? "", handle: p.get("handle") ?? "" };
     else if (p.get("connect_pick") === "gbp") next = { kind: "pick" };
     else if (p.get("connect_pick") === "linkedin") next = { kind: "pickLinkedin" };
-    else if (p.get("connect_error")) next = { kind: "error", net: p.get("net") ?? "", code: p.get("connect_error") ?? "" };
+    else if (p.get("connect_error")) next = { kind: "error", net: p.get("net") ?? "", code: p.get("connect_error") ?? "", by: p.get("by") ?? "", via: p.get("via") ?? "" };
     else if (c === "bluesky" || c === "mastodon" || c === "instagram" || c === "facebook" || c === "linkedin") next = { kind: c };
     else if (c === "ig_personal" || c === "fb_group") {
       const soon = availability.reminderStatuses?.[c];
@@ -267,7 +267,7 @@ export default function ConnectChannelDialog({
     if (!next) return;
     setView(next);
     showDialog(ref.current, titleRef.current);
-    for (const k of ["connected", "handle", "connect_error", "net", "connect", "connect_pick"]) p.delete(k);
+    for (const k of ["connected", "handle", "connect_error", "net", "connect", "connect_pick", "by", "via"]) p.delete(k);
     window.history.replaceState(null, "", `${url.pathname}${p.toString() ? `?${p.toString()}` : ""}${url.hash === "#connect" ? "" : url.hash}`);
   }, [availability.reminderStatuses]);
 
@@ -651,8 +651,19 @@ export default function ConnectChannelDialog({
 
           {view.kind === "error" && (
             <div className={styles.connectStep}>
-              <p role="alert" className={styles.connectError}>{connectErrorText(view.code, view.net)}</p>
+              <p role="alert" className={styles.connectError}>
+                {connectErrorText(view.code, view.net)}
+                {view.code === "taken" && view.by && <> It belongs to <b>{view.by}</b>.</>}
+              </p>
+              {view.code === "taken" && !isReminderNetwork(view.net) && (
+                <p className={cc.body}>
+                  You can use it here instead. Scheduled posts{view.net === "instagram" ? " and Auto-DMs" : ""} for it then stop in the other account, and we tell its owner by e-mail. Their posts stay there.
+                </p>
+              )}
               <div className={styles.connectBtnCol}>
+                {view.code === "taken" && !isReminderNetwork(view.net) && (
+                  <a href={`/api/connect/move?net=${encodeURIComponent(view.net)}${view.via ? `&via=${encodeURIComponent(view.via)}` : ""}`} className={styles.connectPrimary}>Connect it here</a>
+                )}
                 {view.code !== "limit" && view.code !== "taken" && view.code !== "not_configured" && view.code !== "plan_required" && (
                   retryHref(view.net) ? (
                     <a href={retryHref(view.net)!} className={styles.connectPrimary}><RotateCcw width={16} height={16} aria-hidden="true" /> Retry</a>

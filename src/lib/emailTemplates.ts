@@ -668,6 +668,33 @@ Reconnect it in Settings; nothing you scheduled is lost: ${link}${textFooter()}`
   return { subject, preheader, html, text };
 }
 
+/** The channel was connected to another Poskoo account by someone who signed in to it. */
+export function channelMovedEmail(d: { name?: string | null; platform: string; account?: string | null }): RenderedEmail {
+  const who = d.account ? `${d.platform} (${d.account})` : d.platform;
+  const subject = `${who} was moved to another Poskoo account`;
+  const preheader = `Someone signed in to ${who} and connected it to a different Poskoo account.`;
+  const link = absoluteUrl("/app/settings");
+  const stopped = `Scheduled posts${d.platform === "Instagram" ? " and Auto-DMs" : ""} for it no longer run from your account. Your posts${d.platform === "Instagram" ? " and Auto-DM rules" : ""} stay; contacts and messages are kept for 30 days.`;
+  const html = layout({
+    subject,
+    preheader,
+    art: ART.postFailed,
+    body: `${h1(`${esc(d.platform)} was moved.`)}
+${p(`${esc(greet(d.name))} Someone signed in to ${esc(who)} and connected it to a different Poskoo account.`)}
+${p(esc(stopped))}
+${p(`Was this you or your team? Then there is nothing to do. If not, change the ${esc(d.platform)} password, then connect it again in Settings to bring it back.`)}
+${button("Open Settings", link)}`,
+    footerNote: "We send this each time a channel moves to another Poskoo account.",
+  });
+  const text = `${greet(d.name)}
+
+Someone signed in to ${who} and connected it to a different Poskoo account.
+${stopped}
+
+Was this you or your team? Then there is nothing to do. If not, change the ${d.platform} password, then connect it again in Settings to bring it back: ${link}${textFooter()}`;
+  return { subject, preheader, html, text };
+}
+
 // ---- Reminder channels (Instagram personal, Facebook Groups) ----------------------------------
 
 /** The caption in a copy-friendly box (pre-wrap, select-all on tap in most clients). */
@@ -838,6 +865,7 @@ export const PREVIEWS: Record<string, () => RenderedEmail> = {
   reminder: () =>
     reminderEmail({ name: "Jamie", channel: "Instagram (personal)", account: "@jamie.makes", caption: "Sunday market haul 🌿\n\nWhich one should I style first?\n\n#slowliving #markethaul", media: [{ label: "Photo 1", url: absoluteUrl("/media/image-placeholder.svg") }], openLabel: "Open Instagram", openUrl: "https://www.instagram.com/jamie.makes/", doneUrl: absoluteUrl("/api/reminders/done?t=sample"), holdDays: 7 }),
   "dm-limit": () => dmLimitReachedEmail({ name: "Jamie", limit: 500, plan: "Free", resetsOn: new Date("2026-12-01T00:00:00Z"), canUpgrade: true }),
+  "channel-moved": () => channelMovedEmail({ name: "Jamie", platform: "Instagram", account: "brewhouse.coffee" }),
   "reconnect-needed": () => reconnectNeededEmail({ name: "Jamie", platform: "LinkedIn", account: "Jamie Rivera" }),
   "post-failed": () =>
     postFailedEmail({ name: "Jamie", platform: "Instagram", caption: "5 hooks that doubled my reel views this month (save this!)", error: "Instagram needs an image or video", scheduledFor: new Date("2026-11-12T15:00:00Z") }),

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { BRAND } from "@/lib/brand";
-import { query } from "@/lib/db";
+import { isTakenByOther, takeMovePermission, takenByHint } from "@/lib/accountMove";
 import { oauthRouteDeps } from "@/lib/networks/routes";
 import { accountLimitError } from "@/lib/planLimits";
 import { saveThreadsAccount } from "@/lib/threadsAccounts";
@@ -13,6 +13,12 @@ function back(result: BackResult) {
   // Success opens the Connect dialog's "connected" step (ConnectChannelDialog); problems keep the Settings banners.
   if (result === "connected") return NextResponse.redirect(new URL("/app/publish?connected=threads", BRAND.url));
   return NextResponse.redirect(new URL(`/app/settings?threads=${result}`, BRAND.url));
+}
+
+/** In use by another Poskoo account: the Connect dialog says which one and offers "Connect it here". */
+async function taken(externalId: string) {
+  const hint = await takenByHint("threads", externalId);
+  return NextResponse.redirect(new URL(`/app/publish?net=threads&connect_error=taken${hint ? `&by=${encodeURIComponent(hint)}` : ""}`, BRAND.url));
 }
 
 export async function GET(request: Request) {
@@ -34,12 +40,9 @@ export async function GET(request: Request) {
     const profile = await fetchThreadsProfile(long.access_token);
     const externalId = profile.user_id || short.user_id;
     if (!externalId) return back("error");
-    // A row owned by a different user is not taken over.
-    const existing = await query<{ user_id: string }>(
-      "select user_id from socialapp.social_accounts where platform='threads' and external_id=$1",
-      [externalId]
-    );
-    if (existing[0] && existing[0].user_id !== user.id) return back("error");
+    // In use elsewhere: only moved after "Connect it here".
+    const move = await takeMovePermission(user.id, "threads");
+    if (await isTakenByOther(user.id, "threads", externalId, move)) return taken(externalId);
     // Plan limit: a NEW account over the limit is refused; reconnecting an existing one works.
     if (await accountLimitError(user.id, { kind: "social", platform: "threads", externalId })) return back("limit");
     const saved = await saveThreadsAccount(user.id, {
@@ -48,9 +51,9 @@ export async function GET(request: Request) {
       accessToken: long.access_token,
       expiresIn: long.expires_in,
       scopes: THREADS_SCOPES,
-    });
+    }, move);
     // Another user connected the same account after the check above: nothing was saved.
-    if (!saved) return back("error");
+    if (!saved) return taken(externalId);
     return back("connected");
   } catch {
     return back("error");

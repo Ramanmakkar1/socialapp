@@ -24,7 +24,7 @@ export async function findAccountIdsByMetaUser(
 ): Promise<string[]> {
   try {
     const rows = await query<{ id: string }>(
-      "select id from socialapp.social_accounts where platform = any($2::text[]) and (external_id=$1 or app_user_id=$1)",
+      "select id from socialapp.social_accounts where platform = any($2::text[]) and (external_id=$1 or app_user_id=$1 or starts_with(external_id, $1 || '#moved-'))",
       [metaUserId, [...platforms]]
     );
     return rows.map((r) => r.id);

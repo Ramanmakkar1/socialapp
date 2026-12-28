@@ -1,9 +1,9 @@
-// Instagram reconnect ownership: an account owned by another Poskoo user is never taken over
+// Instagram reconnect ownership: an account in use by another Poskoo account is only taken over when the person chose to
 // (Instagram Login and Facebook Login for Business paths).
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 import { createFakePool, installFakePool, type FakeHandler } from "../test-utils/fakePool.ts";
-import { INSTAGRAM_TAKEN_PATH, isInstagramTakenByOther, resubscribeInstagramAccount, saveFacebookLoginAccount, saveInstagramLoginAccount } from "./metaAccounts.ts";
+import { INSTAGRAM_TAKEN_PATH, instagramTakenPath, isInstagramTakenByOther, resubscribeInstagramAccount, saveFacebookLoginAccount, saveInstagramLoginAccount } from "./metaAccounts.ts";
 
 const realFetch = globalThis.fetch;
 let restore: (() => void) | null = null;
@@ -16,7 +16,8 @@ afterEach(() => {
 /** Fake DB with one existing owner (or none); `upsertRows` = rows the guarded upsert returns. */
 function setup(owner: string | null, upsertRows: unknown[] = [{ id: "acc-1" }]) {
   const handlers: FakeHandler[] = [
-    { match: /^select user_id from socialapp\.social_accounts where platform='instagram'/, reply: () => (owner ? [{ user_id: owner }] : []) },
+    { match: /^select user_id from socialapp\.social_accounts where platform=\$1/, reply: () => (owner ? [{ user_id: owner }] : []) },
+    { match: /^with moved as|starts_with\(external_id/, reply: () => [] }, // nothing to move (accountMove.pg.test.ts covers it)
     { match: /^insert into socialapp\.social_accounts/, reply: () => upsertRows },
     { match: /^update socialapp\.social_accounts set app_user_id/, reply: () => [] },
     { match: /^update socialapp\.social_accounts set meta = meta/, reply: () => [] },
@@ -94,6 +95,7 @@ test("Facebook Login: race lost on the guarded upsert is 'taken'", async () => {
 
 test("taken redirect reuses the Connect dialog's 'already connected to another Poskoo account' message", () => {
   assert.equal(INSTAGRAM_TAKEN_PATH, "/app/publish?net=instagram&connect_error=taken");
+  assert.equal(instagramTakenPath("ra•••@x.com", "facebook"), `${INSTAGRAM_TAKEN_PATH}&via=facebook&by=${encodeURIComponent("ra•••@x.com")}`);
 });
 
 test("Facebook Login: a failed Page subscription without pages_manage_metadata is stored as missing_permission", async () => {
