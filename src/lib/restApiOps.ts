@@ -6,6 +6,7 @@
 // (src/lib/postMutations.ts), the media library (src/lib/mediaLibrary.ts) and nextQueueSlot. This
 // file only parses input, shapes output and applies the draft-only key rule; it adds no rules of
 // its own about what a valid post is.
+import { coversOf } from "@/lib/videoCover";
 import { parseRepeatRule, repeatInputError, type RepeatRule } from "@/lib/repeatPosts";
 import { parseThread, threadInputError } from "@/lib/threadParts";
 import { query } from "@/lib/db";
@@ -674,6 +675,7 @@ export async function updatePost(api: ApiContext, postId: string, body: Body) {
     mode: nextMode === "now" ? "schedule" : nextMode,
     mediaUrls: media ? media.urls : storedMedia.map((m) => m.url),
     mediaAlts: media ? media.alts : storedAlts,
+    mediaCovers: coversOf(post.media),
     firstComment: firstComment ?? post.first_comment ?? "",
     tags: tags ?? post.tags ?? [],
     dmRuleId: post.dm_rule_id ?? null,

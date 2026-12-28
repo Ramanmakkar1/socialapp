@@ -1,6 +1,7 @@
 // Server only: shared helpers for the networks added on 2026-11-11 (TikTok, Bluesky, Mastodon,
 // LinkedIn, Pinterest, X). No SDKs: plain fetch, and every network function takes a fetchImpl so
 // unit tests run without the network. Tokens are never logged; error messages are redacted.
+import { coverMsOf } from "@/lib/videoCover";
 import { createHash, randomBytes } from "node:crypto";
 import { decryptToken, encryptToken } from "@/lib/crypto";
 import { safeFetch } from "@/lib/netGuard";
@@ -33,7 +34,7 @@ export function isNetworkId(value: unknown): value is NetworkId {
 export type Fetch = typeof fetch;
 
 /** alt: image description from the media library / composer (networks that support it send it on). */
-export type MediaItem = { type: "image" | "video"; url: string; alt?: string };
+export type MediaItem = { type: "image" | "video"; url: string; alt?: string; /** Cover frame of a video (src/lib/videoCover.ts). */ coverMs?: number };
 
 /** A stored account with decrypted tokens, handed to a network's publish function. */
 export type NetAccount = {
@@ -226,7 +227,8 @@ export function mediaItems(raw: unknown): MediaItem[] {
     const row = obj(item);
     if ((row.type === "image" || row.type === "video") && typeof row.url === "string" && row.url !== "") {
       const alt = typeof row.alt === "string" ? row.alt.trim().slice(0, 1000) : "";
-      out.push(alt ? { type: row.type, url: row.url, alt } : { type: row.type, url: row.url });
+      const coverMs = row.type === "video" ? coverMsOf(row.coverMs) : undefined;
+      out.push({ type: row.type, url: row.url, ...(alt ? { alt } : {}), ...(coverMs ? { coverMs } : {}) });
     }
   }
   return out;

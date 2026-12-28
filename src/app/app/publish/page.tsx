@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { SCHEDULABLE_PLATFORMS } from "@/lib/postingSchedule";
 import ScheduleSeeder from "../settings/ScheduleSeeder";
 import { CalendarDays, CheckCircle2, LayoutGrid, LayoutTemplate, Lightbulb, List, Plus } from "lucide-react";
@@ -41,6 +42,9 @@ import { countPendingApprovals, listPendingApprovals } from "@/lib/team";
 import ApprovalsPanel from "./ApprovalsPanel";
 import StatusRefresh from "./StatusRefresh";
 import LocalToday from "./LocalToday";
+import { shownStatus } from "@/lib/statusRefresh";
+import { coversOf } from "@/lib/videoCover";
+import { isReminderNetwork } from "@/lib/networks/reminder";
 import { todayInZone } from "@/lib/todayInZone";
 import { followupPlatforms } from "@/lib/postChain";
 import { PLATFORM_IDS } from "@/lib/platforms";
@@ -87,7 +91,8 @@ function toCalendarPost(row: WeekPost): CalendarPost {
     id: row.id,
     caption: row.caption ?? "",
     scheduled_at: row.scheduled_at,
-    status: row.status,
+    // Reminder channels are not published by Poskoo: they keep their own status.
+    status: row.platforms.some(isReminderNetwork) ? row.status : shownStatus(row.status, row.scheduled_at, Boolean(row.retry_at), Date.now()),
     platforms: row.platforms,
     thumb,
     thumbIsVideo,
@@ -223,6 +228,7 @@ export default async function CalendarPage({
   let draftFailed = Boolean(draft);
   let ideaFailed = Boolean(idea) && !draft;
   let draftPublishingSoon = false;
+  let draftWentOut = false;
   let facebookReady = false;
   let threadsReady = false;
   let schedulePlatforms: string[] = [];
@@ -300,6 +306,7 @@ export default async function CalendarPage({
               id: row.id, caption: row.caption, platforms: row.platforms, overrides: row.overrides,
               firstComment: row.first_comment ?? "", tags: Array.isArray(row.tags) ? row.tags : [], mediaUrls: Array.isArray(row.media) ? row.media.map((item) => item?.url).filter((url): url is string => typeof url === "string") : [],
               mediaAlts: Object.fromEntries((Array.isArray(row.media) ? row.media : []).flatMap((item) => (typeof item?.url === "string" && typeof item.alt === "string" && item.alt ? [[item.url, item.alt]] : []))),
+              mediaCovers: coversOf(row.media),
               scheduledAt: row.scheduled_at ? new Date(row.scheduled_at).toISOString() : null,
               dmRuleId: row.dm_rule_id, igFormat: row.ig_format,
               status: row.status,
@@ -308,6 +315,9 @@ export default async function CalendarPage({
             };
             draftFailed = false;
           }
+        } else {
+          const [gone] = await query<{ id: string }>("select id from scheduled_posts where id=$1 and user_id=$2", [draft, user.id]);
+          draftWentOut = Boolean(gone);
         }
       } catch { /* Keep the composer hidden rather than overwrite an unloaded draft. */ }
     }
@@ -500,6 +510,9 @@ export default async function CalendarPage({
     }
   }
 
+  // An edit link to a post that has gone out since: nothing to edit any more, so show the calendar.
+  if (draftWentOut) redirect(reloadHref);
+
   const bestHoursUtc = topHours(commentHourRows, 3).map((r) => r.hour);
   const allTags = allPostTags(weekRows);
   const statusFilter = parseStatus(status);
@@ -566,7 +579,10 @@ export default async function CalendarPage({
   return (
     <div className={styles.calendarPage}>
       {!tz && !prefs.timezone && !week && !month && !date && (view === "day" || view === "week" || view === "month") && <LocalToday serverToday={todayKey} />}
-      <StatusRefresh dueAt={rows.filter((r) => r.scheduled_at && ["scheduled", "publishing"].includes(r.status)).map((r) => new Date(r.scheduled_at!).getTime())} />
+      <StatusRefresh
+        waiting={rows.filter((r) => r.scheduled_at && ["scheduled", "publishing"].includes(r.status)).map((r) => ({ id: r.id, dueAt: new Date(r.scheduled_at!).getTime() }))}
+        finished={[...rows.filter((r) => r.status === "failed"), ...publishedPosts].map((p) => ({ id: p.id, status: p.status, where: p.platforms.map((x) => PLATFORM_LABEL[x] ?? x).join(", ") }))}
+      />
       <ScheduleSeeder needed={seedSchedule} />
       <header className={styles.pubHeader}>
         <div className={styles.pubTitleWrap}>
@@ -615,7 +631,7 @@ export default async function CalendarPage({
       {draftFailed ? (
         <LoadFailed
           message={draftPublishingSoon ? "This post is about to publish and can no longer be edited." : "We couldn’t load this draft. Your saved post is unchanged."}
-          reloadHref={`/app/publish?draft=${encodeURIComponent(draft ?? "")}#new`}
+          reloadHref={draftPublishingSoon ? reloadHref : `/app/publish?draft=${encodeURIComponent(draft ?? "")}#new`}
         />
       ) : ideaFailed ? (
         <LoadFailed

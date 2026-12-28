@@ -71,5 +71,7 @@ export function useCalendar(serverPosts: CalendarPost[], userTz?: string | null)
     };
   }
 
-  return { posts, tz, error, isPending, dragOverKey, dropProps, open, openPost, closePost };
+  // The open card follows its post, so "Publishing" turns into "Published" while it is on screen.
+  const shown = open && { ...open, post: posts.find((p) => p.id === open.post.id) ?? open.post };
+  return { posts, tz, error, isPending, dragOverKey, dropProps, open: shown, openPost, closePost };
 }

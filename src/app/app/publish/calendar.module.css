@@ -1231,3 +1231,19 @@
   .toolbarFilters > .selectWrap:last-child > svg:last-child { display: none; }
   .toolbarFilters > .selectWrap:last-child > .selectIconLeft { left: 12px; }
 }
+
+/* A post on its way out: spinner on the card and in its popover, and a short note when it is done. */
+.statusIco_publishing { color: var(--poskoo-violet); }
+.status_publishing { background: var(--accent-tint, var(--poskoo-band)); color: var(--poskoo-violet); }
+.wcPublishing { display: flex; align-items: center; gap: 4px; margin-top: 2px; color: var(--poskoo-violet); font-size: .7rem; font-weight: 700; white-space: nowrap; }
+.popPublishing { display: flex; align-items: center; gap: 8px; margin: 8px 14px; border-radius: 10px; background: var(--poskoo-band); padding: 8px 10px; color: var(--poskoo-ink); font-size: .8rem; }
+.popPublishing svg { flex: none; color: var(--poskoo-violet); }
+.doneToastWrap { position: fixed; z-index: 60; right: 16px; bottom: 16px; left: 16px; display: flex; justify-content: center; pointer-events: none; }
+.doneToast { display: flex; align-items: center; gap: 8px; max-width: 100%; margin: 0; border: 1px solid var(--poskoo-line); border-radius: 14px; background: var(--poskoo-card); padding: 8px 8px 8px 14px; box-shadow: 0 8px 28px rgb(0 0 0 / .18); color: var(--poskoo-ink); font-size: .88rem; font-weight: 600; pointer-events: auto; }
+.doneToast > svg { flex: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .spin { animation: calSpin 1s linear infinite; }
+}
+/* Above the phone tab bar. */
+@media (max-width: 899px) { .doneToastWrap { bottom: calc(76px + env(safe-area-inset-bottom)); } }
+@keyframes calSpin { to { transform: rotate(360deg); } }

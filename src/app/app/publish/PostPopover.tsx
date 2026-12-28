@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { BarChart3, ExternalLink, Maximize2, MoreVertical, PencilLine, Play, X } from "lucide-react";
+import { BarChart3, ExternalLink, Loader2, Maximize2, MoreVertical, PencilLine, Play, X } from "lucide-react";
 import { deletePost } from "./actions";
 import { duplicatePost } from "./duplicateActions";
 import { retryPost } from "./retryActions";
@@ -11,6 +11,7 @@ import FailureDetails, { hasFailureDetails } from "./FailureDetails";
 import SharePreviewControl from "./SharePreviewControl";
 import { PLATFORM_ICON, PLATFORM_LABEL, STATUS_LABEL, engagementRateOf, formatDateTime, isMovable, type AccountNames, type CalendarPost } from "./calendarUtils";
 import { retryWithConfirm } from "@/lib/retryConfirm";
+import { isReminderNetwork } from "@/lib/networks/reminder";
 import styles from "./calendar.module.css";
 
 type Props = {
@@ -177,6 +178,13 @@ export default function PostPopover({ post, anchor, tz, accounts, onClose }: Pro
           </span>
         )}
       </div>
+
+      {post.status === "publishing" && !post.platforms.some(isReminderNetwork) && (
+        <p role="status" className={styles.popPublishing}>
+          <Loader2 width={16} height={16} className={styles.spin} aria-hidden="true" />
+          Publishing now. Videos can take a few minutes; this updates by itself.
+        </p>
+      )}
 
       {hasFailureDetails(post) && <FailureDetails post={post} tz={tz} onDone={onClose} />}
 

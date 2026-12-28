@@ -1,6 +1,7 @@
 // Server-only: the one place a post is validated and written. The calendar server
 // action (src/app/app/publish/actions.ts) and the MCP create_post tool both call
 // savePostForUser, so both paths enforce the same rules.
+import { coverMsOf } from "@/lib/videoCover";
 import { getPool, query } from "@/lib/db";
 import { countChars, PLATFORM_LIMITS } from "@/lib/captionLimits";
 import { checkCaption, PLATFORMS, type PlatformId } from "@/lib/platforms";
@@ -47,6 +48,8 @@ export type SavePostInput = {
   mediaUrls?: string[];
   /** Alt text per media URL (from the composer / media library); passed to networks that support it. */
   mediaAlts?: Partial<Record<string, string>>;
+  /** Cover frame per video URL, in milliseconds (src/lib/videoCover.ts): TikTok and Instagram Reels. */
+  mediaCovers?: Partial<Record<string, number>>;
   dmRuleId?: string | null;
   igFormat?: "feed" | "story";
   ytTitle?: string;
@@ -138,7 +141,7 @@ function platformLabel(platform: string): string {
   return { instagram: "Instagram", facebook: "Facebook", threads: "Threads", youtube: "YouTube" }[platform] ?? platform;
 }
 
-type MediaItem = { type: "image" | "video"; url: string; alt?: string };
+type MediaItem = { type: "image" | "video"; url: string; alt?: string; coverMs?: number };
 
 export function parseMediaLink(
   trimmed: string,
@@ -287,7 +290,8 @@ export async function savePostForUser(
       return { ok: false, error: parsed.error };
     }
     const alt = typeof input.mediaAlts?.[trimmed] === "string" ? input.mediaAlts[trimmed]!.replace(/\s+/g, " ").trim().slice(0, 1000) : "";
-    mediaItems.push(alt && parsed.item.type === "image" ? { ...parsed.item, alt } : parsed.item);
+    const coverMs = parsed.item.type === "video" ? coverMsOf(input.mediaCovers?.[trimmed]) : undefined;
+    mediaItems.push(alt && parsed.item.type === "image" ? { ...parsed.item, alt } : coverMs ? { ...parsed.item, coverMs } : parsed.item);
   }
 
   if (mediaItems.length > 1 && mediaItems.some((m) => m.type === "video")) {

@@ -94,7 +94,7 @@ export default function PostCard({ post, tz, compact = false, row = false, onOpe
             <img src={post.thumb} alt="" loading="lazy" />
           </span>
         )}
-        {!row && !(compact && post.thumb) && <StatusIcon className={`${styles.cardStatus} ${styles[`statusIco_${post.status}`] ?? ""}`} width={14} height={14} aria-hidden="true" />}
+        {!row && !(compact && post.thumb) && <StatusIcon className={`${styles.cardStatus} ${styles[`statusIco_${post.status}`] ?? ""} ${post.status === "publishing" && !waiting ? styles.spin : ""}`} width={14} height={14} aria-hidden="true" />}
       </div>
       {!compact && <p className={styles.cardCaption}>{post.caption.trim() || "(no caption)"}</p>}
       {row && post.status === "failed" && post.error && <p className={styles.cardError}>Couldn’t publish: {post.error.slice(0, 160)}</p>}

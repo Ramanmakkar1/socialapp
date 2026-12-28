@@ -9,6 +9,7 @@ import { loadComposerExtras, saveComposerSet } from "./setActions";
 import PublishingChecklist, { type ChecklistFixTarget } from "./PublishingChecklist";
 import PostPreview from "./PostPreview";
 import LibraryPicker from "./LibraryPicker";
+import VideoCover from "./VideoCover";
 import type { MediaAssetView } from "@/lib/mediaLibrary";
 import { useComposerDialog } from "./ComposerDialog";
 import { COMPOSER_EMOJI, insertAtCursor } from "@/lib/captionInsert";
@@ -247,6 +248,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
   // Media library picker + alt text per attached image URL (sent with the post, src/lib/savePost.ts).
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [mediaAlts, setMediaAlts] = useState<Record<string, string>>(() => ({ ...(initialDraft?.mediaAlts ?? {}) }));
+  const [mediaCovers, setMediaCovers] = useState<Record<string, number>>(() => ({ ...(initialDraft?.mediaCovers ?? {}) }));
   const [igFormat, setIgFormat] = useState<"feed" | "story">(init.igFormat);
   const [selectedRuleId, setSelectedRuleId] = useState(init.selectedRuleId);
   const [scheduledAt, setScheduledAt] = useState("");
@@ -332,6 +334,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
     setCustomCaption(blank.customCaption);
     setMediaUrls(blank.mediaUrls);
     setMediaAlts({});
+    setMediaCovers({});
     setUploadError("");
     setMediaWarnings([]);
     setLinkMode(false);
@@ -636,6 +639,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
       imageUrl: mediaUrls[0]?.trim() !== "" ? mediaUrls[0].trim() : null,
       mediaUrls,
       mediaAlts: Object.fromEntries(mediaUrls.map((u) => u.trim()).filter((u) => u && mediaAlts[u]?.trim()).map((u) => [u, mediaAlts[u].trim()])),
+      mediaCovers,
       dmRuleId: selectedRuleId || null,
       igFormat: enabled.instagram ? igFormat : "feed",
       ytTitle: enabled.youtube ? ytTitle : undefined,
@@ -673,6 +677,12 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
   const filledMediaCount = mediaUrls.map((u) => u.trim()).filter((u) => u !== "").length;
   const selectedPlatforms = PLATFORM_ORDER.filter((p) => enabled[p]);
   // Files uploaded in this session, re-checked against the networks selected now.
+  // Cover picker: a post has at most one video; TikTok (posted directly) and Instagram Reels take a cover frame.
+  const coverVideo = mediaUrls.map((u) => u.trim()).find((u) => u && mediaKindFromUrl(u) === "video") ?? "";
+  const coverNames = [
+    enabled.tiktok && parseTikTokOptions(netOptions.tiktok).mode === "direct" && "TikTok",
+    enabled.instagram && igFormat === "feed" && "Instagram",
+  ].filter((n): n is string => Boolean(n));
   const attachedMediaIssues = [
     ...new Set(
       mediaUrls.flatMap((u) => {
@@ -2011,6 +2021,15 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
                     );
                   })}
                 </ul>
+              )}
+              {coverVideo && coverNames.length > 0 && (
+                <VideoCover
+                  key={coverVideo}
+                  url={coverVideo}
+                  value={mediaCovers[coverVideo] ?? 0}
+                  onChange={(ms) => setMediaCovers((prev) => ({ ...prev, [coverVideo]: ms }))}
+                  names={coverNames.join(" and ")}
+                />
               )}
               {mediaUrls.some((u) => u.trim() && mediaKindFromUrl(u.trim()) !== "video") && (
                 <details className="mt-3 rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2">

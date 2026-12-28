@@ -290,7 +290,7 @@ export async function pollTikTokStatus(
   return { ok: true, postId: null, pending: true };
 }
 
-export function buildTikTokPostInfo(opts: TikTokOptions, info: TikTokCreatorInfo, caption: string, kind: "video" | "photo"): Record<string, unknown> {
+export function buildTikTokPostInfo(opts: TikTokOptions, info: TikTokCreatorInfo, caption: string, kind: "video" | "photo", coverMs?: number): Record<string, unknown> {
   const base: Record<string, unknown> = {
     privacy_level: opts.privacyLevel,
     disable_comment: !opts.allowComment || info.commentDisabled,
@@ -304,6 +304,7 @@ export function buildTikTokPostInfo(opts: TikTokOptions, info: TikTokCreatorInfo
       disable_duet: !opts.allowDuet || info.duetDisabled,
       disable_stitch: !opts.allowStitch || info.stitchDisabled,
       ...(opts.isAigc ? { is_aigc: true } : {}),
+      ...(coverMs ? { video_cover_timestamp_ms: coverMs } : {}),
     };
   }
   // Photo posts: title max 90 runes, description max 4000.
@@ -341,7 +342,7 @@ export async function publishToTikTok(input: PublishInput): Promise<PublishOutco
   let publishId = "";
   if (video) {
     const path = inbox ? "/v2/post/publish/inbox/video/init/" : "/v2/post/publish/video/init/";
-    const postInfo = inbox ? undefined : buildTikTokPostInfo(opts, info, caption, "video");
+    const postInfo = inbox ? undefined : buildTikTokPostInfo(opts, info, caption, "video", video.coverMs);
     let init: ApiResult | null = null;
     if (isOwnMediaUrl(video.url)) {
       init = await tiktokApi(path, token, { ...(postInfo ? { post_info: postInfo } : {}), source_info: { source: "PULL_FROM_URL", video_url: video.url } }, fetchImpl);

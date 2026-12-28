@@ -1,4 +1,5 @@
 // Server only: publishes due scheduled posts through the official Instagram, Facebook Page and YouTube APIs.
+import { coverMsOf } from "@/lib/videoCover";
 import { decryptToken } from "@/lib/crypto";
 import { getPool } from "@/lib/db";
 import { shouldPostFirstComment } from "@/lib/firstComment";
@@ -88,11 +89,11 @@ function sleep(ms: number): Promise<void> {
 
 function firstMedia(
   media: unknown,
-): { type: "image" | "video"; url: string } | null {
+): { type: "image" | "video"; url: string; coverMs?: number } | null {
   if (!Array.isArray(media)) return null;
   for (const item of media) {
     if (typeof item === "object" && item !== null) {
-      const row = item as { type?: unknown; url?: unknown };
+      const row = item as { type?: unknown; url?: unknown; coverMs?: unknown };
       if (
         (row.type === "image" || row.type === "video") &&
         typeof row.url === "string"
@@ -100,6 +101,7 @@ function firstMedia(
         return {
           type: row.type,
           url: row.url,
+          coverMs: coverMsOf(row.coverMs),
         };
       }
     }
@@ -491,7 +493,7 @@ export async function publishToInstagram(
   try {
     const createBody =
       media.type === "video"
-        ? { media_type: "REELS", video_url: media.url, caption }
+        ? { media_type: "REELS", video_url: media.url, caption, ...(media.coverMs ? { thumb_offset: media.coverMs } : {}) }
         : { image_url: media.url, caption };
 
     const created = await postForId(base, igPath, token, createBody, fetchImpl);

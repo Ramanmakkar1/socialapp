@@ -14,6 +14,8 @@ export type ComposerDraftInitial = {
   mediaUrls: string[];
   /** Alt text per media URL (image descriptions). */
   mediaAlts?: Record<string, string>;
+  /** Cover frame per video URL, in milliseconds. */
+  mediaCovers?: Record<string, number>;
   igFormat: "feed" | "story";
   dmRuleId: string | null;
   /** Exact UTC instant (ISO string) or null. */

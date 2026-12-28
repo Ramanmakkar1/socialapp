@@ -5,6 +5,7 @@
 //
 // Draft-then-approve: a key without "can publish" (api_keys.can_publish, migration 048) only ever
 // creates drafts and paused Auto-DM rules; the owner reviews and schedules them in Poskoo.
+import { coversOf } from "@/lib/videoCover";
 import { query } from "@/lib/db";
 import { getPostPerformance } from "@/lib/analytics";
 import { cleanMediaUrls, ideaInsertStatement, normalizeIdeaStatus } from "@/lib/ideas";
@@ -612,6 +613,7 @@ async function updatePost(userId: string, args: Record<string, unknown>, access:
     mode: nextMode === "schedule" && scheduledAt === null ? "queue" : nextMode,
     mediaUrls: media ?? (post.media ?? []).map((m) => m.url ?? "").filter(Boolean),
     mediaAlts: Object.fromEntries((post.media ?? []).flatMap((m) => (m.url && m.alt ? [[m.url, m.alt]] : []))),
+    mediaCovers: coversOf(post.media),
     ...(Object.keys(accounts).length ? { accounts } : {}),
     firstComment: post.first_comment ?? "",
     tags: post.tags ?? [],

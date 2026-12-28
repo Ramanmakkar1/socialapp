@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import type { DragEvent, ReactNode } from "react";
-import { Clapperboard, CircleDashed, GalleryHorizontalEnd, Image as ImageGlyph, Play, Video } from "lucide-react";
+import { CheckCircle2, Clapperboard, CircleDashed, GalleryHorizontalEnd, Image as ImageGlyph, Loader2, Play, Video } from "lucide-react";
+import { isReminderNetwork } from "@/lib/networks/reminder";
 import { TopThumb } from "../TopThumb";
 import { PLATFORM_ICON, PLATFORM_LABEL, STATUS_LABEL, formatTime, isMovable, type CalendarPost } from "./calendarUtils";
 import { KIND_LABEL, type PostKind } from "./weekGrid";
@@ -40,9 +41,13 @@ export default function WeekPostCard({ post, tz, editHref, onOpen }: {
           <NetIcon width={13} height={13} className={styles[`ico_${platforms[0]}`]} aria-hidden="true" />
           {platforms.length > 1 && <span className={styles.wcMore} aria-hidden="true">+{platforms.length - 1}</span>}
           <span className={styles.wcTime} suppressHydrationWarning>{time}</span>
+          {post.status === "published" && <CheckCircle2 width={12} height={12} className={styles.statusIco_published} aria-hidden="true" />}
           {post.status === "failed" && <span className={styles.wcFailDot} aria-hidden="true" />}
           {KindIcon && <KindIcon width={12} height={12} className={styles.wcKind} aria-hidden="true" />}
         </span>
+        {post.status === "publishing" && !platforms.some(isReminderNetwork) && (
+          <span className={styles.wcPublishing}><Loader2 width={12} height={12} className={styles.spin} aria-hidden="true" /> Publishing…</span>
+        )}
         <span className={styles.wcCaption}>{post.caption.trim() || "(no caption)"}</span>
       </span>
       {hasMedia && (
