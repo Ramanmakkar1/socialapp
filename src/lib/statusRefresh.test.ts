@@ -8,7 +8,8 @@ const MIN = 60_000;
 test("nextStatusRefresh waits for the next due post, then looks every 10 seconds, later every 20", () => {
   assert.equal(nextStatusRefresh([], NOW), null);
   assert.equal(nextStatusRefresh([NOW + 2 * MIN, NOW + 10 * MIN], NOW), 2 * MIN + 5_000);
-  assert.equal(nextStatusRefresh([NOW], NOW), 10_000);
+  assert.equal(nextStatusRefresh([NOW], NOW), 5_000);
+  assert.equal(nextStatusRefresh([NOW - 5_000], NOW), 10_000);
   assert.equal(nextStatusRefresh([NOW - 6 * MIN], NOW), 20_000);
 });
 

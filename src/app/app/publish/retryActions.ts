@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { isDbConfigured } from "@/lib/db";
 import { retryFailedPost, retryWaitingNow } from "@/lib/postRetry";
+import { publishSoon } from "@/lib/publishSoon";
 import type { RetryAnswer } from "@/lib/retryConfirm";
 import { asOwnerUser, requireWorkspace } from "@/lib/workspace";
 import { approvalBlock } from "@/lib/team";
@@ -26,6 +27,7 @@ export async function retryPost(id: string, confirm?: string): Promise<RetryAnsw
   if (!result.ok && (result.unconfirmed || confirm)) return result;
   if (!result.ok && !(await retryWaitingNow(id, user.id).catch(() => false))) return result;
 
+  publishSoon();
   revalidatePath("/app/publish");
   revalidatePath("/app");
   return { ok: true };

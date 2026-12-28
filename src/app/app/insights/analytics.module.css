@@ -35,7 +35,7 @@
 .periodRow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
 .periodLabel { color: var(--poskoo-muted); font-size: .82rem; font-weight: 600; }
 .rangePicker { display: inline-flex; flex-wrap: wrap; max-width: 100%; gap: 2px; border: 1px solid var(--poskoo-line); border-radius: 10px; background: var(--poskoo-paper); padding: 3px; }
-.rangeOption { display: inline-flex; min-height: 32px; align-items: center; border-radius: 8px; padding: 0 .8rem; color: var(--poskoo-muted); font-size: .84rem; font-weight: 600; text-decoration: none; }
+.rangeOption { display: inline-flex; min-height: 32px; align-items: center; gap: 6px; border-radius: 8px; padding: 0 .8rem; color: var(--poskoo-muted); font-size: .84rem; font-weight: 600; text-decoration: none; }
 .rangeOption:hover { color: var(--poskoo-ink); }
 .rangeActive, .rangeActive:hover { background: var(--poskoo-card); color: var(--poskoo-ink); box-shadow: 0 0 0 1px var(--poskoo-line); }
 
@@ -256,3 +256,6 @@
   .summaryBox .kpi { padding: 10px 12px; }
   .summaryBox .kpiValue { margin-top: 4px; font-size: 1.3rem; }
 }
+
+/* Network tags and filters carry the real logo. */
+.netChip { display: inline-flex; align-items: center; gap: 5px; padding-left: 3px; }

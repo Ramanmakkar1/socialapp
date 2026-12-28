@@ -3,25 +3,18 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { AtSign, BarChart3, CalendarDays, ChevronRight, Facebook, Instagram, Settings2, Youtube } from "lucide-react";
-import { NEW_NETWORK_ICON, ThreadsIcon } from "@/components/brandIcons";
+import { BarChart3, CalendarDays, ChevronRight, Settings2 } from "lucide-react";
+import { NetworkLogo } from "@/components/NetworkLogo";
 import { channelHref, groupChannelsByCustomer, type SidebarChannel } from "@/lib/sidebarChannelsShared";
 import styles from "./shell.module.css";
 import prefStyles from "./channels/channelPrefs.module.css";
 
-const CHANNEL_ICON: Record<string, typeof Instagram> = { instagram: Instagram, facebook: Facebook, threads: ThreadsIcon, youtube: Youtube, ...NEW_NETWORK_ICON };
-
+/** The network's own logo: with many channels under the same name, that is what tells them apart. */
 function Avatar({ c }: { c: SidebarChannel }) {
-  const Icon = CHANNEL_ICON[c.platform] ?? AtSign;
-  return (
-    <span className={styles.channelAvatar} aria-hidden="true">
-      {c.name.replace(/^@/, "").slice(0, 1).toUpperCase()}
-      <span className={`${styles.channelBadge} ${styles[`badge_${c.platform}`] ?? ""}`}><Icon width={9} height={9} /></span>
-    </span>
-  );
+  return <NetworkLogo id={c.platform} size={28} />;
 }
 
-// "Channels · N": one row per connected account (avatar + network badge, name, scheduled count).
+// "Channels · N": one row per connected account (network logo, name, scheduled count).
 // A row opens to that channel's Publish (queue / drafts / sent) and Insights; the open row follows the route.
 export default function SidebarChannels({
   channels,

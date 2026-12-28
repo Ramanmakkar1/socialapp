@@ -1,6 +1,6 @@
 // When the Publish page should reload to pick up a post's new status. Pure, so it can be tested.
 
-/** The publisher runs every minute and a post takes a few seconds: look again this long after a post is due. */
+/** "Post now" starts at once and a post takes a few seconds: look again this long after a post is due. */
 const FIRST_LOOK_MS = 5_000;
 const EVERY_MS = 10_000;
 /** After this long, look less often (big videos can take several minutes). */
@@ -16,7 +16,8 @@ export function nextStatusRefresh(dueAt: number[], now: number): number | null {
   let best: number | null = null;
   for (const due of dueAt) {
     if (!Number.isFinite(due) || now - due > GIVE_UP_MS || due - now > HORIZON_MS) continue;
-    const wait = Math.max(due + FIRST_LOOK_MS - now, now - due > SLOW_AFTER_MS ? SLOW_EVERY_MS : EVERY_MS);
+    const first = due + FIRST_LOOK_MS - now;
+    const wait = first > 0 ? first : now - due > SLOW_AFTER_MS ? SLOW_EVERY_MS : EVERY_MS;
     if (best === null || wait < best) best = wait;
   }
   return best;

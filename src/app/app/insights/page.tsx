@@ -1,3 +1,4 @@
+import { NetworkLogo } from "@/components/NetworkLogo";
 import Link from "next/link";
 import { postThumbUrl } from "@/lib/mediaUpload";
 import { Suspense } from "react";
@@ -236,7 +237,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                   className={`${styles.rangeOption} ${platform === p ? styles.rangeActive : ""}`}
                   aria-current={platform === p ? "true" : undefined}
                 >
-                  {platformName(p)}
+                  <NetworkLogo id={p} size={20} /> {platformName(p)}
                 </Link>
               ))}
             </div>
@@ -260,7 +261,9 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                   className={`${styles.rangeOption} ${channel?.id === c.id ? styles.rangeActive : ""}`}
                   aria-current={channel?.id === c.id ? "true" : undefined}
                 >
-                  {c.username ? `${c.platform === "youtube" ? "" : "@"}${c.username} · ` : ""}{platformName(c.platform)}
+                  <NetworkLogo id={c.platform} size={20} />
+                  {c.username ? `${c.platform === "youtube" ? "" : "@"}${c.username}` : platformName(c.platform)}
+                  {c.username && <span className="sr-only"> on {platformName(c.platform)}</span>}
                 </Link>
               ))}
             </div>

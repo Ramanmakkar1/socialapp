@@ -1,5 +1,6 @@
 "use client";
 
+import { NetworkLogo } from "@/components/NetworkLogo";
 import { Fragment, useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronDown, ChevronRight, Download, Image as ImageIcon, MoreHorizontal } from "lucide-react";
@@ -150,7 +151,7 @@ export default function PostPerformanceTable({ rows, thumbs = {} }: { rows: Post
                       <p className={styles.postMeta}>
                         <LocalTime value={row.publishedAt} style="medium" fallback="—" />
                         {row.platforms.map((p) => (
-                          <span key={p} className={styles.typeChip}>{platformName(p)}</span>
+                          <span key={p} className={`${styles.typeChip} ${styles.netChip}`}><NetworkLogo id={p} size={16} /> {platformName(p)}</span>
                         ))}
                         {expandable && (
                           <button type="button" className={styles.expandBtn} aria-expanded={expanded} onClick={() => toggleOpen(row.id)}>
@@ -181,7 +182,7 @@ export default function PostPerformanceTable({ rows, thumbs = {} }: { rows: Post
                 <tr key={`${row.id}-${j}`} className={styles.netRow}>
                   <td />
                   <td>
-                    <span className={styles.typeChip}>{platformName(n.platform)}</span>
+                    <span className={`${styles.typeChip} ${styles.netChip}`}><NetworkLogo id={n.platform} size={16} /> {platformName(n.platform)}</span>
                     {n.account ? <span className={styles.netAccount}>{n.account}</span> : null}
                   </td>
                   {[n.reach, n.views, n.likes, n.comments, n.saved, n.shares].map((v, k) => (

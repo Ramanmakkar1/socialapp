@@ -7,6 +7,7 @@ import { nextFreeSlot, schedulesForAccounts, upcomingSlots, type AccountTargets,
 import { loadWorkspaceSchedules, withDefaultAccounts, takenPostTimes } from "@/lib/channelPrefs";
 import { scheduledPostLimitError } from "@/lib/planLimits";
 import { deletePostForUser, reorderQueueForUser, sharePostNow, UUID_RE } from "@/lib/postMutations";
+import { publishSoon } from "@/lib/publishSoon";
 import { ALLOWED_PLATFORMS, savePostForUser, type SavePostInput } from "@/lib/savePost";
 import { hashtagGroupValidationError, parseHashtagGroup, type SavedHashtagGroup } from "@/lib/hashtagSets";
 import { parseTags } from "@/lib/tagFilter";
@@ -137,7 +138,7 @@ export async function nextAvailableSlots(
   return { ok: true, slots: slots.map((slot) => ({ iso: new Date(slot.ms).toISOString(), timeZone: slot.timezone })) };
 }
 
-// "Share now": publish a queued post immediately by making it due for the publisher.
+// "Share now": publish a queued post immediately: make it due and start the publisher.
 export async function shareNow(id: string): Promise<{ ok: boolean; error?: string }> {
   if (typeof id !== "string" || !UUID_RE.test(id)) {
     return { ok: false, error: "Invalid post." };
@@ -153,6 +154,7 @@ export async function shareNow(id: string): Promise<{ ok: boolean; error?: strin
     // Same monthly plan limit as scheduling: the post moves into the current UTC month.
     const result = await sharePostNow(id, user.id, (now) => scheduledPostLimitError(user.id, now, id));
     if (!result.ok) return result;
+    publishSoon();
     revalidatePath("/app/publish");
     revalidatePath("/app");
     return { ok: true };

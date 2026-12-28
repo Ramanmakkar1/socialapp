@@ -939,7 +939,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
         setFeedback({ kind: "ok", text: "Added to the queue — it will publish at the next free slot." });
       } else if (postNow && result.id && (await shareNow(result.id).catch(() => null))?.ok) {
         // Due right away. If this fails, the post still goes out at the saved time (90 seconds ahead).
-        setFeedback({ kind: "ok", text: "Publishing now. It starts within about a minute; follow it on the calendar." });
+        setFeedback({ kind: "ok", text: "Publishing now. Follow it on the calendar." });
       } else {
         const when = input.scheduledAt
           ? new Date(input.scheduledAt).toLocaleString(undefined, {
@@ -2407,7 +2407,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
                   </button>
                   {postNow && (
                     <span className="text-xs text-[var(--poskoo-muted)]" aria-live="polite">
-                      Starts publishing within about a minute
+                      Starts publishing right away
                     </span>
                   )}
                 </div>
