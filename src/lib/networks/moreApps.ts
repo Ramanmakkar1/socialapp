@@ -337,7 +337,9 @@ export async function whopForums(token: string, fetchImpl: Fetch = fetch): Promi
   const list = companies.ok && Array.isArray(companies.json.data) ? (companies.json.data as unknown[]).map(obj) : [];
   const out: { id: string; name: string }[] = [];
   for (const c of list.slice(0, 10)) {
-    const f = await call(`${WHOP}/api/v1/forums?company_id=${encodeURIComponent(str(c.id))}&first=50`, { method: "GET", headers: auth }, fetchImpl, 15_000);
+    // Whop renamed company_id to account_id (docs, Dec 2026); the old name is for undated API requests.
+    const biz = encodeURIComponent(str(c.id));
+    const f = await call(`${WHOP}/api/v1/forums?account_id=${biz}&company_id=${biz}&first=50`, { method: "GET", headers: auth }, fetchImpl, 15_000);
     const forums = f.ok && Array.isArray(f.json.data) ? (f.json.data as unknown[]).map(obj) : [];
     for (const forum of forums) {
       const exp = obj(forum.experience);
