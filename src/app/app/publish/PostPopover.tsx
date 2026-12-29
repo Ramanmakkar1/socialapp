@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { BarChart3, ExternalLink, Loader2, Maximize2, MoreVertical, PencilLine, Play, X } from "lucide-react";
-import { deletePost } from "./actions";
+import { deletePost, removeFailedPosts } from "./actions";
 import { duplicatePost } from "./duplicateActions";
 import { retryPost } from "./retryActions";
 import RescheduleControl from "./RescheduleControl";
@@ -268,7 +268,7 @@ export default function PostPopover({ post, anchor, tz, accounts, onClose }: Pro
                   disabled={pending}
                   onClick={() => {
                     if (!window.confirm("Delete this post?")) return;
-                    run("delete", () => deletePost(post.id), true);
+                    run("delete", () => (post.status === "failed" ? removeFailedPosts([post.id]) : deletePost(post.id)), true);
                   }}
                 >
                   Delete

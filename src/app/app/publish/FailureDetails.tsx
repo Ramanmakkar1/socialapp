@@ -4,13 +4,14 @@
 // (Reconnect / Fix and repost / Retry). Also shows posts waiting for an automatic retry, and
 // warnings on live posts (e.g. Instagram first comment not added).
 import { useState, useTransition } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, RefreshCw } from "lucide-react";
+import { AlertTriangle, Plug, RefreshCw, RotateCcw, Trash2 } from "lucide-react";
+import { removeFailedPosts } from "./actions";
 import { duplicatePost } from "./duplicateActions";
 import { retryPost } from "./retryActions";
 import { formatDateTime, PLATFORM_LABEL, type CalendarPost } from "./calendarUtils";
 import { failureAction, KIND_SUMMARY, type PublishErrorKind } from "@/lib/publishErrorKinds";
+import { connectStartHref } from "@/lib/connectStart";
 import { retryWithConfirm } from "@/lib/retryConfirm";
 import styles from "./calendar.module.css";
 
@@ -18,6 +19,8 @@ type Props = {
   post: Pick<CalendarPost, "id" | "status" | "error" | "error_kind" | "error_raw" | "error_platform" | "retry_at" | "warning">;
   tz: string;
   onDone?: () => void;
+  /** Inside a list row: no box of its own (the row is the box). */
+  inline?: boolean;
 };
 
 /** True when there is something to explain on this post. */
@@ -25,7 +28,7 @@ export function hasFailureDetails(post: Props["post"]): boolean {
   return Boolean((post.status === "failed" && post.error) || post.retry_at || post.warning);
 }
 
-export default function FailureDetails({ post, tz, onDone }: Props) {
+export default function FailureDetails({ post, tz, onDone, inline = false }: Props) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<string | null>(null);
@@ -53,7 +56,7 @@ export default function FailureDetails({ post, tz, onDone }: Props) {
   }
 
   return (
-    <div className={styles.failBox} role="status">
+    <div className={`${styles.failBox} ${inline ? styles.failInline : ""}`} role="status">
       {(failed || retrying) && (
         <>
           <p className={styles.failTitle}>
@@ -75,9 +78,9 @@ export default function FailureDetails({ post, tz, onDone }: Props) {
           )}
           <div className={styles.failActions}>
             {action === "reconnect" && (
-              <Link href="/app/settings#accounts-heading" className={styles.popPrimary}>
-                Reconnect{network ? ` ${network}` : ""}
-              </Link>
+              <a href={post.error_platform ? connectStartHref(post.error_platform) : "/app/settings#accounts-heading"} className={styles.popPrimary}>
+                <Plug width={14} height={14} aria-hidden="true" /> Connect{network ? ` ${network}` : " the channel"}
+              </a>
             )}
             {action === "edit" && (
               <button
@@ -92,11 +95,23 @@ export default function FailureDetails({ post, tz, onDone }: Props) {
             {(action === "retry" || action === "reconnect") && (
               <button
                 type="button"
-                className={action === "retry" ? styles.popPrimary : styles.linkBtn}
+                className={action === "retry" ? styles.popPrimary : styles.failBtn}
                 disabled={pending}
                 onClick={() => run(() => retryWithConfirm((confirm) => retryPost(post.id, confirm)))}
               >
-                {pending ? "Retrying…" : retrying ? "Retry now" : "Retry"}
+                <RotateCcw width={14} height={14} aria-hidden="true" /> {pending ? "Working…" : retrying ? "Retry now" : "Retry"}
+              </button>
+            )}
+            {failed && (
+              <button
+                type="button"
+                className={styles.failBtn}
+                disabled={pending}
+                onClick={() => {
+                  if (window.confirm("Remove this failed post from Poskoo? This can't be undone. If it is live on another network, it stays there.")) run(() => removeFailedPosts([post.id]));
+                }}
+              >
+                <Trash2 width={14} height={14} aria-hidden="true" /> Remove
               </button>
             )}
           </div>

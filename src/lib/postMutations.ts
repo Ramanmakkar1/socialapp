@@ -75,6 +75,29 @@ export async function deletePostForUser(id: string, userId: string): Promise<Mut
   return { ok: false, error: blockedReason(await postState(id, userId), "deleted") };
 }
 
+/**
+ * "Remove" on a failed post. Nothing went out: the post is deleted. It is live on some networks: only the
+ * failed ones are taken off and the post counts as published (its live copies and numbers stay).
+ */
+export async function removeFailedPost(id: string, userId: string): Promise<MutationResult> {
+  if (!UUID_RE.test(id)) return { ok: false, error: "Invalid post." };
+  const kept = await query<{ id: string }>(
+    `with post as (
+       select p.id from socialapp.scheduled_posts p
+       where p.id=$1 and p.user_id=$2 and p.status='failed'
+         and exists (select 1 from socialapp.post_targets t where t.post_id=p.id and t.status='published')
+         and not exists (select 1 from socialapp.post_targets t where t.post_id=p.id and t.status not in ('published','failed'))
+       for update
+     ), gone as (
+       delete from socialapp.post_targets t using post where t.post_id=post.id and t.status='failed'
+     )
+     update socialapp.scheduled_posts p set status='published', updated_at=now() from post where p.id=post.id returning p.id`,
+    [id, userId],
+  );
+  if (kept.length > 0) return { ok: true };
+  return deletePostForUser(id, userId);
+}
+
 /** UTC instant for `dateKey` keeping the post's time of day (UTC, same as the calendar grid). */
 export function movedInstant(current: Date | string | null, dateKey: string): Date | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return null;

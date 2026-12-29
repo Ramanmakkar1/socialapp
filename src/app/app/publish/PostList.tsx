@@ -1,10 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { Trash2 } from "lucide-react";
 import LoadFailed, { type LoadError } from "./LoadFailed";
 import EmptyState from "../EmptyState";
 import { Btn, BtnLink } from "@/components/ui/kit";
 import { allPostTags, postMatchesTag } from "@/lib/tagFilter";
+import { removeFailedPosts } from "./actions";
+import FailureDetails, { hasFailureDetails } from "./FailureDetails";
 import PostCard from "./PostCard";
 import PostPopover from "./PostPopover";
 import QueueView from "./QueueView";
@@ -88,6 +91,8 @@ export default function PostList({
   const [filter, setFilter] = useState<PostFilter>(initialFilter);
   const [search, setSearch] = useState("");
   const [tag, setTag] = useState("");
+  const [clearing, startClearing] = useTransition();
+  const [clearError, setClearError] = useState("");
   const { tz, open, openPost, closePost } = useCalendar([...posts, ...published] as CalendarPost[]);
   const allTags = allPostTags(posts);
   const visiblePosts = posts.filter((post) =>
@@ -95,6 +100,16 @@ export default function PostList({
     postMatchesTag(post, tag) &&
     post.caption.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()),
   );
+  const failedIds = visiblePosts.filter((post) => post.status === "failed").map((post) => post.id);
+
+  function removeAllFailed() {
+    if (!window.confirm(`Remove ${failedIds.length} failed posts from Poskoo? This can't be undone. Posts that are live on another network stay there.`)) return;
+    setClearError("");
+    startClearing(async () => {
+      const res = await removeFailedPosts(failedIds).catch(() => ({ ok: false, error: "Could not remove the failed posts." }));
+      if (!res.ok) setClearError(res.error ?? "Could not remove the failed posts.");
+    });
+  }
   const todayKey = tz ? zonedParts(new Date(), tz).key : "";
 
   function selectFilter(value: PostFilter) {
@@ -165,10 +180,18 @@ export default function PostList({
               </div>
             )}
           </div>
-          <p className={styles.count} role="status">
-            {visiblePosts.length} {visiblePosts.length === 1 ? "post" : "posts"}
-            {tz ? ` · times in ${tz.replace(/_/g, " ")}` : ""}
-          </p>
+          <div className={styles.countRow}>
+            <p className={styles.count} role="status">
+              {visiblePosts.length} {visiblePosts.length === 1 ? "post" : "posts"}
+              {tz ? ` · times in ${tz.replace(/_/g, " ")}` : ""}
+            </p>
+            {failedIds.length > 1 && (
+              <button type="button" className={styles.failBtn} disabled={clearing} onClick={removeAllFailed}>
+                <Trash2 width={14} height={14} aria-hidden="true" /> {clearing ? "Removing…" : `Remove all ${failedIds.length} failed`}
+              </button>
+            )}
+          </div>
+          {clearError && <p role="alert" className={styles.errorText}>{clearError}</p>}
           {visiblePosts.length === 0 ? (
             posts.length === 0 ? (
               <EmptyState
@@ -203,7 +226,16 @@ export default function PostList({
                     <span className={styles.dayGroupCount}>{group.posts.length} {group.posts.length === 1 ? "post" : "posts"}</span>
                   </h3>
                   <div className={styles.dayGroupList}>
-                    {group.posts.map((post) => <PostCard key={post.id} post={post} tz={tz} row onOpen={openPost} />)}
+                    {group.posts.map((post) =>
+                      hasFailureDetails(post) ? (
+                        <div key={post.id} className={styles.failItem} data-failed={post.status === "failed" ? "" : undefined}>
+                          <PostCard post={post} tz={tz} row explained onOpen={openPost} />
+                          <FailureDetails post={post} tz={tz} inline />
+                        </div>
+                      ) : (
+                        <PostCard key={post.id} post={post} tz={tz} row onOpen={openPost} />
+                      ),
+                    )}
                   </div>
                 </li>
               ))}

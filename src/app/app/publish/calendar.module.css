@@ -822,7 +822,7 @@
 .dayGroups { display: grid; gap: 18px; margin: 14px 0 0; padding: 0; list-style: none; }
 .dayGroupHead { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: .95rem; letter-spacing: -.01em; }
 .dayGroupCount { color: var(--poskoo-muted); font-size: .8rem; font-weight: 600; }
-.dayGroups, .queueList, .published .dayGroupList { max-width: 880px; }
+
 .dayGroupList { display: grid; gap: 8px; }
 .queueRow { display: flex; align-items: center; gap: 10px; }
 .queueRow > :nth-child(2) { min-width: 0; flex: 1; }
@@ -1247,3 +1247,18 @@
 /* Above the phone tab bar. */
 @media (max-width: 899px) { .doneToastWrap { bottom: calc(76px + env(safe-area-inset-bottom)); } }
 @keyframes calSpin { to { transform: rotate(360deg); } }
+
+/* A failed post in the list: the row, the reason and the buttons that fix it, in one box. */
+.countRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 12px; }
+.countRow .count { margin: 0; }
+.failItem { overflow: hidden; border: 1px solid var(--poskoo-line); border-radius: 14px; background: var(--poskoo-card); }
+.failItem[data-failed] { border-color: color-mix(in srgb, var(--poskoo-red) 32%, var(--poskoo-line)); }
+.failItem > .cardRow { border: 0; border-radius: 0; box-shadow: none; }
+.failInline { margin: 0; border-top: 1px solid color-mix(in srgb, var(--poskoo-red) 16%, var(--poskoo-line)); border-radius: 0; padding: 12px 14px 14px 74px; font-size: .84rem; }
+.failBtn { display: inline-flex; min-height: 34px; align-items: center; gap: 6px; border: 1px solid var(--poskoo-line); border-radius: 999px; background: var(--poskoo-card); padding: 0 12px; color: var(--poskoo-ink); font: 600 .82rem var(--font-instrument-sans), "Segoe UI", system-ui, sans-serif; cursor: pointer; }
+.failBtn:hover { border-color: var(--poskoo-muted); }
+.failBtn:disabled { opacity: .6; cursor: progress; }
+@media (max-width: 639px) { .failInline { padding-left: 14px; } }
+/* The button that fixes it stands out; the others stay quiet. */
+.failActions .popPrimary { min-height: 34px; border: 0; border-radius: 999px; background: var(--fill-strong, var(--poskoo-violet)); padding: 0 14px; color: #fff; }
+.failActions .popPrimary:hover { filter: brightness(1.08); }

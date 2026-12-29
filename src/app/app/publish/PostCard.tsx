@@ -12,13 +12,15 @@ const STATUS_ICON: Record<string, typeof Clock3> = { scheduled: Clock3, draft: P
 // One post: media tile (thumbnail, or a channel-coloured icon tile when the post has no media),
 // network icons + time, 2-line caption, status icon. Used by the week, month and list views.
 // Clicking (or Enter/Space) opens the post popover; scheduled posts and drafts can be dragged.
-export default function PostCard({ post, tz, compact = false, row = false, onOpen }: {
+export default function PostCard({ post, tz, compact = false, row = false, explained = false, onOpen }: {
   post: CalendarPost;
   tz: string;
   /** Month grid: no tile, one-line caption. */
   compact?: boolean;
   /** List view: wide row with a bigger tile, status label and the full local date + time. */
   row?: boolean;
+  /** The reason of a failure or automatic retry is shown right under this card (FailureDetails). */
+  explained?: boolean;
   onOpen: (post: CalendarPost, el: HTMLElement) => void;
 }) {
   const movable = isMovable(post.status);
@@ -97,8 +99,7 @@ export default function PostCard({ post, tz, compact = false, row = false, onOpe
         {!row && !(compact && post.thumb) && <StatusIcon className={`${styles.cardStatus} ${styles[`statusIco_${post.status}`] ?? ""} ${post.status === "publishing" && !waiting ? styles.spin : ""}`} width={14} height={14} aria-hidden="true" />}
       </div>
       {!compact && <p className={styles.cardCaption}>{post.caption.trim() || "(no caption)"}</p>}
-      {row && post.status === "failed" && post.error && <p className={styles.cardError}>Couldn’t publish: {post.error.slice(0, 160)}</p>}
-      {row && post.status !== "failed" && post.retry_at && <p className={styles.cardError}>Retrying automatically: {(post.error ?? "temporary problem").slice(0, 140)}</p>}
+      {row && !explained && post.status !== "failed" && post.retry_at && <p className={styles.cardError}>Retrying automatically: {(post.error ?? "temporary problem").slice(0, 140)}</p>}
     </div>
   );
 }

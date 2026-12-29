@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AlertTriangle, ArrowLeft, Bell, Check, Facebook, Instagram, Loader2, PartyPopper, Plus, RotateCcw, Youtube, X, ChevronDown } from "lucide-react";
 import { GbpIcon, LinkedInIcon, NEW_NETWORK_ICON, ThreadsIcon } from "@/components/brandIcons";
 import { unavailableStatus, type ChannelStatus, type ComingChannel } from "@/lib/channelStatus";
+import { connectStartHref } from "@/lib/connectStart";
 import { isReminderNetwork, type ReminderNetworkId } from "@/lib/networks/reminder";
 import { isExtraNetwork, isTokenNetwork, TOKEN_NETWORK_IDS, type AppNetworkId, EXTRA_NETWORK_LABEL, TOKEN_NETWORKS, type TokenNetworkId } from "@/lib/networks/tokenNetworks";
 import {
@@ -183,8 +184,7 @@ const IG_FLOW_KEY = "poskoo.igFlow";
 
 function retryHref(net: string): string | null {
   if (net === "bluesky" || net === "mastodon" || net === "ig_personal" || net === "fb_group" || net === "farcaster" || isTokenNetwork(net)) return null;
-  if (net === "facebook") return "/api/instagram/connect?via=facebook";
-  return `/api/${net}/connect`;
+  return connectStartHref(net);
 }
 
 function retryView(net: string): View {

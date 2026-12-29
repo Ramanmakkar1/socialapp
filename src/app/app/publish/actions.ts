@@ -6,7 +6,7 @@ import { isDbConfigured, query } from "@/lib/db";
 import { nextFreeSlot, schedulesForAccounts, upcomingSlots, type AccountTargets, type ChannelSchedule } from "@/lib/postingSchedule";
 import { loadWorkspaceSchedules, withDefaultAccounts, takenPostTimes } from "@/lib/channelPrefs";
 import { scheduledPostLimitError } from "@/lib/planLimits";
-import { deletePostForUser, reorderQueueForUser, sharePostNow, UUID_RE } from "@/lib/postMutations";
+import { deletePostForUser, removeFailedPost, reorderQueueForUser, sharePostNow, UUID_RE } from "@/lib/postMutations";
 import { publishSoon } from "@/lib/publishSoon";
 import { ALLOWED_PLATFORMS, savePostForUser, type SavePostInput } from "@/lib/savePost";
 import { hashtagGroupValidationError, parseHashtagGroup, type SavedHashtagGroup } from "@/lib/hashtagSets";
@@ -33,6 +33,28 @@ export async function deletePost(id: string): Promise<{ ok: boolean; error?: str
   } catch (err) {
     console.error("deletePost failed", id, err instanceof Error ? err.message : err);
     return { ok: false, error: "Could not delete post." };
+  }
+}
+
+/** Takes failed posts off the list (src/lib/postMutations.ts removeFailedPost). Stops at the first problem. */
+export async function removeFailedPosts(ids: string[]): Promise<{ ok: boolean; error?: string }> {
+  if (!Array.isArray(ids) || ids.length === 0 || ids.length > 100 || ids.some((id) => typeof id !== "string" || !UUID_RE.test(id))) {
+    return { ok: false, error: "Invalid post." };
+  }
+  if (!isDbConfigured()) return { ok: false, error: "Database not configured" };
+  const user = await requireWorkspaceUser();
+  try {
+    for (const id of ids) {
+      const result = await removeFailedPost(id, user.id);
+      if (!result.ok) return result;
+    }
+    return { ok: true };
+  } catch (err) {
+    console.error("removeFailedPosts failed", err instanceof Error ? err.message : err);
+    return { ok: false, error: "Could not remove the failed posts." };
+  } finally {
+    revalidatePath("/app/publish");
+    revalidatePath("/app");
   }
 }
 
