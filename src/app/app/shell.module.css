@@ -21,7 +21,8 @@
   --poskoo-shadow-accent: none;
   --ink-2: #3a3842;
   --accent-tint: color-mix(in srgb, var(--poskoo-violet) 11%, transparent);
-  --side-bg: #f7f6f3;
+  /* Owner 2026-12-29: clean white sidebar. */
+  --side-bg: #ffffff;
   --fill-strong: var(--poskoo-violet);
 
   --app-bg: var(--poskoo-card);
@@ -954,4 +955,10 @@ a.connectCard:hover { border-color: var(--poskoo-pill-border); box-shadow: 0 6px
   .topbarLogo { display: none; }
   .topbarNew { width: 38px; justify-content: center; padding: 0; }
   .topbarNewText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+/* 2026-12-29: white on white, so one hairline separates the sidebar from the page (no floating panel). */
+@media (min-width: 900px) {
+  .shell .sidebar { border-right: 1px solid var(--poskoo-line); }
+  .shell .main { min-height: 100dvh; margin: 0; border: 0; border-radius: 0; box-shadow: none; }
 }

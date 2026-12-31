@@ -3,7 +3,7 @@
 /* A container, so the layout follows the room it really has (the sidebar can be open or collapsed), not the window. */
 .page { display: flex; min-width: 0; flex-direction: column; gap: 24px; container: home / inline-size; }
 
-/* Welcome band: soft pastel card with avatar, greeting, real-data status line, quick actions and a doodle. */
+/* Welcome band: clean white card with avatar, greeting, real-data status line, quick actions and a doodle. */
 .band {
   position: relative;
   display: grid;
@@ -11,12 +11,10 @@
   align-items: end;
   gap: 8px 24px;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--poskoo-violet) 14%, var(--poskoo-line));
+  border: 1px solid var(--poskoo-line);
   border-radius: 24px;
-  background:
-    radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--poskoo-lime) 34%, transparent) 0%, transparent 50%),
-    radial-gradient(70% 90% at 0% 100%, color-mix(in srgb, var(--poskoo-violet) 10%, transparent) 0%, transparent 60%),
-    linear-gradient(120deg, var(--poskoo-lilac) 0%, var(--poskoo-pink) 55%, var(--poskoo-peach) 100%);
+  background: var(--poskoo-card); /* Owner 2026-12-29: clean white, the drawing and the numbers bring the colour. */
+  box-shadow: var(--poskoo-shadow-card);
   padding: 22px 24px;
 }
 .bandMain { display: flex; min-width: 0; flex-direction: column; gap: 18px; }
@@ -53,13 +51,12 @@
   align-items: center;
   gap: 6px 10px;
   height: 100%;
-  border: 1px solid color-mix(in srgb, var(--poskoo-card) 70%, transparent);
+  border: 1px solid var(--poskoo-line);
   border-radius: 16px;
-  background: color-mix(in srgb, var(--poskoo-card) 72%, transparent);
+  background: var(--poskoo-paper);
   padding: 12px 14px;
   color: var(--poskoo-ink);
   text-decoration: none;
-  backdrop-filter: blur(6px);
   transition: transform .15s ease, background .15s ease, box-shadow .15s ease;
 }
 .bandStat:hover { background: var(--poskoo-card); box-shadow: 0 10px 24px -16px rgba(20, 18, 26, .5); transform: translateY(-2px); }
