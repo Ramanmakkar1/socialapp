@@ -504,6 +504,7 @@ export default async function CalendarPage({
     if (rangeRes.status === "fulfilled") weekRows = rangeRes.value;
     else weekRowsFailed = true;
     if (publishedRes.status === "fulfilled") publishedRows = publishedRes.value;
+    else publishedFailed = true;
     if (noDateRes.status === "fulfilled") noDateRows = noDateRes.value;
     // Networks with several accounts: name the one each post goes to, not the first connected.
     const multi = Object.keys(accountChoices);
@@ -522,7 +523,6 @@ export default async function CalendarPage({
         row.account_names = names;
       }
     }
-    else publishedFailed = true;
     customers = await listCustomers(user.id);
     if (customer && customers.some((c) => c.id === customer)) {
       customerPostIds = await postIdsForCustomer(user.id, customer, [...weekRows, ...noDateRows].map((p) => p.id)).catch(() => null);

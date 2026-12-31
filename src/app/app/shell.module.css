@@ -925,7 +925,6 @@ a.connectCard:hover { border-color: var(--poskoo-pill-border); box-shadow: 0 6px
   .sidebar[data-collapsed="true"] .channelChevron,
   .sidebar[data-collapsed="true"] .channelsTitle,
   .sidebar[data-collapsed="true"] .channelSub,
-  .sidebar[data-collapsed="true"] .channelConnect,
   .sidebar[data-collapsed="true"] .channelWarn,
   .sidebar[data-collapsed="true"] .usageBody,
   .sidebar[data-collapsed="true"] .footNav,
@@ -934,6 +933,8 @@ a.connectCard:hover { border-color: var(--poskoo-pill-border); box-shadow: 0 6px
   .sidebar[data-collapsed="true"] .navCount,
   .sidebar[data-collapsed="true"] .navBadge,
   .sidebar[data-collapsed="true"] .logo { display: none; }
+  /* Hidden, not display:none: the Connect window lives in here and must still be able to open. */
+  .sidebar[data-collapsed="true"] .channelConnect { position: absolute; visibility: hidden; width: 0; height: 0; overflow: hidden; }
   .sidebar[data-collapsed="true"] .newRow { grid-template-columns: 1fr; }
   .sidebar[data-collapsed="true"] .navItem,
   .sidebar[data-collapsed="true"] .channel,
@@ -962,3 +963,6 @@ a.connectCard:hover { border-color: var(--poskoo-pill-border); box-shadow: 0 6px
   .shell .sidebar { border-right: 1px solid var(--poskoo-line); }
   .shell .main { min-height: 100dvh; margin: 0; border: 0; border-radius: 0; box-shadow: none; }
 }
+
+/* The Connect window sits inside the sidebar: show it even while the phone menu is closed or the rail is collapsed. */
+.connectDialog[open] { visibility: visible; }
