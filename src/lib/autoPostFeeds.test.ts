@@ -360,6 +360,15 @@ describe("runAutoPostFeeds", () => {
     assert.deepEqual(done.slice(0, 5), [FEED_ID, null, "New post", "https://blog.example/new", true]);
   });
 
+  it("a text-only network gets its own post without the picture; the others keep it", async () => {
+    const item = { ...NEW, extra: '<enclosure url="https://cdn.example/new.jpg" type="image/jpeg"/>' };
+    const body = rss([item, OLD]);
+    const w = world({ due: [feedRow({ platforms: ["bluesky", "devto"], attach_image: true })], known: [keyOf(body, 1)] });
+    const { fetchImpl } = mockFetch([{ match: /./, reply: () => xml(body) }]);
+    await runAutoPostFeeds({ fetchImpl, savePost: w.savePost });
+    assert.deepEqual(w.saved.map((s) => [s.input.platforms, s.input.mediaUrls]), [[["bluesky"], ["https://cdn.example/new.jpg"]], [["devto"], []]]);
+  });
+
   it("never posts an item twice: a second run, and an overlapping run that lost the insert, post nothing", async () => {
     const body = rss([NEW, OLD]);
     const w = world({ due: [feedRow(), feedRow()], known: [keyOf(body, 1)] });

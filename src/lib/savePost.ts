@@ -480,7 +480,7 @@ export async function savePostForUser(
   const repeatRule = parseRepeatRule(input.repeat);
   if (input.repeat !== undefined && input.repeat !== null && !repeatRule) return { ok: false, error: "Invalid repeat setting." };
   if (input.mode !== "draft") {
-    const repeatProblem = repeatRuleError(repeatRule, scheduledAt);
+    const repeatProblem = repeatRuleError(repeatRule, scheduledAt, repeatRule?.timeZone);
     if (repeatProblem) return { ok: false, error: repeatProblem };
   }
   const shortenLinks = parseShortenLinks(input.shortenLinks);

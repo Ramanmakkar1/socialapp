@@ -43,6 +43,7 @@ import { DRAFT_ONLY_AUTOPOST_NOTE, splitAutoPostPlatforms } from "@/lib/autoPost
 import { fitCaption, isKnownPlatform } from "@/lib/captionFit";
 import { isDbConfigured, query } from "@/lib/db";
 import { isFeatureReadyNow } from "@/lib/featureReadinessNow";
+import { extraMediaError, isExtraNetwork } from "@/lib/networks/tokenNetworks";
 import { BlockedHostError, createSafeFetch } from "@/lib/netGuard";
 import { PLAN_LIMITS, autoPostFeedAllowed, autoPostLimitMessage, planForUser } from "@/lib/planLimits";
 import { PLATFORM_IDS, PLATFORMS, checkCaption, type PlatformId } from "@/lib/platforms";
@@ -279,6 +280,11 @@ function postablePlatforms(platforms: string[]): PlatformId[] {
   return platforms.filter((p): p is PlatformId => isKnownPlatform(p) && ALLOWED_PLATFORMS.includes(p));
 }
 
+/** True when this network takes the post without a picture but not with one. */
+export function refusesImage(platform: PlatformId, url: string): boolean {
+  return isExtraNetwork(platform) && extraMediaError(platform, [{ type: "image", url }], false) !== null && extraMediaError(platform, [], false) === null;
+}
+
 type ItemOutcome = { ok: true; postId: string; draft: boolean; note: string | null } | { ok: false; error: string };
 
 async function createPostForItem(feed: AutoPostFeed, item: FeedItem, index: number, deps: AutoPostDeps): Promise<ItemOutcome> {
@@ -334,13 +340,16 @@ async function createPostForItem(feed: AutoPostFeed, item: FeedItem, index: numb
     if (savedDraft.ok) await tagAutoPost(savedDraft.id);
     else note = `Could not save the draft for ${split.draftOnly.join(", ")}: ${savedDraft.error}`;
   }
-  const targets = feed.action === "draft" ? platforms : split.automated;
+  // Text-only networks (Slack, DEV, ...) refuse a post with a picture, so they get their own without it.
+  const wanted = feed.action === "draft" ? platforms : split.automated;
+  const textOnly = image ? wanted.filter((p) => refusesImage(p, image)) : [];
+  const targets = textOnly.length > 0 && textOnly.length < wanted.length ? wanted.filter((p) => !textOnly.includes(p)) : wanted;
   const input: SavePostInput = {
     caption,
     platforms: targets,
     overrides: pick(overrides, targets),
     accounts: pick(accounts, targets),
-    mediaUrls: image ? [image] : [],
+    mediaUrls: image && (targets !== wanted || textOnly.length === 0) ? [image] : [],
     mode: feed.action === "draft" ? "draft" : feed.action === "queue" ? "queue" : "schedule",
     scheduledAt: feed.action === "now" ? new Date(now.getTime() + POST_NOW_DELAY_MS + index * POST_NOW_GAP_MS).toISOString() : null,
   };
@@ -356,6 +365,12 @@ async function createPostForItem(feed: AutoPostFeed, item: FeedItem, index: numb
       draft = true;
       note = `Saved as a draft instead. ${reason}`;
     }
+  }
+  if (targets !== wanted) {
+    const extra = await save(feed.user_id, { ...input, platforms: textOnly, overrides: pick(overrides, textOnly), accounts: pick(accounts, textOnly), mediaUrls: [] });
+    if (extra.ok) await tagAutoPost(extra.id);
+    else note = [note, `Could not save the post for ${textOnly.join(", ")}: ${extra.error}`].filter(Boolean).join(" ");
+    if (!saved.ok && extra.ok) return { ok: true, postId: extra.id, draft: input.mode === "draft", note: `Only saved for ${textOnly.join(", ")}. ${saved.error}` };
   }
   if (!saved.ok) return { ok: false, error: saved.error };
   await tagAutoPost(saved.id);

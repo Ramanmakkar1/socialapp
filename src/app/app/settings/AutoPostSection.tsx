@@ -92,7 +92,7 @@ export default async function AutoPostSection({
     <section className={styles.section} aria-labelledby="autopost-heading">
       <div className={styles.sectionHeader}>
         <h2 id="autopost-heading" className={styles.sectionTitle}>Auto post</h2>
-        <span className={css.count}>{feeds.length} of {limit} feed{limit === 1 ? "" : "s"}</span>
+        <span className={css.count}>{Number.isFinite(limit) ? `${feeds.length} of ${limit} feed${limit === 1 ? "" : "s"}` : `${feeds.length} feed${feeds.length === 1 ? "" : "s"}`}</span>
       </div>
       <p className={ui.hint}>
         Turn new articles from a blog, podcast or news site into posts. Give Poskoo the RSS or Atom feed and it checks

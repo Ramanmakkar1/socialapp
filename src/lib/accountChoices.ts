@@ -51,13 +51,19 @@ export function buildAccountChoices(social: SocialAccountChoiceRow[], youtube: Y
   return out;
 }
 
+/**
+ * Google Business locations are usually different clients' businesses, so with several connected none is
+ * picked for the user: a post must never land on a client's page because its location was the oldest.
+ */
+export const PICK_REQUIRED: readonly string[] = ["gbp"];
+
 /** The accounts selected when the composer opens: the saved pick, else the account used today (the first). */
 export function initialPicks(choices: AccountChoices, saved: Partial<Record<string, string[]>> | undefined): Record<string, string[]> {
   const picks: Record<string, string[]> = {};
   for (const [platform, list] of Object.entries(choices)) {
     if (!list?.length) continue;
     const valid = (saved?.[platform] ?? []).filter((id) => list.some((c) => c.id === id));
-    picks[platform] = valid.length > 0 ? valid : [list[0].id];
+    picks[platform] = valid.length > 0 ? valid : PICK_REQUIRED.includes(platform) ? [] : [list[0].id];
   }
   return picks;
 }

@@ -36,7 +36,9 @@ export async function inviteAction(fd: FormData): Promise<void> {
 export async function resendInviteAction(fd: FormData): Promise<void> {
   const ctx = await requireWorkspace("admin");
   const r = await resendInvite(ctx, str(fd, "inviteId"));
-  back(r.ok ? { done: "resent" } : { error: r.error });
+  if (!r.ok) back({ error: r.error });
+  if (!isFeatureReady("email")) back({ done: "invited_link", link: r.token });
+  back({ done: "resent" });
 }
 
 export async function revokeInviteAction(fd: FormData): Promise<void> {

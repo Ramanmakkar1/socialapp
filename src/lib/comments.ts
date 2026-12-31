@@ -227,8 +227,8 @@ export async function processCommentEvents(
       );
       if (rows.length > 0) {
         inserted += 1;
-        // Returning lead with a known email: the link (a lead magnet's, if attached) goes out now.
-        if (rule.email_gate && !emailGate && !rule.follow_gate) {
+        // No gate left (none set, or the email is already known): the link goes out now, a lead magnet's too.
+        if (rule.link_url && !emailGate && !rule.follow_gate) {
           await recordLeadMagnetDelivery(account.user_id, ruleId, contactId);
         }
       }

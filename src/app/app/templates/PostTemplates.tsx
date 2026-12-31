@@ -49,13 +49,13 @@ export default function PostTemplates({ templates, loadFailed }: { templates: Po
                   <p>{t.caption}</p>
                   {t.first_comment && <span className={styles.miniTag}>+ first comment</span>}
                 </div>
-                <Link href="/app/publish?compose=1" className={styles.useLink}>Use in a new post</Link>
+                <Link href={`/app/publish?compose=1&template=${t.id}`} className={styles.useLink}>Use in a new post</Link>
               </article>
             </li>
           ))}
         </ul>
       )}
-      <p className={styles.note}>Open the composer and pick the template under “Saved post templates” to insert it.</p>
+      <p className={styles.note}>In the composer, your templates are under “Saved templates, hashtags and sets”.</p>
     </section>
   );
 }

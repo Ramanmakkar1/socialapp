@@ -110,3 +110,11 @@ test("scheduleNextOccurrence: inserts the next occurrence once, even when called
     restore();
   }
 });
+
+test("a repeat keeps its wall-clock time across daylight saving in the saved browser zone", () => {
+  const r = rule({ every: "day", timeZone: "America/New_York" });
+  assert.equal(r.timeZone, "America/New_York");
+  assert.equal(rule({ every: "day", timeZone: "Not/AZone" }).timeZone, undefined);
+  // 9:00 EST on 13 March 2027 -> 9:00 EDT the next day.
+  assert.equal(nextOccurrenceAt(r, new Date("2027-03-13T14:00:00Z"), { timeZone: r.timeZone })?.toISOString(), "2027-03-14T13:00:00.000Z");
+});

@@ -1,6 +1,6 @@
 // Server only: insert the next occurrence of a repeating post (rules in src/lib/repeatPosts.ts).
 import { getPool } from "@/lib/db";
-import { scheduledPostLimitError } from "@/lib/planLimits";
+import { scheduledPostLimitError, utcMonthRange } from "@/lib/planLimits";
 import { nextOccurrenceAt, parseRepeatRule, safeZone, wallOf } from "@/lib/repeatPosts";
 
 export type NextOccurrenceResult = { created: string | null; reason?: "no_rule" | "series_over" | "exists" | "plan_limit" };
@@ -27,17 +27,22 @@ export async function scheduleNextOccurrence(postId: string): Promise<NextOccurr
   );
   const done = root.rows[0]?.done ?? 1;
   const firstAt = root.rows[0]?.first_at ? new Date(root.rows[0].first_at) : new Date(post.scheduled_at);
-  const tz = safeZone(post.timezone);
+  const tz = safeZone(post.timezone || rule.timeZone);
   // "Share now" published it early: the series keeps its planned day and time.
   const plannedAt = new Date(post.series_at ?? post.scheduled_at);
-  const nextAt = nextOccurrenceAt(rule, plannedAt, {
-    timeZone: tz,
-    done,
-    notBefore: new Date(Date.now() + 60_000),
-    anchorDay: wallOf(firstAt, tz).d,
-  });
-  if (!nextAt) return { created: null, reason: "series_over" };
-  if (await scheduledPostLimitError(post.user_id, nextAt, null)) return { created: null, reason: "plan_limit" };
+  // A month that is full on the plan is skipped: the series goes on in the next month with room.
+  let nextAt: Date | null = null;
+  let notBefore = new Date(Date.now() + 60_000);
+  for (let month = 0; month < 3; month += 1) {
+    const at = nextOccurrenceAt(rule, plannedAt, { timeZone: tz, done, notBefore, anchorDay: wallOf(firstAt, tz).d });
+    if (!at) return { created: null, reason: month === 0 ? "series_over" : "plan_limit" };
+    if (!(await scheduledPostLimitError(post.user_id, at, null))) {
+      nextAt = at;
+      break;
+    }
+    notBefore = utcMonthRange(at).end;
+  }
+  if (!nextAt) return { created: null, reason: "plan_limit" };
 
   const client = await pool.connect();
   try {

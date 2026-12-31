@@ -47,7 +47,7 @@ import { NEW_NETWORK_COLOR, NEW_NETWORK_ICON, ThreadsIcon } from "@/components/b
 import NetworkOptionsPanel, { type NetworkPanelData } from "./NetworkOptionsPanel";
 import { parseTikTokOptions, tiktokVideoTooLong } from "@/lib/networks/options";
 import { EXTRA_NETWORK_IDS } from "@/lib/networks/tokenNetworks";
-import { groupChoicesByCustomer, heldPicks, initialPicks, pickedCaptionMax, type AccountChoices } from "@/lib/accountChoices";
+import { PICK_REQUIRED, groupChoicesByCustomer, heldPicks, initialPicks, pickedCaptionMax, type AccountChoices } from "@/lib/accountChoices";
 import ThreadEditor from "./ThreadEditor";
 import RepeatControl from "./RepeatControl";
 import ShortenLinksToggle from "@/app/app/insights/ShortenLinksToggle";
@@ -415,6 +415,13 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
         if (!active) return;
         setTemplates(savedTemplates);
         setHashtagGroups(savedGroups);
+        // Templates page → "Use in a new post": ?template=<id> fills a new post once.
+        const template = initialDraft || initialIdea ? undefined : savedTemplates.find((t) => t.id === searchParams.get("template"));
+        if (template) {
+          setMainCaption(appendSignature(template.caption, autoSignatureRef.current));
+          setFirstComment(template.first_comment ?? "");
+          setPostTags((template.tags ?? []).join(", "));
+        }
       })
       .catch(() => {
         // Saved extras are optional; an unavailable table never blocks composing.
@@ -422,6 +429,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
     return () => {
       active = false;
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the saved extras (and ?template=) load once per composer
   }, []);
 
   // Fills the composer from a set. Media, the date and the Auto-DM rule are never part of a set and
@@ -578,6 +586,13 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
   }
 
   const selected = PLATFORM_ORDER.filter((p) => enabled[p]);
+  // The preview names the picked accounts, not just the network's first one.
+  const previewNames = { ...accountNames };
+  for (const [platform, list] of Object.entries(accountChoices)) {
+    if (!list || list.length < 2 || held[platform]) continue;
+    const names = list.filter((c) => picked[platform]?.includes(c.id)).map((c) => c.name.replace(/^@/, ""));
+    previewNames[platform] = names.length === 0 ? "Pick an account" : names.length === 1 ? names[0] : `${names[0]} +${names.length - 1}`;
+  }
   const facebookPages = (accountChoices.facebook ?? []).filter((page) => picked.facebook?.includes(page.id));
   const facebookDestination = facebookPages.map((page) => page.name).join(", ");
   // "Add to queue" / "Next available" need at least one selected channel with a saved schedule.
@@ -652,7 +667,8 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
         .map((p) => [p, held[p] ? held[p] : p === "facebook" ? facebookPages.map((page) => page.id) : picked[p]])),
       // Always sent (also when empty / off), so removing them from a saved post really clears them.
       thread: thread.filter((part) => part.text.trim() !== ""),
-      repeat: repeatRule,
+      // The browser's time zone keeps the wall-clock time across daylight saving when the workspace has none saved.
+      repeat: repeatRule ? { ...repeatRule, ...(timeZone ? { timeZone } : {}) } : null,
       shortenLinks,
     };
   }
@@ -912,6 +928,12 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
 
   function handleSave(mode: "draft" | "schedule" | "queue") {
     setFeedback(null);
+    // Without a pick the server would use the oldest account, so ask first (drafts too: they are posted later).
+    const unpicked = PLATFORM_ORDER.find((p) => PICK_REQUIRED.includes(p) && enabled[p] && !held[p] && (accountChoices[p]?.length ?? 0) > 1 && !picked[p]?.length);
+    if (unpicked) {
+      setFeedback({ kind: "err", text: `Pick which ${PLATFORMS[unpicked].label} account to post to, under Channels.` });
+      return;
+    }
     const input = buildSaveInput(mode);
     if (!input) {
       setFeedback({ kind: "err", text: "Choose a valid local date and time before saving." });
@@ -1333,7 +1355,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
               )}
               {PLATFORM_ORDER.filter((p) => enabled[p] && livePlatforms.includes(p) && (accountChoices[p]?.length ?? 0) > 1).map((platform) => (
                 <fieldset key={platform} className="mt-3 min-w-0">
-                  <legend className="text-xs font-medium text-[var(--poskoo-muted)]">{PLATFORMS[platform].label} accounts</legend>
+                  <legend className="text-xs font-medium text-[var(--poskoo-muted)]">{PLATFORMS[platform].label} accounts{PICK_REQUIRED.includes(platform) && !picked[platform]?.length ? <span className="text-[var(--poskoo-coral)]"> · pick at least one</span> : null}</legend>
                   <div className="mt-1.5 flex flex-wrap gap-2">
                     {groupChoicesByCustomer(accountChoices[platform] ?? []).map((g) => (
                       <Fragment key={g.customer ?? ""}>
@@ -2473,6 +2495,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
             <RepeatControl
               value={repeatRule}
               onChange={setRepeatRule}
+              timeZone={timeZone}
               firstAt={selectedScheduleDate && !Number.isNaN(selectedScheduleDate.getTime()) ? selectedScheduleDate : null}
               disabled={isPending}
             />
@@ -2486,7 +2509,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
               selected={selected}
               captions={Object.fromEntries(selected.map((p) => [p, effectiveCaption(p, mainCaption, customize, customCaption)]))}
               mediaUrls={mediaUrls}
-              accountNames={facebookDestination ? { ...accountNames, facebook: facebookDestination } : accountNames}
+              accountNames={facebookDestination ? { ...previewNames, facebook: facebookDestination } : previewNames}
               netOptions={netOptions}
               thread={filledThread}
               threadPlatforms={threadPlatforms}

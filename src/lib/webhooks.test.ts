@@ -199,7 +199,7 @@ test("contact.captured and approval.requested payloads", () => {
   );
   assert.deepEqual(a.networks, ["instagram", "x"]);
   assert.equal(a.mode, "queue");
-  assert.equal(a.review_url, "https://poskoo.com/app/publish#approvals-heading");
+  assert.equal(a.review_url, "https://poskoo.com/app/publish?view=approvals");
   assert.equal(a.scheduled_at, null);
 });
 

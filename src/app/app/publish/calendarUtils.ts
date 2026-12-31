@@ -27,6 +27,8 @@ export type CalendarPost = {
   retry_at?: Date | string | null;
   /** The post is live but a follow-up step failed (e.g. Instagram first comment). */
   warning?: string | null;
+  /** platform -> the account(s) this post goes to, set only for networks with several connected. */
+  account_names?: Record<string, string>;
   /** Post type badge (story / reel / carousel / ...), week grid. */
   kind?: PostKind;
 };
@@ -47,6 +49,7 @@ export const STATUS_LABEL: Record<string, string> = {
   publishing: "Publishing",
   published: "Published",
   failed: "Failed",
+  pending_approval: "Waiting for approval",
 };
 
 export function isMovable(status: string): boolean {

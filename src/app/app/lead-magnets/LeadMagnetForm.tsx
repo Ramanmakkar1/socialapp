@@ -28,7 +28,7 @@ export default function LeadMagnetForm({ id, defaults, rules, selectedRules }: {
         rules={rules}
         selected={selectedRules}
         legend="Deliver with these Auto-DMs"
-        help="When a ticked rule's email gate collects an email, the DM sends this lead magnet and the lead is tagged with it. The rule's link is replaced by this one."
+        help="When a ticked rule's email gate collects an email, the DM sends this lead magnet and the lead is tagged with it. The rule's link is replaced by this one. If you untick a rule, it keeps this link until you change it in Auto-DM."
       />
       <div className={styles.actions}>
         <SubmitButton label={id ? "Save changes" : "Create lead magnet"} />

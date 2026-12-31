@@ -151,7 +151,7 @@
 .postCaption { display: -webkit-box; margin: 0; overflow: hidden; font-weight: 600; line-height: 1.35; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .postMeta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 3px 0 0; color: var(--poskoo-muted); font-size: .76rem; }
 .typeChip { border-radius: 999px; background: var(--poskoo-band); padding: 0 7px; color: var(--poskoo-ink); font-size: .7rem; font-weight: 700; }
-.sortBtn { display: inline-flex; width: 100%; align-items: center; gap: 4px; border: 0; background: none; padding: 0; color: inherit; font: inherit; cursor: pointer; }
+.sortBtn { display: inline-flex; width: 100%; min-height: 32px; align-items: center; gap: 4px; border: 0; background: none; padding: 0; color: inherit; font: inherit; cursor: pointer; }
 .sortArrow { color: var(--poskoo-muted); font-size: .7rem; }
 .rowMenu { position: relative; }
 .rowMenu summary { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 8px; color: var(--poskoo-muted); list-style: none; cursor: pointer; }

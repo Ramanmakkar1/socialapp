@@ -31,6 +31,12 @@ test("initialPicks keeps a saved pick that is still connected, else starts on th
   assert.deepEqual(initialPicks(choices, { instagram: ["gone"] }), { instagram: ["a"] });
 });
 
+test("initialPicks never picks a Google Business location by itself", () => {
+  const choices = { gbp: [{ id: "a", name: "Client" }, { id: "b", name: "Mine" }] };
+  assert.deepEqual(initialPicks(choices, undefined), { gbp: [] });
+  assert.deepEqual(initialPicks(choices, { gbp: ["b"] }), { gbp: ["b"] });
+});
+
 test("channel preferences: disabled accounts are left out, custom names win, choices carry their customer", async () => {
   const { groupChoicesByCustomer } = await import("./accountChoices.ts");
   const choices = buildAccountChoices(

@@ -48,7 +48,7 @@ export default async function WebhooksSection({ ownerId, plan, status, msg, http
       <p className={ui.hint}>
         Poskoo sends a signed JSON POST to your URL when something happens: a post goes live or fails, an Auto-DM
         captures a contact, or a post waits for approval. Works with Zapier, Make and n8n &ldquo;catch hook&rdquo; URLs.
-        The {plan} plan includes {limit} endpoint{limit === 1 ? "" : "s"} ({endpoints.length} in use).
+        {Number.isFinite(limit) ? `The ${plan} plan includes ${limit} endpoint${limit === 1 ? "" : "s"} (${endpoints.length} in use).` : `${endpoints.length} in use, no limit on your account.`}
       </p>
       {banner && <p role={banner.tone === "warn" ? "alert" : "status"} className={`${ui.notice} ${banner.tone === "warn" ? ui.noticeWarn : ""}`}>{banner.text}</p>}
       {status === "invalid" && msg && <p role="alert" className={`${ui.notice} ${ui.noticeWarn}`}>{msg}</p>}

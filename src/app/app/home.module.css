@@ -77,7 +77,7 @@
   .bandStat { grid-template-columns: auto 1fr; grid-template-areas: "icon num" "label label"; }
 }
 @media (max-width: 520px) {
-  /* Three small tiles in one row, number over label; the three actions share the next row. */
+  /* Three small tiles in one row, number over label; two actions share the next row, the inbox has its own. */
   .page { gap: 20px; }
   .band { border-radius: 18px; padding: 16px 14px; }
   .bandMain { gap: 12px; }
@@ -90,9 +90,10 @@
   .bandStatIcon svg { width: 14px; height: 14px; }
   .bandStatNum { font-size: 1.3rem; }
   .bandStatLabel { font-size: .74rem; font-weight: 500; }
-  .actions { min-width: 0; flex: 1 1 100%; flex-wrap: nowrap; gap: 6px; }
-  .actions svg { width: 14px; height: 14px; flex: none; }
-  .actions > * { min-width: 0; flex: 1 1 auto; justify-content: center; gap: 4px; padding-inline: 6px; font-size: .79rem; white-space: nowrap; }
+  .actions { min-width: 0; flex: 1 1 100%; flex-wrap: wrap; gap: 8px; }
+  .actions svg { width: 15px; height: 15px; flex: none; }
+  .actions > * { min-width: 0; flex: 1 1 calc(50% - 4px); justify-content: center; gap: 6px; padding-inline: 8px; font-size: .86rem; white-space: nowrap; }
+  .actions > :last-child { flex-basis: 100%; }
 }
 /* The smallest phones: the three button labels need the room their icons take. */
 @container home (max-width: 330px) { .actions svg { display: none; } }

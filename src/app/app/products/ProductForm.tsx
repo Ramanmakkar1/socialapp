@@ -55,7 +55,7 @@ export default function ProductForm({ id, defaults, rules, selectedRules, upi = 
         rules={rules}
         selected={selectedRules}
         legend="Send the buy link with these Auto-DMs"
-        help="Ticked rules send this product's buy link instead of their current link."
+        help="Ticked rules send this product's buy link instead of their current link. If you untick one, it keeps this link until you change it in Auto-DM."
       />
       <div className={styles.actions}>
         <SubmitButton label={id ? "Save changes" : "Create product"} />

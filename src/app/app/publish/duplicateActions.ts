@@ -6,7 +6,8 @@ import { getPool, isDbConfigured } from "@/lib/db";
 import { DUPLICATE_POST_SQL } from "@/lib/postMutations";
 import { requireWorkspaceUser } from "@/lib/workspace";
 
-export async function duplicatePost(id: string): Promise<{ ok: boolean; error?: string; id?: string }> {
+/** `onlyFailed` ("Fix and repost"): leave out networks where the post is already live, so it never goes there twice. */
+export async function duplicatePost(id: string, onlyFailed = false): Promise<{ ok: boolean; error?: string; id?: string }> {
   if (typeof id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
     return { ok: false, error: "Invalid post." };
   }
@@ -29,8 +30,8 @@ export async function duplicatePost(id: string): Promise<{ ok: boolean; error?: 
         return { ok: false, error: "Post not found." };
       }
       await client.query(
-        "insert into socialapp.post_targets (post_id, platform, social_account_id, youtube_channel_id, account_locked, caption_override, net_options, yt_metadata, status) select $2, platform, social_account_id, youtube_channel_id, account_locked, caption_override, net_options, yt_metadata, 'pending' from socialapp.post_targets where post_id=$1",
-        [id, result.rows[0].id],
+        "insert into socialapp.post_targets (post_id, platform, social_account_id, youtube_channel_id, account_locked, caption_override, net_options, yt_metadata, status) select $2, platform, social_account_id, youtube_channel_id, account_locked, caption_override, net_options, yt_metadata, 'pending' from socialapp.post_targets where post_id=$1 and (not $3::boolean or status <> 'published')",
+        [id, result.rows[0].id, onlyFailed === true],
       );
       await client.query("commit");
       newId = result.rows[0].id;

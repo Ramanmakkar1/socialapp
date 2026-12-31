@@ -98,8 +98,8 @@ export async function saveIdea(input: SaveIdeaInput): Promise<SaveIdeaResult> {
       }
     }
 
-    // An empty tag box must not delete the tags already saved on the idea.
-    if (shouldReplaceTags(tags)) {
+    // The edit form always sends its tag box, so an emptied box removes the last tag too.
+    if (shouldReplaceTags(input.tags)) {
       await replaceTags(client, id, user.id, tags);
     }
 

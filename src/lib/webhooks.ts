@@ -153,7 +153,7 @@ export function approvalRequestedData(a: ApprovalFacts, appUrl: string) {
     networks: [...new Set(a.networks)].sort(),
     mode: a.requested_mode === "queue" ? "queue" : "schedule",
     requested_by: a.requested_by_id ? { id: a.requested_by_id, name: a.requested_by_name, email: a.requested_by_email } : null,
-    review_url: `${appUrl.replace(/\/+$/, "")}/app/publish#approvals-heading`,
+    review_url: `${appUrl.replace(/\/+$/, "")}/app/publish?view=approvals`,
   };
 }
 

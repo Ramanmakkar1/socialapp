@@ -12,6 +12,7 @@ export function hrefWithoutComposer(pathname: string, params: URLSearchParams): 
   next.delete("day");
   next.delete("at");
   next.delete("set");
+  next.delete("template");
   const q = next.toString();
   return q ? `${pathname}?${q}` : pathname;
 }

@@ -112,7 +112,7 @@ export default function PostPopover({ post, anchor, tz, accounts, onClose }: Pro
   const platforms = post.platforms.length ? post.platforms : ["instagram"];
   const main = platforms[0];
   const Icon = PLATFORM_ICON[main] ?? PLATFORM_ICON.threads;
-  const handle = accounts[main] ?? PLATFORM_LABEL[main] ?? main;
+  const handle = post.account_names?.[main] ?? accounts[main] ?? PLATFORM_LABEL[main] ?? main;
   const editable = isMovable(post.status);
   const editHref = `/app/publish?draft=${post.id}`;
   const caption = post.caption.trim() || "(no caption)";

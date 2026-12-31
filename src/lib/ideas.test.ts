@@ -28,7 +28,7 @@ test("idea update is scoped to the owner so $2 is used and typed", () => {
 });
 
 test("an empty tag box never replaces saved tags", () => {
-  assert.equal(shouldReplaceTags([]), false);
+  assert.equal(shouldReplaceTags([]), true, "an emptied tag box removes the last tag");
   assert.equal(shouldReplaceTags(undefined), false);
   assert.equal(shouldReplaceTags(null), false);
   assert.equal(shouldReplaceTags(["launch"]), true);

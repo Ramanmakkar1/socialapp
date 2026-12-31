@@ -35,12 +35,9 @@ export function normalizeTags(input: string[] | string | undefined | null): stri
   return tags;
 }
 
-/**
- * An empty tag box must never wipe the tags already saved on an idea. Tags are only
- * replaced when the caller sends at least one real tag.
- */
+/** Tags are replaced whenever the caller sends a list (an empty list clears them); no list leaves them alone. */
 export function shouldReplaceTags(tags: string[] | undefined | null): boolean {
-  return Array.isArray(tags) && tags.length > 0;
+  return Array.isArray(tags);
 }
 
 /** Public https media links only, up to 10, stored as `[{ url }]` like scheduled posts. */

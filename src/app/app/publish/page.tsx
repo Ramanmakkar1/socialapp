@@ -68,6 +68,7 @@ type WeekPost = {
   error_raw?: string | null;
   error_platform?: string | null;
   retry_at?: Date | string | null;
+  account_names?: Record<string, string>;
   warning?: string | null;
 };
 
@@ -103,6 +104,7 @@ function toCalendarPost(row: WeekPost): CalendarPost {
     error_raw: row.error_raw ?? null,
     error_platform: row.error_platform ?? null,
     retry_at: row.retry_at ?? null,
+    account_names: row.account_names,
     warning: row.warning ?? null,
     kind: postKind({ igFormat: row.ig_format, mediaCount, isVideo: thumbIsVideo, platforms: row.platforms }),
   };
@@ -503,6 +505,23 @@ export default async function CalendarPage({
     else weekRowsFailed = true;
     if (publishedRes.status === "fulfilled") publishedRows = publishedRes.value;
     if (noDateRes.status === "fulfilled") noDateRows = noDateRes.value;
+    // Networks with several accounts: name the one each post goes to, not the first connected.
+    const multi = Object.keys(accountChoices);
+    const postRows: { id: string; account_names?: Record<string, string> }[] = [...rows, ...weekRows, ...noDateRows];
+    if (multi.length > 0 && postRows.length > 0) {
+      const targets = await query<{ post_id: string; platform: string; account: string }>(
+        "select post_id, platform, coalesce(social_account_id, youtube_channel_id) as account from socialapp.post_targets where post_id = any($1::uuid[]) and platform = any($2::text[]) and coalesce(social_account_id, youtube_channel_id) is not null",
+        [[...new Set(postRows.map((r) => r.id))], multi],
+      ).catch(() => []);
+      for (const row of postRows) {
+        const names: Record<string, string> = {};
+        for (const t of targets) {
+          const name = t.post_id === row.id ? accountChoices[t.platform]?.find((c) => c.id === t.account)?.name : undefined;
+          if (name) names[t.platform] = names[t.platform] ? `${names[t.platform]}, ${name}` : name;
+        }
+        row.account_names = names;
+      }
+    }
     else publishedFailed = true;
     customers = await listCustomers(user.id);
     if (customer && customers.some((c) => c.id === customer)) {

@@ -7,7 +7,7 @@
 // This file is pure and client-safe (the composer's RepeatControl imports it); the DB part,
 // scheduleNextOccurrence, lives in src/lib/repeatPostsDb.ts (server only).
 export type RepeatEvery = "day" | "week" | "month";
-export type RepeatRule = { every: RepeatEvery; interval: number; until: string | null; count: number | null };
+export type RepeatRule = { every: RepeatEvery; interval: number; until: string | null; count: number | null; /** Browser time zone at save time; used when the workspace has none. */ timeZone?: string };
 
 export const MAX_REPEAT_INTERVAL = 12;
 export const MAX_REPEAT_COUNT = 365;
@@ -23,7 +23,8 @@ export function parseRepeatRule(raw: unknown): RepeatRule | null {
   const until = typeof o.until === "string" && /^\d{4}-\d{2}-\d{2}$/.test(o.until) && !Number.isNaN(Date.parse(`${o.until}T00:00:00Z`)) ? o.until : null;
   const countRaw = o.count === null || o.count === undefined || o.count === "" ? null : Math.round(Number(o.count));
   const count = countRaw !== null && Number.isFinite(countRaw) && countRaw >= 2 ? Math.min(countRaw, MAX_REPEAT_COUNT) : null;
-  return { every, interval, until, count };
+  const timeZone = typeof o.timeZone === "string" && o.timeZone.length <= 60 && safeZone(o.timeZone) === o.timeZone ? o.timeZone : null;
+  return { every, interval, until, count, ...(timeZone ? { timeZone } : {}) };
 }
 
 /** Problems a user must fix before saving ("until" before the first time, ...). */
