@@ -131,6 +131,27 @@ export default function ContactPage() {
         </div>
       </section>
 
+      <section id="before-you-write">
+        <div className="wrap">
+          <p className="eyebrow">Faster answers</p>
+          <h2>What to include in your email</h2>
+          <p>
+            A few details help us find the problem on the first reply. Send them from the e-mail address you use for{" "}
+            {BRAND.name}, and never send us a password or an access token.
+          </p>
+          <ul>
+            <li><strong>A post did not publish:</strong> the network, the time you scheduled it for and the error shown on the post.</li>
+            <li><strong>An auto-DM did not send:</strong> the rule name, the keyword, and a link to the post where the comment was made.</li>
+            <li><strong>An account will not connect:</strong> the network, the account name and a screenshot of the last screen you saw.</li>
+            <li><strong>Billing:</strong> your plan and the date of the charge. You can also open invoices from Settings, Plan &amp; billing.</li>
+          </ul>
+          <p>
+            Want your data removed? Follow the{" "}
+            <Link className={s.vlink} href="/data-deletion">data deletion steps</Link>.
+          </p>
+        </div>
+      </section>
+
       <div className="wrap">
         <div className={a.note}>
           <span className={a.icon} aria-hidden="true"><ShieldCheck width={20} height={20} /></span>

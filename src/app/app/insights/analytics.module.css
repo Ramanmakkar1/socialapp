@@ -259,3 +259,11 @@
 
 /* Network tags and filters carry the real logo. */
 .netChip { display: inline-flex; align-items: center; gap: 5px; padding-left: 3px; }
+/* Channel filter with many channels: the choice as one button, the full list on demand. */
+.channelMenu { min-width: 0; max-width: 100%; }
+.channelMenu[open] { flex-basis: 100%; }
+.channelSummary { display: inline-flex; min-height: 38px; cursor: pointer; align-items: center; gap: 7px; border: 1px solid var(--app-border, var(--poskoo-line)); border-radius: 10px; background: var(--app-card, var(--poskoo-card)); padding: 0 .8rem; color: var(--app-fg, var(--poskoo-ink)); font-size: .84rem; font-weight: 600; list-style: none; }
+.channelSummary::-webkit-details-marker { display: none; }
+.channelSummary:focus-visible { outline: 2px solid var(--poskoo-violet); outline-offset: 2px; }
+.channelMenu[open] .channelSummary svg:last-child { transform: rotate(180deg); }
+.channelMenu .rangePicker { margin-top: 8px; }

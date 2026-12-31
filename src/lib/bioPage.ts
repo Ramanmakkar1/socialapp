@@ -3,7 +3,7 @@
 // link goes through /l/<code> and increments the same counters as auto-DM links.
 import { getPool, query } from "@/lib/db";
 import { newCode } from "@/lib/links";
-import { PLAN_LIMITS, planForUser } from "@/lib/planLimits";
+import { PLAN_LIMITS, isTopPlan, planForUser } from "@/lib/planLimits";
 import {
   BIO_HANDLE_RE,
   normalizeHandle,
@@ -47,7 +47,7 @@ export async function saveBioPage(userId: string, input: BioPageInput): Promise<
       [userId],
     );
     if (input.links.length > (saved[0]?.n ?? 0)) {
-      throw new Error(`The ${plan} plan includes ${maxLinks} links on your bio page. Remove a link to save${plan === "Agency" ? "" : `, or upgrade in Settings > Plan & billing`}.`);
+      throw new Error(`The ${plan} plan includes ${maxLinks} links on your bio page. Remove a link to save${isTopPlan(plan) ? "" : `, or upgrade in Settings > Plan & billing`}.`);
     }
   }
   const handle = normalizeHandle(input.handle);

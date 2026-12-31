@@ -173,7 +173,7 @@ export const GUIDES: GuideEntry[] = [
       "/tools/instagram-post-ideas-generator",
       "/tools/instagram-engagement-rate-calculator",
     ],
-    related: ["best-instagram-niches-2026", "social-media-seo-2026"],
+    related: ["best-instagram-niches-2026", "social-media-seo-2026", "how-to-get-more-comments-on-instagram"],
   },
   {
     slug: "how-to-make-money-on-social-media-2026",
@@ -235,7 +235,7 @@ export const GUIDES: GuideEntry[] = [
       "/tools/instagram-utm-builder",
       "/tools/instagram-engagement-rate-calculator",
     ],
-    related: ["social-media-seo-2026", "best-instagram-niches-2026"],
+    related: ["social-media-seo-2026", "best-instagram-niches-2026", "link-in-bio-best-practices"],
   },
   {
     slug: "social-media-seo-2026",
@@ -297,7 +297,7 @@ export const GUIDES: GuideEntry[] = [
       "/tools/instagram-caption-generator",
       "/tools/instagram-utm-builder",
     ],
-    related: ["how-to-make-money-on-social-media-2026", "best-instagram-niches-2026"],
+    related: ["how-to-make-money-on-social-media-2026", "best-instagram-niches-2026", "threads-vs-bluesky-for-brands"],
   },
   {
     slug: "best-instagram-auto-dm-tools-2026",
@@ -483,7 +483,7 @@ export const GUIDES: GuideEntry[] = [
       "/tools/instagram-caption-generator",
       "/tools/instagram-image-size",
     ],
-    related: ["cheapest-social-media-scheduling-tools-2026", "best-instagram-auto-dm-tools-2026"],
+    related: ["cheapest-social-media-scheduling-tools-2026", "best-instagram-auto-dm-tools-2026", "instagram-reels-strategy-for-small-business"],
   },
   {
     slug: "how-to-schedule-tiktok-videos",
@@ -545,7 +545,7 @@ export const GUIDES: GuideEntry[] = [
       "/tools/tiktok-caption-counter",
       "/tools/tiktok-hashtag-generator",
     ],
-    related: ["cheapest-social-media-scheduling-tools-2026", "social-media-seo-2026"],
+    related: ["cheapest-social-media-scheduling-tools-2026", "social-media-seo-2026", "instagram-reels-strategy-for-small-business"],
   },
   {
     slug: "instagram-comment-to-dm-automation-guide",
@@ -608,7 +608,7 @@ export const GUIDES: GuideEntry[] = [
       "/tools/instagram-dm-link-generator",
       "/tools/instagram-utm-builder",
     ],
-    related: ["best-instagram-auto-dm-tools-2026", "how-to-get-more-comments-on-instagram"],
+    related: ["best-instagram-auto-dm-tools-2026", "how-to-get-more-comments-on-instagram", "how-to-grow-email-list-from-instagram"],
   },
   {
     slug: "how-to-get-more-comments-on-instagram",
@@ -667,7 +667,7 @@ export const GUIDES: GuideEntry[] = [
       "/tools/instagram-comment-picker",
       "/tools/instagram-comment-keyword-tester",
     ],
-    related: ["instagram-comment-to-dm-automation-guide", "how-to-get-more-instagram-followers"],
+    related: ["instagram-comment-to-dm-automation-guide", "how-to-get-more-instagram-followers", "instagram-reels-strategy-for-small-business"],
   },
   {
     slug: "how-to-find-your-best-time-to-post",
@@ -732,7 +732,7 @@ export const GUIDES: GuideEntry[] = [
       "/tools/instagram-time-zone-converter",
       "/tools/instagram-engagement-rate-calculator",
     ],
-    related: ["social-media-content-calendar-guide", "how-to-schedule-instagram-posts"],
+    related: ["social-media-content-calendar-guide", "how-to-schedule-instagram-posts", "linkedin-posting-strategy-for-founders"],
   },
   {
     slug: "social-media-content-calendar-guide",
@@ -1181,7 +1181,7 @@ export const GUIDES: GuideEntry[] = [
       "/tools/bluesky-character-counter",
       "/tools/instagram-safe-zone-checker",
     ],
-    related: ["threads-vs-bluesky-for-brands", "how-to-schedule-instagram-posts"],
+    related: ["threads-vs-bluesky-for-brands", "how-to-schedule-instagram-posts", "linkedin-posting-strategy-for-founders"],
   },
 ];
 

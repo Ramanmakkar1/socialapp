@@ -2,7 +2,7 @@ import { NetworkLogo } from "@/components/NetworkLogo";
 import Link from "next/link";
 import { postThumbUrl } from "@/lib/mediaUpload";
 import { Suspense } from "react";
-import { BarChart3, Download, Info, Instagram, MessageCircle, TrendingDown, TrendingUp, Trophy } from "lucide-react";
+import { BarChart3, ChevronDown, Download, Info, Instagram, MessageCircle, TrendingDown, TrendingUp, Trophy } from "lucide-react";
 
 import { buildGrowthSeries, formatChange, getGrowthSnapshots, getInsightsFilters, getPostPerformance, growthSpan, parsePeriod, PERIOD_OPTIONS, summarizeGrowth, sumMetric, totalLinkClicks } from "@/lib/analytics";
 import { isDbConfigured, query } from "@/lib/db";
@@ -24,6 +24,11 @@ import { requireWorkspaceUser } from "@/lib/workspace";
 
 export const metadata = { title: "Insights" };
 
+
+/** "@handle", but plain names for YouTube channels and Google Business locations. */
+function channelName(c: { platform: string; username: string | null }): string {
+  return `${c.platform === "youtube" || c.platform === "gbp" ? "" : "@"}${c.username ?? ""}`;
+}
 
 function shortCaption(caption: string): string {
   const text = caption.trim();
@@ -178,6 +183,31 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
     { label: "Link clicks", value: fmt(totalClicks), change: pct(totalClicks, prevClicks), tip: "Clicks on Poskoo short links: caption links (when link shortening is on) and DM links from rules attached to those posts." },
   ];
 
+  // Many channels (e.g. a dozen business locations) stay folded behind the current choice.
+  const channelChips = (
+    <div className={styles.rangePicker} role="group" aria-label="Channel">
+      <Link
+        href={`/app/insights?${qs({ account: null })}`}
+        className={`${styles.rangeOption} ${!channel ? styles.rangeActive : ""}`}
+        aria-current={!channel ? "true" : undefined}
+      >
+        All channels
+      </Link>
+      {visibleChannels.map((c) => (
+        <Link
+          key={c.id}
+          href={`/app/insights?${qs({ account: c.id })}`}
+          className={`${styles.rangeOption} ${channel?.id === c.id ? styles.rangeActive : ""}`}
+          aria-current={channel?.id === c.id ? "true" : undefined}
+        >
+          <NetworkLogo id={c.platform} size={20} />
+          {c.username ? channelName(c) : platformName(c.platform)}
+          {c.username && <span className="sr-only"> on {platformName(c.platform)}</span>}
+        </Link>
+      ))}
+    </div>
+  );
+
   return (
     <div className={styles.page}>
       <header className={styles.head}>
@@ -246,27 +276,17 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         {tab === "posts" && visibleChannels.length > 1 && (
           <>
             <span className={styles.periodLabel}>Channel</span>
-            <div className={styles.rangePicker} role="group" aria-label="Channel">
-              <Link
-                href={`/app/insights?${qs({ account: null })}`}
-                className={`${styles.rangeOption} ${!channel ? styles.rangeActive : ""}`}
-                aria-current={!channel ? "true" : undefined}
-              >
-                All channels
-              </Link>
-              {visibleChannels.map((c) => (
-                <Link
-                  key={c.id}
-                  href={`/app/insights?${qs({ account: c.id })}`}
-                  className={`${styles.rangeOption} ${channel?.id === c.id ? styles.rangeActive : ""}`}
-                  aria-current={channel?.id === c.id ? "true" : undefined}
-                >
-                  <NetworkLogo id={c.platform} size={20} />
-                  {c.username ? `${c.platform === "youtube" ? "" : "@"}${c.username}` : platformName(c.platform)}
-                  {c.username && <span className="sr-only"> on {platformName(c.platform)}</span>}
-                </Link>
-              ))}
-            </div>
+            {visibleChannels.length > 8 ? (
+              <details className={styles.channelMenu}>
+                <summary className={styles.channelSummary}>
+                  {channel ? <><NetworkLogo id={channel.platform} size={20} /> {channel.username ? channelName(channel) : platformName(channel.platform)}</> : `All ${visibleChannels.length} channels`}
+                  <ChevronDown width={15} height={15} aria-hidden="true" />
+                </summary>
+                {channelChips}
+              </details>
+            ) : (
+              channelChips
+            )}
           </>
         )}
       </div>

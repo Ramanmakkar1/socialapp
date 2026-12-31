@@ -63,3 +63,22 @@ test("missing ai_requests table (migration pending) does not block AI", async ()
     restore();
   }
 });
+
+test("admins keep going past the monthly quota", async () => {
+  const before = process.env.ADMIN_EMAILS;
+  process.env.ADMIN_EMAILS = "owner@example.com";
+  const limits: unknown[] = [];
+  const { pool } = createFakePool([
+    { match: /select created_by_user_id/, reply: () => [{ created_by_user_id: null }] },
+    { match: /select email from socialapp\.users/, reply: () => [{ email: "owner@example.com" }] },
+    { match: /^insert into socialapp\.ai_requests/, reply: (p) => { limits.push(p[3]); return Number(p[3]) > AI_REQUESTS_PER_MONTH ? [{ id: "r" }] : []; } },
+  ]);
+  const restore = installFakePool(pool);
+  try {
+    assert.deepEqual(await consumeAiRequest("admin-1", "caption_ideas", new Date("2026-11-20T10:00:00Z")), { ok: true });
+    assert.equal(limits.length, 2);
+  } finally {
+    restore();
+    if (before === undefined) delete process.env.ADMIN_EMAILS; else process.env.ADMIN_EMAILS = before;
+  }
+});

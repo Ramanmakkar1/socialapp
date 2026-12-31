@@ -8,7 +8,7 @@
 // so blocking would take features away from everyone. Override with PLAN_FEATURE_GATING:
 //   PLAN_FEATURE_GATING=off  never enforce (kill switch, even with billing live)
 //   PLAN_FEATURE_GATING=on   always enforce (staging / testing before billing is live)
-// The user's plan comes from planForUser (billing_subscriptions + the admin allow-list = Agency).
+// The user's plan comes from planForUser (billing_subscriptions + the admin allow-list = Admin, everything included).
 import { featureReadiness, type Env } from "@/lib/featureReadiness";
 import { planForUser, upgradeHint, type PlanName } from "@/lib/planLimits";
 
@@ -38,7 +38,7 @@ export function planFeatureGatingEnabled(env: Env = process.env): boolean {
 }
 
 export function planHasFeature(plan: PlanName, feature: PlanFeature): boolean {
-  return PLAN_FEATURES[feature].includes(plan);
+  return plan === "Admin" || PLAN_FEATURES[feature].includes(plan);
 }
 
 export function planFeatureMessage(feature: PlanFeature, plan: PlanName): string {

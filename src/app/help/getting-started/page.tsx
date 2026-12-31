@@ -106,6 +106,36 @@ export default function GettingStartedHelpPage() {
         </p>
       </HelpSection>
 
+      <HelpSection title="Check that it works">
+        <p>
+          Before you share the post, ask a friend to comment your keyword from another account. {BRAND.name} skips
+          comments from the connected account itself, so testing with your own comment will not send a DM. Then open the{" "}
+          <Link className={s.vlink} href="/app/inbox">
+            Inbox
+          </Link>{" "}
+          to see the comment and the message that went out.
+        </p>
+        <p>
+          On the calendar, a post shows Scheduled, Publishing, Published or Failed. A failed post tells you why and has
+          a Retry button, so you never have to write it again.
+        </p>
+      </HelpSection>
+
+      <HelpSection title="Where to go next">
+        <ul>
+          <li>
+            <Link className={s.vlink} href="/help/schedule-instagram-reels">Schedule Instagram Reels</Link> and{" "}
+            <Link className={s.vlink} href="/help/schedule-instagram-carousel">carousels</Link>.
+          </li>
+          <li>
+            <Link className={s.vlink} href="/help/instagram-story-reply-auto-dm">Send a DM when someone replies to a Story</Link>.
+          </li>
+          <li>
+            <Link className={s.vlink} href="/help/instagram-link-in-bio-setup">Set up your link in bio page</Link>.
+          </li>
+        </ul>
+      </HelpSection>
+
       <HelpCallout tone="note">
         <p>
           <b>Stuck?</b>{" "}

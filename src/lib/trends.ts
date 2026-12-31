@@ -2,10 +2,10 @@
 // Data comes from Meta's Instagram Business Discovery API: public numbers of Business/Creator accounts
 // the user chose to watch. Nothing here invents a metric: engagement = likes + comments as Instagram reports them.
 
-export type TrendPlan = "Free" | "Pro" | "Agency";
+export type TrendPlan = "Free" | "Pro" | "Agency" | "Admin";
 
 /** How many accounts each plan may watch. */
-export const TREND_WATCH_LIMITS: Record<TrendPlan, number> = { Free: 10, Pro: 50, Agency: 50 };
+export const TREND_WATCH_LIMITS: Record<TrendPlan, number> = { Free: 10, Pro: 50, Agency: 50, Admin: Infinity };
 
 export function trendWatchLimit(plan: TrendPlan): number {
   return TREND_WATCH_LIMITS[plan] ?? TREND_WATCH_LIMITS.Free;

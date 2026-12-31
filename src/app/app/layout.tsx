@@ -9,7 +9,7 @@ import { isDbConfigured, query } from "@/lib/db";
 import { instrumentSans } from "@/lib/fonts";
 import { isIgConfigured } from "@/lib/instagram";
 import { isMetaLoginConfigured } from "@/lib/metaLogin";
-import { autoDmLimitBanner, autoDmLimitReached, billingOwnerId, monthlyAutoDmLimit, planForUser, PLAN_LIMITS, type PlanName } from "@/lib/planLimits";
+import { autoDmLimitBanner, autoDmLimitReached, billingOwnerId, monthlyAutoDmLimit, planForUser, PLAN_LIMITS, isTopPlan, type PlanName } from "@/lib/planLimits";
 import { getBilling, type StoredBilling } from "@/lib/billing";
 import { graceEndsAt, planFromBilling } from "@/lib/billingState";
 import { cookies } from "next/headers";
@@ -115,11 +115,13 @@ function Meter({ label, used, limit }: { label: string; used: number; limit: num
     <div className={styles.meter}>
       <p className={styles.meterTop}>
         <span>{label}</span>
-        <span className={styles.meterNum}>{used.toLocaleString("en-US")}/{limit.toLocaleString("en-US")}</span>
+        <span className={styles.meterNum}>{used.toLocaleString("en-US")}{Number.isFinite(limit) ? `/${limit.toLocaleString("en-US")}` : " · no limit"}</span>
       </p>
-      <span className={styles.meterBar} role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={limit} aria-valuenow={used}>
-        <span style={{ width: `${pct}%` }} className={pct >= 90 ? styles.meterHot : undefined} />
-      </span>
+      {Number.isFinite(limit) && (
+        <span className={styles.meterBar} role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={limit} aria-valuenow={used}>
+          <span style={{ width: `${pct}%` }} className={pct >= 90 ? styles.meterHot : undefined} />
+        </span>
+      )}
     </div>
   );
 }
@@ -272,7 +274,7 @@ async function AppShell({ children }: { children: ReactNode }) {
   }
   // Auto-DMs stopped by the monthly limit (same count the send worker enforces); an e-mail goes out too.
   if (autoDmLimitReached(dmsThisMonth, dmLimit)) {
-    const canUpgrade = plan !== "Agency" && isFeatureReady("billing");
+    const canUpgrade = !isTopPlan(plan) && isFeatureReady("billing");
     alerts.push({
       id: "dm-limit",
       tone: "danger",
@@ -353,7 +355,7 @@ async function AppShell({ children }: { children: ReactNode }) {
                   <Meter label="DMs sent this month" used={dmsThisMonth} limit={dmLimit} />
                   <Meter label="Connected accounts" used={connectedAccounts} limit={limits.socialAccounts} />
                   <MediaMeter used={mediaPending} plan={plan} />
-                  {plan !== "Agency" && (
+                  {!isTopPlan(plan) && (
                     <Link href="/app/settings/billing" className={styles.meterUpgrade}>
                       {plan === "Free" ? "Upgrade for more" : "Upgrade to Agency"}
                     </Link>

@@ -17,7 +17,7 @@ import { isIgConfigured } from "@/lib/instagram";
 import { isMetaLoginConfigured, webhookErrorText } from "@/lib/metaLogin";
 import { isThreadsConfigured } from "@/lib/threadsAuth";
 import { facebookPageStatus } from "@/lib/facebookPublish";
-import { accountLimitMessage, PLAN_LIMITS, planForUser } from "@/lib/planLimits";
+import { accountLimitMessage, isTopPlan, PLAN_LIMITS, planForUser } from "@/lib/planLimits";
 import { libraryUsage } from "@/lib/mediaLibrary";
 import { PLAN_MEDIA_LIMITS, formatBytes, libraryStorageLabel } from "@/lib/mediaLimits";
 import { isYouTubeConfigured } from "@/lib/youtubeAuth";
@@ -289,7 +289,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       {limitBanner && (
         <p role="alert" className={`${ui.notice} ${ui.noticeWarn}`}>
           {limitBanner}
-          {plan !== "Agency" ? <>{" "}<Link href="/app/settings/billing" className={ui.link}>See plans</Link></> : null}
+          {!isTopPlan(plan) ? <>{" "}<Link href="/app/settings/billing" className={ui.link}>See plans</Link></> : null}
         </p>
       )}
 

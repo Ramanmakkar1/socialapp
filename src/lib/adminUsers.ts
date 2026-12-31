@@ -9,7 +9,7 @@ import { query } from "@/lib/db";
 import { isAdminEmail } from "@/lib/admin";
 import { ADMIN_PAGE_SIZE, containsPattern, pageSlice, pageWindow } from "@/lib/adminPaging";
 import { planFromBilling, type BillingRow } from "@/lib/billingState";
-import { utcMonthRange } from "@/lib/planLimits";
+import { utcMonthRange, type PlanName } from "@/lib/planLimits";
 
 export type AdminUserRow = {
   id: string;
@@ -28,11 +28,11 @@ export type AdminUserRow = {
 
 /**
  * The plan a user effectively has, with the same rules as planForUser(): verified allow-listed
- * admins get Agency; everyone else gets planFromBilling (paid while active/trialing or in the
+ * admins get Admin (no limits); everyone else gets planFromBilling (paid while active/trialing or in the
  * past_due grace period).
  */
-export function effectivePlan(u: { email: string; verified: boolean } & BillingRow, now = new Date()): { plan: "Free" | "Pro" | "Agency"; viaAdmin: boolean } {
-  if (u.verified && isAdminEmail(u.email)) return { plan: "Agency", viaAdmin: true };
+export function effectivePlan(u: { email: string; verified: boolean } & BillingRow, now = new Date()): { plan: PlanName; viaAdmin: boolean } {
+  if (u.verified && isAdminEmail(u.email)) return { plan: "Admin", viaAdmin: true };
   return { plan: planFromBilling(u, now), viaAdmin: false };
 }
 

@@ -4,7 +4,7 @@
 // enforced once paid plans are on sale (see the ROLLOUT note there).
 import { query } from "@/lib/db";
 import { requirePlanFeature } from "@/lib/planFeatures";
-import { utcMonthRange } from "@/lib/planLimits";
+import { planForUser, utcMonthRange } from "@/lib/planLimits";
 import { rateLimit } from "@/lib/rateLimit";
 
 export const AI_REQUESTS_PER_MINUTE = 10;
@@ -38,13 +38,16 @@ export async function consumeAiRequest(userId: string, kind: AiKind, now = new D
   if (!burst.ok) return { ok: false, error: aiBurstMessage(burst.retryAfterMs) };
   const { start } = utcMonthRange(now);
   try {
-    const rows = await query<{ id: string }>(
+    const record = (limit: number) => query<{ id: string }>(
       `insert into socialapp.ai_requests (user_id, kind)
        select $1, $2
         where (select count(*) from socialapp.ai_requests where user_id=$1 and created_at >= $3) < $4
        returning id`,
-      [userId, kind, start.toISOString(), AI_REQUESTS_PER_MONTH],
+      [userId, kind, start.toISOString(), limit],
     );
+    let rows = await record(AI_REQUESTS_PER_MONTH);
+    // Admins have no monthly quota (2147483647 = the largest Postgres integer).
+    if (!rows[0] && (await planForUser(userId)) === "Admin") rows = await record(2_147_483_647);
     return rows[0] ? { ok: true } : { ok: false, error: aiMonthlyMessage(AI_REQUESTS_PER_MONTH) };
   } catch (err) {
     if (isMissingTable(err)) {

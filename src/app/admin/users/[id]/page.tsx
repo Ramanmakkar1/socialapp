@@ -175,7 +175,7 @@ export default async function AdminUserPage({ params, searchParams }: { params: 
             )}
             <dt>Channels</dt>
             <dd>
-              {num(channels.filter((c) => c.status !== "disconnected").length)} / {limits.socialAccounts}
+              {num(channels.filter((c) => c.status !== "disconnected").length)} / {Number.isFinite(limits.socialAccounts) ? limits.socialAccounts : "unlimited"}
             </dd>
             <dt>Posts</dt>
             <dd>
@@ -183,11 +183,11 @@ export default async function AdminUserPage({ params, searchParams }: { params: 
             </dd>
             <dt>Auto-DMs sent</dt>
             <dd>
-              {num(usage.dmsSent)} / {dmLimit ? `${num(dmLimit.limit)}${dmLimit.bonus ? ` (incl. ${num(dmLimit.bonus)} referral bonus)` : ""}` : num(limits.autoDmsPerMonth)}
+              {num(usage.dmsSent)} / {plan.plan === "Admin" ? "unlimited" : dmLimit ? `${num(dmLimit.limit)}${dmLimit.bonus ? ` (incl. ${num(dmLimit.bonus)} referral bonus)` : ""}` : num(limits.autoDmsPerMonth)}
             </dd>
             <dt>AI requests</dt>
             <dd>
-              {num(aiTotal)} / {AI_REQUESTS_PER_MONTH}
+              {num(aiTotal)} / {plan.plan === "Admin" ? "unlimited" : AI_REQUESTS_PER_MONTH}
               {usage.ai.length > 0 && <span className={styles.muted}> · {usage.ai.map((r) => `${r.kind} ${r.n}`).join(", ")}</span>}
             </dd>
           </dl>

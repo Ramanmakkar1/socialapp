@@ -1162,6 +1162,117 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
     );
   };
 
+  // On a new post the saved sets come first; otherwise the card waits with the other saved things below the caption.
+  const showSetsFirst = isNewPost && !draftId && sets.length > 0;
+  const captionNotes = (p: (typeof selected)[number]) => {
+    const c = checkCaption(p, effectiveCaption(p, mainCaption, customize, customCaption), captionMaxOverrides[p]);
+    return c.errors.length + c.warnings.length > 0;
+  };
+  const setsCard = (
+    <div className="rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <span id={`${setNameId}-label`} className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--poskoo-ink)]">
+          <Layers className="h-4 w-4 text-[var(--poskoo-violet)]" aria-hidden />
+          {showSetsFirst ? "Start from a set" : "Sets"}
+        </span>
+        <button
+          type="button"
+          onClick={() => {
+            setSetFormError("");
+            setSetFormOpen((open) => !open);
+          }}
+          aria-expanded={setFormOpen}
+          aria-controls={`${setNameId}-form`}
+          className="rounded-full border border-[var(--poskoo-line)] px-3 py-1.5 text-xs font-medium text-[var(--poskoo-ink)] hover:border-[var(--poskoo-violet)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--poskoo-violet)]"
+        >
+          Save as set
+        </button>
+      </div>
+      {showSetsFirst ? (
+        <>
+          <div role="group" aria-labelledby={`${setNameId}-label`} className="mt-2 flex max-h-28 flex-wrap gap-2 overflow-y-auto py-0.5">
+            {sets.map((set) => {
+              const on = loadedSet?.id === set.id;
+              return (
+                <button
+                  key={set.id}
+                  type="button"
+                  aria-pressed={on}
+                  title={set.content.platforms.map((p) => PLATFORMS[p].label).join(", ") || undefined}
+                  onClick={() => {
+                    // Ask first when the caption holds something the user wrote (not just the signature or the last set's text).
+                    const written = mainCaption.trim();
+                    const untouched = ["", autoSignatureRef.current.trim(), (loadedSet?.caption ?? "").trim()].includes(written);
+                    if (!untouched && !window.confirm(`Start from “${set.name}”? It replaces the caption and channels you have now. Media and the date stay.`)) return;
+                    applySetToComposer(set);
+                  }}
+                  className={`inline-flex max-w-full items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--poskoo-violet)] ${
+                    on
+                      ? "border-[var(--poskoo-violet)] bg-[var(--poskoo-band)] text-[var(--poskoo-ink)]"
+                      : "border-[var(--poskoo-line)] text-[var(--poskoo-ink)] hover:border-[var(--poskoo-violet)]"
+                  }`}
+                >
+                  <span className="truncate">{set.name}</span>
+                  <span className="flex-none text-[var(--poskoo-muted)]">{set.content.platforms.length} {set.content.platforms.length === 1 ? "channel" : "channels"}</span>
+                </button>
+              );
+            })}
+          </div>
+          {!loadedSet && !setNote && <p className="mt-2 text-xs text-[var(--poskoo-muted)]">Pick a set to fill in the channels, captions, tags and options, or just start writing below.</p>}
+        </>
+      ) : (
+        !setFormOpen && !setNote && <p className="mt-1 text-xs text-[var(--poskoo-muted)]">Reuse this post&apos;s channels, captions and options later.</p>
+      )}
+      {setNote && (
+        <p role={setNote.kind === "err" ? "alert" : "status"} className={`mt-2 rounded-lg px-3 py-2 text-xs text-[var(--poskoo-ink)] ${setNote.kind === "err" ? "bg-[var(--poskoo-peach)]" : "bg-[var(--poskoo-band)]"}`}>
+          {setNote.text}
+        </p>
+      )}
+      {setFormOpen && (
+        <div id={`${setNameId}-form`} className="mt-3">
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <div className="min-w-0 flex-1">
+              <label htmlFor={setNameId} className="sr-only">Set name</label>
+              <input
+                id={setNameId}
+                value={setName}
+                maxLength={SET_NAME_MAX}
+                autoComplete="off"
+                onChange={(event) => setSetName(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    if (!setSavePending) handleSetSave();
+                  }
+                }}
+                placeholder="Set name, for example: Weekly tips"
+                aria-invalid={setFormError ? true : undefined}
+                aria-describedby={setFormError ? `${setNameId}-error` : `${setNameId}-hint`}
+                className="w-full rounded-lg border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] px-3 py-2 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)] focus:border-[var(--poskoo-violet)] focus:outline-none focus:ring-2 focus:ring-[var(--poskoo-pill-border)]"
+              />
+            </div>
+            <button
+              type="button"
+              disabled={setSavePending || !setName.trim()}
+              aria-busy={setSavePending || undefined}
+              onClick={handleSetSave}
+              className="rounded-full bg-[var(--poskoo-violet)] px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+            >
+              {setSavePending ? "Saving…" : loadedSet && loadedSet.name.toLowerCase() === setName.trim().toLowerCase() ? "Update set" : "Save set"}
+            </button>
+          </div>
+          {setFormError ? (
+            <p id={`${setNameId}-error`} role="alert" className="mt-1.5 text-xs text-[var(--poskoo-red)]">{setFormError}</p>
+          ) : (
+            <p id={`${setNameId}-hint`} className="mt-1.5 text-xs text-[var(--poskoo-muted)]">
+              Saves the channels, accounts, captions, tags, first comment and network options. Using the name of an existing set updates it.
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+
   return (
     <section id="new" className="mt-6 scroll-mt-20" aria-labelledby={`${mainId}-heading`}>
       <h2 id={`${mainId}-heading`} className="sr-only">
@@ -1255,140 +1366,11 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
               ))}
             </div>
 
-            <div className="rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-4 py-3">
-              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-                <span id={`${setNameId}-label`} className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--poskoo-ink)]">
-                  <Layers className="h-4 w-4 text-[var(--poskoo-violet)]" aria-hidden />
-                  {isNewPost && !draftId && sets.length > 0 ? "Start from a set" : "Sets"}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSetFormError("");
-                    setSetFormOpen((open) => !open);
-                  }}
-                  aria-expanded={setFormOpen}
-                  aria-controls={`${setNameId}-form`}
-                  className="rounded-full border border-[var(--poskoo-line)] px-3 py-1.5 text-xs font-medium text-[var(--poskoo-ink)] hover:border-[var(--poskoo-violet)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--poskoo-violet)]"
-                >
-                  Save as set
-                </button>
-              </div>
-              {isNewPost && !draftId && sets.length > 0 ? (
-                <>
-                  <div role="group" aria-labelledby={`${setNameId}-label`} className="mt-2 flex max-h-28 flex-wrap gap-2 overflow-y-auto py-0.5">
-                    {sets.map((set) => {
-                      const on = loadedSet?.id === set.id;
-                      return (
-                        <button
-                          key={set.id}
-                          type="button"
-                          aria-pressed={on}
-                          title={set.content.platforms.map((p) => PLATFORMS[p].label).join(", ") || undefined}
-                          onClick={() => {
-                            // Ask first when the caption holds something the user wrote (not just the signature or the last set's text).
-                            const written = mainCaption.trim();
-                            const untouched = ["", autoSignatureRef.current.trim(), (loadedSet?.caption ?? "").trim()].includes(written);
-                            if (!untouched && !window.confirm(`Start from “${set.name}”? It replaces the caption and channels you have now. Media and the date stay.`)) return;
-                            applySetToComposer(set);
-                          }}
-                          className={`inline-flex max-w-full items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--poskoo-violet)] ${
-                            on
-                              ? "border-[var(--poskoo-violet)] bg-[var(--poskoo-band)] text-[var(--poskoo-ink)]"
-                              : "border-[var(--poskoo-line)] text-[var(--poskoo-ink)] hover:border-[var(--poskoo-violet)]"
-                          }`}
-                        >
-                          <span className="truncate">{set.name}</span>
-                          <span className="flex-none text-[var(--poskoo-muted)]">{set.content.platforms.length} {set.content.platforms.length === 1 ? "channel" : "channels"}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {!loadedSet && !setNote && <p className="mt-2 text-xs text-[var(--poskoo-muted)]">Pick a set to fill in the channels, captions, tags and options, or just start writing below.</p>}
-                </>
-              ) : (
-                !setFormOpen && !setNote && <p className="mt-1 text-xs text-[var(--poskoo-muted)]">Reuse this post&apos;s channels, captions, tags and options later. Media and the date are not saved.</p>
-              )}
-              {setNote && (
-                <p role={setNote.kind === "err" ? "alert" : "status"} className={`mt-2 rounded-lg px-3 py-2 text-xs text-[var(--poskoo-ink)] ${setNote.kind === "err" ? "bg-[var(--poskoo-peach)]" : "bg-[var(--poskoo-band)]"}`}>
-                  {setNote.text}
-                </p>
-              )}
-              {setFormOpen && (
-                <div id={`${setNameId}-form`} className="mt-3">
-                  <div className="flex flex-col gap-2 sm:flex-row">
-                    <div className="min-w-0 flex-1">
-                      <label htmlFor={setNameId} className="sr-only">Set name</label>
-                      <input
-                        id={setNameId}
-                        value={setName}
-                        maxLength={SET_NAME_MAX}
-                        autoComplete="off"
-                        onChange={(event) => setSetName(event.target.value)}
-                        onKeyDown={(event) => {
-                          if (event.key === "Enter") {
-                            event.preventDefault();
-                            if (!setSavePending) handleSetSave();
-                          }
-                        }}
-                        placeholder="Set name, for example: Weekly tips"
-                        aria-invalid={setFormError ? true : undefined}
-                        aria-describedby={setFormError ? `${setNameId}-error` : `${setNameId}-hint`}
-                        className="w-full rounded-lg border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] px-3 py-2 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)] focus:border-[var(--poskoo-violet)] focus:outline-none focus:ring-2 focus:ring-[var(--poskoo-pill-border)]"
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      disabled={setSavePending || !setName.trim()}
-                      aria-busy={setSavePending || undefined}
-                      onClick={handleSetSave}
-                      className="rounded-full bg-[var(--poskoo-violet)] px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
-                    >
-                      {setSavePending ? "Saving…" : loadedSet && loadedSet.name.toLowerCase() === setName.trim().toLowerCase() ? "Update set" : "Save set"}
-                    </button>
-                  </div>
-                  {setFormError ? (
-                    <p id={`${setNameId}-error`} role="alert" className="mt-1.5 text-xs text-[var(--poskoo-red)]">{setFormError}</p>
-                  ) : (
-                    <p id={`${setNameId}-hint`} className="mt-1.5 text-xs text-[var(--poskoo-muted)]">
-                      Saves the channels, accounts, captions, tags, first comment and network options. Using the name of an existing set updates it.
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
+            {showSetsFirst && setsCard}
           </section>
 
           <section aria-label="Content" className="composerGroup space-y-4">
             <h3 className="composerGroupTitle">Content</h3>
-            <details className="group rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-4 py-3">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg text-sm font-medium text-[var(--poskoo-ink)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--poskoo-violet)] [&::-webkit-details-marker]:hidden">
-                Saved post templates
-                <ChevronDown className="h-4 w-4 text-[var(--poskoo-muted)] transition-transform group-open:rotate-180" aria-hidden />
-              </summary>
-              {templates.length > 0 && (
-                <div className="mt-3 space-y-2">
-                  {templates.map((template) => (
-                    <article key={template.id} className="flex flex-wrap items-center gap-2 rounded-lg bg-[var(--poskoo-paper)] p-3">
-                      <div className="min-w-0 flex-1">
-                        <h3 className="text-sm font-semibold text-[var(--poskoo-ink)]">{template.name}</h3>
-                        <p className="mt-1 line-clamp-2 whitespace-pre-wrap text-xs text-[var(--poskoo-muted)]">{template.caption}</p>
-                      </div>
-                      <button type="button" onClick={() => applyTemplate(template)} className="rounded-full border border-[var(--poskoo-violet)] px-3 py-1.5 text-xs font-medium text-[var(--poskoo-violet)]">Insert</button>
-                      <button type="button" disabled={extrasPending} onClick={() => handleTemplateDelete(template.id)} aria-label={`Delete template ${template.name}`} className="rounded-full border border-[var(--poskoo-line)] px-3 py-1.5 text-xs text-[var(--poskoo-muted)] disabled:opacity-60">Delete</button>
-                    </article>
-                  ))}
-                </div>
-              )}
-              <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                <div className="min-w-0 flex-1">
-                  <label htmlFor={templateNameId} className="sr-only">New template name</label>
-                  <input id={templateNameId} value={templateName} maxLength={80} onChange={(event) => setTemplateName(event.target.value)} placeholder="Template name" className="w-full rounded-lg border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] px-3 py-2 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)]" />
-                </div>
-                <button type="button" disabled={extrasPending || !templateName.trim()} onClick={handleTemplateSave} className="rounded-full border border-[var(--poskoo-line)] px-3 py-2 text-sm font-medium text-[var(--poskoo-ink)] disabled:opacity-60">Save current as template</button>
-              </div>
-            </details>
-
             <div className="rounded-2xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] p-3 shadow-[0_1px_2px_rgba(30,22,49,.05)] focus-within:border-[var(--poskoo-violet)]">
               <div className="flex items-center gap-2 px-1 pb-2">
                 {selected.slice(0, 4).map((platform) => {
@@ -1554,23 +1536,10 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
 
             <div>
               {aiOn === false ? (
-                <>
-                  <button
-                    type="button"
-                    disabled
-                    aria-describedby={`${aiTopicId}-off`}
-                    className="mt-2 inline-flex cursor-not-allowed items-center gap-1.5 text-sm font-medium text-[var(--poskoo-violet)] opacity-60"
-                  >
-                    <Sparkles className="h-4 w-4" aria-hidden />
-                    Write with AI
-                  </button>
-                  <span id={`${aiTopicId}-off`}>
-                    <AiOffNote isAdmin={aiAdmin}>
-                      AI caption ideas will appear here. For now, write your caption yourself or get ideas from our free{" "}
-                      <Link href="/tools/instagram-caption-generator" target="_blank" rel="noopener" className="underline font-medium text-[var(--poskoo-violet)]">caption generator</Link>.
-                    </AiOffNote>
-                  </span>
-                </>
+                <AiOffNote isAdmin={aiAdmin}>
+                  Until then, get ideas from our free{" "}
+                  <Link href="/tools/instagram-caption-generator" target="_blank" rel="noopener" className="underline font-medium text-[var(--poskoo-violet)]">caption generator</Link>.
+                </AiOffNote>
               ) : (
                 <button
                   type="button"
@@ -1660,20 +1629,9 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
               )}
             </div>
 
-            {selected.length > 0 && (
+            {/* One network without its own caption needs no tabs: the main caption is its caption. */}
+            {(selected.length > 1 || selected.some((p) => customize[p] || (mainCaption.trim() && captionNotes(p)))) && (
               <div>
-                {aiOn === false && (
-                  <div className="mb-2">
-                    <button
-                      type="button"
-                      disabled
-                      className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-full border border-[var(--poskoo-line)] px-3 py-1.5 text-sm font-medium text-[var(--poskoo-violet)] opacity-60"
-                    >
-                      <Sparkles className="h-4 w-4" aria-hidden /> Tailor per network
-                    </button>
-                    <AiOffNote isAdmin={aiAdmin}>“Tailor per network” rewrites your caption for each network. Until then, tick “Customize” on a network tab to edit it by hand.</AiOffNote>
-                  </div>
-                )}
                 {aiOn && (
                   <div className="mb-2 flex flex-wrap items-center gap-2">
                     <button
@@ -1777,7 +1735,7 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
                             ))}
                           </ul>
                         )}
-                        {check.warnings.length > 0 && (
+                        {text.trim() && check.warnings.length > 0 && (
                           <ul className="mt-2 space-y-1 text-sm text-[color-mix(in_srgb,#b26b00_85%,var(--poskoo-ink))]" aria-live="polite">
                             {check.warnings.map((msg) => (
                               <li key={msg}>{msg}</li>
@@ -1791,36 +1749,72 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
               </div>
             )}
 
-            <details className="group rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-4 py-3">
+            <details className="group/saved rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-4 py-3">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg text-sm font-medium text-[var(--poskoo-ink)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--poskoo-violet)] [&::-webkit-details-marker]:hidden">
-                Saved hashtag groups
-                <ChevronDown className="h-4 w-4 text-[var(--poskoo-muted)] transition-transform group-open:rotate-180" aria-hidden />
+                Saved templates, hashtags and sets
+                <ChevronDown className="h-4 w-4 text-[var(--poskoo-muted)] transition-transform group-open/saved:rotate-180" aria-hidden />
               </summary>
-              {hashtagGroups.length > 0 && (
-                <div className="mt-3 space-y-2">
-                  {hashtagGroups.map((group) => (
-                    <article key={group.id} className="rounded-lg bg-[var(--poskoo-paper)] p-3">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="min-w-0 flex-1 text-sm font-semibold text-[var(--poskoo-ink)]">{group.name}</h3>
-                        <button type="button" onClick={() => setMainCaption((caption) => insertHashtags(caption, group.hashtags))} className="rounded-full border border-[var(--poskoo-violet)] px-3 py-1.5 text-xs font-medium text-[var(--poskoo-violet)]">Insert hashtags</button>
-                        <button type="button" disabled={extrasPending} onClick={() => handleHashtagGroupDelete(group.id)} aria-label={`Delete hashtag group ${group.name}`} className="rounded-full border border-[var(--poskoo-line)] px-3 py-1.5 text-xs text-[var(--poskoo-muted)] disabled:opacity-60">Delete</button>
-                      </div>
-                      <p className="mt-2 break-words text-xs text-[var(--poskoo-muted)]">{group.hashtags.map((hashtag) => `#${hashtag}`).join(" ")}</p>
-                    </article>
-                  ))}
-                </div>
-              )}
-              <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                <div>
-                  <label htmlFor={hashtagGroupNameId} className="sr-only">New hashtag group name</label>
-                  <input id={hashtagGroupNameId} value={hashtagGroupName} maxLength={80} onChange={(event) => setHashtagGroupName(event.target.value)} placeholder="Group name" className="w-full rounded-lg border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] px-3 py-2 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)]" />
-                </div>
-                <div>
-                  <label htmlFor={hashtagTextId} className="sr-only">Hashtags for the new group</label>
-                  <input id={hashtagTextId} value={hashtagText} onChange={(event) => setHashtagText(event.target.value)} placeholder="#launch #newproduct" className="w-full rounded-lg border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] px-3 py-2 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)]" />
-                </div>
+              <div className="mt-3 space-y-3">
+                <details className="group/tpl rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-4 py-3">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg text-sm font-medium text-[var(--poskoo-ink)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--poskoo-violet)] [&::-webkit-details-marker]:hidden">
+                    Saved post templates
+                    <ChevronDown className="h-4 w-4 text-[var(--poskoo-muted)] transition-transform group-open/tpl:rotate-180" aria-hidden />
+                  </summary>
+                  {templates.length > 0 && (
+                    <div className="mt-3 space-y-2">
+                      {templates.map((template) => (
+                        <article key={template.id} className="flex flex-wrap items-center gap-2 rounded-lg bg-[var(--poskoo-paper)] p-3">
+                          <div className="min-w-0 flex-1">
+                            <h3 className="text-sm font-semibold text-[var(--poskoo-ink)]">{template.name}</h3>
+                            <p className="mt-1 line-clamp-2 whitespace-pre-wrap text-xs text-[var(--poskoo-muted)]">{template.caption}</p>
+                          </div>
+                          <button type="button" onClick={() => applyTemplate(template)} className="rounded-full border border-[var(--poskoo-violet)] px-3 py-1.5 text-xs font-medium text-[var(--poskoo-violet)]">Insert</button>
+                          <button type="button" disabled={extrasPending} onClick={() => handleTemplateDelete(template.id)} aria-label={`Delete template ${template.name}`} className="rounded-full border border-[var(--poskoo-line)] px-3 py-1.5 text-xs text-[var(--poskoo-muted)] disabled:opacity-60">Delete</button>
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                  <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                    <div className="min-w-0 flex-1">
+                      <label htmlFor={templateNameId} className="sr-only">New template name</label>
+                      <input id={templateNameId} value={templateName} maxLength={80} onChange={(event) => setTemplateName(event.target.value)} placeholder="Template name" className="w-full rounded-lg border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] px-3 py-2 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)]" />
+                    </div>
+                    <button type="button" disabled={extrasPending || !templateName.trim()} onClick={handleTemplateSave} className="rounded-full border border-[var(--poskoo-line)] px-3 py-2 text-sm font-medium text-[var(--poskoo-ink)] disabled:opacity-60">Save current as template</button>
+                  </div>
+                </details>
+                <details className="group/tags rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-4 py-3">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg text-sm font-medium text-[var(--poskoo-ink)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--poskoo-violet)] [&::-webkit-details-marker]:hidden">
+                    Saved hashtag groups
+                    <ChevronDown className="h-4 w-4 text-[var(--poskoo-muted)] transition-transform group-open/tags:rotate-180" aria-hidden />
+                  </summary>
+                  {hashtagGroups.length > 0 && (
+                    <div className="mt-3 space-y-2">
+                      {hashtagGroups.map((group) => (
+                        <article key={group.id} className="rounded-lg bg-[var(--poskoo-paper)] p-3">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="min-w-0 flex-1 text-sm font-semibold text-[var(--poskoo-ink)]">{group.name}</h3>
+                            <button type="button" onClick={() => setMainCaption((caption) => insertHashtags(caption, group.hashtags))} className="rounded-full border border-[var(--poskoo-violet)] px-3 py-1.5 text-xs font-medium text-[var(--poskoo-violet)]">Insert hashtags</button>
+                            <button type="button" disabled={extrasPending} onClick={() => handleHashtagGroupDelete(group.id)} aria-label={`Delete hashtag group ${group.name}`} className="rounded-full border border-[var(--poskoo-line)] px-3 py-1.5 text-xs text-[var(--poskoo-muted)] disabled:opacity-60">Delete</button>
+                          </div>
+                          <p className="mt-2 break-words text-xs text-[var(--poskoo-muted)]">{group.hashtags.map((hashtag) => `#${hashtag}`).join(" ")}</p>
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor={hashtagGroupNameId} className="sr-only">New hashtag group name</label>
+                      <input id={hashtagGroupNameId} value={hashtagGroupName} maxLength={80} onChange={(event) => setHashtagGroupName(event.target.value)} placeholder="Group name" className="w-full rounded-lg border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] px-3 py-2 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)]" />
+                    </div>
+                    <div>
+                      <label htmlFor={hashtagTextId} className="sr-only">Hashtags for the new group</label>
+                      <input id={hashtagTextId} value={hashtagText} onChange={(event) => setHashtagText(event.target.value)} placeholder="#launch #newproduct" className="w-full rounded-lg border border-[var(--poskoo-line)] bg-[var(--poskoo-paper)] px-3 py-2 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)]" />
+                    </div>
+                  </div>
+                  <button type="button" disabled={extrasPending || !hashtagGroupName.trim() || !hashtagText.trim()} onClick={handleHashtagGroupSave} className="mt-2 rounded-full border border-[var(--poskoo-line)] px-3 py-2 text-sm font-medium text-[var(--poskoo-ink)] disabled:opacity-60">Save hashtag group</button>
+                </details>
+                {!showSetsFirst && setsCard}
               </div>
-              <button type="button" disabled={extrasPending || !hashtagGroupName.trim() || !hashtagText.trim()} onClick={handleHashtagGroupSave} className="mt-2 rounded-full border border-[var(--poskoo-line)] px-3 py-2 text-sm font-medium text-[var(--poskoo-ink)] disabled:opacity-60">Save hashtag group</button>
             </details>
 
             {enabled.instagram && igFormat !== "story" && (
@@ -2306,46 +2300,47 @@ export default function Composer({ rules = [], bestHoursUtc = [], initialDraft, 
               data={networkData}
             />
 
-            <div>
-              {rules.length > 0 ? (
-                <>
-                  <label htmlFor={dmRuleId} className="text-sm font-medium text-[var(--poskoo-ink)]">
-                    Auto-DM (optional)
-                  </label>
-                  <select
-                    id={dmRuleId}
-                    value={selectedRuleId}
-                    onChange={(e) => setSelectedRuleId(e.target.value)}
-                    className="mt-2 w-full rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2 text-sm text-[var(--poskoo-ink)] focus:border-[var(--poskoo-violet)] focus:outline-none"
-                  >
-                    <option value="">None</option>
-                    {rules.map((rule) => (
-                      <option key={rule.id} value={rule.id}>
-                        {rule.name}
-                        {rule.status === "paused" ? " (paused)" : ""}
-                      </option>
-                    ))}
-                  </select>
-                  <p className="mt-1 text-xs text-[var(--poskoo-muted)]">
-                    We switch this rule on when the post goes live, so you can keep it paused until then.
-                  </p>
-                </>
-              ) : (
-                <>
-                  <span className="text-sm font-medium text-[var(--poskoo-ink)]">Auto-DM (optional)</span>
-                  <p className="mt-1 text-xs text-[var(--poskoo-muted)]">
-                    <Link href="/app/auto-dm" className="text-[var(--poskoo-violet)] hover:underline">
-                      Create an Auto-DM
-                    </Link>
-                  </p>
-                </>
-              )}
-            </div>
-
-            <div>
-              <label htmlFor={postTagsId} className="text-sm font-medium text-[var(--poskoo-ink)]">Campaign tags (optional)</label>
-              <input id={postTagsId} value={postTags} onChange={(event) => setPostTags(event.target.value)} placeholder="Spring launch, awareness" aria-describedby={`${postTagsId}-help`} className="mt-2 w-full rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2.5 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)] focus:border-[var(--poskoo-violet)] focus:outline-none" />
-              <p id={`${postTagsId}-help`} className="mt-1 text-xs text-[var(--poskoo-muted)]">Separate up to 10 tags with commas. Use them to filter the queue and calendar.</p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                {rules.length > 0 ? (
+                  <>
+                    <label htmlFor={dmRuleId} className="text-sm font-medium text-[var(--poskoo-ink)]">
+                      Auto-DM (optional)
+                    </label>
+                    <select
+                      id={dmRuleId}
+                      value={selectedRuleId}
+                      onChange={(e) => setSelectedRuleId(e.target.value)}
+                      className="mt-2 w-full rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2 text-sm text-[var(--poskoo-ink)] focus:border-[var(--poskoo-violet)] focus:outline-none"
+                    >
+                      <option value="">None</option>
+                      {rules.map((rule) => (
+                        <option key={rule.id} value={rule.id}>
+                          {rule.name}
+                          {rule.status === "paused" ? " (paused)" : ""}
+                        </option>
+                      ))}
+                    </select>
+                    <p className="mt-1 text-xs text-[var(--poskoo-muted)]">
+                      Switches on when the post goes live.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <span className="text-sm font-medium text-[var(--poskoo-ink)]">Auto-DM (optional)</span>
+                    <p className="mt-1 text-xs text-[var(--poskoo-muted)]">
+                      <Link href="/app/auto-dm" className="text-[var(--poskoo-violet)] hover:underline">
+                        Create an Auto-DM
+                      </Link>
+                    </p>
+                  </>
+                )}
+              </div>
+              <div>
+                <label htmlFor={postTagsId} className="text-sm font-medium text-[var(--poskoo-ink)]">Campaign tags (optional)</label>
+                <input id={postTagsId} value={postTags} onChange={(event) => setPostTags(event.target.value)} placeholder="Spring launch, awareness" aria-describedby={`${postTagsId}-help`} className="mt-2 w-full rounded-xl border border-[var(--poskoo-line)] bg-[var(--poskoo-card)] px-3 py-2.5 text-sm text-[var(--poskoo-ink)] placeholder:text-[var(--poskoo-muted)] focus:border-[var(--poskoo-violet)] focus:outline-none" />
+                <p id={`${postTagsId}-help`} className="mt-1 text-xs text-[var(--poskoo-muted)]">Up to 10, separated with commas.</p>
+              </div>
             </div>
           </section>
 

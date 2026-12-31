@@ -402,7 +402,7 @@ export const REST_API_SPEC = {
         properties: {
           user: { type: "object", properties: { id: uuid, email: nullable(str), name: nullable(str) } },
           workspace: { type: "object", properties: { id: uuid, name: str } },
-          plan: { type: "string", enum: ["Free", "Pro", "Agency"] },
+          plan: { type: "string", enum: ["Free", "Pro", "Agency", "Admin"] },
           key: { type: "object", properties: { canPublish: { type: "boolean" }, mode: { type: "string", enum: ["publish", "draft_only"] } } },
         },
       },

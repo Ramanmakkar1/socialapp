@@ -97,7 +97,7 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
           <div className={styles.sectionHeader}>
             <h2 id="invite-heading" className={styles.sectionTitle}>Invite someone</h2>
             <span className={ui.hint}>
-              {limits.enforced ? `${seatsUsed} of ${limits.members} seats used on the ${limits.plan} plan` : `${seatsUsed} ${seatsUsed === 1 ? "seat" : "seats"} used`}
+              {limits.enforced && Number.isFinite(limits.members) ? `${seatsUsed} of ${limits.members} seats used on the ${limits.plan} plan` : `${seatsUsed} ${seatsUsed === 1 ? "seat" : "seats"} used`}
             </span>
           </div>
           {limits.members <= 0 ? (

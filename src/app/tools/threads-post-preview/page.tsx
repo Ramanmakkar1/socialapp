@@ -169,6 +169,7 @@ const config: ToolPageConfig = {
     },
   ],
   related: [
+    "/tools/threads-engagement-rate-calculator",
     "/tools/instagram-caption-counter",
     "/tools/instagram-post-preview",
     "/tools/instagram-hook-generator",

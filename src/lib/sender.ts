@@ -7,7 +7,7 @@ import { OPTED_OUT_SKIP_ERROR, OPT_OUT_CONFIRM_KIND, isAutomatedKind } from "@/l
 import { recordLeadMagnetDelivery } from "@/lib/leadMagnets";
 import { FOLLOW_NUDGE_MESSAGE } from "@/lib/messages";
 import { hasUnresolvedLinkToken } from "@/lib/rules";
-import { autoDmLimitMessage, monthlyAutoDmLimit } from "@/lib/planLimits";
+import { isTopPlan, autoDmLimitMessage, monthlyAutoDmLimit } from "@/lib/planLimits";
 import { inBackground, notifyDmLimitReached } from "@/lib/emailNotify";
 import { isFeatureReady } from "@/lib/featureReadiness";
 import { DM_WINDOW_MS, lastInboundMessageAt, withinWindow } from "@/lib/inbox";
@@ -367,7 +367,7 @@ async function sendForAccount(pool: pg.Pool, account: AccountRow, token: string,
             run.limitNotified.add(row.user_id);
             const l = limits;
             inBackground("dm_limit", () =>
-              notifyDmLimitReached(row.user_id, { limit: l.limit, plan: l.plan, canUpgrade: l.plan !== "Agency" && isFeatureReady("billing") }),
+              notifyDmLimitReached(row.user_id, { limit: l.limit, plan: l.plan, canUpgrade: !isTopPlan(l.plan) && isFeatureReady("billing") }),
             );
           }
           continue;

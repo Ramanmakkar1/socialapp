@@ -7,7 +7,8 @@ import { planFromBilling, type BillingRow } from "@/lib/billingState";
 import { isAdminEmail } from "@/lib/admin";
 import type { NetworkId } from "@/lib/networks/common";
 
-export type PlanName = "Free" | "Pro" | "Agency";
+/** "Admin" is never sold: verified ADMIN_EMAILS accounts (and their client workspaces) have no limits. */
+export type PlanName = "Free" | "Pro" | "Agency" | "Admin";
 export type PlanLimits = {
   socialAccounts: number;
   /** null = unlimited */
@@ -25,7 +26,13 @@ export const PLAN_LIMITS: Record<PlanName, PlanLimits> = {
   Free: { socialAccounts: 2, scheduledPostsPerMonth: 10, autoDmsPerMonth: 500, bioLinks: BIO_LINK_LIMITS.Free, webhookEndpoints: 1, autoPostFeeds: 1 },
   Pro: { socialAccounts: 5, scheduledPostsPerMonth: null, autoDmsPerMonth: 2_500, bioLinks: BIO_LINK_LIMITS.Pro, webhookEndpoints: 5, autoPostFeeds: 5 },
   Agency: { socialAccounts: 25, scheduledPostsPerMonth: null, autoDmsPerMonth: 10_000, bioLinks: BIO_LINK_LIMITS.Agency, webhookEndpoints: 20, autoPostFeeds: 20 },
+  Admin: { socialAccounts: Infinity, scheduledPostsPerMonth: null, autoDmsPerMonth: Infinity, bioLinks: Infinity, webhookEndpoints: Infinity, autoPostFeeds: Infinity },
 };
+
+/** No bigger plan to sell (Agency) or no limits at all (Admin): hide upgrade prompts. */
+export function isTopPlan(plan: PlanName): boolean {
+  return plan === "Agency" || plan === "Admin";
+}
 
 /**
  * The user's plan from their Stripe subscription (billing_subscriptions, migration 043): Pro/Agency
@@ -37,12 +44,12 @@ export async function planForUser(userId: string): Promise<PlanName> {
   // Client workspaces (migration 054) have no plan of their own: they use their creator's plan.
   userId = await billingOwnerId(userId);
   try {
-    // Admins (allow-listed AND email verified, same rule as the admin panel) get Agency limits.
+    // Admins (allow-listed AND email verified, same rule as the admin panel) have no limits.
     const admins = await query<{ email: string }>(
       "select email from socialapp.users where id=$1 and email_verified_at is not null",
       [userId],
     );
-    if (admins[0] && isAdminEmail(admins[0].email)) return "Agency";
+    if (admins[0] && isAdminEmail(admins[0].email)) return "Admin";
   } catch {
     // Column or table missing: fall through to the billing lookup.
   }
@@ -66,7 +73,7 @@ export async function billingOwnerId(userId: string): Promise<string> {
 
 /** Short nudge appended to limit messages ("" on the biggest plan). */
 export function upgradeHint(plan: PlanName): string {
-  return plan === "Agency" ? "" : ` Need more? Upgrade to ${plan === "Free" ? "Pro" : "Agency"} in Settings > Plan & billing.`;
+  return isTopPlan(plan) ? "" : ` Need more? Upgrade to ${plan === "Free" ? "Pro" : "Agency"} in Settings > Plan & billing.`;
 }
 
 /** UTC calendar month [start, end) containing `at`. */

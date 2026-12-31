@@ -161,6 +161,8 @@ const config: ToolPageConfig = {
     },
   ],
   related: [
+    "/tools/linkedin-caption-generator",
+    "/tools/linkedin-profile-picture-size-checker",
     "/tools/linkedin-post-generator",
     "/tools/linkedin-character-counter",
     "/tools/linkedin-text-formatter",

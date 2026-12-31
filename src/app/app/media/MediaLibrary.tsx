@@ -231,11 +231,13 @@ export default function MediaLibrary({
       </div>
 
       <div className={styles.usage}>
-        <div className={styles.usageBar} role="meter" aria-valuemin={0} aria-valuemax={quota} aria-valuenow={usage} aria-label="Media library storage">
-          <span style={{ width: `${pct}%` }} className={pct >= 90 ? styles.usageFull : undefined} />
-        </div>
+        {Number.isFinite(quota) && (
+          <div className={styles.usageBar} role="meter" aria-valuemin={0} aria-valuemax={quota} aria-valuenow={usage} aria-label="Media library storage">
+            <span style={{ width: `${pct}%` }} className={pct >= 90 ? styles.usageFull : undefined} />
+          </div>
+        )}
         <span>
-          {usage > 0 ? formatBytes(usage) : "0 MB"} of {formatBytes(quota)} used on the {plan} plan
+          {usage > 0 ? formatBytes(usage) : "0 MB"} {Number.isFinite(quota) ? `of ${formatBytes(quota)} used on the ${plan} plan` : "used · no limit"}
         </span>
       </div>
 

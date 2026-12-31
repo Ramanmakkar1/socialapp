@@ -120,6 +120,7 @@ const config: ToolPageConfig = {
     },
   ],
   related: [
+    "/tools/youtube-video-ideas-generator",
     "/tools/youtube-description-generator",
     "/tools/youtube-title-counter",
     "/tools/best-time-to-post-on-youtube",

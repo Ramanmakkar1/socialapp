@@ -36,7 +36,7 @@ export default function WatchPanel({ watches, limit, plan, canRead }: { watches:
     <section className={styles.card} aria-labelledby="trends-watched">
       <div className={styles.cardHead}>
         <h2 id="trends-watched" className={styles.h2}>Watched accounts</h2>
-        <span className={styles.refreshMsg}>{watches.length} / {limit}</span>
+        <span className={styles.refreshMsg}>{watches.length}{Number.isFinite(limit) ? ` / ${limit}` : ""}</span>
       </div>
       <form action={formAction} className={styles.addForm}>
         <label htmlFor="trend-username" className={styles.srOnly}>Instagram username to watch</label>
@@ -61,7 +61,7 @@ export default function WatchPanel({ watches, limit, plan, canRead }: { watches:
         <p className={`${styles.formMsg} ${state.ok ? styles.formOk : styles.formErr}`} role={state.ok ? "status" : "alert"}>{state.message}</p>
       )}
       <p id="trend-add-help" className={styles.limit}>
-        Business or Creator accounts only. Separate several with commas. {plan} plan: up to {limit} accounts.
+        Business or Creator accounts only. Separate several with commas. {Number.isFinite(limit) ? `${plan} plan: up to ${limit} accounts.` : "No limit on your account."}
       </p>
       {suggestions.length > 0 && !full && (
         <div className={styles.suggest}>

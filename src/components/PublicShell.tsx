@@ -6,6 +6,8 @@ import { SiteHeader } from "./SiteHeader";
 import { SiteFooter } from "./SiteFooter";
 import Breadcrumbs from "./Breadcrumbs";
 import { StackTables } from "./site/StackTables";
+import { PillLinks } from "./site/sections/PillLinks";
+import { relatedPagesFor } from "./site/relatedPages";
 
 // Existing components style themselves with the generic token names
 // (--surface, --brand, …). Inside the landing wrapper we bridge those names to
@@ -40,6 +42,7 @@ export default function PublicShell({
   // Home is always first; the prop never includes it.
   const crumbs =
     breadcrumbs && breadcrumbs.length > 0 ? [{ name: "Home", path: "/" }, ...breadcrumbs] : null;
+  const related = relatedPagesFor(breadcrumbs?.at(-1)?.path);
   return (
     <div
       className={`${landing.landing} ipSite ${s.shell} ${outfit.variable} ${lexend.variable}${className ? ` ${className}` : ""}`}
@@ -53,6 +56,7 @@ export default function PublicShell({
           <Breadcrumbs items={crumbs.map((c) => ({ name: c.name, href: c.path }))} />
         )}
         {children}
+        {related.length > 0 && <PillLinks title="Related" links={related} center />}
         <StackTables />
       </main>
       <div className="wrap">

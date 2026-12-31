@@ -16,6 +16,8 @@ export const PLAN_MEDIA_LIMITS: Record<PlanName, { imageBytes: number; videoByte
   Free: { imageBytes: 20 * MB, videoBytes: 250 * MB, pendingBytes: 2 * GB, libraryBytes: 2 * GB },
   Pro: { imageBytes: 30 * MB, videoBytes: 1 * GB, pendingBytes: 20 * GB, libraryBytes: 20 * GB },
   Agency: { imageBytes: 30 * MB, videoBytes: 2 * GB, pendingBytes: 100 * GB, libraryBytes: 100 * GB },
+  // Admins: no storage quota; the per-file size stays (the networks and the upload route need one).
+  Admin: { imageBytes: 30 * MB, videoBytes: 2 * GB, pendingBytes: Infinity, libraryBytes: Infinity },
 };
 
 /** Days an upload that is not attached to any post still counts (and is kept). */
@@ -228,7 +230,7 @@ export function pendingStorageLabel(usedBytes: number, plan: PlanName): string {
   const quota = PLAN_MEDIA_LIMITS[plan].pendingBytes;
   const used = usedBytes / GB;
   const usedText = used >= 10 ? used.toFixed(0) : used.toFixed(1);
-  return `Media storage: ${usedText} / ${Math.round(quota / GB)} GB`;
+  return Number.isFinite(quota) ? `Media storage: ${usedText} / ${Math.round(quota / GB)} GB` : `Media storage: ${usedText} GB · no limit`;
 }
 
 export function pendingQuotaMessage(usedBytes: number, plan: PlanName): string {
@@ -238,7 +240,8 @@ export function pendingQuotaMessage(usedBytes: number, plan: PlanName): string {
 
 /** Media library line: "Media library: 120 MB of 2 GB" (live library files + files waiting to be posted). */
 export function libraryStorageLabel(usedBytes: number, plan: PlanName): string {
-  return `Media library: ${formatBytes(usedBytes)} of ${formatBytes(PLAN_MEDIA_LIMITS[plan].libraryBytes)}`;
+  const quota = PLAN_MEDIA_LIMITS[plan].libraryBytes;
+  return `Media library: ${formatBytes(usedBytes)} ${Number.isFinite(quota) ? `of ${formatBytes(quota)}` : "· no limit"}`;
 }
 
 export function libraryQuotaMessage(usedBytes: number, plan: PlanName): string {

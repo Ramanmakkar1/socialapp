@@ -21,7 +21,7 @@ import { isDbConfigured, query } from "@/lib/db";
 import { FEATURE_COPY, isFeatureReady } from "@/lib/featureReadiness";
 import { libraryUsage } from "@/lib/mediaLibrary";
 import { PLAN_MEDIA_LIMITS, libraryStorageLabel } from "@/lib/mediaLimits";
-import { PLAN_LIMITS, monthlyAutoDmLimit, scheduledPostsUsage, type PlanName } from "@/lib/planLimits";
+import { PLAN_LIMITS, monthlyAutoDmLimit, planForUser, scheduledPostsUsage, type PlanName } from "@/lib/planLimits";
 import { PLANS } from "@/lib/plans";
 import styles from "../../app-page.module.css";
 import billing from "./billing.module.css";
@@ -53,6 +53,7 @@ function fmtDate(d: Date | string | null | undefined): string | null {
 }
 
 function Meter({ label, used, limit, note, value }: { label: string; used: number; limit: number | null; note?: string; /** Shown instead of "used / limit", for amounts with a unit. */ value?: string }) {
+  if (limit === Infinity) limit = null;
   const pct = limit === null ? 0 : Math.min(100, Math.round((used / Math.max(1, limit)) * 100));
   return (
     <div className={billing.meter}>
@@ -169,7 +170,8 @@ export default async function BillingPage({
   }
 
   const row: StoredBilling | null = isDbConfigured() ? await getBilling(user.id).catch(() => null) : null;
-  const plan = planFromBilling(row);
+  // Admins have no limits, whatever their subscription says (planLimits.planForUser).
+  const plan: PlanName = (await planForUser(user.id)) === "Admin" ? "Admin" : planFromBilling(row);
   const usage = await usageFor(user.id, plan);
   const limits = PLAN_LIMITS[plan];
   const picked = parsePlanChoice(sp.plan, sp.interval ?? "month");
@@ -206,6 +208,7 @@ export default async function BillingPage({
               <span className={`${ui.pill} ${row.status === "active" || row.status === "trialing" ? ui.pillMint : ui.pillPeach}`}>{STATUS_LABEL[row.status] ?? row.status}</span>
             ) : null}
           </p>
+          {plan === "Admin" ? <p className={ui.hint}>Admin account: every feature is included and nothing is limited.</p> : null}
           {plan === "Free" && !hasSubscription ? <p className={ui.hint}>{paidReady ? "Free forever. Upgrade any time; cancel any time." : "Free forever. Pro and Agency are launching soon."}</p> : null}
           {hasSubscription && row ? (
             <p className={ui.hint}>
@@ -274,7 +277,7 @@ export default async function BillingPage({
             <Link href="/pricing" className={ui.link}>Compare all plans</Link>
           </p>
         </section>
-      ) : (
+      ) : plan === "Admin" ? null : (
         <section className={styles.section}>
           <p className={ui.hint}>You are on our biggest plan. Need more than {limits.socialAccounts} accounts? <a href="mailto:hello@poskoo.com" className={ui.link}>Write to us</a>.</p>
         </section>

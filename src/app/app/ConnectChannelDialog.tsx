@@ -371,7 +371,7 @@ export default function ConnectChannelDialog({
             <>
               {slots && (
                 <p className={full ? styles.connectNote : styles.connectSlots}>
-                  {slots.used} of {slots.limit} channels used on your plan.
+                  {Number.isFinite(slots.limit) ? `${slots.used} of ${slots.limit} channels used on your plan.` : `${slots.used} ${slots.used === 1 ? "channel" : "channels"} connected. No limit on your account.`}
                   {full ? " Disconnect one in Settings to add a new one; reconnecting an existing channel always works." : ""}
                   {full && slots.limit < 25 ? <> <Link href="/app/settings/billing" className="underline underline-offset-2">Upgrade for more channels</Link></> : null}
                 </p>
@@ -977,7 +977,7 @@ function GbpPicker({ onBack }: { onBack: () => void }) {
   return (
     <form action={action} className={styles.connectStep}>
       <p className={styles.connectSlots}>
-        {newChecked} of {list.slotsLeft} available on your plan selected.
+        {Number.isFinite(list.slotsLeft) ? `${newChecked} of ${list.slotsLeft} available on your plan selected.` : `${newChecked} selected.`}
         {list.locations.some((l) => !l.connected && !checked.has(l.location)) && full ? " Your plan has no room for more; disconnect a channel in Settings to add others." : ""}
       </p>
       <ul className={styles.connectPickList}>

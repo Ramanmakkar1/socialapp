@@ -198,6 +198,7 @@ const config: ToolPageConfig = {
     },
   ],
   related: [
+    "/tools/youtube-video-ideas-generator",
     "/tools/youtube-tag-generator",
     "/tools/youtube-description-generator",
     "/tools/youtube-title-generator",

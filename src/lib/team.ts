@@ -23,6 +23,7 @@ export const TEAM_LIMITS: Record<PlanName, { members: number; clientWorkspaces: 
   Free: { members: 0, clientWorkspaces: 0 },
   Pro: { members: 2, clientWorkspaces: 0 },
   Agency: { members: 10, clientWorkspaces: 25 },
+  Admin: { members: Infinity, clientWorkspaces: Infinity },
 };
 
 export const INVITE_TTL_DAYS = 7;

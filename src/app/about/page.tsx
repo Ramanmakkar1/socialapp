@@ -92,6 +92,19 @@ export default function AboutPage() {
         </div>
       </section>
 
+      <section id="how-we-work">
+        <div className="wrap">
+          <p className="eyebrow">How we work</p>
+          <h2>What you can expect from us</h2>
+          <ul>
+            <li><strong>Official connections only.</strong> Posts and messages go through each network&apos;s own API. A network that still needs its approval is shown as waiting, not as live.</li>
+            <li><strong>Clear results.</strong> Every post ends as published or failed. A failed post says why and can be sent again.</li>
+            <li><strong>Free to start.</strong> The Free plan needs no credit card, and{" "}<Link className={s.vlink} href="/tools">our free tools</Link> work without an account.</li>
+            <li><strong>Open to your own tools.</strong> Developers can use the{" "}<Link className={s.vlink} href="/developers">API and MCP server</Link>.</li>
+          </ul>
+        </div>
+      </section>
+
       <section id="data">
         <div className="wrap split rev ipRow">
           <div className="copy">

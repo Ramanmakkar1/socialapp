@@ -209,6 +209,7 @@ const config: ToolPageConfig = {
     },
   ],
   related: [
+    "/tools/threads-engagement-rate-calculator",
     "/tools/threads-character-counter",
     "/tools/threads-post-preview",
     "/tools/best-time-to-post-on-threads",

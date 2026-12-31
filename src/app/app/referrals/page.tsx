@@ -52,7 +52,7 @@ export default async function ReferralsPage() {
             <Stat label="Bonus DMs / month" value={stats.bonus.toLocaleString("en-US")} />
           </div>
           <p className={`${ui.hint} mt-2`}>
-            Your monthly automated-DM limit: {(base + stats.bonus).toLocaleString("en-US")} ({base.toLocaleString("en-US")} plan + {stats.bonus.toLocaleString("en-US")} bonus).
+            {Number.isFinite(base) ? <>Your monthly automated-DM limit: {(base + stats.bonus).toLocaleString("en-US")} ({base.toLocaleString("en-US")} plan + {stats.bonus.toLocaleString("en-US")} bonus).</> : "Your account has no monthly automated-DM limit."}
           </p>
         </>
       )}
